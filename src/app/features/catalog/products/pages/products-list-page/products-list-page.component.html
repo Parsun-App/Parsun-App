@@ -140,10 +140,10 @@
                         <p-sortIcon field="composite" />
                       </div>
                     </th>
-                    <th class="w-48 text-right">
+                    <th class="w-56 text-right">
                       <div class="flex items-center justify-end gap-2">
                         <span class="font-semibold">{{ 'catalog.products.pve' | translate }}</span>
-                        <div class="w-28">
+                        <div class="w-36">
                           <app-select
                             [options]="priceTypeOptions() | translateOptions: true"
                             [ngModel]="selectedPriceTypeId()"
@@ -153,9 +153,6 @@
                           />
                         </div>
                       </div>
-                    </th>
-                    <th class="w-32 text-right">
-                      <div class="font-semibold">{{ 'catalog.products.pve' | translate }}</div>
                     </th>
                     <th class="w-24">
                       <div class="font-semibold">
