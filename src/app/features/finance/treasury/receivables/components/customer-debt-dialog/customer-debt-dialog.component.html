@@ -6,7 +6,7 @@
   [dismissableMask]="true"
   appendTo="body"
   (visibleChange)="onVisibleChange($event)"
-  styleClass="receivables-dialog"
+  styleClass="receivables-dialog parsun-workspace parsun-module-finance"
 >
   @if (!customer()) {
     <div class="flex justify-center items-center py-16">
@@ -135,15 +135,15 @@
       </app-panel-card>
     </div>
 
-    <div class="flex gap-2 mb-4">
+    <div class="flex flex-wrap gap-2 mb-4">
       <button
         type="button"
         class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
-        [class.bg-surface-900]="activeTab() === 'invoices'"
-        [class.text-surface-0]="activeTab() === 'invoices'"
+        [style.background-color]="
+          activeTab() === 'invoices' ? 'var(--parsun-accent, var(--p-primary-color))' : null
+        "
+        [style.color]="activeTab() === 'invoices' ? 'var(--p-primary-contrast-color)' : null"
         [class.shadow-sm]="activeTab() === 'invoices'"
-        [class.dark:bg-surface-100]="activeTab() === 'invoices'"
-        [class.dark:text-surface-900]="activeTab() === 'invoices'"
         [class.text-surface-600]="activeTab() !== 'invoices'"
         [class.hover:bg-surface-200]="activeTab() !== 'invoices'"
         [class.dark:text-surface-300]="activeTab() !== 'invoices'"
@@ -152,15 +152,20 @@
       >
         <i class="pi pi-file"></i>
         {{ 'finance.treasury.receivables.invoiceList' | translate }}
+        <span
+          class="inline-flex min-w-5 items-center justify-center rounded-full bg-surface-200 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-surface-700 dark:bg-surface-700 dark:text-surface-200"
+        >
+          {{ invoiceTotalRecords() }}
+        </span>
       </button>
       <button
         type="button"
         class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
-        [class.bg-surface-900]="activeTab() === 'balance'"
-        [class.text-surface-0]="activeTab() === 'balance'"
+        [style.background-color]="
+          activeTab() === 'balance' ? 'var(--parsun-accent, var(--p-primary-color))' : null
+        "
+        [style.color]="activeTab() === 'balance' ? 'var(--p-primary-contrast-color)' : null"
         [class.shadow-sm]="activeTab() === 'balance'"
-        [class.dark:bg-surface-100]="activeTab() === 'balance'"
-        [class.dark:text-surface-900]="activeTab() === 'balance'"
         [class.text-surface-600]="activeTab() !== 'balance'"
         [class.hover:bg-surface-200]="activeTab() !== 'balance'"
         [class.dark:text-surface-300]="activeTab() !== 'balance'"
@@ -169,6 +174,13 @@
       >
         <i class="pi pi-history"></i>
         {{ 'finance.treasury.receivables.balanceMovements' | translate }}
+        @if (balanceTabLoaded()) {
+          <span
+            class="inline-flex min-w-5 items-center justify-center rounded-full bg-surface-200 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-surface-700 dark:bg-surface-700 dark:text-surface-200"
+          >
+            {{ balanceTotalRecords() }}
+          </span>
+        }
       </button>
     </div>
 

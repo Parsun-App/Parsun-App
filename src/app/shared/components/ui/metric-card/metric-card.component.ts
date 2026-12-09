@@ -9,7 +9,7 @@ export type MetricTone = 'default' | 'positive' | 'negative';
   imports: [TranslatePipe],
   templateUrl: './metric-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: 'block min-w-0' },
 })
 export class MetricCardComponent {
   readonly labelKey = input.required<string>();
@@ -29,6 +29,7 @@ export class MetricCardComponent {
   );
 
   readonly valueClass = computed(
-    () => 'dashboard-metric-value text-3xl font-bold tracking-tight mt-7',
+    () =>
+      'dashboard-metric-value mt-7 text-[clamp(1.25rem,1.6vw,1.75rem)] font-bold tracking-tight tabular-nums',
   );
 }
