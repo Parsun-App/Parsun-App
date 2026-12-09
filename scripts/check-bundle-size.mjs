@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const dir = process.env['DIST_DIR'] ?? 'dist/cashly-app/browser';
+const dir = process.env['DIST_DIR'] ?? 'dist/parsun-app/browser';
 const limits = {
   initialKb: Number(process.env['MAX_INITIAL_KB'] ?? 400),
   totalKb: Number(process.env['MAX_TOTAL_KB'] ?? 1400),
