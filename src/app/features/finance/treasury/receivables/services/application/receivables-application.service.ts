@@ -9,6 +9,11 @@ import {
   of,
   concat,
   switchMap,
+  expand,
+  forkJoin,
+  map,
+  reduce,
+  EMPTY,
   throwError,
   toArray,
 } from 'rxjs';
@@ -37,9 +42,11 @@ import {
   PayPartialDebtRequest,
 } from '@features/finance/treasury/receivables/models/interfaces/payment-request.interface';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
+import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
 
 @Injectable({ providedIn: 'root' })
 export class ReceivablesApplicationService {
+  private readonly invoiceApi = inject(InvoiceApiService);
   private readonly api = inject(ReceivablesApiService);
   private readonly messageService = inject(MessageService);
   private readonly authService = inject(AuthService);
@@ -76,7 +83,18 @@ export class ReceivablesApplicationService {
 
     return this.api.getGlobalSummary().pipe(
       tap({
-        next: (summary) => this.globalSummary.set(summary),
+        next: (summary) => {
+          this.globalSummary.set({
+            ...summary,
+            overdueDebt: summary.overdueDebt ?? 0,
+            overdueInvoicesCount: summary.overdueInvoicesCount ?? 0,
+            overdueCustomersCount: summary.overdueCustomersCount ?? 0,
+            currentDebt: summary.currentDebt ?? 0,
+            currentInvoicesCount: summary.currentInvoicesCount ?? 0,
+            currentCustomersCount: summary.currentCustomersCount ?? 0,
+          });
+          this.loadDueBreakdown();
+        },
         error: () => {
           this.error.set(RECEIVABLES_ERROR_MESSAGES.LOAD_GLOBAL_SUMMARY_FAILED);
           this.messageService.add({
@@ -90,6 +108,64 @@ export class ReceivablesApplicationService {
       catchError(() => of(null)),
       finalize(() => this.loading.set(false)),
     );
+  }
+
+  private loadDueBreakdown(): void {
+    forkJoin({
+      overdue: this.loadInvoiceDueTotals('OVERDUE'),
+      current: this.loadInvoiceDueTotals('CURRENT'),
+    })
+      .pipe(catchError(() => of(null)))
+      .subscribe((result) => {
+        if (!result) return;
+        this.globalSummary.update((summary) =>
+          summary
+            ? {
+                ...summary,
+                overdueDebt: result.overdue.amount,
+                overdueInvoicesCount: result.overdue.count,
+                overdueCustomersCount: result.overdue.customers,
+                currentDebt: result.current.amount,
+                currentInvoicesCount: result.current.count,
+                currentCustomersCount: result.current.customers,
+              }
+            : summary,
+        );
+      });
+  }
+
+  private loadInvoiceDueTotals(
+    dueStatus: 'OVERDUE' | 'CURRENT',
+  ): Observable<{ amount: number; count: number; customers: number }> {
+    return this.invoiceApi
+      .getAll({ dueStatus, page: 0, size: 100 })
+      .pipe(
+        expand((page) =>
+          page.number + 1 < page.totalPages
+            ? this.invoiceApi.getAll({ dueStatus, page: page.number + 1, size: 100 })
+            : EMPTY,
+        ),
+        reduce(
+          (acc, page) => {
+            for (const invoice of page.content) {
+              const balance = Math.max(
+                0,
+                invoice.total - invoice.paidAmount - invoice.creditApplied - invoice.debitApplied,
+              );
+              acc.amount += balance;
+              acc.customerIds.add(invoice.customerId);
+            }
+            acc.count = page.totalElements;
+            return acc;
+          },
+          { amount: 0, count: 0, customerIds: new Set<string>() },
+        ),
+        map(({ amount, count, customerIds }) => ({
+          amount,
+          count,
+          customers: customerIds.size,
+        })),
+      );
   }
 
   searchCustomersWithDebt(
