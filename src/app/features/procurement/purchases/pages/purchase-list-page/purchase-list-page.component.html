@@ -19,42 +19,38 @@
               [placeholder]="'procurement.purchases.searchByNumberOrSupplier' | translate"
               (search)="onSearch($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               <app-filter-field labelKey="finance.billing.invoices.status">
-                <p-select
+                <app-multi-select
                   [options]="statusOptions | translateOptions"
-                  [ngModel]="filterStatus()"
-                  (onChange)="onStatusFilterChange($event.value)"
+                  [ngModel]="filterStatuses()"
+                  (ngModelChange)="onStatusFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'procurement.purchases.selectStatus' | translate"
-                  styleClass="w-full"
+                  placeholder="procurement.purchases.selectStatus"
+                  [maxSelectedLabels]="2"
                 />
               </app-filter-field>
               <app-filter-field labelKey="shared.dateFrom">
-                <p-datepicker
+                <app-date-input
                   [ngModel]="dateFrom()"
                   (ngModelChange)="onDateFromChange($event)"
-                  [showIcon]="true"
                   [showClear]="true"
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'shared.dateFrom' | translate"
-                  appendTo="body"
-                  styleClass="w-full"
-                  [fluid]="true"
                 />
               </app-filter-field>
               <app-filter-field labelKey="shared.dateTo">
-                <p-datepicker
+                <app-date-input
                   [ngModel]="dateTo()"
                   (ngModelChange)="onDateToChange($event)"
-                  [showIcon]="true"
                   [showClear]="true"
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'shared.dateTo' | translate"
-                  appendTo="body"
-                  styleClass="w-full"
-                  [fluid]="true"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -85,6 +81,7 @@
         />
       </app-panel-card>
     } @else {
+      @if (!viewport.isMobile()) {
       <app-list-container class="mt-4 hidden md:block">
         <div class="relative">
           @if (loading()) {
@@ -109,41 +106,48 @@
                 [value]="purchases()"
                 styleClass="p-datatable-striped"
                 [customSort]="true"
+                [tableStyle]="{ 'min-width': '960px' }"
                 (sortFunction)="onSort($event)"
               >
                 <ng-template pTemplate="header">
                   <tr>
-                    <th pSortableColumn="purchaseNumber" class="w-28">
-                      <div class="font-semibold">
+                    <th pSortableColumn="purchaseNumber" class="w-32">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'analytics.dashboard.number' | translate }}
                         <p-sortIcon field="purchaseNumber" />
                       </div>
                     </th>
                     <th pSortableColumn="supplierName" class="w-auto">
-                      <div class="font-semibold">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'procurement.purchases.supplier2' | translate }}
                         <p-sortIcon field="supplierName" />
                       </div>
                     </th>
+                    <th pSortableColumn="paymentType" class="w-36">
+                      <div class="font-semibold whitespace-nowrap">
+                        {{ 'procurement.purchases.paymentType' | translate }}
+                        <p-sortIcon field="paymentType" />
+                      </div>
+                    </th>
                     <th pSortableColumn="status" class="w-32">
-                      <div class="font-semibold">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'finance.billing.invoices.status' | translate }}
                         <p-sortIcon field="status" />
                       </div>
                     </th>
                     <th pSortableColumn="subtotal" class="w-32 text-right">
-                      <div class="font-semibold">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'shared.total' | translate }} <p-sortIcon field="subtotal" />
                       </div>
                     </th>
                     <th pSortableColumn="createdAt" class="w-32 hidden lg:table-cell">
-                      <div class="font-semibold">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'finance.billing.invoices.date' | translate }}
                         <p-sortIcon field="createdAt" />
                       </div>
                     </th>
-                    <th class="w-28">
-                      <div class="font-semibold text-center">
+                    <th class="w-28 text-center">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'shared.actions' | translate }}
                       </div>
                     </th>
@@ -152,12 +156,22 @@
                 <ng-template pTemplate="body" let-purchase>
                   <tr class="transition-colors duration-150">
                     <td>
-                      <span class="text-sm font-mono text-surface-500"
+                      <span class="whitespace-nowrap text-sm font-mono text-surface-500"
                         >#{{ purchase.purchaseNumber }}</span
                       >
                     </td>
                     <td>
                       <div class="font-medium">{{ purchase.supplierName }}</div>
+                    </td>
+                    <td>
+                      @if (purchase.paymentType) {
+                        <app-text-badge
+                          [label]="getPaymentTypeLabel(purchase.paymentType) | translate"
+                          variant="label"
+                        />
+                      } @else {
+                        <span class="text-sm text-surface-400">-</span>
+                      }
                     </td>
                     <td>
                       <app-text-badge
@@ -166,12 +180,12 @@
                       />
                     </td>
                     <td class="text-right">
-                      <span class="text-sm font-medium">{{
+                      <span class="whitespace-nowrap text-sm font-medium">{{
                         purchase.subtotal | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                       }}</span>
                     </td>
                     <td class="hidden lg:table-cell">
-                      <div class="text-sm text-surface-500">
+                      <div class="whitespace-nowrap text-sm text-surface-500">
                         {{ purchase.createdAt | localizedDate: 'dd/MM/yyyy' }}
                       </div>
                     </td>
@@ -200,7 +214,9 @@
           }
         </div>
       </app-list-container>
+      }
 
+      @if (viewport.isMobile()) {
       <div class="md:hidden mt-6 relative">
         @if (loading()) {
           <div
@@ -242,6 +258,12 @@
                         [label]="getStatusLabel(purchase.status) | translate"
                         [variant]="getStatusVariant(purchase.status)"
                       />
+                      @if (purchase.paymentType) {
+                        <app-text-badge
+                          [label]="getPaymentTypeLabel(purchase.paymentType) | translate"
+                          variant="label"
+                        />
+                      }
                     </div>
                   </div>
                   <div class="text-xs text-surface-400 ml-2">
@@ -271,12 +293,15 @@
           </div>
         }
       </div>
+      }
     }
   </div>
 </div>
+@if (confirmDialogVisible()) {
 <app-confirm-purchase-dialog
   [visible]="confirmDialogVisible()"
   [purchaseId]="purchaseToConfirm()?.id ?? null"
   (confirmed)="onConfirmDialogConfirmed($event)"
   (cancelled)="onConfirmDialogDismissed()"
 />
+}

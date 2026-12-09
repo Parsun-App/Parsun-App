@@ -1,15 +1,14 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DialogModule } from 'primeng/dialog';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { SafeResourceUrl } from '@angular/platform-browser';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 
 @Component({
   selector: 'app-pdf-viewer-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, CommonModule, DialogModule, ProgressSpinnerModule],
+  imports: [TranslatePipe, CommonModule, ModalComponent],
   templateUrl: './pdf-viewer-modal.component.html',
 })
 export class PdfViewerModalComponent {

@@ -14,7 +14,7 @@ import { CreditNoteApiService } from '@features/sales/invoices/credit-notes/serv
 import { DebitNoteApiService } from '@features/sales/invoices/debit-notes/services/api/debit-note-api.service';
 import { ReturnApiService } from '@features/sales/invoices/returns/services/api/return-api.service';
 import { InvoiceStatus } from '@features/sales/invoices/invoices/models/enums/invoice-status.enum';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import { CustomerType } from '@features/partners/customers/models/enums/customer-type.enum';
 import { CustomerBalanceResponse } from '@features/partners/customers/models/interfaces/customer-balance.interface';
 import { PaymentType } from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
@@ -32,6 +32,7 @@ describe('CustomerBalancePageComponent', () => {
   let creditNoteApi: { getAll: ReturnType<typeof vi.fn> };
   let debitNoteApi: { getAll: ReturnType<typeof vi.fn> };
   let returnApi: { getAll: ReturnType<typeof vi.fn> };
+  let selection: { open: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     routeParams = new BehaviorSubject(convertToParamMap({ id: 'customer-001' }));
@@ -50,6 +51,7 @@ describe('CustomerBalancePageComponent', () => {
     creditNoteApi = { getAll: vi.fn().mockReturnValue(NEVER) };
     debitNoteApi = { getAll: vi.fn().mockReturnValue(NEVER) };
     returnApi = { getAll: vi.fn().mockReturnValue(NEVER) };
+    selection = { open: vi.fn() };
 
     await TestBed.configureTestingModule({
       imports: [CustomerBalancePageComponent],
@@ -63,6 +65,7 @@ describe('CustomerBalancePageComponent', () => {
         { provide: CreditNoteApiService, useValue: creditNoteApi },
         { provide: DebitNoteApiService, useValue: debitNoteApi },
         { provide: ReturnApiService, useValue: returnApi },
+        { provide: RecordSelectionService, useValue: selection },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -86,21 +89,29 @@ describe('CustomerBalancePageComponent', () => {
     expect(searchButton).toBeDefined();
     searchButton?.click();
     fixture.detectChanges();
-    const picker = fixture.debugElement.query(By.directive(CustomerPickerDialogComponent));
-    expect(picker).not.toBeNull();
-    picker.componentInstance.customerSelected.emit({
-      id: 'customer-002',
-      code: 2,
-      alias: 'Segundo',
-      legalName: 'Segundo cliente',
-      rif: '',
-      type: CustomerType.INDIVIDUAL,
-      active: true,
-      deletable: true,
-    });
+    expect(selection.open).toHaveBeenCalledWith(
+      '/partners/customers',
+      expect.objectContaining({ title: 'shared.customer' }),
+    );
+    const options = selection.open.mock.calls[0][1];
+    options.onConfirm([
+      {
+        id: 'customer-002',
+        label: 'Segundo cliente',
+        description: '',
+        data: {
+          id: 'customer-002',
+          code: 2,
+          alias: 'Segundo',
+          legalName: 'Segundo cliente',
+          rif: '',
+          type: CustomerType.INDIVIDUAL,
+          active: true,
+          deletable: true,
+        },
+      },
+    ]);
     expect(navigate).toHaveBeenCalledWith(['/partners/customers', 'customer-002', 'balance']);
-    fixture.detectChanges();
-    expect(fixture.debugElement.query(By.directive(CustomerPickerDialogComponent))).toBeNull();
   });
 
   it('loads a new customer when the balance route changes and discards stale responses', () => {
@@ -398,7 +409,7 @@ describe('CustomerBalancePageComponent', () => {
     const component = fixture.componentInstance;
     component.filterDateFrom.set(new Date(2026, 7, 10));
     component.filterDateTo.set(new Date(2026, 7, 10));
-    component.filterType.set('ADVANCED');
+    component.filterTypes.set(['ADVANCED']);
     component.filterNumber.set('ant-001');
     component.filterReference.set('alfa');
     component.filterAmount.set(30);

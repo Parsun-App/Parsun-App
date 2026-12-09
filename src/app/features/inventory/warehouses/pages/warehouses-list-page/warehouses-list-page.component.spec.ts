@@ -177,6 +177,7 @@ describe('WarehousesListPageComponent', () => {
     component.onSearch('central');
     component.onPageChange({ first: 10, rows: 10 });
     component.onActiveFilterChange('false');
+    component.applyFilters();
 
     expect(component.searchTerm()).toBe('central');
     expect(component.first()).toBe(0);

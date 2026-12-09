@@ -65,5 +65,6 @@
   "sales.quotes.createQuoteAction": "Crear Presupuesto",
   "sales.quotes.saveQuote": "Guardar Presupuesto",
   "sales.quotes.editQuoteWithNumber": "Editar Presupuesto ${number}",
-  "sales.quotes.customerDraftStockNotice": "Este presupuesto fue creado desde el portal del cliente. Asigna el stock por almacén en cada línea antes de convertirlo."
+  "sales.quotes.noQuoteLines": "Sin líneas de presupuesto",
+  "sales.quotes.addProductsToTheQuote": "Agrega productos al presupuesto"
 }

@@ -19,61 +19,65 @@
               [placeholder]="'partners.suppliers.searchByNameAliasOrTaxId' | translate"
               (search)="onSearch($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               <app-filter-field labelKey="partners.customers.customerType">
-                <p-select
+                <app-multi-select
                   [options]="customerTypeOptions | translateOptions"
-                  [ngModel]="filterType()"
-                  (onChange)="onTypeFilterChange($event.value)"
+                  [ngModel]="filterTypes()"
+                  (ngModelChange)="onTypeFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'finance.billing.invoices.allTypes' | translate"
-                  styleClass="w-full"
+                  placeholder="finance.billing.invoices.allTypes"
+                  [maxSelectedLabels]="2"
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.status">
-                <p-select
+                <app-select
                   [options]="activeOptions | translateOptions"
                   [ngModel]="filterActive()"
-                  (onChange)="onActiveFilterChange($event.value)"
+                  (ngModelChange)="onActiveFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'finance.treasury.paymentmethods.all' | translate"
-                  styleClass="w-full"
+                  placeholder="finance.treasury.paymentmethods.all"
                 />
               </app-filter-field>
               <app-filter-field labelKey="partners.customers.portal.filterLabel">
-                <p-select
+                <app-select
                   [options]="portalAccessOptions | translateOptions"
                   [ngModel]="filterPortalAccess()"
-                  (onChange)="onPortalAccessFilterChange($event.value)"
+                  (ngModelChange)="onPortalAccessFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'finance.treasury.paymentmethods.all' | translate"
-                  styleClass="w-full"
+                  placeholder="finance.treasury.paymentmethods.all"
                 />
               </app-filter-field>
               <app-filter-field labelKey="partners.suppliers.venezuelanState">
-                <p-select
+                <app-multi-select
                   [options]="stateOptions"
-                  [ngModel]="filterState()"
-                  (onChange)="onStateFilterChange($event.value)"
-                  [placeholder]="'finance.billing.invoices.allStatuses' | translate"
-                  styleClass="w-full"
-                  [filter]="true"
-                  [filterPlaceholder]="'partners.customers.labels.searchStates' | translate"
+                  [ngModel]="filterStates()"
+                  (ngModelChange)="onStateFilterChange($event)"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="finance.billing.invoices.allStatuses"
+                  filterPlaceholder="partners.customers.labels.searchStates"
+                  [maxSelectedLabels]="2"
                 />
               </app-filter-field>
               <app-filter-field labelKey="inventory.warehouses.municipality">
-                <p-select
+                <app-multi-select
                   [options]="municipalityOptions()"
-                  [ngModel]="filterMunicipality()"
-                  (onChange)="onMunicipalityFilterChange($event.value)"
-                  [placeholder]="'partners.suppliers.allMunicipalities' | translate"
-                  styleClass="w-full"
-                  [filter]="true"
-                  [filterPlaceholder]="'partners.customers.labels.searchMunicipalities' | translate"
-                  [disabled]="!filterState()"
+                  [ngModel]="filterMunicipalities()"
+                  (ngModelChange)="onMunicipalityFilterChange($event)"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="partners.suppliers.allMunicipalities"
+                  filterPlaceholder="partners.customers.labels.searchMunicipalities"
+                  [maxSelectedLabels]="2"
+                  [disabled]="filterStates().length === 0"
                 />
               </app-filter-field>
             </app-list-filter>

@@ -1,10 +1,17 @@
 import { map } from 'rxjs';
-import { LookupDefinition } from '@core/layouts/models/lookup-definition.model';
+import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
-import { InvoiceStatus } from '@features/sales/invoices/invoices/models/enums/invoice-status.enum';
-import { PaymentType } from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
+import {
+  INVOICE_STATUS_LABELS,
+  InvoiceStatus,
+} from '@features/sales/invoices/invoices/models/enums/invoice-status.enum';
+import {
+  PAYMENT_TYPE_LABELS,
+  PaymentType,
+} from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
+  arrayLookupFilter,
   lookupDescription,
   lookupStatusKey,
   pageLookupResult,
@@ -13,56 +20,70 @@ import {
 
 const option = (label: string, value: string) => ({ label, value });
 
-const INVOICE_STATUS_OPTIONS = [
-  option('navigation.options.allInvoices', 'ALL'),
-  option('navigation.options.draft', InvoiceStatus.DRAFT),
-  option('navigation.options.pendingPayment', InvoiceStatus.PENDING_PAYMENT),
-  option('navigation.options.partiallyPaid', InvoiceStatus.PARTIALLY_PAID),
-  option('navigation.options.paid', InvoiceStatus.PAID),
-  option('navigation.options.cancelled', InvoiceStatus.CANCELLED),
-  option('navigation.options.fullyReturned', InvoiceStatus.FULLY_RETURNED),
-];
+const INVOICE_STATUS_OPTIONS = Object.values(InvoiceStatus).map((status) =>
+  option(INVOICE_STATUS_LABELS[status], status),
+);
 
 const PAYMENT_TYPE_OPTIONS = [
-  option('navigation.options.allTypes', ''),
-  option('navigation.options.cash', PaymentType.CASH),
-  option('navigation.options.credit', PaymentType.CREDIT),
+  option('Todos los tipos', ''),
+  ...Object.values(PaymentType).map((paymentType) =>
+    option(PAYMENT_TYPE_LABELS[paymentType], paymentType),
+  ),
 ];
 
 const DUE_STATUS_OPTIONS = [
-  option('navigation.options.allDates', ''),
-  option('navigation.options.overdue', 'OVERDUE'),
-  option('navigation.options.current', 'CURRENT'),
+  option('Todas las fechas', ''),
+  option('Vencidas', 'OVERDUE'),
+  option('Al día', 'CURRENT'),
 ];
 
 const RETURN_STATUS_OPTIONS = [
-  option('navigation.options.all', ''),
-  option('navigation.options.noReturn', 'NONE'),
-  option('navigation.options.partiallyReturned', 'PARTIAL'),
-  option('navigation.options.fullyReturned', 'FULL'),
+  option('Sin devolución', 'NONE'),
+  option('Parcialmente Devuelta', 'PARTIAL'),
+  option('Totalmente Devuelta', 'FULL'),
 ];
+
+const INVOICE_COLUMNS: readonly LookupColumn[] = [
+  { key: 'number', label: 'analytics.dashboard.number', width: '9rem', mono: true, emphasis: true },
+  { key: 'customer', label: 'shared.customer' },
+  {
+    key: 'paymentType',
+    label: 'finance.billing.invoices.paymentType',
+    width: '9rem',
+    translate: true,
+  },
+  { key: 'status', label: 'finance.billing.invoices.status', width: '10rem', translate: true },
+  { key: 'date', label: 'finance.billing.invoices.date', width: '8rem', format: 'date' },
+];
+
+const paymentTypeKey = (paymentType: PaymentType): string =>
+  paymentType === PaymentType.CASH ? 'navigation.options.cash' : 'navigation.options.credit';
 
 export const INVOICE_LOOKUP: LookupDefinition = {
   route: '/sales/invoices',
+  columns: INVOICE_COLUMNS,
   load: (injector, query) => {
     const api = injector.get(InvoiceApiService);
     const action = documentListAction(query.label);
     const listAction = action === 'CANCEL' ? undefined : action;
-    const invoiceStatus = textLookupFilter(query.filters['status']);
-    const statuses =
-      !invoiceStatus || invoiceStatus === 'ALL' ? Object.values(InvoiceStatus) : [invoiceStatus];
-    const returnStatus = textLookupFilter(query.filters['returnStatus']);
-    const dueStatus = textLookupFilter(query.filters['dueStatus']);
     return api
       .getAll({
         page: query.page,
         size: query.size,
         search: query.search || undefined,
         action: listAction,
-        ...(!listAction ? { statuses } : {}),
+        statuses: arrayLookupFilter(query.filters['status']),
+        returnStatus: arrayLookupFilter(query.filters['returnStatus']),
+        customerId: textLookupFilter(query.filters['customerId']),
+        dueStatus: textLookupFilter(query.filters['dueStatus']) as
+          | 'OVERDUE'
+          | 'CURRENT'
+          | undefined,
         paymentType: textLookupFilter(query.filters['paymentType']),
-        dueStatus: dueStatus as 'OVERDUE' | 'CURRENT' | undefined,
-        returnStatus: returnStatus ? [returnStatus] : undefined,
+        dateFrom: textLookupFilter(query.filters['dateFrom']),
+        dateTo: textLookupFilter(query.filters['dateTo']),
+        orderBy: 'createdAt',
+        orderDir: 'desc',
       })
       .pipe(
         map((response) =>
@@ -70,6 +91,14 @@ export const INVOICE_LOOKUP: LookupDefinition = {
             id: item.id,
             label: item.invoiceNumber,
             description: lookupDescription(item.customerName, lookupStatusKey(item.status)),
+            data: item,
+            cells: {
+              number: item.invoiceNumber,
+              customer: item.customerName,
+              paymentType: paymentTypeKey(item.paymentType),
+              status: lookupStatusKey(item.status),
+              date: item.issueDate ?? item.createdAt,
+            },
           })),
         ),
       );
@@ -78,8 +107,9 @@ export const INVOICE_LOOKUP: LookupDefinition = {
     {
       key: 'status',
       label: 'navigation.filters.status',
+      kind: 'multiselect',
       options: INVOICE_STATUS_OPTIONS,
-      defaultValue: 'ALL',
+      defaultValue: [],
     },
     {
       key: 'paymentType',
@@ -96,7 +126,20 @@ export const INVOICE_LOOKUP: LookupDefinition = {
     {
       key: 'returnStatus',
       label: 'navigation.filters.returnStatus',
+      kind: 'multiselect',
       options: RETURN_STATUS_OPTIONS,
+      defaultValue: [],
+    },
+    {
+      key: 'dateFrom',
+      label: 'shared.dateFrom',
+      kind: 'date',
+      defaultValue: '',
+    },
+    {
+      key: 'dateTo',
+      label: 'shared.dateTo',
+      kind: 'date',
       defaultValue: '',
     },
   ],

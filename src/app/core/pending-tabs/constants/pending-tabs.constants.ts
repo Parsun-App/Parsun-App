@@ -21,5 +21,4 @@ export const MODULE_LABELS: Record<string, string> = {
   roles: 'navigation.labels.roles',
   departments: 'navigation.labels.departments',
   finances: 'navigation.labels.finance',
-  expenses: 'finance.treasury.expenses.expenses',
 };

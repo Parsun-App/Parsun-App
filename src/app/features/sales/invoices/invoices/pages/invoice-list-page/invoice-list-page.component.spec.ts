@@ -181,29 +181,29 @@ describe('InvoiceListPageComponent', () => {
     });
 
     it('should compute active filter count', () => {
-      component.selectedStatus.set('DRAFT');
+      component.selectedStatuses.set(['DRAFT']);
       component.filterPaymentType.set('CASH');
       expect(component.activeFilterCount()).toBe(2);
     });
   });
 
   it('ignores navbar modal actions delivered as query parameters', async () => {
-    component.selectedStatus.set('DRAFT');
+    component.selectedStatuses.set(['DRAFT']);
     queryParams.next(convertToParamMap({ navAction: 'Confirmar' }));
     await Promise.resolve();
-    expect(component.selectedStatus()).toBe('DRAFT');
+    expect(component.selectedStatuses()).toEqual(['DRAFT']);
     expect(mockService.loadAll).not.toHaveBeenCalledWith(
       expect.objectContaining({ action: 'CONFIRM' }),
     );
   });
 
   it('keeps the accepted list state when a modal action parameter is cleared', async () => {
-    component.selectedStatus.set('DRAFT');
+    component.selectedStatuses.set(['DRAFT']);
     queryParams.next(convertToParamMap({ navAction: 'Duplicar' }));
     await Promise.resolve();
     queryParams.next(convertToParamMap({}));
     await Promise.resolve();
-    expect(component.selectedStatus()).toBe('DRAFT');
+    expect(component.selectedStatuses()).toEqual(['DRAFT']);
     expect(mockService.loadAll).not.toHaveBeenCalledWith(
       expect.objectContaining({ action: 'DUPLICATE' }),
     );
@@ -263,23 +263,23 @@ describe('InvoiceListPageComponent', () => {
 
     it('should clear filters', () => {
       fixture.detectChanges();
-      component.selectedStatus.set('DRAFT');
+      component.selectedStatuses.set(['DRAFT']);
       component.filterPaymentType.set('CASH');
       component.clearFilters();
-      expect(component.selectedStatus()).toBe('');
+      expect(component.selectedStatuses()).toEqual([]);
       expect(component.filterPaymentType()).toBe('');
     });
 
     it('should update status filter', () => {
       fixture.detectChanges();
-      component.onStatusFilterChange('DRAFT');
-      expect(component.selectedStatus()).toBe('DRAFT');
+      component.onStatusFilterChange(['DRAFT']);
+      expect(component.selectedStatuses()).toEqual(['DRAFT']);
     });
 
     it('should not reload if same status', () => {
       fixture.detectChanges();
       const callCount = (mockService.loadAll as ReturnType<typeof vi.fn>).mock.calls.length;
-      component.onStatusFilterChange('');
+      component.onStatusFilterChange([]);
       expect((mockService.loadAll as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callCount);
     });
 

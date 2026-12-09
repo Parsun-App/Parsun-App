@@ -1,9 +1,13 @@
 import { map } from 'rxjs';
-import { LookupDefinition } from '@core/layouts/models/lookup-definition.model';
+import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import { PurchaseApiService } from '@features/procurement/purchases/services/api/purchase-api.service';
-import { PurchaseStatus } from '@features/procurement/purchases/models/enums/purchase-status.enum';
+import {
+  PURCHASE_STATUS_LABELS,
+  PurchaseStatus,
+} from '@features/procurement/purchases/models/enums/purchase-status.enum';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
+  arrayLookupFilter,
   lookupDescription,
   lookupStatusKey,
   pageLookupResult,
@@ -13,32 +17,37 @@ import {
 const option = (label: string, value: string) => ({ label, value });
 
 const PURCHASE_STATUS_OPTIONS = [
-  option('navigation.options.all', ''),
-  option('navigation.options.draft', PurchaseStatus.DRAFT),
-  option('navigation.options.confirmed', PurchaseStatus.CONFIRMED),
-  option('navigation.options.cancelled', PurchaseStatus.CANCELLED),
+  option(PURCHASE_STATUS_LABELS[PurchaseStatus.DRAFT], PurchaseStatus.DRAFT),
+  ...Object.values(PurchaseStatus)
+    .filter((status) => status !== PurchaseStatus.DRAFT)
+    .map((status) => option(PURCHASE_STATUS_LABELS[status], status)),
+];
+
+const PURCHASE_COLUMNS: readonly LookupColumn[] = [
+  { key: 'number', label: 'analytics.dashboard.number', width: '9rem', mono: true, emphasis: true },
+  { key: 'supplier', label: 'procurement.purchases.supplier2' },
+  { key: 'status', label: 'finance.billing.invoices.status', width: '10rem', translate: true },
+  { key: 'date', label: 'finance.billing.invoices.date', width: '8rem', format: 'date' },
 ];
 
 export const PURCHASE_LOOKUP: LookupDefinition = {
   route: '/procurement/purchases',
+  columns: PURCHASE_COLUMNS,
   load: (injector, query) => {
     const api = injector.get(PurchaseApiService);
     const action = documentListAction(query.label);
-    const requestedAction = action === 'DELETE' ? 'DELETE' : undefined;
     const listAction = action === 'CANCEL' ? undefined : action;
-    const status = textLookupFilter(query.filters['status']);
     return api
       .getAll({
         page: query.page,
         size: query.size,
         search: query.search || undefined,
-        ...(requestedAction
-          ? { action: requestedAction }
-          : listAction
-            ? { action: listAction }
-            : status
-              ? { status }
-              : {}),
+        action: listAction,
+        ...(listAction ? {} : { statuses: arrayLookupFilter(query.filters['status']) }),
+        dateFrom: textLookupFilter(query.filters['dateFrom']),
+        dateTo: textLookupFilter(query.filters['dateTo']),
+        orderBy: 'createdAt',
+        orderDir: 'desc',
       })
       .pipe(
         map((response) =>
@@ -46,6 +55,12 @@ export const PURCHASE_LOOKUP: LookupDefinition = {
             id: item.id,
             label: item.purchaseNumber,
             description: lookupDescription(item.supplierName, lookupStatusKey(item.status)),
+            cells: {
+              number: item.purchaseNumber,
+              supplier: item.supplierName,
+              status: lookupStatusKey(item.status),
+              date: item.createdAt,
+            },
           })),
         ),
       );
@@ -54,7 +69,20 @@ export const PURCHASE_LOOKUP: LookupDefinition = {
     {
       key: 'status',
       label: 'navigation.filters.status',
+      kind: 'multiselect',
       options: PURCHASE_STATUS_OPTIONS,
+      defaultValue: [PurchaseStatus.DRAFT],
+    },
+    {
+      key: 'dateFrom',
+      label: 'shared.dateFrom',
+      kind: 'date',
+      defaultValue: '',
+    },
+    {
+      key: 'dateTo',
+      label: 'shared.dateTo',
+      kind: 'date',
       defaultValue: '',
     },
   ],

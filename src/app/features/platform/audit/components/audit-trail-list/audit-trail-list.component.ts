@@ -10,13 +10,7 @@ import { AuditEvent } from '@features/platform/audit/models';
 @Component({
   selector: 'app-audit-trail-list',
   standalone: true,
-  imports: [
-    TableModule,
-    AvatarModule,
-    TranslatePipe,
-    LocalizedDatePipe,
-    TextBadgeComponent,
-  ],
+  imports: [TableModule, AvatarModule, TranslatePipe, LocalizedDatePipe, TextBadgeComponent],
   templateUrl: './audit-trail-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

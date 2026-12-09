@@ -1,0 +1,337 @@
+<div class="p-4 md:p-6">
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+    <div>
+      <h3
+        class="text-base font-medium text-surface-800 dark:text-surface-200 flex items-center gap-2"
+      >
+        <i class="pi pi-list text-surface-500"></i>
+        {{ titleLabel() | translate }}
+      </h3>
+      @if (stockMultiplier() > 1) {
+        <p class="mt-1 flex items-start gap-1.5 text-xs text-surface-500 dark:text-surface-400">
+          <i class="pi pi-info-circle mt-0.5"></i>
+          <span>{{ 'shared.bulkLinesHint' | translate: { count: stockMultiplier() } }}</span>
+        </p>
+      }
+    </div>
+    @if (!readonly()) {
+      <p-button
+        [label]="'procurement.purchases.addProduct' | translate"
+        icon="pi pi-plus"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="addProductDisabled()"
+        styleClass="w-full sm:w-auto"
+        (onClick)="openPicker()"
+      />
+    }
+  </div>
+
+  @if (items().length > 0) {
+    <div class="space-y-2">
+      @for (item of items(); track item.productId; let itemIdx = $index) {
+        <div
+          class="border border-surface-200 dark:border-surface-800 rounded-lg bg-white dark:bg-[var(--cashly-panel)]"
+        >
+          @if (!readonly()) {
+            <div class="flex items-center gap-2 px-3 py-2.5 flex-wrap">
+              <span
+                class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-surface-100 dark:bg-surface-800 text-surface-500 dark:text-surface-400 text-xs font-medium shrink-0"
+              >
+                {{ itemIdx + 1 }}
+              </span>
+
+              <div class="flex-1 min-w-[200px]">
+                <span
+                  class="text-sm font-medium text-surface-900 dark:text-surface-100 truncate block leading-snug"
+                >
+                  {{ resolveProductName(item.productId) }}
+                </span>
+                @if (showStockDetails() && item.stock && item.stock.length > 0) {
+                  <span class="text-xs text-surface-400 dark:text-surface-500 leading-snug">
+                    {{ 'shared.availableStock' | translate }}:
+                    @if (isLotItem(item)) {
+                      {{ availableLots(item) }} {{ lotTypeLabel(item) }}
+                    } @else {
+                      {{ getItemTotalAvailable(item) | stockQuantity: item.baseUnit }}
+                    }
+                    <span class="mx-1">·</span>
+                    {{ 'shared.reservedStock' | translate }}:
+                    @if (isLotItem(item)) {
+                      {{ reservedLots(item) }} {{ lotTypeLabel(item) }}
+                    } @else {
+                      {{ getItemTotalReserved(item) | stockQuantity: item.baseUnit }}
+                    }
+                  </span>
+                }
+                @if (stockMultiplier() > 1) {
+                  <span
+                    class="mt-1.5 inline-flex w-fit flex-wrap items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
+                  >
+                    <i class="pi pi-users text-[10px]"></i>
+                    {{ 'shared.totalForInvoices' | translate: { count: stockMultiplier() } }}:
+                    @if (isLotItem(item)) {
+                      {{ item.quantity * stockMultiplier() | localizedNumber: '1.0-3' }}
+                      {{ lotTypeLabel(item) }}
+                      <span class="font-normal opacity-80"
+                        >({{ getItemRequiredStock(item) | stockQuantity: item.baseUnit }})</span
+                      >
+                    } @else {
+                      {{ getItemRequiredStock(item) | stockQuantity: item.baseUnit }}
+                    }
+                  </span>
+                }
+              </div>
+
+              <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-xs text-surface-500 dark:text-surface-400">{{
+                  (stockMultiplier() > 1 ? 'shared.qtyPerInvoice' : 'procurement.purchases.qty')
+                    | translate
+                }}</span>
+                <span
+                  class="font-mono text-sm font-medium"
+                  [class.text-surface-900]="!isItemOverAllocated(item)"
+                  [class.dark:text-surface-100]="!isItemOverAllocated(item)"
+                  [class.text-red-600]="isItemOverAllocated(item)"
+                  [class.dark:text-red-400]="isItemOverAllocated(item)"
+                >
+                  {{ item.quantity | localizedNumber: '1.0-3' }}
+                </span>
+                @if (isLotItem(item)) {
+                  <span class="text-xs text-surface-500 dark:text-surface-400">
+                    ({{ baseQuantity(item) | localizedNumber: '1.0-3' }} {{ unitSymbolOf(item) }})
+                  </span>
+                }
+                @for (mode of [isLotItem(item)]; track mode) {
+                  <app-stock-allocation-button
+                    [buildEntries]="allocationEntriesFor(item)"
+                    [buildDialogEntries]="allocationDialogEntriesFor(item)"
+                    [productLabel]="resolveProductName(item.productId)"
+                    [showStockDetails]="showStockDetails()"
+                    [unlimited]="unlimitedStock()"
+                    [stockMultiplier]="effectiveStockMultiplier()"
+                    [singleWarehouse]="warehouseForItem(item)"
+                    [allowsDecimals]="allowsDecimalsFor(item)"
+                    [canChooseLot]="canSellByLot(item)"
+                    [lotModeLabel]="lotModeAriaLabel()"
+                    [sellByLot]="isLotItem(item)"
+                    [lotLabel]="lotTypeLabel(item)"
+                    [unitsPerLot]="item.unitsPerLot ?? 1"
+                    (lotModeSaved)="onAllocationLotModeSaved(itemIdx, $event)"
+                    (saved)="onAllocationSaved(itemIdx, $event)"
+                  />
+                }
+                @if (canSellByLot(item) && warehouseForItem(item)) {
+                  <p-select
+                    [ngModel]="isLotItem(item)"
+                    (ngModelChange)="onLotModeChange(item, $event)"
+                    [options]="lotModeOptions(item)"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ariaLabel]="lotModeAriaLabel()"
+                    styleClass="w-40 shrink-0"
+                    size="small"
+                  />
+                }
+              </div>
+
+              <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-xs text-surface-500 dark:text-surface-400">{{
+                  unitPriceLabel() | translate
+                }}</span>
+                <span class="font-mono text-sm font-medium text-surface-900 dark:text-surface-100">
+                  {{ unitPriceOf(item) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                </span>
+              </div>
+
+              <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-xs text-surface-500 dark:text-surface-400">{{
+                  'finance.billing.invoices.subtotal' | translate
+                }}</span>
+                <span
+                  class="font-mono text-sm font-semibold text-surface-900 dark:text-surface-100"
+                >
+                  {{ lineSubtotal(item) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                </span>
+              </div>
+
+              <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
+
+              <p-button
+                icon="pi pi-trash"
+                severity="secondary"
+                [rounded]="true"
+                [text]="true"
+                size="small"
+                [pTooltip]="'procurement.purchases.deleteLine' | translate"
+                class="shrink-0"
+                (onClick)="removeItem(itemIdx)"
+              />
+            </div>
+          } @else {
+            <div class="flex items-center gap-2 px-3 py-2.5 flex-wrap">
+              <span
+                class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-surface-100 dark:bg-surface-800 text-surface-500 dark:text-surface-400 text-xs font-medium shrink-0"
+              >
+                {{ itemIdx + 1 }}
+              </span>
+              <div class="flex-1 min-w-0">
+                <span
+                  class="text-sm font-medium text-surface-900 dark:text-surface-100 truncate block leading-snug"
+                >
+                  {{ resolveProductName(item.productId) }}
+                </span>
+                @if (showStockDetails() && item.stock && item.stock.length > 0) {
+                  <span class="text-xs text-surface-400 dark:text-surface-500 leading-snug">
+                    {{ 'shared.availableStock' | translate }}:
+                    @if (isLotItem(item)) {
+                      {{ availableLots(item) }} {{ lotTypeLabel(item) }}
+                    } @else {
+                      {{ getItemTotalAvailable(item) | stockQuantity: item.baseUnit }}
+                    }
+                    <span class="mx-1">·</span>
+                    {{ 'shared.reservedStock' | translate }}:
+                    @if (isLotItem(item)) {
+                      {{ reservedLots(item) }} {{ lotTypeLabel(item) }}
+                    } @else {
+                      {{ getItemTotalReserved(item) | stockQuantity: item.baseUnit }}
+                    }
+                  </span>
+                }
+                @if (stockMultiplier() > 1) {
+                  <span
+                    class="mt-1.5 inline-flex w-fit flex-wrap items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
+                  >
+                    <i class="pi pi-users text-[10px]"></i>
+                    {{ 'shared.totalForInvoices' | translate: { count: stockMultiplier() } }}:
+                    @if (isLotItem(item)) {
+                      {{ item.quantity * stockMultiplier() | localizedNumber: '1.0-3' }}
+                      {{ lotTypeLabel(item) }}
+                      <span class="font-normal opacity-80"
+                        >({{ getItemRequiredStock(item) | stockQuantity: item.baseUnit }})</span
+                      >
+                    } @else {
+                      {{ getItemRequiredStock(item) | stockQuantity: item.baseUnit }}
+                    }
+                  </span>
+                }
+              </div>
+              <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-xs text-surface-500 dark:text-surface-400">{{
+                  (stockMultiplier() > 1 ? 'shared.qtyPerInvoice' : 'procurement.purchases.qty')
+                    | translate
+                }}</span>
+                <span class="font-mono text-sm font-medium text-surface-900 dark:text-surface-100">
+                  {{ item.quantity | localizedNumber: '1.0-3' }}
+                </span>
+                @if (isLotItem(item)) {
+                  <span class="text-xs text-surface-500 dark:text-surface-400">
+                    ({{ baseQuantity(item) | localizedNumber: '1.0-3' }} {{ unitSymbolOf(item) }})
+                  </span>
+                }
+                @if (canSellByLot(item) && warehouseForItem(item)) {
+                  <p-select
+                    [ngModel]="isLotItem(item)"
+                    (ngModelChange)="onLotModeChange(item, $event)"
+                    [options]="lotModeOptions(item)"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ariaLabel]="lotModeAriaLabel()"
+                    styleClass="w-40 shrink-0"
+                    size="small"
+                  />
+                }
+              </div>
+              <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-xs text-surface-500 dark:text-surface-400">{{
+                  unitPriceLabel() | translate
+                }}</span>
+                <span class="font-mono text-sm font-medium text-surface-900 dark:text-surface-100">
+                  {{ unitPriceOf(item) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                </span>
+              </div>
+              <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-xs text-surface-500 dark:text-surface-400">{{
+                  'finance.billing.invoices.subtotal' | translate
+                }}</span>
+                <span
+                  class="font-mono text-sm font-semibold text-surface-900 dark:text-surface-100"
+                >
+                  {{ lineSubtotal(item) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                </span>
+              </div>
+              @if (item.warehouseAllocations.length > 0) {
+                <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
+                <div
+                  class="flex items-center gap-1 shrink-0 text-xs text-surface-500 dark:text-surface-400"
+                >
+                  <i class="pi pi-warehouse text-xs"></i>
+                  <span
+                    >{{ item.warehouseAllocations.length }}
+                    {{ 'procurement.purchases.warehouseS' | translate }}</span
+                  >
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <div
+        class="flex justify-end p-3 sm:p-4 bg-surface-50 dark:bg-surface-900 rounded-lg border border-surface-200 dark:border-surface-800"
+      >
+        <div class="flex items-center gap-3">
+          <span class="text-sm text-surface-600 dark:text-surface-400">{{
+            (stockMultiplier() > 1 ? 'shared.totalPerInvoice' : totalLabel()) | translate
+          }}</span>
+          <span class="font-mono font-semibold text-lg text-surface-900 dark:text-surface-100">
+            {{ total() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+          </span>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <app-empty-state
+      icon="pi-shopping-cart"
+      [title]="emptyTitleLabel() | translate"
+      [message]="emptyMessageLabel() | translate"
+    >
+      @if (!readonly()) {
+        <div class="flex justify-center mt-4">
+          <p-button
+            [label]="'procurement.purchases.addProduct' | translate"
+            icon="pi pi-plus"
+            severity="secondary"
+            [disabled]="addProductDisabled()"
+            styleClass="w-full sm:w-auto"
+            (onClick)="openPicker()"
+          />
+        </div>
+      }
+    </app-empty-state>
+  }
+</div>
+
+<app-warehouse-stock-dialog
+  [(visible)]="lookupStockVisible"
+  [entries]="lookupStockEntries()"
+  [productLabel]="null"
+  [unlimited]="unlimitedStock()"
+  [lotModeLabel]="lotModeAriaLabel()"
+  [stockMultiplier]="effectiveStockMultiplier()"
+  [canChooseLot]="lookupStockCanChooseLot()"
+  [sellByLot]="lookupStockSellByLot()"
+  [lotLabel]="lookupStockLotLabel()"
+  [unitsPerLot]="lookupStockUnitsPerLot()"
+  (lotModeSaved)="onLookupStockLotModeSaved($event)"
+  (saved)="onLookupStockSaved($event)"
+/>

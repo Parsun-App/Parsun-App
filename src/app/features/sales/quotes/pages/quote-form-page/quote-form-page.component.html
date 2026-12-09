@@ -94,9 +94,10 @@
       </div>
 
       <div class="border-t border-surface-200 dark:border-surface-800">
-        <app-order-items-table
+        <app-lines-items-table
           context="quote"
           [items]="items()"
+          [addProductDisabled]="!selectedCustomerId()"
           [customerId]="selectedCustomerId()"
           [singleWarehouse]="singleWarehouse()"
           [readonly]="false"
@@ -117,9 +118,3 @@
     </app-panel-card>
   </form>
 </app-form-container>
-
-<app-customer-picker-dialog
-  [visible]="pickerVisible()"
-  (customerSelected)="onCustomerSelected($event)"
-  (cancelled)="onPickerCancelled()"
-/>

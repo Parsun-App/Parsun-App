@@ -24,8 +24,10 @@ export class AuditTrailService {
   readonly filterOptions = signal<AuditFilterOptions | null>(null);
   readonly filters = signal<AuditFilters>({ ...INITIAL_FILTERS });
   readonly loading = signal(false);
+  readonly initialLoading = signal(false);
   readonly error = signal<string | null>(null);
   readonly totalElements = signal(0);
+  private initialPending = 0;
 
   readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.totalElements() / this.filters().size)),
@@ -44,8 +46,14 @@ export class AuditTrailService {
       page: 0,
       size: this.filters().size,
     });
-    this.loadFilterOptions();
-    this.reload();
+    this.initialPending = 2;
+    this.initialLoading.set(true);
+    this.loadFilterOptions()
+      .pipe(finalize(() => this.completeInitialLoad()))
+      .subscribe({ error: () => undefined });
+    this.load()
+      .pipe(finalize(() => this.completeInitialLoad()))
+      .subscribe({ error: () => undefined });
   }
 
   applyFilters(partial: Partial<AuditFilters>): void {
@@ -90,16 +98,18 @@ export class AuditTrailService {
     );
   }
 
-  loadFilterOptions(): void {
-    this.api
-      .getFilterOptions(this.filters())
-      .pipe(
-        tap({
-          next: (options) => this.filterOptions.set(options),
-          error: () => this.filterOptions.set({ actions: [], actors: [], dateRange: null }),
-        }),
-      )
-      .subscribe({ error: () => undefined });
+  loadFilterOptions(): Observable<AuditFilterOptions> {
+    return this.api.getFilterOptions(this.filters()).pipe(
+      tap({
+        next: (options) => this.filterOptions.set(options),
+        error: () => this.filterOptions.set({ actions: [], actors: [], dateRange: null }),
+      }),
+    );
+  }
+
+  private completeInitialLoad(): void {
+    this.initialPending -= 1;
+    if (this.initialPending <= 0) this.initialLoading.set(false);
   }
 
   clearFilters(): void {

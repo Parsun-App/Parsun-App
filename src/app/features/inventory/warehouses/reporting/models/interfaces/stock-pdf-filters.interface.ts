@@ -1,6 +1,6 @@
 export interface StockPdfFilters {
-  warehouseId?: string;
-  categoryId?: string;
+  warehouseIds?: string[];
+  categoryIds?: string[];
   withStock?: boolean;
   lowStock?: boolean;
 }

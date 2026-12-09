@@ -80,24 +80,21 @@
 
           @switch (field.type) {
             @case ('select') {
-              <p-select
+              <app-select
                 [options]="fieldOptions(field) | translateOptions"
                 [ngModel]="fieldValue(field)"
                 optionLabel="label"
                 optionValue="value"
                 [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
-                styleClass="w-full"
-                (onChange)="changeField(field, $event.value)"
+                (ngModelChange)="changeField(field, $event)"
               />
             }
             @case ('date') {
-              <p-datePicker
+              <app-date-input
                 [ngModel]="fieldDate(field)"
-                [showIcon]="true"
                 [dateFormat]="dateFormat()"
-                [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
-                styleClass="w-full"
-                (onSelect)="changeDate(field, $event)"
+                [placeholder]="field.placeholderKey ?? ''"
+                (ngModelChange)="changeDate(field, $event)"
               />
             }
             @case ('number') {
@@ -124,5 +121,22 @@
         </div>
       }
     </div>
+
+    @if (showApply()) {
+      <div
+        [class]="
+          isCompact()
+            ? 'flex justify-end px-4 pb-3'
+            : 'flex justify-end border-t border-surface-200 pt-3 dark:border-surface-700'
+        "
+      >
+        <p-button
+          [label]="applyLabelKey() | translate"
+          icon="pi pi-check"
+          severity="contrast"
+          (onClick)="onApply()"
+        />
+      </div>
+    }
   </div>
 </p-popover>

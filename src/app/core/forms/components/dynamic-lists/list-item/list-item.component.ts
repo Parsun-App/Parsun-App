@@ -1,14 +1,14 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, input, output, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, input, output, computed } from '@angular/core';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-list-item',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule],
+  imports: [TranslatePipe, ReactiveFormsModule, InputTextModule, ButtonModule],
   templateUrl: './list-item.component.html',
 })
 export class ListItemComponent {

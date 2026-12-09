@@ -169,7 +169,6 @@ export class PaymentMethodListPageComponent implements OnInit {
   onActiveFilterChange(value: string | null): void {
     this.filterActive.set(value ?? '');
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   clearFilters(): void {
@@ -212,6 +211,11 @@ export class PaymentMethodListPageComponent implements OnInit {
     this.deletion.open('payment-methods', paymentMethod.id, paymentMethod.name, () =>
       this.loadWithFilters(),
     );
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
   }
 
   private loadWithFilters(): void {

@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { TextareaModule } from 'primeng/textarea';
 import { MessageService } from 'primeng/api';
 import { finalize } from 'rxjs';
@@ -32,7 +32,7 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
     PermissionDirective,
     FormsModule,
     ButtonModule,
-    DialogModule,
+    ModalComponent,
     TextareaModule,
   ],
   templateUrl: './pending-supplier-payment-reject-dialog.component.html',

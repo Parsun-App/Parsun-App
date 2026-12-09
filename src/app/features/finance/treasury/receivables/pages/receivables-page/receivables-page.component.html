@@ -8,13 +8,56 @@
     />
 
     @if (service.globalSummary(); as summary) {
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-2 xl:grid-cols-5">
         <app-metric-card
           labelKey="finance.treasury.receivables.totalDebt"
           icon="pi pi-dollar"
           [primary]="true"
         >
           {{ summary.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+        </app-metric-card>
+        <app-metric-card
+          labelKey="finance.treasury.receivables.overdueDebt"
+          icon="pi pi-exclamation-triangle"
+          tone="negative"
+        >
+          <div class="flex items-end justify-between gap-2">
+            <span class="whitespace-nowrap">
+              {{ summary.overdueDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+            </span>
+            <span
+              class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-red-700 dark:bg-red-900/30 dark:text-red-400"
+              [title]="
+                summary.overdueInvoicesCount +
+                ' ' +
+                ('finance.treasury.receivables.overdueInvoices' | translate)
+              "
+            >
+              <i class="pi pi-file text-[10px]"></i>
+              {{ summary.overdueInvoicesCount }}
+            </span>
+          </div>
+        </app-metric-card>
+        <app-metric-card
+          labelKey="finance.treasury.receivables.currentDebt"
+          icon="pi pi-check-circle"
+        >
+          <div class="flex items-end justify-between gap-2">
+            <span class="whitespace-nowrap">
+              {{ summary.currentDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+            </span>
+            <span
+              class="inline-flex items-center gap-1 rounded-full bg-surface-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-surface-700 dark:bg-surface-800 dark:text-surface-200"
+              [title]="
+                summary.currentInvoicesCount +
+                ' ' +
+                ('finance.treasury.receivables.currentInvoices' | translate)
+              "
+            >
+              <i class="pi pi-file text-[10px]"></i>
+              {{ summary.currentInvoicesCount }}
+            </span>
+          </div>
         </app-metric-card>
         <app-metric-card
           labelKey="finance.treasury.receivables.outstandingInvoices"
@@ -30,12 +73,8 @@
         </app-metric-card>
       </div>
     } @else if (service.loading()) {
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        @for (_ of [1, 2, 3]; track _) {
-          <app-panel-card padding="p-6">
-            <app-metric-skeleton />
-          </app-panel-card>
-        }
+      <div class="grid grid-cols-1 gap-4 mb-8 sm:grid-cols-2 xl:grid-cols-5">
+        <div class="col-span-full flex justify-center py-8"><app-loading-spinner /></div>
       </div>
     }
 
@@ -93,9 +132,7 @@
 
           @if (showInitialLoading()) {
             <div class="space-y-4">
-              @for (_ of [1, 2, 3, 4, 5]; track _) {
-                <app-list-row-skeleton />
-              }
+              <div class="flex justify-center py-8"><app-loading-spinner /></div>
             </div>
           } @else if (isEmpty()) {
             <div class="py-16 text-center">
@@ -197,6 +234,18 @@
                         <div>
                           <div class="font-semibold text-surface-900 dark:text-surface-0">
                             {{ customer.customerName }}
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <span class="font-mono text-xs text-surface-500">
+                              {{ customer.customerRif }}
+                            </span>
+                            @if (isOverdue(customer)) {
+                              <span
+                                class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                              >
+                                {{ 'finance.treasury.receivables.overdue' | translate }}
+                              </span>
+                            }
                           </div>
                         </div>
                       </div>
@@ -301,7 +350,17 @@
                         <h3 class="font-bold text-base text-surface-900 dark:text-surface-0 mb-1">
                           {{ customer.customerName }}
                         </h3>
+                        <span class="font-mono text-xs text-surface-500">
+                          {{ customer.customerRif }}
+                        </span>
                       </div>
+                      @if (isOverdue(customer)) {
+                        <span
+                          class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                        >
+                          {{ 'finance.treasury.receivables.overdue' | translate }}
+                        </span>
+                      }
                     </div>
                     <div class="space-y-2 mb-3">
                       <div
@@ -422,7 +481,7 @@
   [customerId]="selectedCustomer()?.customerId ?? ''"
   [customerName]="paymentCustomerName()"
   [totalDebt]="paymentTotalDebt()"
-  [customerBalance]="service.currentCustomer()?.customerBalance ?? 0"
+  [customerBalance]="selectedCustomer()?.customerBalance ?? 0"
   (close)="onClosePaymentFormDialog()"
   (submit)="onSubmitPayment($event)"
 />

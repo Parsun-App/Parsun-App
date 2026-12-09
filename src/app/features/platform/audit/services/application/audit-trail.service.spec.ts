@@ -92,17 +92,17 @@ describe('AuditTrailService', () => {
     service.open({ entityType: 'INVOICE', entityId: 'inv-001', label: 'FAC-001' });
     service.goToPage(1);
 
-    service.applyFilters({ action: ['CANCEL'], actorId: 'user-2' });
+    service.applyFilters({ action: ['CANCEL'], actorIds: ['user-2'] });
 
     expect(service.filters()).toEqual(
       expect.objectContaining({
         action: ['CANCEL'],
-        actorId: 'user-2',
+        actorIds: ['user-2'],
         page: 0,
       }),
     );
     expect(api.getAll).toHaveBeenLastCalledWith(
-      expect.objectContaining({ action: ['CANCEL'], actorId: 'user-2', page: 0 }),
+      expect.objectContaining({ action: ['CANCEL'], actorIds: ['user-2'], page: 0 }),
     );
   });
 
@@ -153,7 +153,7 @@ describe('AuditTrailService', () => {
     });
     service.applyFilters({
       action: ['CANCEL'],
-      actorId: 'user-2',
+      actorIds: ['user-2'],
       from: '2025-01-01',
       to: '2025-01-31',
       size: 50,
@@ -166,7 +166,7 @@ describe('AuditTrailService', () => {
     expect(filters.entityId).toBe('inv-001');
     expect(filters.module).toBe('billing');
     expect(filters.action).toBeUndefined();
-    expect(filters.actorId).toBeUndefined();
+    expect(filters.actorIds).toBeUndefined();
     expect(filters.from).toBeUndefined();
     expect(filters.to).toBeUndefined();
     expect(filters.page).toBe(0);

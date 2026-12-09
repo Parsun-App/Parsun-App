@@ -10,7 +10,6 @@ import { DEBIT_NOTE_LOOKUP } from '@features/sales/invoices/debit-notes/navigati
 import { RECEIVABLE_LOOKUP } from '@features/finance/treasury/receivables/navigation/receivable.lookup';
 import { PAYABLE_LOOKUP } from '@features/finance/treasury/payables/navigation/payable.lookup';
 import { PAYMENT_METHOD_LOOKUP } from '@features/finance/treasury/payment-methods/navigation/payment-method.lookup';
-import { EXPENSE_LOOKUP } from '@features/finance/treasury/expenses/navigation/expense.lookup';
 import { PRODUCT_LOOKUP } from '@features/catalog/products/navigation/product.lookup';
 import { CATEGORY_LOOKUP } from '@features/catalog/categories/navigation/category.lookup';
 import { PRICE_TYPE_LOOKUP } from '@features/catalog/price-types/navigation/price-type.lookup';
@@ -32,7 +31,6 @@ const DEFINITIONS = [
   RECEIVABLE_LOOKUP,
   PAYABLE_LOOKUP,
   PAYMENT_METHOD_LOOKUP,
-  EXPENSE_LOOKUP,
   PRODUCT_LOOKUP,
   CATEGORY_LOOKUP,
   PRICE_TYPE_LOOKUP,

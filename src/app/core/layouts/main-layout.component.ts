@@ -10,6 +10,7 @@ import { ModuleGroup, moduleGroupFromUrl } from '@core/preferences/module-appear
 import { effect, untracked } from '@angular/core';
 import { CompanyService } from '@features/platform/company/company.service';
 import { CompanyPermission } from '@features/platform/company/permissions';
+import { CompanySettingsService } from '@core/company/company-settings.service';
 import { UserAvatarComponent } from '@shared/components/ui/user-avatar/user-avatar.component';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import {
@@ -33,13 +34,11 @@ import { Ripple } from 'primeng/ripple';
 import { AvatarModule } from 'primeng/avatar';
 import { Popover } from 'primeng/popover';
 import { DrawerModule, Drawer } from 'primeng/drawer';
-import { PanelMenuModule } from 'primeng/panelmenu';
+import { MobileNavMenuComponent } from '@core/layouts/components/mobile-nav-menu/mobile-nav-menu.component';
 import { MenuItem } from '@core/layouts/models';
 import { buildMenuItems } from '@core/layouts/config';
 import { AuthService } from '@features/platform/auth/services/application/auth-application.service';
 import { ReportActionService } from '@shared/services/report-action.service';
-import { CustomerPickerActionService } from '@features/sales/orders/services/customer-picker-action.service';
-import { SupplierPickerActionService } from '@features/procurement/purchases/services/supplier-picker-action.service';
 import { ReportActionHostComponent } from '@core/layouts/components/report-action-host/report-action-host.component';
 import { PdfBlobViewerHostComponent } from '@core/layouts/components/pdf-blob-viewer-host/pdf-blob-viewer-host.component';
 import { UserType } from '@features/platform/auth/models/interfaces/user.interface';
@@ -54,7 +53,10 @@ import { DeleteDialogComponent } from '@shared/components/delete-dialog/delete-d
 import { CancelDialogComponent } from '@shared/components/cancel-dialog/cancel-dialog.component';
 import { AuditTrailDialogHostComponent } from '@core/layouts/components/audit-trail-dialog-host/audit-trail-dialog-host.component';
 import { AuditTrailDialogService } from '@shared/services/audit-trail-dialog.service';
-import { alignPopoverToFixedTrigger } from '@shared/utils/popover-position.helper';
+import {
+  alignPopoverArrowToTrigger,
+  alignPopoverToFixedTrigger,
+} from '@shared/utils/popover-position.helper';
 export type ContentMaxWidth =
   | 'sm'
   | 'md'
@@ -89,7 +91,7 @@ export type ContentMaxWidth =
     PendingTabsDropdownComponent,
     NotificationBellComponent,
     DrawerModule,
-    PanelMenuModule,
+    MobileNavMenuComponent,
     ActionDialogHostComponent,
     GlobalDialogHostComponent,
     ReportActionHostComponent,
@@ -112,15 +114,13 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   @ViewChild('mobileDrawer') mobileDrawer!: Drawer;
 
   mobileMenuVisible = signal(false);
-  isMobile = signal(false);
+  isMobile = signal(typeof window !== 'undefined' ? window.innerWidth < 1280 : false);
 
   private authService = inject(AuthService);
   readonly notificationPreferences = inject(NotificationPreferencesService);
   private router = inject(Router);
   private readonly navigationLookup = inject(NavigationLookupService);
   private readonly reportActions = inject(ReportActionService);
-  private readonly customerPicker = inject(CustomerPickerActionService);
-  private readonly supplierPicker = inject(SupplierPickerActionService);
   private readonly auditTrailDialog = inject(AuditTrailDialogService);
   readonly activeModule = signal(moduleGroupFromUrl(this.router.url));
   private routerSubscription?: Subscription;
@@ -131,6 +131,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   logoSrc = '/parsun-logo.png';
   readonly companyService = inject(CompanyService);
+  private readonly companySettings = inject(CompanySettingsService);
   readonly companyName = computed(
     () =>
       this.companyService.company()?.tradeName ||
@@ -184,8 +185,10 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    if (this.authService.isAuthenticated())
+    if (this.authService.isAuthenticated()) {
       this.authService.ensureAccess().subscribe({ error: () => undefined });
+      this.companySettings.load().subscribe({ error: () => undefined });
+    }
     this.checkScreenSize();
 
     this.routerSubscription = this.router.events
@@ -215,9 +218,11 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
           label: this.companyName(),
         });
       },
-      openCustomerEditPicker: () => this.customerPicker.open('edit'),
-      openCustomerBalancePicker: () => this.customerPicker.open('balance'),
-      openSupplierBalancePicker: () => this.supplierPicker.open('balance'),
+      openCustomerEditPicker: () => this.navigationLookup.open('/partners/customers', 'Editar'),
+      openCustomerBalancePicker: () =>
+        this.navigationLookup.open('/partners/customers', 'Ver saldo'),
+      openSupplierBalancePicker: () =>
+        this.navigationLookup.open('/partners/suppliers', 'Ver saldo'),
       openCatalogModal: () => this.reportActions.open('catalog'),
       openCommercialCatalogModal: () => this.reportActions.open('commercialCatalog'),
       openStockModal: () => this.reportActions.open('stock'),
@@ -225,10 +230,11 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
       openOrdersPdfModal: () => this.reportActions.open('orders'),
       openInvoicesPdfModal: () => this.reportActions.open('invoices'),
       openQuotesPdfModal: () => this.reportActions.open('quotes'),
+      openSalesReportModal: () => this.reportActions.open('sales'),
+      openTopProductsReportModal: () => this.reportActions.open('topProducts'),
       openPurchasesPdfModal: () => this.reportActions.open('purchases'),
       openAccountsReceivablePdfModal: () => this.reportActions.open('accountsReceivable'),
       openAccountsPayablePdfModal: () => this.reportActions.open('accountsPayable'),
-      openCashRegisterModal: () => this.reportActions.open('cashRegister'),
     };
     return this.filterMenuByRole(buildMenuItems(callbacks), role);
   }
@@ -305,6 +311,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   onUserMenuShow(): void {
     alignPopoverToFixedTrigger(this.userMenu);
+    alignPopoverArrowToTrigger(this.userMenu);
   }
 
   goToDashboard(): void {
@@ -328,6 +335,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
+    this.companySettings.clear();
     this.authService.clearAuthState();
     this.router.navigate(['/platform/auth/login']);
     this.userMenu?.hide();
@@ -345,7 +353,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   }
 
   private checkScreenSize(): void {
-    this.isMobile.set(window.innerWidth < 1024);
+    this.isMobile.set(window.innerWidth < 1280);
   }
 
   private convertToMobileMenuItem(

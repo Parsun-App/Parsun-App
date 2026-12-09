@@ -127,25 +127,18 @@ describe('WarehouseApiService', () => {
     });
   });
 
-  describe('getAllSimple()', () => {
-    it('should GET all active warehouses with size 1000', () => {
-      service.getAllSimple().subscribe((result) => {
-        expect(result).toEqual(mockList);
+  describe('getOptions()', () => {
+    it('should GET active warehouse options without heavy fields', () => {
+      const options = [{ id: 'wh-1', name: 'Principal' }];
+      service.getOptions().subscribe((result) => {
+        expect(result).toEqual(options);
       });
 
-      const req = httpMock.expectOne((r) => r.url === '/api/warehouses');
-      expect(req.request.params.get('size')).toBe('1000');
+      const req = httpMock.expectOne(
+        (r) => r.url === '/api/warehouses/options' && r.method === 'GET',
+      );
       expect(req.request.params.get('active')).toBe('true');
-      req.flush(mockPagedResponse(mockList));
-    });
-
-    it('should return empty array when content is null', () => {
-      service.getAllSimple().subscribe((result) => {
-        expect(result).toEqual([]);
-      });
-
-      const req = httpMock.expectOne((r) => r.url === '/api/warehouses' && r.method === 'GET');
-      req.flush({ content: null, totalElements: 0, totalPages: 0, size: 1000, number: 0 });
+      req.flush(options);
     });
   });
 

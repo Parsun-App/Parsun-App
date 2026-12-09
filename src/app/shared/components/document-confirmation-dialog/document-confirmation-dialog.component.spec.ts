@@ -72,6 +72,68 @@ describe('DocumentConfirmationDialogComponent', () => {
     expect(document.body.textContent).toContain('3');
   });
 
+  it('renders one warning in the minimum stock cell and one in the available afterwards cell', () => {
+    TestBed.configureTestingModule({
+      imports: [DocumentConfirmationDialogComponent],
+      providers: [provideNoopAnimations()],
+    });
+    const fixture = TestBed.createComponent(DocumentConfirmationDialogComponent);
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('model', {
+      ...model,
+      inventory: {
+        blocking: true,
+        rows: [
+          {
+            productName: 'Mineral water',
+            warehouseName: 'Main warehouse',
+            quantity: 5,
+            available: 0,
+            availableAfter: -5,
+            minimumStock: 0,
+            sufficient: false,
+          },
+        ],
+      },
+    });
+    fixture.detectChanges();
+
+    const cells = document.querySelectorAll<HTMLTableCellElement>('.p-dialog tbody tr td');
+    expect(cells[4].querySelectorAll('i.pi-exclamation-triangle')).toHaveLength(1);
+    expect(cells[5].querySelectorAll('i.pi-exclamation-triangle')).toHaveLength(1);
+  });
+
+  it('keeps the available afterwards cell free of warnings when stock stays above the minimum', () => {
+    TestBed.configureTestingModule({
+      imports: [DocumentConfirmationDialogComponent],
+      providers: [provideNoopAnimations()],
+    });
+    const fixture = TestBed.createComponent(DocumentConfirmationDialogComponent);
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('model', {
+      ...model,
+      inventory: {
+        blocking: false,
+        rows: [
+          {
+            productName: 'Mineral water',
+            warehouseName: 'Main warehouse',
+            quantity: 2,
+            available: 10,
+            availableAfter: 8,
+            minimumStock: 3,
+            sufficient: true,
+          },
+        ],
+      },
+    });
+    fixture.detectChanges();
+
+    const cells = document.querySelectorAll<HTMLTableCellElement>('.p-dialog tbody tr td');
+    expect(cells[4].querySelectorAll('i.pi-exclamation-triangle')).toHaveLength(0);
+    expect(cells[5].querySelectorAll('i.pi-exclamation-triangle')).toHaveLength(0);
+  });
+
   it('disables acceptance while submitting', () => {
     TestBed.configureTestingModule({
       imports: [DocumentConfirmationDialogComponent],

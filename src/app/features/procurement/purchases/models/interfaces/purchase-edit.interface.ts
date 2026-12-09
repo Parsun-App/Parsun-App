@@ -6,6 +6,7 @@ export interface PurchaseLineAllocationEdit {
 export interface PurchaseLineEdit {
   id?: string;
   productId: string;
+  sellByLot?: boolean;
   productName?: string;
   productCode?: string;
   quantity: number;

@@ -1,6 +1,8 @@
 export interface CommercialCatalogPdfFilters {
   search?: string;
-  categoryId?: string;
+  categoryIds?: string[];
+  warehouseIds?: string[];
+  showStock?: boolean;
   priceTypeId?: string;
   active?: boolean;
 }

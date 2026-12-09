@@ -6,6 +6,7 @@ export interface PurchaseList {
   supplierName: string;
   supplierRif: string;
   status: PurchaseStatus;
+  paymentType?: string | null;
   subtotal: number;
   createdAt: string;
 }

@@ -1,6 +1,5 @@
-<p-dialog
+<app-modal
   [header]="headerLabel() | translate"
-  [modal]="true"
   [visible]="visible()"
   [style]="{ width: 'min(520px, calc(100vw - 2rem))' }"
   [draggable]="false"
@@ -85,7 +84,7 @@
     </div>
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
       <app-cancel-button
         icon=""
@@ -102,4 +101,4 @@
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

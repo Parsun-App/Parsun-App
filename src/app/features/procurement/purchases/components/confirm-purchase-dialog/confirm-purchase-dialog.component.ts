@@ -16,6 +16,9 @@ import { PurchaseStatus } from '@features/procurement/purchases/models/enums/pur
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import { PayablesApiService } from '@features/finance/treasury/payables/services/api/payables-api.service';
 import { SupplierDebtSummary } from '@features/finance/treasury/payables/models/interfaces/supplier-debt-summary.interface';
+import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 const QUANTITY_TOLERANCE = 0.000001;
 @Component({
@@ -28,6 +31,7 @@ const QUANTITY_TOLERANCE = 0.000001;
 export class ConfirmPurchaseDialogComponent implements OnChanges {
   private readonly api = inject(PurchaseApiService);
   private readonly payablesApi = inject(PayablesApiService);
+  private readonly productService = inject(ProductApplicationService);
   private requestVersion = 0;
 
   readonly purchaseId = input<string | null>(null);
@@ -40,6 +44,7 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
   readonly confirming = signal(false);
   readonly error = signal<string | null>(null);
   readonly supplierCredit = signal<SupplierDebtSummary | null>(null);
+  readonly minimums = signal<Map<string, number>>(new Map());
 
   readonly purchase = computed(() => this.details());
   readonly creditExceeded = computed(() => {
@@ -88,12 +93,15 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
         line.allocations.map((allocation) => {
           const available = this.availableStock(line, allocation.warehouseId);
           return {
+            productId: line.productId,
+            warehouseId: allocation.warehouseId,
             productName: line.productName,
             productCode: line.productCode,
             warehouseName: allocation.warehouseName,
             quantity: allocation.allocatedQuantity,
             available,
             availableAfter: available + allocation.allocatedQuantity,
+            minimumStock: this.minimums().get(`${line.productId}:${allocation.warehouseId}`),
             sufficient: true,
           };
         }),
@@ -178,6 +186,7 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
           return;
         }
         this.details.set(result);
+        this.loadMinimums(result);
         this.loadSupplierCredit(result.supplierId);
         this.loading.set(false);
         if (!this.previewComplete()) {
@@ -189,6 +198,23 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
         this.loading.set(false);
         this.error.set('procurement.purchases.confirmationPreviewUnavailable');
       },
+    });
+  }
+
+  private loadMinimums(details: PurchaseDetails): void {
+    const ids = [...new Set(details.lines.map((line) => line.productId))];
+    if (!ids.length) {
+      this.minimums.set(new Map());
+      return;
+    }
+    forkJoin(
+      ids.map((id) => this.productService.getStock(id).pipe(catchError(() => of([])))),
+    ).subscribe((results) => {
+      const map = new Map<string, number>();
+      results.forEach((rows, index) => {
+        rows.forEach((row) => map.set(`${ids[index]}:${row.warehouseId}`, row.minimumStock));
+      });
+      this.minimums.set(map);
     });
   }
 

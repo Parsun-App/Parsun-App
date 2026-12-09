@@ -435,6 +435,8 @@
   "platform.auth.permissionActionReportStock": "Permissionactionreportstock",
   "platform.auth.permissionActionReportMovements": "Permissionactionreportmovements",
   "platform.auth.permissionActionReportInvoices": "Permissionactionreportinvoices",
+  "platform.auth.permissionActionReportSales": "Sales report",
+  "platform.auth.permissionActionReportTopProducts": "Best-selling products",
   "platform.auth.permissionActionReportCashRegister": "Permissionactionreportcashregister",
   "platform.auth.permissionActionReportReceivables": "Permissionactionreportreceivables",
   "platform.auth.permissionActionCashHistory": "Cash register history",
@@ -455,6 +457,8 @@
   "platform.auth.reportStock": "Allows viewing stock reports",
   "platform.auth.reportMovements": "Allows viewing movement reports",
   "platform.auth.reportInvoices": "Allows viewing invoice reports",
+  "platform.auth.reportSales": "Allows viewing and exporting the sales report",
+  "platform.auth.reportTopProducts": "Allows viewing and exporting the best-selling products report",
   "platform.auth.reportCashRegister": "Allows viewing cash register reports",
   "platform.auth.reportReceivables": "Allows viewing accounts receivable reports",
   "platform.auth.cashHistory": "Cash register history",
@@ -508,6 +512,10 @@
   "platform.auth.permissions.sales_invoices_invoices.create.description": "Register new invoices",
   "platform.auth.permissions.sales_invoices_invoices.report_pdf": "Invoices Report PDF",
   "platform.auth.permissions.sales_invoices_invoices.report_pdf.description": "Generate the invoice report as PDF",
+  "platform.auth.permissions.sales_invoices_invoices.report_sales": "Sales by customer",
+  "platform.auth.permissions.sales_invoices_invoices.report_sales.description": "Generate the sales-by-customer report as PDF and Excel",
+  "platform.auth.permissions.sales_invoices_invoices.report_top_products": "Best-selling products",
+  "platform.auth.permissions.sales_invoices_invoices.report_top_products.description": "Generate the best-selling products report as PDF and Excel",
   "platform.auth.permissions.sales_invoices_invoices.download_pdf": "Download invoice PDF",
   "platform.auth.permissions.sales_invoices_invoices.download_pdf.description": "Download an invoice PDF",
   "platform.auth.permissions.sales_invoices_invoices.confirm": "Confirm invoice",
@@ -596,5 +604,8 @@
   "platform.auth.financePayables": "Accounts payable",
   "platform.auth.permissionActionReportPayables": "Report accounts payable",
   "platform.auth.reportPayables": "Allows viewing accounts payable reports",
-  "platform.auth.financeExpenses": "Expenses"
+  "platform.auth.financeExpenses": "Expenses",
+  "auth.profile.default.modal.size": "Modal size",
+  "auth.profile.modal.size.large": "Large",
+  "auth.profile.modal.size.small": "Small"
 }

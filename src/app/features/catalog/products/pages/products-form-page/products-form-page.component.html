@@ -2,7 +2,7 @@
   <app-form-header [title]="title()" [subtitle]="subtitle()" />
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
     <app-panel-card>
-      <p-tabs value="0">
+      <p-tabs [(value)]="activeTab">
         <p-tablist>
           <p-tab value="0" styleClass="text-sm md:text-base">
             <i class="pi pi-box mr-2"></i>
@@ -14,6 +14,14 @@
               <span>{{ 'catalog.products.composition' | translate }}</span>
             </p-tab>
           }
+          <p-tab value="2" styleClass="text-sm md:text-base">
+            <i class="pi pi-warehouse mr-2"></i>
+            <span>{{ 'catalog.products.minimumStockTab' | translate }}</span>
+          </p-tab>
+          <p-tab value="3" styleClass="text-sm md:text-base">
+            <i class="pi pi-dollar mr-2"></i>
+            <span>{{ 'catalog.products.pricesTab' | translate }}</span>
+          </p-tab>
         </p-tablist>
         <p-tabpanels>
           <p-tabpanel value="0">
@@ -21,7 +29,6 @@
               [form]="form"
               [mode]="mode()"
               [existingPhotoUrl]="existingPhotoUrl()"
-              [productId]="entityId()"
               (deletePhoto)="onDeletePhoto()"
             />
           </p-tabpanel>
@@ -36,6 +43,21 @@
               />
             </p-tabpanel>
           }
+
+          <p-tabpanel value="2">
+            <app-product-minimum-stock-section
+              [productId]="entityId()"
+              [baseUnit]="baseUnitCode()"
+              [mode]="isEditMode() ? 'edit' : 'create'"
+              [initialRows]="pendingMinimums()"
+              (minimumsChange)="onMinimumsChange($event)"
+              (minimumEdited)="onMinimumEdited()"
+            />
+          </p-tabpanel>
+
+          <p-tabpanel value="3">
+            <app-product-prices-section [form]="form" />
+          </p-tabpanel>
         </p-tabpanels>
       </p-tabs>
 
@@ -45,6 +67,7 @@
         [loading]="loading()"
         [disabled]="form.invalid"
         [tooltipMessage]="submitTooltip()"
+        [hasExternalChanges]="minimumsChanged()"
         (cancel)="onCancel()"
       />
     </app-panel-card>

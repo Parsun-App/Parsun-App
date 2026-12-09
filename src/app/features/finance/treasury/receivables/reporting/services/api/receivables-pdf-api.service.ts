@@ -29,7 +29,6 @@ export class ReceivablesPdfApiService {
     if (filters.dateTo) {
       params = params.set('dateTo', filters.dateTo);
     }
-
     return this.http.get(`${this.baseUrl}/accounts-receivable/pdf`, {
       responseType: 'blob',
       params,

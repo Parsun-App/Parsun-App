@@ -21,9 +21,9 @@ describe('MovementOverviewApiService', () => {
     service
       .getOverview({
         groupBy: 'MOVEMENT_TYPE',
-        warehouseId: '11111111-1111-4111-8111-111111111111',
-        productId: '22222222-2222-4222-8222-222222222222',
-        movementType: 'EXIT',
+        warehouseIds: ['11111111-1111-4111-8111-111111111111'],
+        productIds: ['22222222-2222-4222-8222-222222222222'],
+        movementTypes: ['EXIT'],
         search: ' M-01 ',
         page: 2,
         size: 25,
@@ -62,7 +62,7 @@ describe('MovementOverviewApiService', () => {
   });
 
   it('omits an empty warehouseId so the backend treats it as optional', () => {
-    service.getOverview({ groupBy: 'PRODUCT', warehouseId: '', page: 0, size: 10 }).subscribe();
+    service.getOverview({ groupBy: 'PRODUCT', warehouseIds: [], page: 0, size: 10 }).subscribe();
 
     const req = http.expectOne((request) => request.url === '/api/warehouses/movements');
     expect(req.request.params.has('warehouseId')).toBe(false);

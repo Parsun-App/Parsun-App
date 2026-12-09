@@ -57,6 +57,7 @@
                   [productLabel]="line.productName"
                   [showStockDetails]="true"
                   [singleWarehouse]="singleWarehouse()"
+                  [allowsDecimals]="allowsDecimalsFor(idx)"
                   [emptyMessageKey]="'finance.billing.returns.noStockAvailableInWarehouses'"
                   (saved)="onAllocationSaved(idx, $event)"
                 />

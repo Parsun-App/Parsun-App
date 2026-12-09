@@ -20,12 +20,12 @@ import {
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { DatePickerModule } from 'primeng/datepicker';
 import { LanguageService } from '@core/i18n/language.service';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { PaginatorModule } from 'primeng/paginator';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -70,11 +70,13 @@ import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submi
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-purchase-list-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateInputComponent,
     PaginatorComponent,
     FilterFieldComponent,
     PageHeaderComponent,
@@ -87,11 +89,10 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     LocalizedCurrencyPipe,
     CommonModule,
     FormsModule,
-    DatePickerModule,
     ButtonModule,
     TableModule,
     InputTextModule,
-    SelectModule,
+    MultiSelectComponent,
     PaginatorModule,
     IconFieldModule,
     InputIconModule,
@@ -111,6 +112,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
 })
 export class PurchaseListPageComponent implements OnInit {
   readonly locale = inject(LanguageService).locale;
+  protected readonly viewport = inject(ViewportService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly cancellation = inject(CancelDialogService);
   private readonly purchaseService = inject(PurchaseApplicationService);
@@ -126,7 +128,7 @@ export class PurchaseListPageComponent implements OnInit {
   readonly searchTerm = signal('');
   readonly first = signal(0);
   readonly rows = signal(10);
-  readonly filterStatus = signal('DRAFT');
+  readonly filterStatuses = signal<string[]>(['DRAFT']);
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
 
@@ -145,7 +147,7 @@ export class PurchaseListPageComponent implements OnInit {
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterStatus() && this.filterStatus() !== 'DRAFT') count++;
+    if (this.filterStatuses().length > 0 && this.filterStatuses().join(',') !== 'DRAFT') count++;
     if (this.dateFrom()) count++;
     if (this.dateTo()) count++;
     return count;
@@ -177,7 +179,7 @@ export class PurchaseListPageComponent implements OnInit {
     first: () => this.first(),
     rows: () => this.rows(),
     acceptsAction: () => {
-      this.filterStatus.set('DRAFT');
+      this.filterStatuses.set(['DRAFT']);
       return true;
     },
     search: (term) => this.onSearch(term),
@@ -188,9 +190,10 @@ export class PurchaseListPageComponent implements OnInit {
         : [
             {
               label: 'Estado',
-              value: this.filterStatus(),
+              value: this.filterStatuses()[0] ?? '',
               options: this.statusOptions,
-              change: (value) => this.onStatusFilterChange(value),
+              change: (value) =>
+                this.onStatusFilterChange(Array.isArray(value) ? value : value ? [value] : []),
             },
           ],
     label: (record) => record.purchaseNumber,
@@ -209,28 +212,25 @@ export class PurchaseListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
-  onStatusFilterChange(value: string | null): void {
-    const normalized = value ?? '';
-    if (normalized === this.filterStatus()) return;
-    this.filterStatus.set(normalized);
+  onStatusFilterChange(value: string[] | null): void {
+    const normalized = value ?? [];
+    if (normalized.join(',') === this.filterStatuses().join(',')) return;
+    this.filterStatuses.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateFromChange(value: Date | null): void {
     this.dateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.dateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   clearFilters(): void {
-    this.filterStatus.set('DRAFT');
+    this.filterStatuses.set(['DRAFT']);
     this.dateFrom.set(null);
     this.dateTo.set(null);
     this.first.set(0);
@@ -350,11 +350,24 @@ export class PurchaseListPageComponent implements OnInit {
     return purchaseStatusVariant(status);
   }
 
+  getPaymentTypeLabel(paymentType?: string | null): string {
+    if (paymentType === 'CASH') return 'procurement.purchases.cash';
+    if (paymentType === 'CREDIT') return 'procurement.purchases.credit';
+    return '';
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
+  }
+
   private loadWithFilters(): void {
     const filters: PurchaseFilters = {};
     if (this.navigationAction()) filters.action = this.navigationAction();
     if (this.searchTerm()) filters.search = this.searchTerm();
-    if (!this.navigationAction() && this.filterStatus()) filters.status = this.filterStatus();
+    if (!this.navigationAction() && this.filterStatuses().length > 0) {
+      filters.statuses = this.filterStatuses();
+    }
     const dateFrom = this.toDateParameter(this.dateFrom());
     const dateTo = this.toDateParameter(this.dateTo());
     if (dateFrom) filters.dateFrom = dateFrom;

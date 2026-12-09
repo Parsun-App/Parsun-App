@@ -44,8 +44,6 @@ describe('CreditNoteFormPageComponent', () => {
   });
 
   it('uses structured customer and invoice picker dialogs', () => {
-    expect(fixture.nativeElement.querySelector('app-customer-picker-dialog')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('app-invoice-picker-dialog')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Buscar y seleccionar cliente');
     expect(fixture.nativeElement.textContent).toContain(
       'Buscar factura por número, cliente o fecha',

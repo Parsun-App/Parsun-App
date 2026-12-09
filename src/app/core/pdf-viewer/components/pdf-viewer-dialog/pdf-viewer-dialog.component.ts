@@ -1,15 +1,23 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, inject, signal, HostListener, OnInit, OnDestroy } from '@angular/core';
-import { DialogModule } from 'primeng/dialog';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  HostListener,
+  OnInit,
+  OnDestroy,
+} from '@angular/core';
 import { ButtonModule } from 'primeng/button';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TooltipModule } from 'primeng/tooltip';
 import { PdfViewerService } from '@core/pdf-viewer/services';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-pdf-viewer-dialog',
   standalone: true,
-  imports: [TranslatePipe, DialogModule, ButtonModule, ProgressSpinnerModule, TooltipModule],
+  imports: [TranslatePipe, ButtonModule, TooltipModule, ModalComponent],
   templateUrl: './pdf-viewer-dialog.component.html',
 })
 export class PdfViewerDialogComponent implements OnInit, OnDestroy {
@@ -47,10 +55,6 @@ export class PdfViewerDialogComponent implements OnInit, OnDestroy {
 
   onDownload(): void {
     this.pdfService.download();
-  }
-
-  onFullscreen(): void {
-    this.pdfService.openFullscreen();
   }
 
   getDialogStyle(): Record<string, string> {

@@ -62,11 +62,6 @@ export const NOTIFICATION_REFERENCE_CATALOG: Readonly<
     sectionKey: 'navigation.labels.billing',
     moduleKey: 'navigation.labels.debitNotes',
   },
-  CASH_REGISTER: {
-    areaKey: 'navigation.labels.finance',
-    sectionKey: 'navigation.labels.treasury',
-    moduleKey: 'navigation.labels.cashRegister',
-  },
   RECEIVABLE: {
     areaKey: 'navigation.labels.finance',
     sectionKey: 'navigation.labels.treasury',

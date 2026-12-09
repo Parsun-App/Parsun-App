@@ -18,6 +18,7 @@ import { WarehouseStockEntry } from '@shared/components/warehouse-stock-dialog/w
 import { WarehouseApiService } from '@features/inventory/warehouses/services/api/warehouse-api.service';
 import { StockAllocationButtonComponent } from '@shared/components/stock-allocation-button/stock-allocation-button.component';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
+import { CompanyUnitsService } from '@core/units/company-units.service';
 
 export interface WarehouseAlloc {
   warehouseId: string;
@@ -32,6 +33,7 @@ export interface ReturnLineFormData {
   warehouseId: string;
   unitPrice: number;
   warehouseAllocations: WarehouseAlloc[];
+  baseUnit?: string;
 }
 
 import { DataTableComponent } from '@shared/components/ui/data-table/data-table.component';
@@ -53,6 +55,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
 })
 export class ReturnLinesTableComponent implements OnInit {
   private readonly warehouseApi = inject(WarehouseApiService);
+  private readonly units = inject(CompanyUnitsService);
 
   readonly allWarehouses = signal<{ id: string; code: string; name: string }[]>([]);
 
@@ -70,6 +73,12 @@ export class ReturnLinesTableComponent implements OnInit {
   readonly totalAmount = computed(() =>
     this.returnLines().reduce((sum, l) => sum + l.quantity * l.unitPrice, 0),
   );
+
+  allowsDecimalsFor(index: number): boolean {
+    const line = this.returnLines()[index];
+    const baseUnit = line?.baseUnit ?? this.invoiceLines()[index]?.baseUnit;
+    return this.units.allowsDecimals(baseUnit);
+  }
 
   allocationEntriesFor(itemIdx: number): () => WarehouseStockEntry[] {
     return () => {
@@ -95,6 +104,7 @@ export class ReturnLinesTableComponent implements OnInit {
           reserved: 0,
           available: Math.max(0, maxQty - totalExisting + allocated),
           allocated,
+          allowsDecimals: this.allowsDecimalsFor(itemIdx),
         };
       });
     };

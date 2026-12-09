@@ -5,6 +5,21 @@ export type PermissionGrant = (code: AppPermission) => boolean;
 
 const alwaysGrant: PermissionGrant = () => true;
 
+const REQUIRED_GRANTS = new Map<AppPermission, readonly AppPermission[]>([
+  [
+    'SALES_INVOICES_INVOICES_REPORT_SALES' as AppPermission,
+    ['SALES_INVOICES_INVOICES_VIEW_LIST' as AppPermission],
+  ],
+  [
+    'SALES_INVOICES_INVOICES_REPORT_TOP_PRODUCTS' as AppPermission,
+    ['SALES_INVOICES_INVOICES_VIEW_LIST' as AppPermission],
+  ],
+]);
+
+export function requiredGrantPermissions(code: AppPermission): readonly AppPermission[] {
+  return REQUIRED_GRANTS.get(code) ?? [];
+}
+
 export function isRootPermission(code: AppPermission): boolean {
   return code.endsWith('_VIEW_LIST') || code.endsWith('_VIEW') || code === 'COMPANY_VIEW';
 }
@@ -44,8 +59,11 @@ export function togglePermission(
   }
 
   if (root && !canGrant(root)) return [...selected];
+  if (requiredGrantPermissions(code).some((permission) => !canGrant(permission)))
+    return [...selected];
 
   if (root) next.add(root);
+  for (const permission of requiredGrantPermissions(code)) next.add(permission);
   next.add(code);
   return [...next];
 }
@@ -61,6 +79,11 @@ export function normalizePermissionSelection(
     if (!root || !canGrant(root)) continue;
     if (module.permissions.some((permission) => next.has(permission.code))) {
       next.add(root);
+    }
+  }
+  for (const code of [...next]) {
+    for (const required of requiredGrantPermissions(code)) {
+      if (canGrant(required)) next.add(required);
     }
   }
   return [...next];

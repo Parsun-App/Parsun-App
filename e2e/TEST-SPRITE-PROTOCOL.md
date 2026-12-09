@@ -130,5 +130,4 @@ Each testing session is recorded in `e2e/reports/{module}-{date}.md` with:
 - [ ] Credit Notes (Notas de Crédito)
 - [ ] Debit Notes (Notas de Débito)
 - [ ] Returns (Devoluciones)
-- [ ] Cash Register (Caja)
 - [ ] Receivables (Cuentas por Cobrar)

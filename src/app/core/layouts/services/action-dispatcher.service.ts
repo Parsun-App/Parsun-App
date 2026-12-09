@@ -31,7 +31,6 @@ const AUDIT_ENTITY_BY_ROUTE: Record<string, AuditEntityType> = {
   '/sales/credit-notes': 'CREDIT_NOTE',
   '/sales/debit-notes': 'DEBIT_NOTE',
   '/finance/treasury/payment-methods': 'PAYMENT_METHOD',
-  '/finance/treasury/expenses': 'CASH_MOVEMENT',
   '/partners/customers': 'CUSTOMER',
   '/partners/suppliers': 'SUPPLIER',
   '/platform/users': 'USER',
@@ -90,6 +89,18 @@ export class ActionDispatcherService {
     if (label === 'Cancelar') {
       this.cancellation.open(resource, record.id, record.label);
       return true;
+    }
+    if (label === 'Ver saldo') {
+      const balanceRoute =
+        route === '/partners/customers'
+          ? ['/partners/customers', record.id, 'balance']
+          : route === '/partners/suppliers'
+            ? ['/partners/suppliers', record.id, 'balance']
+            : undefined;
+      if (balanceRoute) {
+        void this.router.navigate(balanceRoute, { queryParams });
+        return true;
+      }
     }
     if (this.navigation.executeRecordAction(route, label, record.id)) return true;
     if (this.actionDialogs.open(resource, label, record.id)) return true;

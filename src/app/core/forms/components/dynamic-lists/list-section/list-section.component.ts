@@ -1,8 +1,9 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-list-section',
   standalone: true,
   imports: [TranslatePipe, ButtonModule],

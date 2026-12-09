@@ -12,7 +12,6 @@ import { WarehouseApplicationService } from '@features/inventory/warehouses/serv
     [visible]="visible"
     (visibleChange)="onVisibleChange($event)"
     (onGeneratePdf)="onGeneratePdf($event)"
-    (onGenerateExcel)="onGenerateExcel($event)"
   ></app-catalog-pdf-modal>`,
   imports: [CatalogPdfModalComponent],
 })
@@ -20,7 +19,6 @@ class HostComponent {
   visible = false;
   onVisibleChange = vi.fn();
   onGeneratePdf = vi.fn();
-  onGenerateExcel = vi.fn();
 }
 
 function createMockCategoryService() {
@@ -79,12 +77,12 @@ describe('CatalogPdfModalComponent', () => {
     expect(component.search()).toBe('');
   });
 
-  it('should have default categoryId signal as null', () => {
-    expect(component.categoryId()).toBeNull();
+  it('should have default categoryIds signal as empty', () => {
+    expect(component.categoryIds()).toEqual([]);
   });
 
-  it('should have default warehouseId signal as null', () => {
-    expect(component.warehouseId()).toBeNull();
+  it('should have default warehouseIds signal as empty', () => {
+    expect(component.warehouseIds()).toEqual([]);
   });
 
   it('should have default withStock signal as null', () => {
@@ -110,33 +108,18 @@ describe('CatalogPdfModalComponent', () => {
 
   it('should emit onGeneratePdf with filter values on generatePdf', () => {
     component.search.set('test product');
-    component.categoryId.set('cat-1');
-    component.warehouseId.set('wh-1');
+    component.categoryIds.set(['cat-1']);
+    component.warehouseIds.set(['wh-1']);
     component.withStock.set(true);
 
     component.generatePdf();
 
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
       search: 'test product',
-      categoryId: 'cat-1',
-      warehouseId: 'wh-1',
+      categoryIds: ['cat-1'],
+      warehouseIds: ['wh-1'],
       withStock: true,
-    });
-  });
-
-  it('should emit onGenerateExcel with filter values on generateExcel', () => {
-    component.search.set('test product');
-    component.categoryId.set('cat-1');
-    component.warehouseId.set('wh-1');
-    component.withStock.set(false);
-
-    component.generateExcel();
-
-    expect(hostComponent.onGenerateExcel).toHaveBeenCalledWith({
-      search: 'test product',
-      categoryId: 'cat-1',
-      warehouseId: 'wh-1',
-      withStock: false,
+      lowStock: undefined,
     });
   });
 
@@ -145,9 +128,10 @@ describe('CatalogPdfModalComponent', () => {
     component.generatePdf();
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
       search: undefined,
-      categoryId: undefined,
-      warehouseId: undefined,
+      categoryIds: undefined,
+      warehouseIds: undefined,
       withStock: undefined,
+      lowStock: undefined,
     });
   });
 
@@ -155,9 +139,10 @@ describe('CatalogPdfModalComponent', () => {
     component.generatePdf();
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
       search: undefined,
-      categoryId: undefined,
-      warehouseId: undefined,
+      categoryIds: undefined,
+      warehouseIds: undefined,
       withStock: undefined,
+      lowStock: undefined,
     });
   });
 
@@ -177,10 +162,9 @@ describe('CatalogPdfModalComponent', () => {
     const localComponent = fixture.debugElement.children[0].componentInstance;
 
     const options = localComponent.categoryOptions();
-    expect(options).toHaveLength(3);
-    expect(options[0].label).toBe('Todas las categorías');
-    expect(options[1].label).toBe('Electronics');
-    expect(options[2].label).toBe('Motors');
+    expect(options).toHaveLength(2);
+    expect(options[0].label).toBe('Electronics');
+    expect(options[1].label).toBe('Motors');
   });
 
   it('should compute warehouseOptions from warehouseService.simpleWarehouses', () => {
@@ -197,9 +181,8 @@ describe('CatalogPdfModalComponent', () => {
     const localComponent = fixture.debugElement.children[0].componentInstance;
 
     const options = localComponent.warehouseOptions();
-    expect(options).toHaveLength(3);
-    expect(options[0].label).toBe('Todos los almacenes');
-    expect(options[1].label).toBe('Main (FL)');
-    expect(options[2].label).toBe('Secondary (TX)');
+    expect(options).toHaveLength(2);
+    expect(options[0].label).toBe('Main (FL)');
+    expect(options[1].label).toBe('Secondary (TX)');
   });
 });

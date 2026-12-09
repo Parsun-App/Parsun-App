@@ -1,6 +1,7 @@
 import { TranslationService } from '@core/i18n/translation.service';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
+import { StockQuantityPipe } from '@core/i18n/stock-quantity.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import {
@@ -27,7 +28,6 @@ import {
   tap,
 } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
 import { PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 import { ListFilterComponent, ListContainerComponent } from '@shared/components/list';
@@ -47,6 +47,7 @@ import {
   StockOverviewSummary,
 } from '@features/inventory/warehouses/services/api/stock-overview-api.service';
 import { WAREHOUSE_ERROR_MESSAGES } from '@features/inventory/warehouses/messages/error-messages';
+import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 
 const PAGE_SIZE = 10;
 
@@ -54,6 +55,8 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
 import { BackButtonComponent } from '@shared/components/ui/back-button/back-button.component';
 import { StatCardComponent } from '@shared/components/ui/stat-card/stat-card.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 import { DataTableComponent } from '@shared/components/ui/data-table/data-table.component';
 
 @Component({
@@ -69,9 +72,11 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     TranslateOptionsPipe,
     TranslatePipe,
     LocalizedNumberPipe,
+    StockQuantityPipe,
     FormsModule,
     ButtonModule,
-    SelectModule,
+    LookupMultiSelectComponent,
+    SelectComponent,
     PaginatorModule,
     PopoverModule,
     TooltipModule,
@@ -86,8 +91,10 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WarehouseStockPageComponent implements OnInit {
+  private routeWarehouseId: string | null = null;
   private readonly translations = inject(TranslationService);
   private readonly navigationHistory = inject(NavigationHistoryService);
+  private readonly productApi = inject(ProductApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(StockOverviewApiService);
   private readonly router = inject(Router);
@@ -95,10 +102,25 @@ export class WarehouseStockPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly requests = new Subject<StockOverviewFilters>();
 
-  readonly warehouseId = signal<string | null>(null);
-  readonly categoryId = signal<string | null>(null);
+  readonly warehouseIds = signal<string[]>([]);
+  readonly categoryIds = signal<string[]>([]);
+  readonly warehouseId = computed(() => this.warehouseIds()[0] ?? null);
+  readonly categoryId = computed(() => this.categoryIds()[0] ?? null);
+  readonly productIds = signal<string[]>([]);
   readonly warehouses = signal<{ id: string; name: string }[]>([]);
   readonly categories = signal<{ id: string; name: string }[]>([]);
+  readonly products = signal<{ id: string; name: string; code: string; baseUnit?: string }[]>([]);
+  readonly productUnits = computed(() => {
+    const byId = new Map<string, string>();
+    const byCode = new Map<string, string>();
+    for (const product of this.products()) {
+      if (product.baseUnit) {
+        byId.set(product.id, product.baseUnit);
+        byCode.set(product.code, product.baseUnit);
+      }
+    }
+    return { byId, byCode };
+  });
   readonly stock = signal<StockOverviewItem[]>([]);
   readonly groups = signal<StockOverviewGroup[]>([]);
   readonly groupBy = signal<StockGroupBy>('PRODUCT');
@@ -117,7 +139,7 @@ export class WarehouseStockPageComponent implements OnInit {
   readonly totalElements = signal(0);
   readonly errorMessage = WAREHOUSE_ERROR_MESSAGES.loadStock;
   readonly warehouseName = computed(() => {
-    const id = this.warehouseId();
+    const id = this.warehouseIds()[0];
     if (!id) return this.translations.t('inventory.warehouses.allWarehouses');
     return (
       this.warehouses().find((warehouse) => warehouse.id === id)?.name ??
@@ -126,8 +148,9 @@ export class WarehouseStockPageComponent implements OnInit {
   });
   readonly activeFilterCount = computed(
     () =>
-      Number(!!this.warehouseId()) +
-      Number(!!this.categoryId()) +
+      Number(this.warehouseIds().length > 0) +
+      Number(this.categoryIds().length > 0) +
+      Number(this.productIds().length > 0) +
       Number(this.groupBy() !== 'PRODUCT'),
   );
   readonly hasFilters = computed(() => this.activeFilterCount() > 0 || !!this.search());
@@ -195,6 +218,16 @@ export class WarehouseStockPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.productApi.getAllSimple().subscribe((products) =>
+      this.products.set(
+        products.map((product) => ({
+          id: product.id,
+          name: product.name,
+          code: product.code,
+          baseUnit: product.baseUnit,
+        })),
+      ),
+    );
     this.route.queryParamMap
       .pipe(
         map((params) => params.get('warehouseId')),
@@ -202,9 +235,10 @@ export class WarehouseStockPageComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((id) => {
-        if (this.routeInitialized && this.warehouseId() === id) return;
+        if (this.routeInitialized) return;
         this.routeInitialized = true;
-        this.warehouseId.set(id);
+        this.routeWarehouseId = id;
+        this.warehouseIds.set(id ? [id] : []);
         this.page.set(0);
         this.load();
       });
@@ -216,23 +250,26 @@ export class WarehouseStockPageComponent implements OnInit {
     this.load();
   }
 
-  onWarehouseChange(id: string | null): void {
-    this.warehouseId.set(id);
+  onWarehouseChange(ids: string[] | null): void {
+    this.warehouseIds.set(ids ?? []);
     this.page.set(0);
-    this.load();
+
     this.syncWarehouseQuery();
   }
 
-  onCategoryChange(id: string | null): void {
-    this.categoryId.set(id);
+  onCategoryChange(ids: string[] | null): void {
+    this.categoryIds.set(ids ?? []);
     this.page.set(0);
-    this.load();
+  }
+
+  onProductChange(ids: string[] | null): void {
+    this.productIds.set(ids ?? []);
+    this.page.set(0);
   }
 
   onGroupByChange(value: StockGroupBy): void {
     this.groupBy.set(value);
     this.page.set(0);
-    this.load();
   }
 
   onPageChange(event: { first: number; rows: number }): void {
@@ -241,9 +278,23 @@ export class WarehouseStockPageComponent implements OnInit {
     this.load();
   }
 
+  isAtMinimum(item: StockOverviewItem): boolean {
+    return item.minimumStock > 0 && item.quantity <= item.minimumStock;
+  }
+
+  unitOfProduct(productId: string): string {
+    return this.productUnits().byId.get(productId) ?? 'UNIT';
+  }
+
+  unitOfCode(productCode: string | null | undefined): string {
+    if (!productCode) return 'UNIT';
+    return this.productUnits().byCode.get(productCode) ?? 'UNIT';
+  }
+
   clearFilters(): void {
-    this.warehouseId.set(null);
-    this.categoryId.set(null);
+    this.warehouseIds.set([]);
+    this.categoryIds.set([]);
+    this.productIds.set([]);
     this.search.set('');
     this.groupBy.set('PRODUCT');
     this.page.set(0);
@@ -255,21 +306,29 @@ export class WarehouseStockPageComponent implements OnInit {
     this.navigationHistory.back(['/inventory/warehouses']);
   }
 
+  applyFilters(): void {
+    this.page.set(0);
+    this.load();
+  }
+
   load(): void {
     this.requests.next({
       groupBy: this.groupBy(),
-      warehouseId: this.warehouseId() ?? undefined,
-      categoryId: this.categoryId() ?? undefined,
+      warehouseIds: this.warehouseIds(),
+      categoryIds: this.categoryIds(),
       search: this.search() || undefined,
       page: this.page(),
       size: this.rows(),
+      ...(this.productIds().length > 0 ? { productIds: this.productIds() } : {}),
     });
   }
 
   private syncWarehouseQuery(): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { warehouseId: this.warehouseId() },
+      queryParams: {
+        warehouseId: this.warehouseIds().length === 1 ? this.warehouseIds()[0] : null,
+      },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

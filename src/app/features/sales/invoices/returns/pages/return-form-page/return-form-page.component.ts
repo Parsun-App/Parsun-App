@@ -22,9 +22,8 @@ import { FormContainerComponent } from '@core/forms/components/cards/form-contai
 import { FormHeaderComponent } from '@core/forms/components/headers/form-header/form-header.component';
 
 import { FormActionsComponent } from '@core/forms/components/headers/form-actions/form-actions.component';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
-import { InvoicePickerDialogComponent } from '@shared/ui/invoice-picker-dialog/invoice-picker-dialog.component';
 import { ReturnApplicationService } from '@features/sales/invoices/returns/services/application/return-application.service';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
 import { WarehouseApiService } from '@features/inventory/warehouses/services/api/warehouse-api.service';
 import { SingleWarehouseResolverService } from '@features/inventory/warehouses/services/application/single-warehouse-resolver.service';
@@ -73,8 +72,6 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
-    CustomerPickerDialogComponent,
-    InvoicePickerDialogComponent,
     ReturnLinesTableComponent,
   ],
   templateUrl: './return-form-page.component.html',
@@ -82,6 +79,7 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
 })
 export class ReturnFormPageComponent implements OnInit {
   private readonly navigationHistory = inject(NavigationHistoryService);
+  private readonly selection = inject(RecordSelectionService);
   readonly ReturnType = ReturnType;
 
   private readonly router = inject(Router);
@@ -94,11 +92,9 @@ export class ReturnFormPageComponent implements OnInit {
 
   readonly isSubmitting = signal<boolean>(false);
 
-  readonly showCustomerPicker = signal(false);
   readonly selectedCustomer = signal<CustomerList | null>(null);
   readonly selectedCustomerLabel = signal<{ alias: string; legalName: string } | null>(null);
 
-  readonly showInvoicePicker = signal(false);
   readonly selectedInvoice = signal<InvoiceDetails | null>(null);
   readonly singleWarehouse = signal<SingleWarehouseContext | null>(null);
 
@@ -144,23 +140,24 @@ export class ReturnFormPageComponent implements OnInit {
   }
 
   openCustomerPicker(): void {
-    this.showCustomerPicker.set(true);
+    this.selection.open('/partners/customers', {
+      title: 'shared.customer',
+      onConfirm: (items) => {
+        const customer = items[0]?.data as CustomerList | undefined;
+        if (customer) this.onCustomerSelected(customer);
+      },
+    });
   }
 
   onCustomerSelected(customer: CustomerList): void {
     this.selectedCustomer.set(customer);
     this.selectedCustomerLabel.set({ alias: customer.alias, legalName: customer.legalName });
     this.form.patchValue({ customerId: customer.id });
-    this.showCustomerPicker.set(false);
 
     this.selectedInvoice.set(null);
     this.form.patchValue({ invoiceId: '' });
     this.returnLines.set([]);
     this.resolveSingleWarehouse(customer.id);
-  }
-
-  onCustomerPickerCancelled(): void {
-    this.showCustomerPicker.set(false);
   }
 
   openInvoicePicker(): void {
@@ -173,11 +170,17 @@ export class ReturnFormPageComponent implements OnInit {
       });
       return;
     }
-    this.showInvoicePicker.set(true);
+    this.selection.open('/sales/invoices', {
+      title: 'shared.invoice',
+      filters: { customerId: this.selectedCustomer()?.id ?? '' },
+      onConfirm: (items) => {
+        const invoice = items[0]?.data as InvoiceList | undefined;
+        if (invoice) this.onInvoiceSelected(invoice);
+      },
+    });
   }
 
   onInvoiceSelected(invoice: InvoiceList): void {
-    this.showInvoicePicker.set(false);
     this.form.patchValue({ invoiceId: invoice.id });
     if (!this.selectedCustomer()) {
       this.selectedCustomer.set({
@@ -195,10 +198,6 @@ export class ReturnFormPageComponent implements OnInit {
         this.resetLines();
       },
     });
-  }
-
-  onInvoicePickerCancelled(): void {
-    this.showInvoicePicker.set(false);
   }
 
   onAutoWarehouseSelected(warehouseId: string): void {

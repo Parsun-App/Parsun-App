@@ -9,21 +9,20 @@ export interface InvoiceLineDetail {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  baseUnit?: string;
+  sellByLot?: boolean;
+  lotType?: string | null;
+  unitsPerLot?: number | null;
+  baseQuantity?: number;
   warehouseAllocations: {
     id: string;
-    warehouseId: string;
-    warehouseCode: string;
-    warehouseName: string;
-    available: number;
-    allocated: number;
-  }[];
-  warehouseStocks?: {
     warehouseId: string;
     warehouseCode: string;
     warehouseName: string;
     quantity: number;
     reserved: number;
     available: number;
+    allocated: number;
   }[];
   returnedQuantity: number;
 }
@@ -35,6 +34,11 @@ export interface NoteInfo {
   amount: number;
   reason: string;
   applicationDate: string;
+}
+
+export interface LinkedInvoiceDocument {
+  id: string;
+  number: string;
 }
 
 export interface InvoiceDetails {
@@ -66,6 +70,10 @@ export interface InvoiceDetails {
   returnedTotal: number;
   returnStatus: 'PARTIAL' | 'FULL' | null;
   returns: ReturnDetail[];
+  linkedOrders?: LinkedInvoiceDocument[];
+  linkedQuotes?: LinkedInvoiceDocument[];
+  hasLinkedOrders?: boolean;
+  hasLinkedQuotes?: boolean;
 }
 
 export interface ReturnDetail {

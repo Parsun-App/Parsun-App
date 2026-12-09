@@ -6,6 +6,7 @@ const featureSources = Object.keys(import.meta.glob('./features/**/*.ts'));
 const modulePaths = [
   'sales/quotes',
   'sales/orders',
+  'sales/shared',
   'procurement/purchases',
   'catalog/products',
   'catalog/categories',
@@ -16,11 +17,9 @@ const modulePaths = [
   'sales/invoices/credit-notes',
   'sales/invoices/debit-notes',
   'finance/treasury/payments',
-  'finance/treasury/cash-register',
   'finance/treasury/payables',
   'finance/treasury/receivables',
   'finance/treasury/payment-methods',
-  'finance/treasury/expenses',
   'partners/customers',
   'partners/suppliers',
   'analytics/dashboard',
@@ -48,10 +47,8 @@ const publicScreens = [
   'sales/credit-notes',
   'sales/debit-notes',
   'sales/returns',
-  'finance/treasury/cash-register',
   'finance/treasury/payables',
   'finance/treasury/receivables',
-  'finance/treasury/expenses',
 ];
 const shell = routes.find((route) => route.path === '' && route.children)!;
 
@@ -122,7 +119,6 @@ describe('ERP business areas', () => {
       'inventory/warehouses/reporting/services/api/movements-pdf-api.service.ts',
       'finance/treasury/payments/reporting/services/api/payment-pdf-api.service.ts',
       'finance/treasury/receivables/reporting/services/api/receivables-pdf-api.service.ts',
-      'finance/treasury/cash-register/reporting/components/cash-register-report-modal/cash-register-report-modal.component.ts',
     ];
     expect(reports.filter((path) => !featureSources.includes(`./features/${path}`))).toEqual([]);
   });

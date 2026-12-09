@@ -1,0 +1,83 @@
+<app-report-pdf-modal
+  titleKey="analytics.dashboard.topProductsReport"
+  width="520px"
+  [visible]="visible()"
+  [loading]="false"
+  [focusOnShow]="false"
+  (visibleChange)="onHide()"
+>
+  <div class="flex flex-col gap-4 pt-2">
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label for="topProductsDateFrom" class="cashly-selection-label">
+          {{ 'analytics.dashboard.topProductsReportFrom' | translate }}
+        </label>
+        <app-date-input
+          inputId="topProductsDateFrom"
+          [(ngModel)]="dateFrom"
+          [dateFormat]="dateFormat()"
+          [placeholder]="'analytics.dashboard.topProductsReportStartDate' | translate"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="topProductsDateTo" class="cashly-selection-label">
+          {{ 'analytics.dashboard.topProductsReportTo' | translate }}
+        </label>
+        <app-date-input
+          inputId="topProductsDateTo"
+          [(ngModel)]="dateTo"
+          [dateFormat]="dateFormat()"
+          [placeholder]="'analytics.dashboard.topProductsReportEndDate' | translate"
+        />
+      </div>
+    </div>
+
+    <app-lookup-multi-select
+      route="/catalog/categories"
+      title="finance.billing.invoices.category"
+      label="finance.billing.invoices.category"
+      icon="pi pi-tags"
+      [options]="categoryOptions()"
+      [(ngModel)]="categoryIds"
+      optionLabel="label"
+      optionValue="value"
+    />
+
+    <div class="flex flex-col gap-1.5">
+      <label for="topProductsLimit" class="cashly-selection-label">
+        {{ 'analytics.dashboard.topProductsReportLimit' | translate }}
+      </label>
+      <input
+        id="topProductsLimit"
+        pInputText
+        type="number"
+        min="1"
+        class="w-full"
+        [ngModel]="limit()"
+        (ngModelChange)="limit.set($event)"
+        [placeholder]="'analytics.dashboard.topProductsReportAll' | translate"
+      />
+    </div>
+  </div>
+
+  <ng-container reportFooter>
+    <p-button
+      [appPermissionModule]="'SALES_INVOICES_INVOICES'"
+      [appPermission]="'REPORT_TOP_PRODUCTS'"
+      [label]="'inventory.warehouses.viewExcel' | translate"
+      icon="pi pi-file-excel"
+      (onClick)="generateExcel()"
+      severity="success"
+      styleClass="p-button-outlined"
+    />
+    <p-button
+      [appPermissionModule]="'SALES_INVOICES_INVOICES'"
+      [appPermission]="'REPORT_TOP_PRODUCTS'"
+      [label]="'inventory.warehouses.viewPdf' | translate"
+      icon="pi pi-file-pdf"
+      (onClick)="generatePdf()"
+      severity="primary"
+    />
+  </ng-container>
+</app-report-pdf-modal>

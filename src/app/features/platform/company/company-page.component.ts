@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { PdfViewerModalComponent } from '@shared/components/pdf-viewer-modal';
@@ -17,7 +18,7 @@ import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { TabsModule } from 'primeng/tabs';
-import { switchMap, of, finalize, Subscription } from 'rxjs';
+import { switchMap, of, finalize, Subscription, map } from 'rxjs';
 import {
   FormContainerComponent,
   FormHeaderComponent,
@@ -28,6 +29,10 @@ import {
   CountryInputComponent,
 } from '@core/forms/components';
 import { CompanyService } from '@features/platform/company/company.service';
+import { CompanyUnitsSectionComponent } from '@features/platform/company/units/components/company-units-section/company-units-section.component';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { CompanySettingsService } from '@core/company/company-settings.service';
+import { UpdateCompanyUnits } from '@core/units/models/unit.models';
 import { AuditTrailActionComponent } from '@features/platform/audit/components/audit-trail-action/audit-trail-action.component';
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 @Component({
@@ -39,6 +44,7 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
     ReactiveFormsModule,
     ButtonModule,
     TabsModule,
+    ToggleSwitchModule,
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
@@ -48,6 +54,7 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
     CountryInputComponent,
     PdfViewerModalComponent,
     AuditTrailActionComponent,
+    CompanyUnitsSectionComponent,
   ],
   templateUrl: './company-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +62,10 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
 export class CompanyPageComponent {
   private readonly navigationHistory = inject(NavigationHistoryService);
   readonly service = inject(CompanyService);
+  private readonly unitsService = inject(CompanyUnitsService);
+  private readonly companySettings = inject(CompanySettingsService);
+  readonly unitsDirty = signal(false);
+  private readonly unitsSelection = signal<UpdateCompanyUnits | null>(null);
   private readonly messages = inject(MessageService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -80,7 +91,12 @@ export class CompanyPageComponent {
     initialValue: this.pdfPhoto.value,
   });
   readonly hasExternalChanges = computed(
-    () => !!this.photoFile() || !!this.pdfPhotoFile() || this.removeLogo() || this.removePdfLogo(),
+    () =>
+      !!this.photoFile() ||
+      !!this.pdfPhotoFile() ||
+      this.removeLogo() ||
+      this.removePdfLogo() ||
+      this.unitsDirty(),
   );
   readonly fields = [
     { key: 'legalName', label: 'Razón social' },
@@ -113,9 +129,18 @@ export class CompanyPageComponent {
     region: new FormControl('', Validators.maxLength(100)),
     country: new FormControl('', Validators.maxLength(100)),
     postalCode: new FormControl('', Validators.maxLength(20)),
+    unitsEnabled: new FormControl(true, { nonNullable: true }),
+    sellByLotEnabled: new FormControl(true, { nonNullable: true }),
+  });
+  readonly unitsEnabled = toSignal(this.form.controls.unitsEnabled.valueChanges, {
+    initialValue: true,
+  });
+  readonly sellByLotEnabled = toSignal(this.form.controls.sellByLotEnabled.valueChanges, {
+    initialValue: true,
   });
   constructor() {
     this.load();
+    this.loadSettings();
     this.destroyRef.onDestroy(() => this.closePreview());
   }
   control(key: string): FormControl {
@@ -138,6 +163,25 @@ export class CompanyPageComponent {
         },
       });
   }
+  loadSettings(): void {
+    this.companySettings
+      .load()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (settings) => {
+          this.form.patchValue({
+            unitsEnabled: settings.unitsEnabled,
+            sellByLotEnabled: settings.sellByLotEnabled,
+          });
+        },
+        error: () => undefined,
+      });
+  }
+
+  onUnitsSelectionChange(selection: UpdateCompanyUnits): void {
+    this.unitsSelection.set(selection);
+  }
+
   save(): void {
     if (this.saving() || this.logoOptimizing() || this.pdfLogoOptimizing() || this.form.invalid) {
       this.form.markAllAsTouched();
@@ -177,6 +221,20 @@ export class CompanyPageComponent {
               ? this.service.removePdfLogo()
               : of(company),
         ),
+        switchMap((company) => {
+          const units = this.unitsSelection();
+          if (!units || !this.unitsDirty()) return of(company);
+          return this.unitsService.update(units).pipe(map(() => company));
+        }),
+        switchMap((company) => {
+          const raw = this.form.getRawValue();
+          return this.companySettings
+            .update({
+              unitsEnabled: raw.unitsEnabled,
+              sellByLotEnabled: raw.sellByLotEnabled,
+            })
+            .pipe(map(() => company));
+        }),
         finalize(() => this.saving.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -186,6 +244,8 @@ export class CompanyPageComponent {
           this.pdfPhoto.reset();
           this.removePdfLogo.set(false);
           this.removeLogo.set(false);
+          this.unitsDirty.set(false);
+          this.unitsSelection.set(null);
           void this.router.navigate(['/platform/company']);
           this.messages.add({
             severity: 'success',

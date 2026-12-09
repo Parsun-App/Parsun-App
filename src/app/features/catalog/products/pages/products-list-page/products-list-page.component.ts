@@ -22,7 +22,6 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { PopoverModule } from 'primeng/popover';
-import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ConfirmationService, MessageService, SortEvent } from 'primeng/api';
@@ -43,6 +42,7 @@ import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
+import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
 import { ProductFilters } from '@features/catalog/products/services/api/product-api.service';
@@ -54,6 +54,8 @@ import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submi
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 @Component({
   selector: 'app-products-list-page',
   standalone: true,
@@ -78,7 +80,8 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     InputIconModule,
     ConfirmDialogModule,
     PopoverModule,
-    SelectModule,
+    LookupMultiSelectComponent,
+    SelectComponent,
     TooltipModule,
     ToggleSwitchModule,
     LoadingSpinnerComponent,
@@ -95,6 +98,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
 export class ProductsListPageComponent implements OnInit {
   private readonly deletion = inject(DeleteDialogService);
   private service = inject(ProductApplicationService);
+  private productApi = inject(ProductApiService);
   private categoryService = inject(CategoryApplicationService);
   private priceTypeService = inject(PriceTypeApplicationService);
   private router = inject(Router);
@@ -113,8 +117,10 @@ export class ProductsListPageComponent implements OnInit {
   orderDir = signal<'asc' | 'desc'>('asc');
   filterActive = signal('true');
   filterComposite = signal('');
-  filterCategoryId = signal<string | null>(null);
+  filterCategoryIds = signal<string[]>([]);
+  filterLowStock = signal('');
   selectedPriceTypeId = signal<string | null>(null);
+  lowStockIds = signal<Set<string>>(new Set());
 
   activeFilterOptions = [
     { label: 'Activos', value: 'true' },
@@ -127,6 +133,11 @@ export class ProductsListPageComponent implements OnInit {
     { label: 'Compuestos', value: 'true' },
   ];
 
+  lowStockFilterOptions = [
+    { label: 'Todos', value: '' },
+    { label: 'Solo stock mínimo', value: 'true' },
+  ];
+
   showInitialLoading = computed(() => this.loading() && this.products().length === 0);
   isEmptyDatabase = computed(
     () =>
@@ -134,7 +145,7 @@ export class ProductsListPageComponent implements OnInit {
       this.totalElements() === 0 &&
       this.filterActive() === 'true' &&
       !this.filterComposite() &&
-      !this.filterCategoryId() &&
+      this.filterCategoryIds().length === 0 &&
       !this.searchTerm(),
   );
   hasFilteredResults = computed(
@@ -143,7 +154,7 @@ export class ProductsListPageComponent implements OnInit {
       this.totalElements() === 0 &&
       (this.filterActive() !== 'true' ||
         !!this.filterComposite() ||
-        !!this.filterCategoryId() ||
+        this.filterCategoryIds().length > 0 ||
         !!this.searchTerm()),
   );
 
@@ -151,14 +162,12 @@ export class ProductsListPageComponent implements OnInit {
     let count = 0;
     if (this.filterActive() !== 'true') count++;
     if (this.filterComposite()) count++;
-    if (this.filterCategoryId() !== null) count++;
+    if (this.filterCategoryIds().length > 0) count++;
+    if (this.filterLowStock()) count++;
     return count;
   });
 
-  categoryOptions = computed(() => [
-    { label: 'Todas las categorías', value: null },
-    ...this.categories().map((c) => ({ label: c.name, value: c.id })),
-  ]);
+  categoryOptions = computed(() => this.categories().map((c) => ({ label: c.name, value: c.id })));
 
   priceTypeOptions = computed(() =>
     this.priceTypeService
@@ -176,7 +185,8 @@ export class ProductsListPageComponent implements OnInit {
     search: (term) => {
       this.filterActive.set('');
       this.filterComposite.set('');
-      this.filterCategoryId.set(null);
+      this.filterCategoryIds.set([]);
+      this.filterLowStock.set('');
       this.onSearch(term);
     },
     paginate: (event) => this.onPageChange(event),
@@ -195,6 +205,10 @@ export class ProductsListPageComponent implements OnInit {
       }
       this.loadWithFilters();
     });
+  }
+
+  getPvpForProduct(product: ProductList): number {
+    return this.getPriceForProduct(product) * (1 + (product.taxRate ?? 0) / 100);
   }
 
   getPriceForProduct(product: ProductList): number {
@@ -241,8 +255,14 @@ export class ProductsListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
-  onCategoryFilterChange(value: string | null): void {
-    this.filterCategoryId.set(value);
+  onCategoryFilterChange(value: string[] | null): void {
+    this.filterCategoryIds.set(value ?? []);
+    this.first.set(0);
+    this.loadWithFilters();
+  }
+
+  onLowStockFilterChange(value: string | null): void {
+    this.filterLowStock.set(value ?? '');
     this.first.set(0);
     this.loadWithFilters();
   }
@@ -250,7 +270,8 @@ export class ProductsListPageComponent implements OnInit {
   clearFilters(): void {
     this.filterActive.set('true');
     this.filterComposite.set('');
-    this.filterCategoryId.set(null);
+    this.filterCategoryIds.set([]);
+    this.filterLowStock.set('');
     this.first.set(0);
     this.loadWithFilters();
   }
@@ -310,6 +331,21 @@ export class ProductsListPageComponent implements OnInit {
     this.deletion.open('products', product.id, product.name, () => this.loadWithFilters());
   }
 
+  isLowStock(product: ProductList): boolean {
+    return this.lowStockIds().has(product.id);
+  }
+
+  private loadLowStockIds(): void {
+    this.productApi.getLowStock({ size: 1000 }).subscribe((response) => {
+      this.lowStockIds.set(new Set((response.content ?? []).map((product) => product.id)));
+    });
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
+  }
+
   private loadWithFilters(): void {
     const filters: ProductFilters = {
       page: Math.floor(this.first() / this.rows()),
@@ -320,7 +356,11 @@ export class ProductsListPageComponent implements OnInit {
     if (this.searchTerm()) filters.search = this.searchTerm();
     if (this.filterActive()) filters.active = this.filterActive() === 'true';
     if (this.filterComposite()) filters.composite = this.filterComposite() === 'true';
-    if (this.filterCategoryId() !== null) filters.categoryId = this.filterCategoryId()!;
-    this.service.loadAll(filters).subscribe();
+    if (this.filterCategoryIds().length > 0) filters.categoryIds = this.filterCategoryIds();
+    const request = this.filterLowStock()
+      ? this.service.loadLowStock(filters)
+      : this.service.loadAll(filters);
+    request.subscribe();
+    this.loadLowStockIds();
   }
 }

@@ -5,6 +5,15 @@ export interface OverdueInvoice {
   daysOverdue: number;
 }
 
+export interface CreditStatusSummary {
+  customerId: string;
+  creditLimit: number;
+  customerBalance: number;
+  availableCredit: number;
+  hasOverdue: boolean;
+  canCreateCreditInvoice: boolean;
+}
+
 export interface CreditStatusResponse {
   customerId: string;
   customerName: string;

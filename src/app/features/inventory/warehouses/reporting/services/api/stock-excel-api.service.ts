@@ -10,8 +10,12 @@ export class StockExcelApiService {
 
   getExcel(filters: StockPdfFilters): Observable<Blob> {
     let params = new HttpParams();
-    if (filters.warehouseId) params = params.set('warehouseId', filters.warehouseId);
-    if (filters.categoryId) params = params.set('categoryId', filters.categoryId);
+    for (const warehouseId of filters.warehouseIds ?? []) {
+      params = params.append('warehouseIds', warehouseId);
+    }
+    for (const categoryId of filters.categoryIds ?? []) {
+      params = params.append('categoryIds', categoryId);
+    }
     if (filters.withStock !== undefined)
       params = params.set('withStock', String(filters.withStock));
     if (filters.lowStock !== undefined) params = params.set('lowStock', String(filters.lowStock));

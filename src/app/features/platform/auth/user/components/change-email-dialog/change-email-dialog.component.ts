@@ -1,5 +1,5 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, inject, input, output, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, OnInit } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -9,7 +9,7 @@ import {
   AbstractControl,
   ValidationErrors,
 } from '@angular/forms';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { Observable, map } from 'rxjs';
 import { TextInputComponent } from '@core/forms/components';
 import { UserApplicationService } from '@features/platform/auth/user/services/application/user-application.service';
@@ -43,6 +43,7 @@ function buildValidator(expectedCurrentEmail: string) {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-change-email-dialog',
   standalone: true,
   imports: [
@@ -50,7 +51,7 @@ function buildValidator(expectedCurrentEmail: string) {
     CancelButtonComponent,
     TranslatePipe,
     ReactiveFormsModule,
-    DialogModule,
+    ModalComponent,
     TextInputComponent,
   ],
   templateUrl: './change-email-dialog.component.html',

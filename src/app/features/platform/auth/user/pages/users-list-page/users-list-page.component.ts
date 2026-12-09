@@ -45,6 +45,7 @@ import {
 import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-badge.component';
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
+import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
 import { UserApplicationService } from '@features/platform/auth/user/services/application/user-application.service';
 import { UserFilters } from '@features/platform/auth/user/services/api/user-api.service';
 import { UserList } from '@features/platform/auth/user/models/interfaces/user-list.interface';
@@ -90,6 +91,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     LoadingSpinnerComponent,
     EmptyStateComponent,
     SearchFieldComponent,
+    LookupMultiSelectComponent,
     ListContainerComponent,
     ListActionButtonsComponent,
     StatusBadgeComponent,
@@ -122,17 +124,17 @@ export class UsersListPageComponent implements OnInit {
   orderBy = signal('userName');
   orderDir = signal<'asc' | 'desc'>('asc');
 
-  filterRole = signal<string>('');
+  filterRoleIds = signal<string[]>([]);
   filterActive = signal<string>('true');
 
   activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterRole()) count++;
+    if (this.filterRoleIds().length) count++;
     if (this.filterActive() !== 'true') count++;
     return count;
   });
 
-  readonly roleOptions = signal([{ label: 'Todos los roles', value: '' }]);
+  readonly roleOptions = signal<{ label: string; value: string }[]>([]);
 
   activeOptions = [
     { label: 'Activos', value: 'true' },
@@ -162,7 +164,7 @@ export class UsersListPageComponent implements OnInit {
     rows: () => this.rows(),
     search: (term) => {
       this.filterActive.set('');
-      this.filterRole.set('');
+      this.filterRoleIds.set([]);
       this.onSearch(term);
     },
     paginate: (event) => this.onPageChange(event),
@@ -175,12 +177,9 @@ export class UsersListPageComponent implements OnInit {
   ngOnInit(): void {
     if (this.canFilterRoles())
       this.management.roleOptions().subscribe({
-        error: () => this.roleOptions.set([{ label: 'Todos los roles', value: '' }]),
+        error: () => this.roleOptions.set([]),
         next: (items) =>
-          this.roleOptions.set([
-            { label: 'Todos los roles', value: '' },
-            ...items.map((item) => ({ label: item.name, value: item.id })),
-          ]),
+          this.roleOptions.set(items.map((item) => ({ label: item.name, value: item.id }))),
       });
     this.loadWithFilters();
   }
@@ -212,22 +211,18 @@ export class UsersListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
-  onRoleFilterChange(value: string | null): void {
-    const normalized = value ?? '';
-    if (normalized === this.filterRole()) return;
-    this.filterRole.set(normalized);
-    this.applyFilters();
+  onRoleIdsChange(value: string[] | null): void {
+    this.filterRoleIds.set(value ?? []);
   }
 
   onActiveFilterChange(value: string | null): void {
     const normalized = value ?? '';
     if (normalized === this.filterActive()) return;
     this.filterActive.set(normalized);
-    this.applyFilters();
   }
 
   clearFilters(): void {
-    this.filterRole.set('');
+    this.filterRoleIds.set([]);
     this.filterActive.set('true');
     this.first.set(0);
     this.loadWithFilters();
@@ -241,7 +236,7 @@ export class UsersListPageComponent implements OnInit {
       orderDir: this.orderDir(),
     };
     if (this.searchTerm()) filters.search = this.searchTerm();
-    if (this.filterRole()) filters.role = this.filterRole();
+    if (this.filterRoleIds().length) filters.roleIds = this.filterRoleIds();
     if (this.filterActive()) filters.active = this.filterActive() === 'true';
     this.service.loadUsers(filters).subscribe();
   }

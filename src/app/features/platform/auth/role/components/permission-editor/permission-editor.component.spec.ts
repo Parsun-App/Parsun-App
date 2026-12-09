@@ -56,7 +56,42 @@ describe('Permission editor', () => {
     expect(text).toContain('Ventas');
     expect(text).toContain('Tesorería');
     expect(component.allPermissions()).toContain('SALES_INVOICES_INVOICES_VIEW_LIST');
-    expect(component.allPermissions()).toContain('FINANCE_TREASURY_CASH_REGISTER_VIEW_LIST');
+    expect(component.allPermissions()).toContain('FINANCE_TREASURY_RECEIVABLES_VIEW_LIST');
+  });
+
+  it('places both report permissions under Dashboard and grants their invoice root', () => {
+    fixture.detectChanges();
+    const dashboard = component
+      .filteredCatalog()
+      .find((area) => area.areaKey === 'navigation.labels.analytics')
+      ?.sections.flatMap((section) => section.modules)
+      .find((module) => module.moduleKey === 'navigation.labels.dashboard');
+
+    expect(dashboard?.permissions.map((permission) => permission.code)).toEqual(
+      expect.arrayContaining([
+        'DASHBOARD_VIEW',
+        'SALES_INVOICES_INVOICES_REPORT_SALES',
+        'SALES_INVOICES_INVOICES_REPORT_TOP_PRODUCTS',
+      ]),
+    );
+
+    component.toggle('SALES_INVOICES_INVOICES_REPORT_SALES' as AppPermission);
+    expect(emitted.at(-1)).toEqual(
+      expect.arrayContaining([
+        'DASHBOARD_VIEW',
+        'SALES_INVOICES_INVOICES_VIEW_LIST',
+        'SALES_INVOICES_INVOICES_REPORT_SALES',
+      ]),
+    );
+
+    component.toggle('SALES_INVOICES_INVOICES_REPORT_TOP_PRODUCTS' as AppPermission);
+    expect(emitted.at(-1)).toEqual(
+      expect.arrayContaining([
+        'DASHBOARD_VIEW',
+        'SALES_INVOICES_INVOICES_VIEW_LIST',
+        'SALES_INVOICES_INVOICES_REPORT_TOP_PRODUCTS',
+      ]),
+    );
   });
 
   it('includes Company under Platform', () => {

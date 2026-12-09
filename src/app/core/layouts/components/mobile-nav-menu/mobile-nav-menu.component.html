@@ -1,0 +1,40 @@
+<nav class="flex flex-col gap-1 py-2">
+  @for (item of items(); track $index) {
+    <ng-container
+      [ngTemplateOutlet]="node"
+      [ngTemplateOutletContext]="{ $implicit: item, path: $index.toString() }"
+    />
+  }
+</nav>
+
+<ng-template #node let-item let-path="path">
+  <div>
+    <button
+      type="button"
+      class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-surface-700 transition-colors hover:bg-surface-100 dark:text-surface-200 dark:hover:bg-surface-800"
+      (click)="toggle(path, item)"
+    >
+      @if (item.icon) {
+        <i [class]="item.icon + ' w-4 text-center text-surface-500'"></i>
+      }
+      <span class="flex-1 truncate">{{ item.label }}</span>
+      @if (item.items?.length) {
+        <i
+          class="pi pi-chevron-down text-xs text-surface-500 transition-transform"
+          [class.rotate-180]="isExpanded(path)"
+        ></i>
+      }
+    </button>
+
+    @if (item.items?.length && isExpanded(path)) {
+      <div class="ml-4 border-l border-surface-200 pl-2 dark:border-surface-700">
+        @for (child of item.items; track $index) {
+          <ng-container
+            [ngTemplateOutlet]="node"
+            [ngTemplateOutletContext]="{ $implicit: child, path: path + '-' + $index }"
+          />
+        }
+      </div>
+    }
+  </div>
+</ng-template>

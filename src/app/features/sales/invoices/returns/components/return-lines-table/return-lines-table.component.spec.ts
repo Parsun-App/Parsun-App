@@ -6,6 +6,8 @@ import {
   ReturnLineFormData,
 } from '@features/sales/invoices/returns/components/return-lines-table/return-lines-table.component';
 import { WarehouseApiService } from '@features/inventory/warehouses/services/api/warehouse-api.service';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
 
 @Component({
   template: `<app-return-lines-table
@@ -64,6 +66,7 @@ describe('ReturnLinesTableComponent', () => {
           provide: WarehouseApiService,
           useValue: { getAllSimple: () => of([{ id: 'w1', name: 'Main' }]) },
         },
+        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
       ],
     }).compileComponents();
 

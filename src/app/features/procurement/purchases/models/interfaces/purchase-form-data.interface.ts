@@ -1,5 +1,6 @@
 import { OrderProductStockItem } from '@features/sales/orders/models/interfaces/order-product.interface';
 import { WarehouseAllocation } from '@features/sales/orders/models/interfaces/order-item-allocation.interface';
+import { LotType } from '@core/units/lot.models';
 
 export interface PurchaseFormData {
   supplierId: string;
@@ -20,4 +21,8 @@ export interface PurchaseLineFormData {
   unitCost: number;
   stock: OrderProductStockItem[];
   warehouseAllocations: WarehouseAllocation[];
+  baseUnit?: string;
+  sellByLot?: boolean;
+  lotType?: LotType | null;
+  unitsPerLot?: number | null;
 }

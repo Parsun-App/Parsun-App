@@ -18,12 +18,14 @@ import { AuthService } from '@features/platform/auth/services/application/auth-a
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type ColorMode = 'minimal' | 'informative';
+export type ModalSize = 'large' | 'small';
 export interface UserPreferences {
   language: Language;
   themeMode: ThemeMode;
   colorMode: ColorMode;
   shortcutsEnabled: boolean;
   showShortcutHints: boolean;
+  modalSize: ModalSize;
 }
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   language: 'es',
@@ -31,6 +33,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   colorMode: 'minimal',
   shortcutsEnabled: false,
   showShortcutHints: true,
+  modalSize: 'large',
 };
 
 function validPreferences(value: unknown): value is UserPreferences {
@@ -41,7 +44,8 @@ function validPreferences(value: unknown): value is UserPreferences {
     ['system', 'light', 'dark'].includes(preferences.themeMode ?? '') &&
     ['minimal', 'informative'].includes(preferences.colorMode ?? '') &&
     typeof preferences.shortcutsEnabled === 'boolean' &&
-    typeof preferences.showShortcutHints === 'boolean'
+    typeof preferences.showShortcutHints === 'boolean' &&
+    ['large', 'small'].includes(preferences.modalSize ?? '')
   );
 }
 
@@ -60,6 +64,7 @@ export class UserPreferencesService {
   readonly colorMode = computed(() => this.state().colorMode);
   readonly shortcutsEnabled = computed(() => this.state().shortcutsEnabled);
   readonly showShortcutHints = computed(() => this.state().showShortcutHints);
+  readonly modalSize = computed(() => this.state().modalSize);
   readonly loading = signal(false);
   readonly ready = signal(false);
   readonly saving = signal(false);
@@ -83,6 +88,12 @@ export class UserPreferencesService {
           'parsun-informative',
           this.colorMode() === 'informative',
         );
+
+      const modalSize = this.modalSize();
+      if (this.browser)
+        this.document.documentElement.classList.toggle('cashly-modal-small', modalSize === 'small');
+      if (this.browser)
+        this.document.documentElement.classList.toggle('cashly-modal-large', modalSize === 'large');
     });
     inject(DestroyRef).onDestroy(() => this.requests.unsubscribe());
   }
@@ -112,6 +123,10 @@ export class UserPreferencesService {
 
   setShowShortcutHints(showShortcutHints: boolean): void {
     this.update({ showShortcutHints });
+  }
+
+  setModalSize(modalSize: ModalSize): void {
+    this.update({ modalSize });
   }
 
   apply(preferences: UserPreferences): void {

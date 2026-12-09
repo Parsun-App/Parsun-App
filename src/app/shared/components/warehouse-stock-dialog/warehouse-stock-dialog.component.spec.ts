@@ -32,6 +32,7 @@ const entries: WarehouseStockEntry[] = [
     [productLabel]="productLabel"
     [showStockDetails]="showStockDetails"
     [unlimited]="unlimited"
+    [stockMultiplier]="stockMultiplier"
     (saved)="onSaved($event)"
   />`,
   imports: [WarehouseStockDialogComponent],
@@ -42,6 +43,7 @@ class HostComponent {
   productLabel: string | null = 'P001 — Product One';
   showStockDetails = true;
   unlimited = false;
+  stockMultiplier = 1;
   onSaved = vi.fn();
 }
 
@@ -73,6 +75,18 @@ describe('WarehouseStockDialogComponent', () => {
     expect(dialog.draft()).toHaveLength(2);
     expect(dialog.draft()[0].allocated).toBe(5);
     expect(dialog.total()).toBe(5);
+  });
+
+  it('should reset allocations to one unit in the first warehouse when lot mode changes', () => {
+    dialog.onLotChange(true);
+
+    expect(dialog.draft()[0].allocated).toBe(1);
+    expect(dialog.draft()[1].allocated).toBe(0);
+
+    dialog.onLotChange(false);
+
+    expect(dialog.draft()[0].allocated).toBe(1);
+    expect(dialog.draft()[1].allocated).toBe(0);
   });
 
   it('should update allocations and the total', () => {
@@ -128,5 +142,25 @@ describe('WarehouseStockDialogComponent', () => {
     dialog.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
     expect(host.onSaved).toHaveBeenCalled();
+  });
+
+  it('should divide the maximum allocation by the stock multiplier', () => {
+    host.stockMultiplier = 3;
+    fixture.detectChanges();
+
+    expect(dialog.maxFor(entries[0])).toBe(8.3333);
+
+    dialog.updateAllocation(0, 999);
+
+    expect(dialog.draft()[0].allocated).toBe(8.3333);
+  });
+
+  it('should expose the required total for the batch', () => {
+    host.stockMultiplier = 3;
+    fixture.detectChanges();
+
+    expect(dialog.total()).toBe(5);
+    expect(dialog.totalRequired()).toBe(15);
+    expect(dialog.requiredFor(entries[0])).toBe(15);
   });
 });

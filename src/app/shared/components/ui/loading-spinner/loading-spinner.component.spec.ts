@@ -32,9 +32,11 @@ describe('LoadingSpinnerComponent', () => {
     expect(spinner).toBeTruthy();
   });
 
-  it('should render loading container with backdrop', () => {
+  it('should render the spinner without a panel background or border', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const container = compiled.querySelector('.backdrop-blur-sm');
-    expect(container).toBeTruthy();
+    const container = compiled.querySelector('div');
+    expect(container?.classList.contains('backdrop-blur-sm')).toBe(false);
+    expect(container?.className).not.toContain('border');
+    expect(container?.className).not.toContain('bg-');
   });
 });

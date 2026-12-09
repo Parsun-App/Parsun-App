@@ -25,6 +25,7 @@ export class PurchaseMapper {
       supplierName: details.supplierName,
       supplierRif: details.supplierRif,
       status: details.status,
+      paymentType: details.paymentType ?? null,
       subtotal: details.subtotal,
       createdAt: details.createdAt,
     };

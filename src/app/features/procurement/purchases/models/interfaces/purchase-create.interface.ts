@@ -5,6 +5,7 @@ export interface PurchaseLineAllocationCreate {
 
 export interface PurchaseLineCreate {
   productId: string;
+  sellByLot?: boolean;
   quantity: number;
   unitCost: number;
   warehouseAllocations: PurchaseLineAllocationCreate[];

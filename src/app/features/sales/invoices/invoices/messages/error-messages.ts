@@ -68,3 +68,16 @@ export function invoiceErrorDetail(error: unknown, fallback: string): string {
 
   return fallback;
 }
+
+export function bulkInvoiceErrorDetail(error: unknown, fallback: string): string {
+  const body = (error as { error?: { errors?: Array<{ message?: string }> } } | null)?.error;
+  const messages = body?.errors
+    ?.map((item) => item.message)
+    .filter((message): message is string => !!message);
+
+  if (messages?.length) {
+    return messages.join(' · ');
+  }
+
+  return invoiceErrorDetail(error, fallback);
+}

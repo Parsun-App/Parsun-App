@@ -1,6 +1,5 @@
-<p-dialog
+<app-modal
   [visible]="deletion.request() !== null"
-  [modal]="true"
   [closable]="!deletion.loading()"
   [draggable]="false"
   [resizable]="false"
@@ -26,4 +25,4 @@
       />
     </div>
   }
-</p-dialog>
+</app-modal>

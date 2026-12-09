@@ -11,6 +11,7 @@ const defaults = {
   colorMode: 'minimal',
   shortcutsEnabled: false,
   showShortcutHints: true,
+  modalSize: 'large',
 };
 
 describe('account preferences', () => {

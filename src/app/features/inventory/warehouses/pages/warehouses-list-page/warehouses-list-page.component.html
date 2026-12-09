@@ -19,16 +19,19 @@
               [placeholder]="'inventory.warehouses.searchWarehouses' | translate"
               (search)="onSearch($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               <app-filter-field labelKey="finance.billing.invoices.status">
-                <p-select
+                <app-select
                   [options]="activeFilterOptions | translateOptions"
                   [ngModel]="filterActive()"
-                  (onChange)="onActiveFilterChange($event.value)"
+                  (ngModelChange)="onActiveFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'finance.treasury.paymentmethods.all' | translate"
-                  styleClass="w-full"
+                  placeholder="finance.treasury.paymentmethods.all"
                 />
               </app-filter-field>
             </app-list-filter>

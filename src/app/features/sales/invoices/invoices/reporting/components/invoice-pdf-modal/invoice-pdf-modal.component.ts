@@ -2,12 +2,18 @@ import { LanguageService } from '@core/i18n/language.service';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
-import { ChangeDetectionStrategy, Component, inject, signal, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  signal,
+  input,
+  output,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
-import { DatePickerModule } from 'primeng/datepicker';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { InvoicesPdfFilters } from '@features/sales/invoices/invoices/reporting/models/interfaces';
 import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
@@ -19,13 +25,20 @@ interface SelectOption {
 }
 
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
+import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
+import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-invoice-pdf-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateInputComponent,
     ReportPdfModalComponent,
+    LoadingSpinnerComponent,
     CancelButtonComponent,
     TranslateOptionsPipe,
     TranslatePipe,
@@ -33,8 +46,9 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
     CommonModule,
     FormsModule,
     ButtonModule,
-    SelectModule,
-    DatePickerModule,
+    MultiSelectComponent,
+    LookupMultiSelectComponent,
+    SelectComponent,
     ProgressSpinnerModule,
   ],
   templateUrl: './invoice-pdf-modal.component.html',
@@ -52,12 +66,17 @@ export class InvoicePdfModalComponent {
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
   readonly status = signal<string | null>(null);
-  readonly productId = signal<string | null>(null);
-  readonly categoryId = signal<string | null>(null);
+  readonly statuses = signal<string[]>([]);
+  readonly productIds = signal<string[]>([]);
+  readonly categoryIds = signal<string[]>([]);
   readonly mode = signal<'SIMPLE' | 'DETAILED'>('SIMPLE');
 
-  readonly loading = signal(false);
+  readonly loading = signal(true);
   private filtersLoaded = false;
+
+  private readonly loadOnOpen = effect(() => {
+    if (this.visible()) this.loadFilters();
+  });
 
   readonly statusOptions: SelectOption[] = [
     { value: null, label: 'Todos los estados' },
@@ -79,23 +98,39 @@ export class InvoicePdfModalComponent {
   ]);
 
   loadFilters(): void {
-    if (this.filtersLoaded) return;
+    if (this.filtersLoaded) {
+      this.loading.set(false);
+      return;
+    }
     this.filtersLoaded = true;
     this.loading.set(true);
 
-    this.productApi.getAllSimple().subscribe((products) => {
-      this.productOptions.set([
-        { value: null, label: 'Todos los productos' },
-        ...products.map((p) => ({ value: p.id, label: p.name })),
-      ]);
+    let pending = 2;
+    const done = () => {
+      pending -= 1;
+      if (pending === 0) this.loading.set(false);
+    };
+
+    this.productApi.getAllSimple().subscribe({
+      next: (products) => {
+        this.productOptions.set([
+          { value: null, label: 'Todos los productos' },
+          ...products.map((p) => ({ value: p.id, label: p.name })),
+        ]);
+        done();
+      },
+      error: done,
     });
 
-    this.categoryApi.getAll({ size: 1000 }).subscribe((response) => {
-      this.categoryOptions.set([
-        { value: null, label: 'Todas las categorías' },
-        ...(response.content ?? []).map((c) => ({ value: c.id, label: c.name })),
-      ]);
-      this.loading.set(false);
+    this.categoryApi.getAll({ size: 1000 }).subscribe({
+      next: (response) => {
+        this.categoryOptions.set([
+          { value: null, label: 'Todas las categorías' },
+          ...(response.content ?? []).map((c) => ({ value: c.id, label: c.name })),
+        ]);
+        done();
+      },
+      error: done,
     });
   }
 
@@ -107,13 +142,14 @@ export class InvoicePdfModalComponent {
     const filters: InvoicesPdfFilters = {
       dateFrom: this.dateFrom() ? this.formatDate(this.dateFrom()!) : undefined,
       dateTo: this.dateTo() ? this.formatDate(this.dateTo()!) : undefined,
-      status: this.status() ?? undefined,
-      productId: this.productId() ?? undefined,
-      categoryId: this.categoryId() ?? undefined,
+      statuses: this.statuses().length > 0 ? this.statuses() : undefined,
+      productIds: this.productIds().length > 0 ? this.productIds() : undefined,
+      categoryIds: this.categoryIds().length > 0 ? this.categoryIds() : undefined,
       mode: this.mode(),
     };
 
     this.onGeneratePdf.emit(filters);
+    this.visibleChange.emit(false);
   }
 
   private formatDate(date: Date): string {

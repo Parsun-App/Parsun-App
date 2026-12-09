@@ -1,15 +1,17 @@
 import { map } from 'rxjs';
-import { LookupDefinition } from '@core/layouts/models/lookup-definition.model';
+import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import { PriceTypeApiService } from '@features/catalog/price-types/services/api/price-type-api.service';
 import { documentListAction } from '@shared/models/document-list-action';
-import {
-  booleanLookupFilter,
-  lookupOption,
-  pageLookupResult,
-} from '@shared/utils/navigation-lookup';
+import { pageLookupResult } from '@shared/utils/navigation-lookup';
+
+const PRICE_TYPE_COLUMNS: readonly LookupColumn[] = [
+  { key: 'name', label: 'finance.treasury.paymentmethods.name', emphasis: true },
+  { key: 'active', label: 'finance.billing.invoices.status', width: '8rem' },
+];
 
 export const PRICE_TYPE_LOOKUP: LookupDefinition = {
   route: '/catalog/price-types',
+  columns: PRICE_TYPE_COLUMNS,
   load: (injector, query) => {
     const action = documentListAction(query.label);
     return injector
@@ -19,7 +21,8 @@ export const PRICE_TYPE_LOOKUP: LookupDefinition = {
         action: action === 'DELETE' ? 'DELETE' : undefined,
         page: query.page,
         size: query.size,
-        active: booleanLookupFilter(query.filters['active']),
+        orderBy: 'name',
+        orderDir: 'asc',
       })
       .pipe(
         map((response) =>
@@ -27,21 +30,15 @@ export const PRICE_TYPE_LOOKUP: LookupDefinition = {
             id: item.id,
             label: item.name,
             description: item.active ? 'Activo' : 'Inactivo',
+            cells: {
+              name: item.name,
+              active: item.active ? 'Activo' : 'Inactivo',
+            },
           })),
         ),
       );
   },
-  filters: () => [
-    {
-      key: 'active',
-      label: 'navigation.filters.active',
-      options: [
-        lookupOption('navigation.options.active', 'true'),
-        lookupOption('navigation.options.inactive', 'false'),
-      ],
-      defaultValue: 'true',
-    },
-  ],
+  filters: () => [],
   recordRoutes: {
     detail: (id: string) => ['/catalog/price-types', id],
     edit: (id: string) => ['/catalog/price-types', id, 'edit'],

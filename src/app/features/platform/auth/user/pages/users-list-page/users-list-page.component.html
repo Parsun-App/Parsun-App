@@ -19,17 +19,23 @@
               [placeholder]="'platform.auth.user.searchUsers' | translate"
               (search)="onSearch($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               @if (canFilterRoles()) {
                 <app-filter-field labelKey="platform.auth.user.role">
-                  <p-select
-                    [options]="roleOptions() | translateOptions: true"
-                    [ngModel]="filterRole()"
-                    (onChange)="onRoleFilterChange($event.value)"
+                  <app-lookup-multi-select
+                    route="/platform/roles"
+                    title="platform.auth.user.role"
+                    selectedLabel="shared.selectedRoles"
+                    icon="pi pi-shield"
+                    [options]="roleOptions()"
+                    [ngModel]="filterRoleIds()"
+                    (ngModelChange)="onRoleIdsChange($event)"
                     optionLabel="label"
                     optionValue="value"
-                    [placeholder]="'platform.auth.user.allRoles' | translate"
-                    styleClass="w-full"
                   />
                 </app-filter-field>
               }

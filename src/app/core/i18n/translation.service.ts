@@ -5,7 +5,12 @@ import { english, spanish } from '@core/i18n/dictionaries';
 export type TranslationParameters = Readonly<Record<string, string | number | null | undefined>>;
 
 const sourceKeys = new Map(Object.entries(spanish).map(([key, value]) => [value.trim(), key]));
-const escapePattern = (value: string) => Array.from(value, (character) => '.*+?^${}()|[]'.includes(character) || character.charCodeAt(0) === 92 ? String.fromCharCode(92) + character : character).join('');
+const escapePattern = (value: string) =>
+  Array.from(value, (character) =>
+    '.*+?^${}()|[]'.includes(character) || character.charCodeAt(0) === 92
+      ? String.fromCharCode(92) + character
+      : character,
+  ).join('');
 const templates = Object.entries(spanish)
   .filter(([, source]) => source.includes('${'))
   .map(([key, source]) => {
@@ -18,22 +23,66 @@ const templates = Object.entries(spanish)
 export class TranslationService {
   readonly language = inject(LanguageService);
 
+  /**
+   * Translation is invoked from thousands of template bindings on every change
+   * detection cycle. Resolving a key involves dictionary lookups, template
+   * matching and regex replacements, so identical requests are memoized.
+   * The cache is per language + key + parameters and is bounded to keep memory
+   * usage predictable.
+   */
+  private static readonly CACHE_LIMIT = 4096;
+  private readonly cache = new Map<string, string>();
+
   t(key: string | null | undefined, parameters?: TranslationParameters): string {
     if (key == null) return '';
-    let resolved = Object.hasOwn(spanish, key) ? key : sourceKeys.get(key.trim()) ?? key;
+    const language = this.language.language();
+    const cacheKey =
+      parameters === undefined
+        ? language + '\u0000' + key
+        : language + '\u0000' + key + '\u0000' + this.parametersKey(parameters);
+    const cached = this.cache.get(cacheKey);
+    if (cached !== undefined) return cached;
+
+    const result = this.resolve(key, parameters, language);
+    if (this.cache.size >= TranslationService.CACHE_LIMIT) this.cache.clear();
+    this.cache.set(cacheKey, result);
+    return result;
+  }
+
+  private parametersKey(parameters: TranslationParameters): string {
+    let value = '';
+    for (const name of Object.keys(parameters))
+      value += name + '\u0001' + parameters[name] + '\u0002';
+    return value;
+  }
+
+  private resolve(
+    key: string,
+    parameters: TranslationParameters | undefined,
+    language: 'es' | 'en',
+  ): string {
+    let resolved = Object.hasOwn(spanish, key) ? key : (sourceKeys.get(key.trim()) ?? key);
     let captures: Readonly<Record<string, string>> | undefined;
     if (!Object.hasOwn(spanish, resolved)) {
       for (const template of templates) {
         const match = key.match(template.pattern);
         if (!match) continue;
         resolved = template.key;
-        captures = Object.fromEntries(template.expressions.map((expression, index) => [expression, match[index + 1]]));
+        captures = Object.fromEntries(
+          template.expressions.map((expression, index) => [expression, match[index + 1]]),
+        );
         break;
       }
     }
-    const messages = this.language.language() === 'en' ? english : spanish;
-    const translated = (messages[resolved] ?? spanish[resolved] ?? this.catalogFallback(key))
-      .replace(/\$\{([^}]+)\}/g, (placeholder, expression: string) => captures?.[expression] ?? placeholder);
+    const messages = language === 'en' ? english : spanish;
+    const translated = (
+      messages[resolved] ??
+      spanish[resolved] ??
+      this.catalogFallback(key)
+    ).replace(
+      /\$\{([^}]+)\}/g,
+      (placeholder, expression: string) => captures?.[expression] ?? placeholder,
+    );
     return translated.replace(/\{\{?\s*([\w.]+)\s*\}?\}/g, (placeholder, name: string) => {
       const value = parameters?.[name];
       return value == null ? placeholder : String(value);
@@ -86,10 +135,12 @@ export class TranslationService {
       cancel: 'Cancel',
     };
     const normalized = rawValue.toLowerCase();
-    const permissionMatch = normalized.match(/^(.*) (read|create|update|delete|export|execute|confirm|cancel)$/);
+    const permissionMatch = normalized.match(
+      /^(.*) (read|create|update|delete|export|execute|confirm|cancel)$/,
+    );
     const value = permissionMatch
       ? `${moduleLabels[permissionMatch[1]] ?? permissionMatch[1]} ${actionLabels[permissionMatch[2]]}`
-      : moduleLabels[normalized] ?? actionLabels[normalized] ?? rawValue;
+      : (moduleLabels[normalized] ?? actionLabels[normalized] ?? rawValue);
     return value
       .split(' ')
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())

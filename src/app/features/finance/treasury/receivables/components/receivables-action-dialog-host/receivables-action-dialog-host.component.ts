@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -58,45 +59,55 @@ export class ReceivablesActionDialogHostComponent {
     effect(() => {
       const request = this.actions.request();
       if (!request) return;
-      const version = ++this.requestVersion;
-      this.customerId.set(request.customerId);
-      this.customerName.set(request.customerName);
+      untracked(() => {
+        const version = ++this.requestVersion;
+        this.customerId.set(request.customerId);
+        this.customerName.set(request.customerName);
 
-      switch (request.action) {
-        case 'view':
-          this.debtVisible.set(true);
-          return;
-        case 'pay_all':
-        case 'pay_partial':
-        case 'pay_with_validation': {
-          const mode: PaymentFormMode =
-            request.action === 'pay_all'
-              ? 'all'
-              : request.action === 'pay_partial'
-                ? 'partial'
-                : 'validation';
-          this.service
-            .loadCustomerDebt(request.customerId)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
-              if (version !== this.requestVersion) return;
-              this.paymentFormMode.set(mode);
-              this.paymentCustomerName.set(
-                request.customerName || this.service.currentCustomer()?.customerName || '',
-              );
-              this.paymentTotalDebt.set(this.service.currentCustomer()?.totalDebt ?? 0);
-              this.paymentFormVisible.set(true);
-            });
-          return;
+        switch (request.action) {
+          case 'view':
+            this.debtVisible.set(true);
+            return;
+          case 'pay_all':
+          case 'pay_partial':
+          case 'pay_with_validation': {
+            const mode: PaymentFormMode =
+              request.action === 'pay_all'
+                ? 'all'
+                : request.action === 'pay_partial'
+                  ? 'partial'
+                  : 'validation';
+            this.service
+              .loadCustomerDebt(request.customerId)
+              .pipe(takeUntilDestroyed(this.destroyRef))
+              .subscribe(() => {
+                if (version !== this.requestVersion) return;
+                this.paymentFormMode.set(mode);
+                this.paymentCustomerName.set(
+                  request.customerName || this.service.currentCustomer()?.customerName || '',
+                );
+                this.paymentTotalDebt.set(this.service.currentCustomer()?.totalDebt ?? 0);
+                this.paymentFormVisible.set(true);
+              });
+            return;
+          }
+          case 'refund':
+          case 'advance': {
+            this.debtVisible.set(false);
+            this.service
+              .loadCustomerDebt(request.customerId)
+              .pipe(takeUntilDestroyed(this.destroyRef))
+              .subscribe(() => {
+                if (version !== this.requestVersion) return;
+                this.debtDialog()?.openBalanceAction(
+                  request.action as 'refund' | 'advance',
+                  this.service.currentCustomer()?.customerBalance ?? 0,
+                );
+              });
+            return;
+          }
         }
-        case 'refund':
-        case 'advance': {
-          this.debtVisible.set(false);
-          const dialog = this.debtDialog();
-          dialog?.openBalanceAction(request.action, request.customerId);
-          return;
-        }
-      }
+      });
     });
   }
 

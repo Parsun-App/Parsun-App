@@ -2,6 +2,9 @@
   [value]="events()"
   dataKey="id"
   [rowHover]="true"
+  [virtualScroll]="true"
+  [virtualScrollItemSize]="56"
+  [scrollHeight]="'32rem'"
   [tableStyle]="{ 'min-width': '48rem' }"
 >
   <ng-template pTemplate="header">
@@ -40,7 +43,7 @@
         <app-text-badge [label]="'audit.actions.' + event.action" variant="default" />
       </td>
       <td>
-        <span class="text-sm text-surface-700 dark:text-surface-300">
+        <span class="text-sm text-surface-700 dark:text-surface-300 block max-w-[28rem] truncate">
           {{ description(event) }}
         </span>
       </td>

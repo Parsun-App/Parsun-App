@@ -20,6 +20,7 @@ export interface PurchaseFilters {
   action?: DocumentListAction;
   search?: string;
   status?: string;
+  statuses?: string[];
   dateFrom?: string;
   dateTo?: string;
   supplierId?: string;
@@ -51,6 +52,7 @@ interface PurchaseListApiResponse {
   supplierName: string;
   supplierRif: string;
   status: string;
+  paymentType?: string | null;
   subtotal: number;
   createdAt: string;
 }
@@ -103,6 +105,9 @@ export class PurchaseApiService {
     if (filters?.action) params = params.set('action', filters.action);
     if (filters?.search) params = params.set('search', filters.search);
     if (filters?.status) params = params.set('status', filters.status);
+    if (filters?.statuses?.length) {
+      filters.statuses.forEach((status) => (params = params.append('status', status)));
+    }
     if (filters?.dateFrom) params = params.set('fromDate', filters.dateFrom);
     if (filters?.dateTo) params = params.set('toDate', filters.dateTo);
     if (filters?.supplierId) params = params.set('supplierId', filters.supplierId);
@@ -126,6 +131,7 @@ export class PurchaseApiService {
       supplierName: r.supplierName,
       supplierRif: r.supplierRif,
       status: r.status as PurchaseStatus,
+      paymentType: r.paymentType ?? null,
       subtotal: r.subtotal,
       createdAt: r.createdAt,
     };

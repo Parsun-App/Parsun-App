@@ -6,11 +6,10 @@ import { AuthService } from '@features/platform/auth/services/application/auth-a
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import { computed } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { UserPhotoService } from '@features/platform/auth/services/api/user-photo.service';
 import { switchMap, of, catchError, finalize, map } from 'rxjs';
 import { DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TabsModule } from 'primeng/tabs';
 import { UserValidators } from '@features/platform/auth/user/validators/user.validators';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
@@ -101,8 +100,8 @@ export class UsersFormPageComponent extends BaseFormComponent<UserFormData> {
   });
   readonly photoUrl = signal<string | null>(null);
   readonly removePhoto = signal(false);
-  readonly savingPhoto = signal(false);
   readonly hasExternalChanges = computed(() => !!this.photoFile() || this.removePhoto());
+  readonly savingPhoto = signal(false);
   readonly loading = this.service.loading;
   constructor() {
     super();

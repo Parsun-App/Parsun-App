@@ -120,11 +120,22 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     provide: REPORT_ACTION_HANDLERS,
     multi: true,
     useValue: {
-      key: 'cashRegister',
+      key: 'sales',
       load: () =>
         import(
-          '@features/finance/treasury/cash-register/reporting/components/cash-register-report-action/cash-register-report-action.component'
-        ).then((module) => module.CashRegisterReportActionComponent),
+          '@features/analytics/dashboard/reporting/components/sales-report-action/sales-report-action.component'
+        ).then((module) => module.SalesReportActionComponent),
+    },
+  },
+  {
+    provide: REPORT_ACTION_HANDLERS,
+    multi: true,
+    useValue: {
+      key: 'topProducts',
+      load: () =>
+        import(
+          '@features/analytics/dashboard/reporting/components/top-products-report-action/top-products-report-action.component'
+        ).then((module) => module.TopProductsReportActionComponent),
     },
   },
 ];

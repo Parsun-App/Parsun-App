@@ -1,5 +1,5 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, inject } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormGroup,
@@ -12,6 +12,7 @@ import { ListSectionComponent, ListItemComponent } from '@core/forms/components'
 import { SupplierValidators } from '@features/partners/suppliers/validators/supplier.validators';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-supplier-contact-section',
   standalone: true,
   imports: [TranslatePipe, ReactiveFormsModule, ListSectionComponent, ListItemComponent],

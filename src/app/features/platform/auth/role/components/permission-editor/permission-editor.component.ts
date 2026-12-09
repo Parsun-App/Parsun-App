@@ -23,6 +23,7 @@ import {
 import {
   findPermissionModule,
   isRootPermission,
+  normalizePermissionSelection,
   replaceModulePermissions,
   rootPermission,
   togglePermission,
@@ -72,6 +73,8 @@ export class PermissionEditorComponent {
   readonly search = signal('');
   readonly parentFilter = signal('');
   readonly childFilter = signal('');
+  readonly draftParentFilter = signal('');
+  readonly draftChildFilter = signal('');
   readonly expanded = signal<Record<string, boolean>>({});
 
   readonly allPermissions = computed(() =>
@@ -97,7 +100,7 @@ export class PermissionEditorComponent {
 
   readonly childOptions = computed(() =>
     this.areas
-      .filter((area) => !this.parentFilter() || area.areaKey === this.parentFilter())
+      .filter((area) => !this.draftParentFilter() || area.areaKey === this.draftParentFilter())
       .flatMap((area) =>
         area.sections.flatMap((section) =>
           section.modules.map((module) => ({
@@ -158,9 +161,16 @@ export class PermissionEditorComponent {
       .filter((area) => area.sections.length > 0);
   });
 
+  applyFilters(): void {
+    this.parentFilter.set(this.draftParentFilter());
+    this.childFilter.set(this.draftChildFilter());
+  }
+
   clearFilters(): void {
     this.parentFilter.set('');
     this.childFilter.set('');
+    this.draftParentFilter.set('');
+    this.draftChildFilter.set('');
   }
 
   selected(code: AppPermission): boolean {
@@ -216,7 +226,11 @@ export class PermissionEditorComponent {
         if (preset === 'read') return isRootPermission(code);
         return this.authorization.can(code);
       });
-    const next = replaceModulePermissions(this.permissions(), module, selected);
+    const next = normalizePermissionSelection(
+      this.modules,
+      replaceModulePermissions(this.permissions(), module, selected),
+      (code) => this.authorization.can(code),
+    );
     this.permissionsChange.emit(next);
   }
 
@@ -236,7 +250,9 @@ export class PermissionEditorComponent {
           return this.authorization.can(code);
         });
     });
-    this.permissionsChange.emit(selected);
+    this.permissionsChange.emit(
+      normalizePermissionSelection(this.modules, selected, (code) => this.authorization.can(code)),
+    );
   }
 
   toggle(code: AppPermission): void {

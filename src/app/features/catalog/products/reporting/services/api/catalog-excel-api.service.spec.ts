@@ -49,22 +49,22 @@ describe('CatalogExcelApiService', () => {
     });
 
     it('should GET with categoryId filter', () => {
-      service.downloadExcel({ categoryId: 'cat-001' }).subscribe();
+      service.downloadExcel({ categoryIds: ['cat-001'] }).subscribe();
 
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/inventory/catalog/excel' && r.method === 'GET',
       );
-      expect(req.request.params.get('categoryId')).toBe('cat-001');
+      expect(req.request.params.getAll('categoryId')).toEqual(['cat-001']);
       req.flush(mockBlob);
     });
 
     it('should GET with warehouseId filter', () => {
-      service.downloadExcel({ warehouseId: 'wh-001' }).subscribe();
+      service.downloadExcel({ warehouseIds: ['wh-001'] }).subscribe();
 
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/inventory/catalog/excel' && r.method === 'GET',
       );
-      expect(req.request.params.get('warehouseId')).toBe('wh-001');
+      expect(req.request.params.getAll('warehouseId')).toEqual(['wh-001']);
       req.flush(mockBlob);
     });
 
@@ -82,8 +82,8 @@ describe('CatalogExcelApiService', () => {
       service
         .downloadExcel({
           search: 'generator',
-          categoryId: 'cat-002',
-          warehouseId: 'wh-002',
+          categoryIds: ['cat-002'],
+          warehouseIds: ['wh-002'],
           withStock: true,
         })
         .subscribe();
@@ -92,8 +92,8 @@ describe('CatalogExcelApiService', () => {
         (r) => r.url === '/api/reports/inventory/catalog/excel' && r.method === 'GET',
       );
       expect(req.request.params.get('search')).toBe('generator');
-      expect(req.request.params.get('categoryId')).toBe('cat-002');
-      expect(req.request.params.get('warehouseId')).toBe('wh-002');
+      expect(req.request.params.getAll('categoryId')).toEqual(['cat-002']);
+      expect(req.request.params.getAll('warehouseId')).toEqual(['wh-002']);
       expect(req.request.params.get('withStock')).toBe('true');
       req.flush(mockBlob);
     });

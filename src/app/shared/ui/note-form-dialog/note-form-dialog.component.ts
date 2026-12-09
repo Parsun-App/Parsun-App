@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { MessageService } from 'primeng/api';
 import { SelectModule } from 'primeng/select';
@@ -40,7 +40,7 @@ import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submi
     TextareaModule,
     InputNumberModule,
     SelectModule,
-    DialogModule,
+    ModalComponent,
   ],
   templateUrl: './note-form-dialog.component.html',
 })

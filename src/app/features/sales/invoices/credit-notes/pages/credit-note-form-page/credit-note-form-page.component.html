@@ -81,7 +81,7 @@
                 <button
                   type="button"
                   class="shrink-0 text-xs text-surface-500 underline transition-colors hover:text-surface-900 dark:text-surface-400 dark:hover:text-surface-0"
-                  (click)="showInvoicePicker.set(true)"
+                  (click)="openInvoicePicker()"
                 >
                   {{ 'finance.billing.creditnotes.change' | translate }}
                 </button>
@@ -89,7 +89,7 @@
             } @else {
               <app-picker-trigger
                 labelKey="finance.billing.creditnotes.searchInvoiceByNumberCustomerOrDate"
-                (open)="showInvoicePicker.set(true)"
+                (open)="openInvoicePicker()"
               />
             }
             <div class="mt-1.5 min-h-5">
@@ -165,16 +165,3 @@
     </app-panel-card>
   </form>
 </app-form-container>
-
-<app-customer-picker-dialog
-  [visible]="pickerVisible()"
-  (customerSelected)="onCustomerSelected($event)"
-  (cancelled)="onPickerCancelled()"
-/>
-
-<app-invoice-picker-dialog
-  [visible]="showInvoicePicker()"
-  [customerId]="form.get('customerId')?.value || ''"
-  (invoiceSelected)="onInvoiceSelected($event)"
-  (cancelled)="onInvoiceCancelled()"
-/>

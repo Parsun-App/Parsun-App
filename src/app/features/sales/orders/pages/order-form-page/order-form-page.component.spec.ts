@@ -13,6 +13,7 @@ import { OrderDetails } from '@features/sales/orders/models/interfaces/order-det
 import { PendingTabsService } from '@core/pending-tabs';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ORDER_SUCCESS_MESSAGES } from '@features/sales/orders/messages/success-messages';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 
 describe('OrderFormPageComponent', () => {
   let component: OrderFormPageComponent;
@@ -236,8 +237,10 @@ describe('OrderFormPageComponent', () => {
   describe('customer picker', () => {
     it('should open picker', () => {
       fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
       component.openPicker();
-      expect(component.pickerVisible()).toBe(true);
+      expect(openSpy).toHaveBeenCalledWith('/partners/customers', expect.any(Object));
     });
 
     it('should set selected customer on selection', () => {
@@ -246,14 +249,6 @@ describe('OrderFormPageComponent', () => {
       expect(component.selectedCustomer()?.id).toBe('c1');
       expect(component.selectedCustomerLabel()?.alias).toBe('Test');
       expect(component.form.get('customerId')?.value).toBe('c1');
-      expect(component.pickerVisible()).toBe(false);
-    });
-
-    it('should close picker on cancel', () => {
-      fixture.detectChanges();
-      component.pickerVisible.set(true);
-      component.onPickerCancelled();
-      expect(component.pickerVisible()).toBe(false);
     });
   });
 

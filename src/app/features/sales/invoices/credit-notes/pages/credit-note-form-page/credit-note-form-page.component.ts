@@ -18,9 +18,8 @@ import { CreditNoteApplicationService } from '@features/sales/invoices/credit-no
 import { CreditNoteCreate } from '@features/sales/invoices/credit-notes/models/interfaces/credit-note.interface';
 import { BaseFormComponent, FormConfig } from '@core/forms/base/base-form.component';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
 import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces/invoice-list.interface';
-import { InvoicePickerDialogComponent } from '@shared/ui/invoice-picker-dialog/invoice-picker-dialog.component';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 
 interface CreditNoteFormData {
   customerId: string;
@@ -50,8 +49,6 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
-    CustomerPickerDialogComponent,
-    InvoicePickerDialogComponent,
   ],
   templateUrl: './credit-note-form-page.component.html',
 })
@@ -61,6 +58,7 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
 
   private service = inject(CreditNoteApplicationService);
   private messageService = inject(MessageService);
+  private readonly selection = inject(RecordSelectionService);
 
   loading = this.service.loading;
 
@@ -68,8 +66,6 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
 
   readonly selectedCustomer = signal<CustomerList | null>(null);
   readonly selectedCustomerLabel = signal<{ alias: string; legalName: string } | null>(null);
-  readonly pickerVisible = signal(false);
-  readonly showInvoicePicker = signal(false);
   readonly selectedInvoice = signal<InvoiceList | null>(null);
   readonly selectedInvoiceLabel = signal<{ invoiceNumber: string; customerName: string } | null>(
     null,
@@ -134,7 +130,23 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
   }
 
   openPicker(): void {
-    this.pickerVisible.set(true);
+    this.selection.open('/partners/customers', {
+      title: 'shared.customer',
+      onConfirm: (items) => {
+        const customer = items[0]?.data as CustomerList | undefined;
+        if (customer) this.onCustomerSelected(customer);
+      },
+    });
+  }
+
+  openInvoicePicker(): void {
+    this.selection.open('/sales/invoices', {
+      title: 'shared.invoice',
+      onConfirm: (items) => {
+        const invoice = items[0]?.data as InvoiceList | undefined;
+        if (invoice) this.onInvoiceSelected(invoice);
+      },
+    });
   }
 
   onCustomerSelected(customer: CustomerList): void {
@@ -151,11 +163,6 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
       customerName: customer.alias || customer.legalName,
       customerRif: customer.rif,
     });
-    this.pickerVisible.set(false);
-  }
-
-  onPickerCancelled(): void {
-    this.pickerVisible.set(false);
   }
 
   onInvoiceSelected(invoice: InvoiceList): void {
@@ -174,11 +181,6 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
       this.selectedCustomer.set(null);
       this.selectedCustomerLabel.set({ alias: invoice.customerName, legalName: '' });
     }
-    this.showInvoicePicker.set(false);
-  }
-
-  onInvoiceCancelled(): void {
-    this.showInvoicePicker.set(false);
   }
 
   override onSubmit(): void {

@@ -24,8 +24,6 @@ describe('moduleForUrl', () => {
     ['/sales/returns', BusinessModule.SALES_INVOICES_RETURNS],
     ['/sales/credit-notes', BusinessModule.SALES_INVOICES_CREDIT_NOTES],
     ['/sales/debit-notes', BusinessModule.SALES_INVOICES_DEBIT_NOTES],
-    ['/finance/treasury/cash-register', BusinessModule.FINANCE_CASH_REGISTER],
-    ['/finance/treasury/cash-register/history', BusinessModule.FINANCE_CASH_REGISTER],
     ['/finance/treasury/receivables', BusinessModule.FINANCE_RECEIVABLES],
     ['/finance/treasury/payment-methods', BusinessModule.FINANCE_PAYMENT_METHODS],
     ['/analytics/dashboard', BusinessModule.DASHBOARD],
@@ -53,7 +51,6 @@ describe('moduleForUrl', () => {
       '/sales/returns',
       '/sales/credit-notes',
       '/sales/debit-notes',
-      '/finance/treasury/cash-register',
       '/finance/treasury/receivables',
       '/finance/treasury/payment-methods',
     ];

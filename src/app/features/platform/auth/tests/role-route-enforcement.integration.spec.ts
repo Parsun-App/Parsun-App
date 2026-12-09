@@ -15,7 +15,6 @@ import { CREDIT_NOTE_ROUTES } from '@features/sales/invoices/credit-notes/routin
 import { DEBIT_NOTE_ROUTES } from '@features/sales/invoices/debit-notes/routing/debit-notes.routes';
 import { INVOICE_ROUTES } from '@features/sales/invoices/invoices/routing/invoices.routes';
 import { RETURN_ROUTES } from '@features/sales/invoices/returns/routing/returns.routes';
-import { CASH_REGISTER_ROUTES } from '@features/finance/treasury/cash-register/routing/cash-register.routes';
 import { PAYMENT_METHOD_ROUTES } from '@features/finance/treasury/payment-methods/routing/payment-methods.routes';
 import { RECEIVABLES_ROUTES } from '@features/finance/treasury/receivables/routing/receivables.routes';
 import { WAREHOUSE_ROUTES } from '@features/inventory/warehouses/routing/warehouse.routes';
@@ -47,7 +46,6 @@ const modules: Routes[] = [
   DEBIT_NOTE_ROUTES,
   INVOICE_ROUTES,
   RETURN_ROUTES,
-  CASH_REGISTER_ROUTES,
   PAYMENT_METHOD_ROUTES,
   RECEIVABLES_ROUTES,
   WAREHOUSE_ROUTES,

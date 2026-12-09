@@ -4,3 +4,4 @@ export * from '@features/catalog/products/models/interfaces/product-create-updat
 export * from '@features/catalog/products/models/interfaces/product-price-item.interface';
 export * from '@features/catalog/products/models/interfaces/product-price-form-item.interface';
 export * from '@features/catalog/products/models/interfaces/product-stock-by-warehouse.interface';
+export * from '@features/catalog/products/models/interfaces/product-minimum-stock-row.interface';

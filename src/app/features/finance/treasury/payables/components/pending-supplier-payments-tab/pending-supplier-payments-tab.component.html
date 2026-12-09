@@ -17,6 +17,8 @@
     <p-table
       [value]="payments()"
       styleClass="p-datatable-striped"
+      [paginator]="payments().length > 10"
+      [rows]="10"
       [tableStyle]="{ 'min-width': '100%' }"
     >
       <ng-template pTemplate="header">

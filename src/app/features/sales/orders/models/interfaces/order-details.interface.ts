@@ -1,4 +1,5 @@
 import { OrderStatus } from '@features/sales/orders/models/enums/order-status.enum';
+import { LotType } from '@core/units/lot.models';
 
 export interface OrderItemAllocationDetail {
   warehouseId: string;
@@ -16,6 +17,11 @@ export interface OrderItemDetail {
   quantity: number;
   unitPrice: number;
   subtotal: number;
+  sellByLot?: boolean;
+  lotType?: LotType | null;
+  unitsPerLot?: number | null;
+  baseUnit?: string;
+  baseQuantity?: number;
   warehouseAllocations: OrderItemAllocationDetail[];
   warehouseStocks?: {
     warehouseId: string;
@@ -36,6 +42,10 @@ export interface OrderDetails {
   status: OrderStatus;
   notes: string | null;
   totalAmount: number;
+  invoiceId?: string | null;
+  invoiceNumber?: string | null;
+  hasLinkedQuotes?: boolean;
+  hasLinkedInvoices?: boolean;
   creditLimit?: number;
   availableCredit?: number;
   items: OrderItemDetail[];

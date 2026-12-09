@@ -1,8 +1,7 @@
 import { TranslationService } from '@core/i18n/translation.service';
 import { requiredFieldsMessage } from '@core/forms/utils/required-fields';
-import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, inject, signal, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormArray, Validators } from '@angular/forms';
 import { Observable, forkJoin, of } from 'rxjs';
@@ -10,7 +9,7 @@ import { TabsModule } from 'primeng/tabs';
 import { MessageService } from 'primeng/api';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
+import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
 import {
   FormContainerComponent,
   FormHeaderComponent,
@@ -61,11 +60,11 @@ interface CustomerFormData {
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-customers-form-page',
   standalone: true,
   imports: [
     PanelCardComponent,
-    TranslateOptionsPipe,
     TranslatePipe,
     CommonModule,
     ReactiveFormsModule,
@@ -73,7 +72,7 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
     TabsModule,
     InputTextModule,
     ButtonModule,
-    SelectModule,
+    LookupMultiSelectComponent,
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
@@ -105,7 +104,6 @@ export class CustomersFormPageComponent extends BaseFormComponent<CustomerFormDa
   warehouseAccess = signal<CustomerWarehouseAccessItem[]>([]);
   warehouseAccessLoading = signal(false);
   initialWarehouseIds = signal<Set<string>>(new Set());
-  selectedWarehouseId = signal<string | null>(null);
 
   warehouseAccessChanged = computed(() => {
     const initial = this.initialWarehouseIds();
@@ -114,13 +112,16 @@ export class CustomersFormPageComponent extends BaseFormComponent<CustomerFormDa
     return [...current].some((id) => !initial.has(id));
   });
 
-  warehouseOptions = computed(() => {
-    const assigned = new Set(this.warehouseAccess().map((w) => w.warehouseId));
-    return this.warehouseService
-      .simpleWarehouses()
-      .filter((w) => !assigned.has(w.id))
-      .map((w) => ({ label: w.name, value: w.id }));
-  });
+  warehouseAccessIds = computed(() =>
+    this.warehouseAccess().map((warehouse) => warehouse.warehouseId),
+  );
+
+  warehouseOptions = computed(() =>
+    this.warehouseService.simpleWarehouses().map((warehouse) => ({
+      label: warehouse.name,
+      value: warehouse.id,
+    })),
+  );
 
   submitTooltip = signal('');
 
@@ -433,15 +434,23 @@ export class CustomersFormPageComponent extends BaseFormComponent<CustomerFormDa
     });
   }
 
-  onSelectWarehouse(warehouseId: string | null): void {
-    if (!warehouseId) return;
-    const option = this.warehouseOptions().find((o) => o.value === warehouseId);
-    if (!option) return;
-    this.warehouseAccess.update((list) => [
-      ...list,
-      { id: '', customerId: this.entityId() ?? '', warehouseId, warehouseName: option.label },
-    ]);
-    this.selectedWarehouseId.set(null);
+  onSelectWarehouses(warehouseIds: string[] | null): void {
+    const current = new Map(
+      this.warehouseAccess().map((warehouse) => [warehouse.warehouseId, warehouse]),
+    );
+    const options = new Map(this.warehouseOptions().map((option) => [option.value, option.label]));
+    const selected = warehouseIds ?? [];
+    this.warehouseAccess.set(
+      selected.map(
+        (warehouseId) =>
+          current.get(warehouseId) ?? {
+            id: '',
+            customerId: this.entityId() ?? '',
+            warehouseId,
+            warehouseName: options.get(warehouseId) ?? warehouseId,
+          },
+      ),
+    );
     this.updateSubmitTooltip();
   }
 

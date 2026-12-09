@@ -3,6 +3,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ThemeService } from '@core/theme/components/theme-toggle/theme.service';
 import { DashboardApiService } from '@features/analytics/dashboard/services/api/dashboard-api.service';
+import { PayablesApiService } from '@features/finance/treasury/payables/services/api/payables-api.service';
+import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
 import { DashboardPageComponent } from '@features/analytics/dashboard/pages/dashboard-page/dashboard-page.component';
@@ -19,6 +21,20 @@ describe('Dashboard chart theme', () => {
         { provide: ThemeService, useValue: { isDarkMode } },
         { provide: UserPreferencesService, useValue: { colorMode } },
         { provide: DashboardApiService, useValue: {} },
+        {
+          provide: ReceivablesApiService,
+          useValue: {
+            getGlobalSummary: () =>
+              of({ totalDebt: 0, currentInvoicesCount: 0, overdueInvoicesCount: 0 }),
+          },
+        },
+        {
+          provide: PayablesApiService,
+          useValue: {
+            getGlobalSummary: () =>
+              of({ totalDebt: 0, currentPurchasesCount: 0, overduePurchasesCount: 0 }),
+          },
+        },
       ],
     });
   });
@@ -69,6 +85,7 @@ describe('Dashboard chart theme', () => {
         getProfitSummary: () => of({ billing: 100, expenses: 40, net: 60 }),
         getRecentActivity: () => of([]),
         getInvoiceDueSchedule: () => of([{ dueDate: '2026-11-14', amount: 100 }]),
+        getPurchaseDueSchedule: () => of([]),
       },
     });
     const component = createComponent();
@@ -146,6 +163,7 @@ describe('Dashboard chart theme', () => {
         getProfitSummary: () => of({ billing: 300, expenses: 120, net: 180 }),
         getRecentActivity: () => of([]),
         getInvoiceDueSchedule: () => of([{ dueDate: '2026-11-14', amount: 100 }]),
+        getPurchaseDueSchedule: () => of([]),
       },
     });
     const component = createComponent();
@@ -185,6 +203,7 @@ describe('Dashboard chart theme', () => {
         getTopCustomers: () => of([]),
         getProfitSummary: () => of({ billing: 500, expenses: 200, net: 300 }),
         getInvoiceDueSchedule: () => of([]),
+        getPurchaseDueSchedule: () => of([]),
       },
     });
     const component = createComponent();
@@ -204,6 +223,7 @@ describe('Dashboard chart theme', () => {
         getTopCustomers: () => of([]),
         getProfitSummary: profitSummary,
         getInvoiceDueSchedule: () => of([]),
+        getPurchaseDueSchedule: () => of([]),
       },
     });
     const component = createComponent();
@@ -227,5 +247,48 @@ describe('Dashboard chart theme', () => {
     expect(invoke(doughnutLabel, { label: 'Ground coffee', parsed: 34.3 })).toBe(
       'Ground coffee: 34,30$',
     );
+  });
+
+  it('refreshes cards and charts when the page is restored or focused', () => {
+    const getSummary = vi.fn(() =>
+      of({
+        monthlySales: 1,
+        monthlyExpenses: 0,
+        monthlyProfit: 1,
+        pendingOrders: 0,
+        pendingInvoices: 0,
+        overdueInvoices: 0,
+        overdueReceivables: 0,
+        lowStockProducts: 0,
+      }),
+    );
+    TestBed.overrideProvider(DashboardApiService, {
+      useValue: {
+        getSummary,
+        getMonthlySales: () => of([]),
+        getTopProducts: () => of([]),
+        getTopCustomers: () => of([]),
+        getProfitSummary: () => of({ billing: 0, expenses: 0, net: 0 }),
+        getRecentActivity: () => of([]),
+        getInvoiceDueSchedule: () => of([]),
+        getPurchaseDueSchedule: () => of([]),
+      },
+    });
+    const now = vi.spyOn(Date, 'now');
+    now.mockReturnValue(1_000_000);
+
+    const component = createComponent();
+    component.ngOnInit();
+    expect(getSummary).toHaveBeenCalledTimes(1);
+
+    now.mockReturnValue(1_005_000);
+    component.onPageShow();
+    expect(getSummary).toHaveBeenCalledTimes(2);
+
+    now.mockReturnValue(1_020_000);
+    component.onWindowFocus();
+    expect(getSummary).toHaveBeenCalledTimes(3);
+
+    now.mockRestore();
   });
 });

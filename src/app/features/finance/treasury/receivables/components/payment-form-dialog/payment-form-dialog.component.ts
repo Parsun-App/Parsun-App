@@ -4,6 +4,7 @@ import { TranslationService } from '@core/i18n/translation.service';
 import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
+  ChangeDetectionStrategy,
   Component,
   input,
   output,
@@ -22,10 +23,9 @@ import {
   FormsModule,
 } from '@angular/forms';
 
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
-import { DatePickerModule } from 'primeng/datepicker';
 import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
@@ -48,18 +48,20 @@ export interface PaymentMethodOption {
 
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-payment-form-dialog',
   standalone: true,
   imports: [
+    DateInputComponent,
     SubmitButtonComponent,
     CancelButtonComponent,
     TranslatePipe,
     LocalizedCurrencyPipe,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     InputNumberModule,
-    DatePickerModule,
     SelectModule,
     InputTextModule,
     RadioButtonModule,

@@ -1,30 +1,57 @@
-<div class="p-6">
-  <div class="flex justify-between items-center mb-4">
-    <h3 class="text-lg font-semibold">{{ 'catalog.products.productComponents' | translate }}</h3>
+<div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+    <div>
+      <h3 class="text-base font-semibold text-surface-900 dark:text-surface-0">
+        {{ 'catalog.products.productComponents' | translate }}
+      </h3>
+    </div>
     <p-button
       [label]="'catalog.products.addComponent' | translate"
       icon="pi pi-plus"
       severity="secondary"
       [outlined]="true"
+      styleClass="w-full sm:w-auto shrink-0"
       (onClick)="onAddComponent()"
     />
   </div>
 
   @if (componentsArray().length > 0) {
-    <div class="overflow-x-auto">
-      <p-table [value]="componentsArray().controls" styleClass="p-datatable-sm">
-        <ng-template pTemplate="header">
-          <tr>
-            <th class="w-12">#</th>
-            <th>{{ 'catalog.products.componentProduct' | translate }}</th>
-            <th>{{ 'catalog.products.requiredQuantity' | translate }}</th>
-            <th class="w-24 text-center">{{ 'shared.actions' | translate }}</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-control let-index="rowIndex">
-          <tr>
-            <td class="font-mono text-sm">{{ index + 1 }}</td>
-            <td>
+    <div class="flex flex-col gap-3">
+      @for (control of componentsArray().controls; track control; let index = $index) {
+        <div
+          class="product-composition-row rounded-xl border border-surface-200 bg-surface-50 p-4 dark:border-surface-700 dark:bg-surface-900"
+        >
+          <div class="mb-3 flex items-center justify-between gap-3">
+            <span
+              class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
+            >
+              <span
+                class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface-200 text-[0.6875rem] font-semibold text-surface-600 dark:bg-surface-800 dark:text-surface-300"
+              >
+                {{ index + 1 }}
+              </span>
+              {{ 'catalog.products.componentProduct' | translate }}
+            </span>
+            <p-button
+              [appPermission]="'DELETE'"
+              icon="pi pi-trash"
+              severity="danger"
+              [rounded]="true"
+              [text]="true"
+              [pTooltip]="'catalog.products.removeComponent' | translate"
+              (onClick)="onRemoveComponent(index)"
+            />
+          </div>
+
+          <div
+            class="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_8rem_9rem_9rem] md:items-end"
+          >
+            <div class="flex min-w-0 flex-col gap-1.5">
+              <label
+                class="text-xs font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
+              >
+                {{ 'catalog.products.componentProduct' | translate }}
+              </label>
               <p-select
                 [formControl]="getControl(index, 'componentProductId')"
                 [options]="getAvailableProductOptions(index)"
@@ -34,34 +61,63 @@
                 [filter]="true"
                 [filterPlaceholder]="'catalog.products.labels.searchProducts' | translate"
                 appendTo="body"
-                styleClass="w-full"
+                styleClass="cashly-select w-full"
+                (onChange)="onProductChange(index)"
               />
-            </td>
-            <td>
+            </div>
+
+            <div class="flex min-w-0 flex-col gap-1.5">
+              <label
+                class="text-xs font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
+              >
+                {{ 'catalog.products.requiredQuantity' | translate }}
+              </label>
               <p-inputNumber
                 [locale]="i18nLanguage.locale()"
                 [formControl]="getControl(index, 'quantity')"
                 [minFractionDigits]="0"
-                [maxFractionDigits]="3"
-                [min]="0.001"
+                [maxFractionDigits]="quantityMaxFractionDigits(index)"
+                [min]="quantityMin(index)"
+                [step]="quantityStep(index)"
                 placeholder="0"
                 fluid
+                styleClass="w-full"
               />
-            </td>
-            <td class="text-center">
-              <p-button
-                [appPermission]="'DELETE'"
-                icon="pi pi-trash"
-                severity="danger"
-                [rounded]="true"
-                [text]="true"
-                [pTooltip]="'catalog.products.removeComponent' | translate"
-                (onClick)="onRemoveComponent(index)"
-              />
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
+            </div>
+
+            <div class="flex min-w-0 flex-col gap-1.5">
+              <label
+                class="text-xs font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
+              >
+                {{ 'catalog.products.unit' | translate }}
+              </label>
+              <span
+                class="flex min-h-[2.9rem] items-center justify-center truncate rounded-[14px] border border-surface-200 bg-surface-0 px-3 text-sm font-medium text-surface-600 dark:border-surface-700 dark:bg-surface-800 dark:text-surface-300"
+                [title]="selectedOption(index)?.unitLabel ?? ''"
+              >
+                {{ selectedOption(index)?.unitLabel ?? '—' }}
+              </span>
+            </div>
+
+            @if (lotEnabled()) {
+              <div class="flex min-w-0 flex-col gap-1.5">
+                <label
+                  class="text-xs font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
+                >
+                  {{ 'catalog.products.saleMode' | translate }}
+                </label>
+                <p-select
+                  [formControl]="getControl(index, 'saleMode')"
+                  [options]="saleModeOptions() | translateOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  styleClass="cashly-select w-full"
+                />
+              </div>
+            }
+          </div>
+        </div>
+      }
     </div>
   } @else {
     <app-empty-state

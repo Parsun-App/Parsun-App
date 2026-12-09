@@ -114,14 +114,14 @@ describe('UsersListPageComponent', () => {
   it('includes inactive users from other roles in the navbar selector', async () => {
     fixture.detectChanges();
     component.filterActive.set('true');
-    component.filterRole.set('role-1');
+    component.filterRoleIds.set(['role-1']);
     queryParams.next(convertToParamMap({ navAction: 'Editar' }));
     await Promise.resolve();
     expect(mockUserService.loadUsers).toHaveBeenLastCalledWith(
       expect.not.objectContaining({ active: expect.anything() }),
     );
     expect(mockUserService.loadUsers).toHaveBeenLastCalledWith(
-      expect.not.objectContaining({ role: expect.anything() }),
+      expect.not.objectContaining({ roleIds: expect.anything() }),
     );
   });
 

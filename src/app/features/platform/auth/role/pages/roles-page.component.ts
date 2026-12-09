@@ -119,6 +119,7 @@ export class RolesPageComponent {
   readonly first = signal(0);
   readonly rows = signal(10);
   readonly filterActive = signal('');
+  readonly draftFilterActive = signal('');
   readonly orderBy = signal<'name' | 'description'>('name');
   readonly orderDir = signal(1);
   onSort(event: SortEvent): void {
@@ -164,8 +165,13 @@ export class RolesPageComponent {
     this.search.set(term);
     this.first.set(0);
   }
+  applyActiveFilter(): void {
+    this.filterActive.set(this.draftFilterActive());
+  }
+
   onFilter(value: string | null): void {
     this.filterActive.set(value ?? '');
+    this.draftFilterActive.set(value ?? '');
     this.first.set(0);
   }
   onPageChange(event: { first?: number; rows?: number }): void {
@@ -260,6 +266,7 @@ export class RolesPageComponent {
     },
     search: (term) => {
       this.filterActive.set('');
+      this.draftFilterActive.set('');
       this.onSearch(term);
       this.load();
     },

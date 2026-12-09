@@ -31,8 +31,12 @@ export class CustomerBalanceApiService {
     customerId: string,
     page = 0,
     size = 10,
+    types: string[] = [],
   ): Observable<PagedResponse<BalanceTransactionResponse>> {
-    const params = new HttpParams().set('page', String(page)).set('size', String(size));
+    let params = new HttpParams().set('page', String(page)).set('size', String(size));
+    for (const type of types) {
+      params = params.append('type', type);
+    }
 
     return this.http.get<PagedResponse<BalanceTransactionResponse>>(
       `${this.baseUrl}/${customerId}/balance/transactions`,

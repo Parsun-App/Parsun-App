@@ -6,6 +6,7 @@ export interface QuoteLineAllocationEdit {
 export interface QuoteLineEdit {
   id?: string;
   productId: string;
+  sellByLot?: boolean;
   productName?: string;
   productCode?: string;
   quantity: number;

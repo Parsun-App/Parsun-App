@@ -70,6 +70,20 @@
                   variant="label"
               /></app-details-info-field>
               <app-details-info-field
+                [label]="'catalog.products.baseUnit' | translate"
+                [value]="unitLabel()"
+              />
+              @if (lotEnabled()) {
+                <app-details-info-field
+                  [label]="'catalog.products.lotType' | translate"
+                  [value]="lotType()"
+                />
+                <app-details-info-field
+                  [label]="'catalog.products.unitsPerLot' | translate"
+                  [value]="unitsPerLot()"
+                />
+              }
+              <app-details-info-field
                 [label]="'catalog.products.purchasePrice' | translate"
                 [value]="
                   p.purchasePrice != null
@@ -77,10 +91,14 @@
                     : '—'
                 "
               />
+              <app-details-info-field
+                [label]="'catalog.products.taxRate' | translate"
+                [value]="p.taxRate != null ? p.taxRate + '%' : '—'"
+              />
               @if (canViewStock()) {
                 <app-details-info-field
                   [label]="'catalog.products.totalStock' | translate"
-                  [value]="(totalStock() | localizedNumber: '1.0-3') || '0'"
+                  [value]="totalStock() | stockQuantity: p.baseUnit"
                 />
               }
               <app-details-info-field
@@ -106,6 +124,154 @@
           </div>
         </app-panel-card>
 
+        @if (p.composite && p.components.length > 0) {
+          <app-panel-card>
+            <app-details-card-header [title]="'catalog.products.components' | translate" />
+            <div class="p-4 sm:p-6">
+              <section
+                class="overflow-hidden rounded-2xl border border-surface-200 dark:border-surface-700"
+              >
+                <div class="overflow-x-auto">
+                  <app-data-table>
+                    <thead>
+                      <tr class="border-y border-surface-200 dark:border-surface-700">
+                        <th
+                          class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide"
+                        >
+                          {{ 'finance.billing.returns.product' | translate }}
+                        </th>
+                        <th
+                          class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide"
+                        >
+                          {{ 'finance.treasury.paymentmethods.code' | translate }}
+                        </th>
+                        <th
+                          class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide"
+                        >
+                          {{ 'finance.billing.returns.quantity' | translate }}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (comp of p.components; track comp.componentProductId) {
+                        <tr
+                          class="border-b border-surface-100 last:border-b-0 dark:border-surface-800"
+                        >
+                          <td class="px-4 py-3">
+                            <span class="font-medium">{{ comp.componentProductName }}</span>
+                          </td>
+                          <td class="px-4 py-3 text-surface-500">
+                            {{ comp.componentProductCode }}
+                          </td>
+                          <td class="px-4 py-3 text-right font-mono font-semibold">
+                            {{ comp.quantity | localizedNumber: '1.0-3' }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </app-data-table>
+                </div>
+              </section>
+            </div>
+          </app-panel-card>
+        }
+
+        @if (canViewStock()) {
+          <app-panel-card>
+            <app-details-card-header [title]="'catalog.products.stockByWarehouse' | translate" />
+            <div class="p-4 sm:p-6">
+              @if (stockRows().length > 0) {
+                <section
+                  class="overflow-hidden rounded-2xl border border-surface-200 dark:border-surface-700"
+                >
+                  <div class="overflow-x-auto">
+                    <app-data-table>
+                      <thead>
+                        <tr class="border-y border-surface-200 dark:border-surface-700">
+                          <th
+                            class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide"
+                          >
+                            {{ 'inventory.warehouses.warehouse' | translate }}
+                          </th>
+                          <th
+                            class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide"
+                          >
+                            {{ 'inventory.warehouses.physical' | translate }}
+                          </th>
+                          <th
+                            class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide"
+                          >
+                            {{ 'catalog.products.minimumStock' | translate }}
+                          </th>
+                          <th
+                            class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide"
+                          >
+                            {{ 'inventory.warehouses.reserved' | translate }}
+                          </th>
+                          <th
+                            class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide"
+                          >
+                            {{ 'inventory.warehouses.available' | translate }}
+                          </th>
+                          <th
+                            class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide"
+                          >
+                            {{ 'catalog.products.lastMovement' | translate }}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of stockRows(); track row.warehouseId) {
+                          <tr
+                            class="border-b border-surface-100 last:border-b-0 dark:border-surface-800"
+                          >
+                            <td class="px-4 py-3">
+                              <span class="font-medium">{{ row.warehouseName }}</span>
+                            </td>
+                            <td class="px-4 py-3 text-right font-mono">
+                              {{ row.quantity | stockQuantity: p.baseUnit }}
+                              @if (row.minimumStock > 0 && row.quantity <= row.minimumStock) {
+                                <i
+                                  class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                                  title="Stock en mínimo"
+                                ></i>
+                              }
+                            </td>
+                            <td class="px-4 py-3 text-right font-mono">
+                              {{ row.minimumStock | stockQuantity: p.baseUnit }}
+                            </td>
+                            <td class="px-4 py-3 text-right font-mono">
+                              {{ row.reserved | stockQuantity: p.baseUnit }}
+                            </td>
+                            <td
+                              class="px-4 py-3 text-right font-mono font-semibold"
+                              [class.text-red-600]="row.available < 0"
+                            >
+                              {{ row.available | stockQuantity: p.baseUnit }}
+                            </td>
+                            <td class="px-4 py-3 text-right text-surface-500 dark:text-surface-400">
+                              {{
+                                lastMovement(row.warehouseId)
+                                  ? (lastMovement(row.warehouseId)
+                                    | localizedDate: 'dd/MM/yyyy HH:mm')
+                                  : '—'
+                              }}
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </app-data-table>
+                  </div>
+                </section>
+              } @else {
+                <p class="py-6 text-center text-sm text-surface-400 dark:text-surface-500">
+                  {{ 'catalog.products.noWarehouseStockRecorded' | translate }}
+                </p>
+              }
+            </div>
+          </app-panel-card>
+        }
+
         <app-panel-card>
           <app-details-card-header [title]="'catalog.products.pricesByType' | translate" />
           <div class="p-4 sm:p-6">
@@ -119,9 +285,14 @@
                       pp.priceTypeName
                     }}</span>
                     <span class="text-2xl font-bold text-surface-900 dark:text-surface-100">{{
-                      pp.price | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                      pvp(pp.price, p.taxRate) | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                     }}</span>
                     <span class="text-xs text-surface-500 dark:text-surface-400">
+                      {{ 'catalog.products.pvp' | translate }} · PVE
+                      {{ pp.price | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                    </span>
+                    <span class="text-xs text-surface-500 dark:text-surface-400">
+                      {{ 'catalog.products.taxRate' | translate }}: {{ p.taxRate ?? 0 }}% ·
                       {{ 'catalog.products.margin' | translate }}
                       {{ pp.profitMargin != null ? pp.profitMargin + '%' : '—' }}
                     </span>
@@ -136,95 +307,18 @@
           </div>
         </app-panel-card>
 
-        @if (p.composite && p.components.length > 0) {
-          <app-panel-card>
-            <app-details-card-header [title]="'catalog.products.components' | translate" />
-            <div class="p-4 sm:p-6">
-              <div class="overflow-x-auto">
-                <app-data-table>
-                  <thead>
-                    <tr class="border-b border-surface-200 dark:border-surface-700">
-                      <th class="text-left py-2 font-semibold">
-                        {{ 'finance.billing.returns.product' | translate }}
-                      </th>
-                      <th class="text-right py-2 font-semibold">
-                        {{ 'finance.billing.returns.quantity' | translate }}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (comp of p.components; track comp.componentProductId) {
-                      <tr class="border-b border-surface-100 dark:border-surface-800">
-                        <td class="py-2">{{ comp.componentProductName }}</td>
-                        <td class="py-2 text-right font-medium">
-                          {{ comp.quantity | localizedNumber: '1.0-3' }}
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </app-data-table>
-              </div>
-            </div>
-          </app-panel-card>
-        }
-
-        @if (canViewStock()) {
-          <app-panel-card>
-            <app-details-card-header [title]="'catalog.products.stockByWarehouse' | translate" />
-            <div class="p-4 sm:p-6">
-              <div class="overflow-x-auto">
-                <app-data-table>
-                  <thead>
-                    <tr class="border-b border-surface-200 dark:border-surface-700">
-                      <th class="text-left py-2 font-semibold">
-                        {{ 'inventory.warehouses.warehouse' | translate }}
-                      </th>
-                      <th class="text-right py-2 font-semibold">
-                        {{ 'finance.billing.returns.quantity' | translate }}
-                      </th>
-                      <th class="text-right py-2 font-semibold">
-                        {{ 'catalog.products.lastMovement' | translate }}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (s of stockByWarehouse(); track s.warehouseId) {
-                      <tr class="border-b border-surface-100 dark:border-surface-800">
-                        <td class="py-2">{{ s.warehouseName }}</td>
-                        <td class="py-2 text-right font-medium">
-                          {{ s.quantity | localizedNumber: '1.0-3' }}
-                        </td>
-                        <td class="py-2 text-right text-surface-500 dark:text-surface-400">
-                          {{
-                            s.lastMovementAt
-                              ? (s.lastMovementAt | localizedDate: 'dd/MM/yyyy HH:mm')
-                              : '—'
-                          }}
-                        </td>
-                      </tr>
-                    } @empty {
-                      <tr>
-                        <td
-                          colspan="3"
-                          class="py-6 text-center text-sm text-surface-400 dark:text-surface-500"
-                        >
-                          {{ 'catalog.products.noWarehouseStockRecorded' | translate }}
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </app-data-table>
-              </div>
-            </div>
-          </app-panel-card>
-        }
-
         @if (photoUrl()) {
           <app-panel-card>
             <app-details-card-header [title]="'catalog.products.photo' | translate" />
             <div class="p-4 sm:p-6">
               <div class="overflow-hidden rounded-xl w-56">
-                <img [src]="photoUrl()!" [alt]="p.name" class="w-full aspect-square object-cover" />
+                <img
+                  [src]="photoUrl()!"
+                  [alt]="p.name"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full aspect-square object-cover"
+                />
               </div>
             </div>
           </app-panel-card>

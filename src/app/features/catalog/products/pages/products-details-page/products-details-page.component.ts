@@ -4,6 +4,7 @@ import {
   LocalizedNumberPipe,
 } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { StockQuantityPipe } from '@core/i18n/stock-quantity.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
@@ -35,6 +36,14 @@ import { ProductApplicationService } from '@features/catalog/products/services/a
 import { ProductPhotoService } from '@features/catalog/products/services/api/product-photo.service';
 import { ProductDetails } from '@features/catalog/products/models/interfaces/product-details.interface';
 import { ProductStockByWarehouse } from '@features/catalog/products/models/interfaces/product-stock-by-warehouse.interface';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { lotTypeLabel } from '@core/units/lot.models';
+import { CompanySettingsService } from '@core/company/company-settings.service';
+import {
+  StockOverviewApiService,
+  StockOverviewGroup,
+  StockOverviewItem,
+} from '@features/inventory/warehouses/services/api/stock-overview-api.service';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { BackButtonComponent } from '@shared/components/ui/back-button/back-button.component';
@@ -49,6 +58,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     BackButtonComponent,
     PanelCardComponent,
     TranslatePipe,
+    StockQuantityPipe,
     LocalizedDatePipe,
     LocalizedCurrencyPipe,
     LocalizedNumberPipe,
@@ -74,6 +84,10 @@ export class ProductsDetailsPageComponent implements OnInit {
   );
   private service = inject(ProductApplicationService);
   private photoService = inject(ProductPhotoService);
+  private companyUnits = inject(CompanyUnitsService);
+  private companySettings = inject(CompanySettingsService);
+  readonly lotEnabled = computed(() => this.companySettings.sellByLotEnabled());
+  private stockOverview = inject(StockOverviewApiService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private messageService = inject(MessageService);
@@ -81,13 +95,43 @@ export class ProductsDetailsPageComponent implements OnInit {
 
   product = signal<ProductDetails | null>(null);
   stockByWarehouse = signal<ProductStockByWarehouse[]>([]);
+  stockGroup = signal<StockOverviewGroup | null>(null);
   totalStock = computed(() => this.stockByWarehouse().reduce((sum, s) => sum + s.quantity, 0));
+  readonly stockRows = computed<StockOverviewItem[]>(() => this.stockGroup()?.items ?? []);
+
+  pvp(price: number, taxRate?: number): number {
+    return price * (1 + (taxRate ?? 0) / 100);
+  }
+
   loading = signal(false);
   photoUrl = this.photoService.photoUrl;
 
   ngOnInit(): void {
+    this.companyUnits.load().subscribe({ error: () => undefined });
+    this.companySettings.load().subscribe({ error: () => undefined });
     const id = this.route.snapshot.paramMap.get('id');
     if (id) this.loadProduct(id);
+  }
+
+  unitLabel(): string {
+    const code = this.product()?.baseUnit ?? 'UNIT';
+    return this.companyUnits.displayLabel(code) || '—';
+  }
+
+  readonly lotType = computed(() => {
+    const type = this.product()?.lotType;
+    return type ? lotTypeLabel(type) : '—';
+  });
+
+  readonly unitsPerLot = computed(() => {
+    const units = this.product()?.unitsPerLot;
+    return units ? `${units} ${this.unitLabel()}` : '—';
+  });
+
+  lastMovement(warehouseId: string): string | null {
+    return (
+      this.stockByWarehouse().find((s) => s.warehouseId === warehouseId)?.lastMovementAt ?? null
+    );
   }
 
   private loadProduct(id: string): void {
@@ -97,10 +141,16 @@ export class ProductsDetailsPageComponent implements OnInit {
       stock: this.canViewStock()
         ? this.service.getStock(id).pipe(catchError(() => of([])))
         : of([]),
+      overview: this.canViewStock()
+        ? this.stockOverview
+            .getOverview({ groupBy: 'PRODUCT', productIds: [id], page: 0, size: 1 })
+            .pipe(catchError(() => of(null)))
+        : of(null),
     }).subscribe({
-      next: ({ product, stock }) => {
+      next: ({ product, stock, overview }) => {
         this.product.set(product);
         this.stockByWarehouse.set(stock);
+        this.stockGroup.set(overview?.groups?.content[0] ?? null);
         this.photoService.loadPhoto(product.photo);
         this.loading.set(false);
       },

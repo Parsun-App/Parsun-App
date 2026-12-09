@@ -1,6 +1,6 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
-  [modal]="true"
+  [loading]="trail.initialLoading()"
   [maximizable]="true"
   [dismissableMask]="true"
   [closeOnEscape]="true"
@@ -14,7 +14,7 @@
   (visibleChange)="visible.set($event)"
   (onHide)="onHidden()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #modalHeader>
     <div class="flex flex-col">
       <h2 class="m-0 text-lg font-semibold text-surface-900 dark:text-surface-0">
         {{ 'audit.title' | translate }} — {{ request().label }}
@@ -25,165 +25,70 @@
     </div>
   </ng-template>
 
-  <div class="mb-4 flex justify-start sm:hidden">
+  <div class="mb-4 flex justify-start">
     <app-list-filter
-      [variant]="'compact'"
       [activeCount]="activeFilterCount()"
-      [clearAsIcon]="true"
       [shortcut]="null"
       [appendTo]="'body'"
       clearLabelKey="audit.filters.clear"
       (cleared)="clearFilters()"
+      (apply)="applyFilters()"
     >
       @if (actionOptions().length > 0) {
         <app-filter-field labelKey="audit.filters.action">
-          <p-multiselect
+          <app-multi-select
             [options]="actionOptions()"
             [ngModel]="selectedActions()"
-            (onChange)="onActionsChange($event.value)"
+            (ngModelChange)="onActionsChange($event)"
             optionLabel="label"
             optionValue="value"
             [filter]="true"
             [showClear]="true"
-            [placeholder]="'audit.filters.action' | translate"
-            appendTo="body"
-            styleClass="w-full"
+            placeholder="audit.filters.action"
+            [maxSelectedLabels]="2"
           />
         </app-filter-field>
       }
 
       @if (actorOptions().length > 0) {
         <app-filter-field labelKey="audit.filters.actor">
-          <p-select
+          <app-lookup-multi-select
+            route="/platform/users"
+            title="audit.filters.actor"
+            selectedLabel="shared.selectedUsers"
             [options]="actorOptions()"
-            [ngModel]="selectedActorId()"
-            (onChange)="onActorChange($event.value)"
+            [ngModel]="selectedActorIds()"
+            (ngModelChange)="onActorsChange($event)"
             optionLabel="label"
             optionValue="value"
-            [filter]="true"
-            [showClear]="true"
-            [placeholder]="'audit.filters.actor' | translate"
-            appendTo="body"
-            styleClass="w-full"
           />
         </app-filter-field>
       }
 
       <app-filter-field labelKey="audit.filters.from">
-        <p-datepicker
+        <app-date-input
           [ngModel]="fromDate()"
-          (onSelect)="onFromChange($event)"
-          (onClear)="onFromChange(null)"
-          [showIcon]="true"
+          (ngModelChange)="onFromChange($event)"
           [showClear]="true"
           [minDate]="minDate()"
           [maxDate]="maxDate()"
           [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
           [placeholder]="'audit.filters.from' | translate"
-          appendTo="body"
-          styleClass="w-full"
-          [fluid]="true"
         />
       </app-filter-field>
 
       <app-filter-field labelKey="audit.filters.to">
-        <p-datepicker
+        <app-date-input
           [ngModel]="toDate()"
-          (onSelect)="onToChange($event)"
-          (onClear)="onToChange(null)"
-          [showIcon]="true"
+          (ngModelChange)="onToChange($event)"
           [showClear]="true"
           [minDate]="minDate()"
           [maxDate]="maxDate()"
           [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
           [placeholder]="'audit.filters.to' | translate"
-          appendTo="body"
-          styleClass="w-full"
-          [fluid]="true"
         />
       </app-filter-field>
     </app-list-filter>
-  </div>
-
-  <div class="mb-4 hidden gap-3 sm:grid sm:grid-cols-2 xl:grid-cols-5">
-    @if (actionOptions().length > 0) {
-      <app-filter-field labelKey="audit.filters.action">
-        <p-multiselect
-          [options]="actionOptions()"
-          [ngModel]="selectedActions()"
-          (onChange)="onActionsChange($event.value)"
-          optionLabel="label"
-          optionValue="value"
-          [filter]="true"
-          [showClear]="true"
-          [placeholder]="'audit.filters.action' | translate"
-          appendTo="body"
-          styleClass="w-full"
-        />
-      </app-filter-field>
-    }
-
-    @if (actorOptions().length > 0) {
-      <app-filter-field labelKey="audit.filters.actor">
-        <p-select
-          [options]="actorOptions()"
-          [ngModel]="selectedActorId()"
-          (onChange)="onActorChange($event.value)"
-          optionLabel="label"
-          optionValue="value"
-          [filter]="true"
-          [showClear]="true"
-          [placeholder]="'audit.filters.actor' | translate"
-          appendTo="body"
-          styleClass="w-full"
-        />
-      </app-filter-field>
-    }
-
-    <app-filter-field labelKey="audit.filters.from">
-      <p-datepicker
-        [ngModel]="fromDate()"
-        (onSelect)="onFromChange($event)"
-        (onClear)="onFromChange(null)"
-        [showIcon]="true"
-        [showClear]="true"
-        [minDate]="minDate()"
-        [maxDate]="maxDate()"
-        [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
-        [placeholder]="'audit.filters.from' | translate"
-        appendTo="body"
-        styleClass="w-full"
-        [fluid]="true"
-      />
-    </app-filter-field>
-
-    <app-filter-field labelKey="audit.filters.to">
-      <p-datepicker
-        [ngModel]="toDate()"
-        (onSelect)="onToChange($event)"
-        (onClear)="onToChange(null)"
-        [showIcon]="true"
-        [showClear]="true"
-        [minDate]="minDate()"
-        [maxDate]="maxDate()"
-        [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
-        [placeholder]="'audit.filters.to' | translate"
-        appendTo="body"
-        styleClass="w-full"
-        [fluid]="true"
-      />
-    </app-filter-field>
-
-    <div class="flex items-end">
-      <p-button
-        icon="pi pi-filter-slash"
-        [outlined]="true"
-        severity="secondary"
-        [ariaLabel]="'audit.filters.clear' | translate"
-        [pTooltip]="'audit.filters.clear' | translate"
-        (onClick)="clearFilters()"
-      />
-    </div>
   </div>
 
   <div class="mt-4">
@@ -214,7 +119,7 @@
     }
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     @if (trail.totalElements() > 0) {
       <app-paginator
         [first]="trail.page() * trail.filters().size"
@@ -226,4 +131,4 @@
       />
     }
   </ng-template>
-</p-dialog>
+</app-modal>

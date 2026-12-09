@@ -9,9 +9,10 @@ import {
   signal,
   computed,
   OnInit,
+  HostListener,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { CommonModule, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserPreferencesService } from '@core/preferences/user-preferences.service';
 import { chartPalette, moduleColor } from '@core/preferences/module-appearance';
@@ -24,10 +25,14 @@ import {
   ProfitSummary,
   TopItem,
   InvoiceDue,
+  PurchaseDue,
 } from '@features/analytics/dashboard/services/api/dashboard-api.service';
-import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
-import { ChartConfiguration, ChartData } from 'chart.js';
+import { PayablesApiService } from '@features/finance/treasury/payables/services/api/payables-api.service';
+import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
+import { Observable, finalize } from 'rxjs';
+import type { ChartConfiguration, ChartData } from 'chart.js';
 import { SelectModule } from 'primeng/select';
+import { DashboardChartComponent } from '@features/analytics/dashboard/components/dashboard-chart/dashboard-chart.component';
 
 const DASHBOARD_CHART_COLORS = {
   neutral: '#777777',
@@ -47,43 +52,49 @@ const MONO_PALETTE = {
 } as const;
 
 import { ModuleIconComponent } from '@shared/components/ui/module-icon/module-icon.component';
+import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { MetricCardComponent } from '@shared/components/ui/metric-card/metric-card.component';
-import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
-import { DataTableComponent } from '@shared/components/ui/data-table/data-table.component';
 
 @Component({
   selector: 'app-dashboard-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DataTableComponent,
     MetricCardComponent,
-    TextBadgeComponent,
     TranslatePipe,
     LocalizedNumberPipe,
-    CommonModule,
-    BaseChartDirective,
+    DashboardChartComponent,
     ModuleIconComponent,
     FormsModule,
     SelectModule,
     TranslateOptionsPipe,
+    LoadingSpinnerComponent,
   ],
-  providers: [provideCharts(withDefaultRegisterables())],
   templateUrl: './dashboard-page.component.html',
 })
 export class DashboardPageComponent implements OnInit {
   private readonly language = inject(LanguageService);
   private readonly translations = inject(TranslationService);
   private readonly api = inject(DashboardApiService);
+  private readonly receivablesApi = inject(ReceivablesApiService);
+  private readonly payablesApi = inject(PayablesApiService);
   private readonly themeService = inject(ThemeService);
   private readonly preferences = inject(UserPreferencesService);
 
   readonly summary = signal<DashboardSummary | null>(null);
+  readonly receivablesTotalDebt = signal<number | null>(null);
+  readonly receivablesPendingCount = signal(0);
+  readonly receivablesOverdueCount = signal(0);
+  readonly payablesTotalDebt = signal<number | null>(null);
+  readonly payablesPendingCount = signal(0);
+  readonly payablesOverdueCount = signal(0);
   readonly monthlySales = signal<MonthlySales[]>([]);
   readonly topProducts = signal<TopItem[]>([]);
   readonly topCustomers = signal<TopItem[]>([]);
   readonly upcomingInvoices = signal<InvoiceDue[]>([]);
   readonly overdueInvoices = signal<InvoiceDue[]>([]);
+  readonly upcomingPurchases = signal<PurchaseDue[]>([]);
+  readonly overduePurchases = signal<PurchaseDue[]>([]);
   readonly profitSummary = signal<ProfitSummary | null>(null);
   readonly pendingInvoiceCount = computed(
     () => this.summary()?.pendingInvoices ?? this.upcomingInvoices().length,
@@ -92,11 +103,23 @@ export class DashboardPageComponent implements OnInit {
     () => this.summary()?.overdueInvoices ?? this.overdueInvoices().length,
   );
   readonly monthlyExpenses = computed(() => this.summary()?.monthlyExpenses ?? 0);
+  readonly receivablesAmount = computed(
+    () => this.receivablesTotalDebt() ?? this.summary()?.overdueReceivables ?? 0,
+  );
+  readonly payablesAmount = computed(() => this.payablesTotalDebt() ?? 0);
   readonly monthlyProfit = computed(() => {
     const summary = this.summary();
     if (!summary) return 0;
     return summary.monthlyProfit ?? summary.monthlySales - this.monthlyExpenses();
   });
+  readonly collectedIncome = computed(() => this.summary()?.monthlyCollected ?? 0);
+  readonly periodCollectedIncome = computed(() => this.profitSummary()?.billing ?? 0);
+  readonly netProfit = computed(
+    () => this.profitSummary()?.net ?? this.summary()?.monthlyProfit ?? this.monthlyProfit(),
+  );
+  readonly monthlyExpensesAmount = computed(
+    () => this.profitSummary()?.expenses ?? this.monthlyExpenses(),
+  );
   readonly loading = signal(true);
   readonly salesPeriod = signal<DashboardPeriod>('MONTH');
   readonly profitPeriod = signal<DashboardPeriod>('MONTH');
@@ -210,11 +233,10 @@ export class DashboardPageComponent implements OnInit {
     const isDark = this.themeService.isDarkMode();
     const colors =
       this.preferences.colorMode() === 'informative'
-        ? chartPalette(3, isDark)
-        : [...MONO_PALETTE[isDark ? 'dark' : 'light']].slice(0, 3);
-    const billing = this.profitSummary()?.billing ?? this.summary()?.monthlySales ?? 0;
-    const expenses = this.profitSummary()?.expenses ?? this.monthlyExpenses();
-    const net = this.profitSummary()?.net ?? billing - expenses;
+        ? chartPalette(2, isDark)
+        : isDark
+          ? ['#f5f5f5', '#a3a3a3', '#737373']
+          : ['#171717', '#737373', '#a3a3a3'];
     return {
       labels: [
         this.translations.t('analytics.dashboard.profit'),
@@ -223,10 +245,10 @@ export class DashboardPageComponent implements OnInit {
       ],
       datasets: [
         {
-          data: [billing, expenses, net],
+          data: [this.periodCollectedIncome(), this.monthlyExpensesAmount(), this.netProfit()],
           backgroundColor: colors,
           borderRadius: 6,
-          maxBarThickness: 96,
+          maxBarThickness: 120,
         },
       ],
     };
@@ -290,14 +312,32 @@ export class DashboardPageComponent implements OnInit {
     this.invoicesByCustomer(this.overdueInvoices()),
   );
 
+  readonly pendingPurchasesChartData = computed<ChartData<'doughnut'>>(() =>
+    this.purchasesBySupplier(this.upcomingPurchases()),
+  );
+
+  readonly overduePurchasesChartData = computed<ChartData<'doughnut'>>(() =>
+    this.purchasesBySupplier(this.overduePurchases()),
+  );
+
   readonly invoiceCustomerChartOptions = computed<ChartConfiguration<'doughnut'>['options']>(() =>
     this.doughnutOptions(this.invoiceChartBaseOptions, this.themeService.isDarkMode()),
   );
 
   private invoicesByCustomer(invoices: InvoiceDue[]): ChartData<'doughnut'> {
+    return this.dueTotalsByParty(invoices.map((invoice) => [invoice.customerName, invoice.amount]));
+  }
+
+  private purchasesBySupplier(purchases: PurchaseDue[]): ChartData<'doughnut'> {
+    return this.dueTotalsByParty(
+      purchases.map((purchase) => [purchase.supplierName, purchase.amount]),
+    );
+  }
+
+  private dueTotalsByParty(rows: ReadonlyArray<readonly [string, number]>): ChartData<'doughnut'> {
     const totals = new Map<string, number>();
-    for (const invoice of invoices) {
-      totals.set(invoice.customerName, (totals.get(invoice.customerName) ?? 0) + invoice.amount);
+    for (const [name, amount] of rows) {
+      totals.set(name, (totals.get(name) ?? 0) + amount);
     }
     const entries = [...totals.entries()].sort((a, b) => b[1] - a[1]);
     const isDark = this.themeService.isDarkMode();
@@ -374,13 +414,82 @@ export class DashboardPageComponent implements OnInit {
       },
     };
   }
+  private lastReloadAt = 0;
+
   ngOnInit(): void {
-    this.api.getSummary().subscribe((s) => this.summary.set(s));
+    this.reload(true);
+  }
+
+  @HostListener('window:pageshow')
+  onPageShow(): void {
+    this.reload();
+  }
+
+  @HostListener('window:focus')
+  onWindowFocus(): void {
+    this.reload();
+  }
+
+  @HostListener('document:visibilitychange')
+  onVisibilityChange(): void {
+    if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      this.reload();
+    }
+  }
+
+  private reload(force = false): void {
+    const now = Date.now();
+    if (!force && now - this.lastReloadAt < 1000) {
+      return;
+    }
+    this.lastReloadAt = now;
+    this.loadDashboard();
+  }
+
+  private pendingRequests = 0;
+
+  private track<T>(
+    observable: Observable<T>,
+    next: (value: T) => void,
+    error: () => void = () => undefined,
+  ): void {
+    this.pendingRequests += 1;
+    this.loading.set(true);
+    observable
+      .pipe(
+        finalize(() => {
+          this.pendingRequests -= 1;
+          if (this.pendingRequests <= 0) this.loading.set(false);
+        }),
+      )
+      .subscribe({ next, error });
+  }
+
+  private loadDashboard(): void {
+    this.track(this.api.getSummary(), (summary) => this.summary.set(summary));
+    this.track(
+      this.receivablesApi.getGlobalSummary(),
+      (summary) => {
+        this.receivablesTotalDebt.set(summary.totalDebt);
+        this.receivablesPendingCount.set(summary.currentInvoicesCount);
+        this.receivablesOverdueCount.set(summary.overdueInvoicesCount);
+      },
+      () => this.receivablesTotalDebt.set(null),
+    );
+    this.track(
+      this.payablesApi.getGlobalSummary(),
+      (summary) => {
+        this.payablesTotalDebt.set(summary.totalDebt);
+        this.payablesPendingCount.set(summary.currentPurchasesCount);
+        this.payablesOverdueCount.set(summary.overduePurchasesCount);
+      },
+      () => this.payablesTotalDebt.set(null),
+    );
 
     this.loadSales(this.salesPeriod());
     this.loadProfit(this.profitPeriod());
 
-    this.api.getTopProducts(5).subscribe((data) => {
+    this.track(this.api.getTopProducts(5), (data) => {
       this.topProducts.set(data);
       this.productsChartSource.set({
         labels: data.map((d) => d.name),
@@ -393,7 +502,7 @@ export class DashboardPageComponent implements OnInit {
       });
     });
 
-    this.api.getTopCustomers(5).subscribe((data) => {
+    this.track(this.api.getTopCustomers(5), (data) => {
       this.topCustomers.set(data);
       this.customersChartSource.set({
         labels: data.map((d) => d.name),
@@ -406,13 +515,17 @@ export class DashboardPageComponent implements OnInit {
       });
     });
 
-    this.loading.set(false);
-
-    this.api.getInvoiceDueSchedule('UPCOMING').subscribe((data) => {
+    this.track(this.api.getInvoiceDueSchedule('UPCOMING'), (data) => {
       this.upcomingInvoices.set(data.slice(0, 10));
     });
-    this.api.getInvoiceDueSchedule('OVERDUE').subscribe((data) => {
+    this.track(this.api.getInvoiceDueSchedule('OVERDUE'), (data) => {
       this.overdueInvoices.set(data.slice(0, 10));
+    });
+    this.track(this.api.getPurchaseDueSchedule('UPCOMING'), (data) => {
+      this.upcomingPurchases.set(data.slice(0, 10));
+    });
+    this.track(this.api.getPurchaseDueSchedule('OVERDUE'), (data) => {
+      this.overduePurchases.set(data.slice(0, 10));
     });
   }
 
@@ -429,11 +542,11 @@ export class DashboardPageComponent implements OnInit {
   }
 
   private loadProfit(period: DashboardPeriod): void {
-    this.api.getProfitSummary(period).subscribe((data) => this.profitSummary.set(data));
+    this.track(this.api.getProfitSummary(period), (data) => this.profitSummary.set(data));
   }
 
   private loadSales(period: DashboardPeriod): void {
-    this.api.getMonthlySales(period).subscribe((data) => {
+    this.track(this.api.getMonthlySales(period), (data) => {
       this.monthlySales.set(data);
       this.salesChartSource.set({
         labels: data.map((item) => this.formatSalesBucket(item.month)),

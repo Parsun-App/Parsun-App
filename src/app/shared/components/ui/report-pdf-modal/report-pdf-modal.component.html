@@ -1,15 +1,15 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
+  [loading]="loading()"
+  [header]="titleKey() | translate"
+  [style]="{ width: width() }"
+  [focusOnShow]="focusOnShow()"
   (visibleChange)="visibleChange.emit($event)"
   (onShow)="show.emit()"
-  [modal]="true"
-  [style]="{ width: width() }"
-  [header]="titleKey() | translate"
-  [draggable]="false"
-  [resizable]="false"
 >
   <ng-content />
-  <ng-template pTemplate="footer">
+
+  <ng-template #modalFooter>
     <ng-content select="[reportFooter]" />
   </ng-template>
-</p-dialog>
+</app-modal>

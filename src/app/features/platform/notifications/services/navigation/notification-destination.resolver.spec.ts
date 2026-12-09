@@ -62,12 +62,6 @@ describe('NotificationDestinationResolver', () => {
       BusinessModule.SALES_INVOICES_DEBIT_NOTES,
     ],
     [
-      'CASH_REGISTER',
-      'cash-1',
-      ['/finance/treasury/cash-register', 'cash-1'],
-      BusinessModule.FINANCE_CASH_REGISTER,
-    ],
-    [
       'PAYMENT_METHOD',
       'method-1',
       ['/finance/treasury/payment-methods', 'method-1'],

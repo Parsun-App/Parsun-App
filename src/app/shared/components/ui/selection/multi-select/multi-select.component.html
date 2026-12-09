@@ -1,0 +1,46 @@
+<div class="flex flex-col gap-1.5">
+  @if (label()) {
+    <label [for]="inputId()" class="cashly-selection-label">
+      @if (icon()) {
+        <i class="pi {{ icon() }}"></i>
+      }
+      {{ label() | translate }}
+    </label>
+  }
+
+  <p-multiSelect
+    [inputId]="inputId()"
+    [options]="options()"
+    [optionLabel]="optionLabel()"
+    [optionValue]="optionValue()"
+    [optionGroupLabel]="optionGroupLabel()"
+    [optionGroupChildren]="optionGroupChildren()"
+    [optionDisabled]="optionDisabled()"
+    [ngModel]="value() ?? []"
+    (ngModelChange)="updateValue($event)"
+    [placeholder]="placeholder() | translate"
+    [filter]="filter()"
+    [filterBy]="filterBy()"
+    [filterPlaceHolder]="filterPlaceholder() | translate"
+    [showClear]="showClear()"
+    [showToggleAll]="showToggleAll()"
+    [display]="display()"
+    [maxSelectedLabels]="maxSelectedLabels()"
+    [selectedItemsLabel]="selectedItemsLabel() | translate"
+    [disabled]="isDisabled()"
+    [appendTo]="appendTo()"
+    [emptyMessage]="emptyMessage() | translate"
+    dropdownIcon="pi pi-chevron-down"
+    styleClass="cashly-multi-select w-full"
+    panelStyleClass="cashly-selection-panel cashly-multi-select-panel"
+  />
+
+  @if (errorMessage()) {
+    <small class="cashly-selection-error">
+      <i class="pi pi-exclamation-circle"></i>
+      {{ errorMessage() | translate }}
+    </small>
+  } @else if (hint()) {
+    <small class="cashly-selection-hint">{{ hint() | translate }}</small>
+  }
+</div>

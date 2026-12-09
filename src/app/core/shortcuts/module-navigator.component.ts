@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { MenuItem } from '@core/layouts/models';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 
 interface ModuleDestination {
   label: string;
@@ -25,7 +25,7 @@ import { SearchFieldComponent } from '@shared/components/ui/search-field/search-
 @Component({
   selector: 'app-module-navigator',
   standalone: true,
-  imports: [TranslatePipe, DialogModule, SearchFieldComponent],
+  imports: [TranslatePipe, ModalComponent, SearchFieldComponent],
   templateUrl: './module-navigator.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

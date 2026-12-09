@@ -66,10 +66,6 @@ describe('ProductPricesSectionComponent', () => {
     expect(sectionComponent).toBeTruthy();
   });
 
-  it('should have collapsed signal defaulting to false', () => {
-    expect(sectionComponent.collapsed()).toBe(false);
-  });
-
   it('should expose priceTypes from service', () => {
     expect(sectionComponent.priceTypes().length).toBe(2);
   });
@@ -90,13 +86,6 @@ describe('ProductPricesSectionComponent', () => {
     const control = sectionComponent.getPriceControl(0);
     expect(control).toBeDefined();
     expect(control.value).toBe(1200);
-  });
-
-  it('should toggle collapsed state', () => {
-    sectionComponent.toggleCollapsed();
-    expect(sectionComponent.collapsed()).toBe(true);
-    sectionComponent.toggleCollapsed();
-    expect(sectionComponent.collapsed()).toBe(false);
   });
 
   it('should calculate all prices from purchasePrice and individual profitMargins', () => {

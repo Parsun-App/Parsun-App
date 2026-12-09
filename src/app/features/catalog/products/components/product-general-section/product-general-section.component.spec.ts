@@ -6,6 +6,8 @@ import { of } from 'rxjs';
 import { ProductGeneralSectionComponent } from '@features/catalog/products/components/product-general-section/product-general-section.component';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { FormMode } from '@core/forms/enums/form-mode.enum';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
 
 @Component({
   standalone: true,
@@ -15,7 +17,6 @@ import { FormMode } from '@core/forms/enums/form-mode.enum';
       [form]="form"
       [mode]="mode"
       [existingPhotoUrl]="existingPhotoUrl"
-      [productId]="productId"
       (deletePhoto)="onDeletePhoto()"
     />
   `,
@@ -24,7 +25,6 @@ class HostComponent {
   form: FormGroup;
   mode: FormMode = FormMode.CREATE;
   existingPhotoUrl: string | null = null;
-  productId: string | null = null;
   onDeletePhoto = vi.fn();
 
   constructor(private fb: FormBuilder) {
@@ -32,10 +32,14 @@ class HostComponent {
       code: [''],
       name: [''],
       categoryId: [null],
+      baseUnit: ['UNIT'],
+      lotType: [null],
+      unitsPerLot: [null],
       description: [''],
       active: [true],
       composite: [false],
       purchasePrice: [null],
+      taxRate: [null],
       photo: [null],
       components: this.fb.array([]),
       productPrices: this.fb.array([]),
@@ -60,7 +64,10 @@ describe('ProductGeneralSectionComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [HostComponent, ProductGeneralSectionComponent],
-      providers: [{ provide: CategoryApplicationService, useValue: mockCategoryService }],
+      providers: [
+        { provide: CategoryApplicationService, useValue: mockCategoryService },
+        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     });
 

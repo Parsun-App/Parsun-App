@@ -1,3 +1,4 @@
+import { LotType } from '@core/units/lot.models';
 import { PurchaseStatus } from '@features/procurement/purchases/models/enums/purchase-status.enum';
 
 export interface PurchaseAllocationDetail {
@@ -24,6 +25,11 @@ export interface PurchaseLineDetail {
   quantity: number;
   unitCost: number;
   subtotal: number;
+  baseUnit?: string;
+  sellByLot?: boolean;
+  lotType?: LotType | null;
+  unitsPerLot?: number | null;
+  baseQuantity?: number;
   allocations: PurchaseAllocationDetail[];
   stockItems: PurchaseStockItemDetail[];
 }

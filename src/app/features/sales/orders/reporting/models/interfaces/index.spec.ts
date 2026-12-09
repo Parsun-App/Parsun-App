@@ -8,7 +8,7 @@ describe('OrdersPdfFilters interface', () => {
   it('should have all optional properties', () => {
     const filters: OrdersPdfFilters = {
       customerId: 'c1',
-      status: 'DRAFT',
+      statuses: ['DRAFT'],
       fromDate: '2025-01-01',
       toDate: '2025-01-31',
       createdBy: 'user-001',
@@ -16,7 +16,7 @@ describe('OrdersPdfFilters interface', () => {
     };
 
     expect(filters.customerId).toBe('c1');
-    expect(filters.status).toBe('DRAFT');
+    expect(filters.statuses).toEqual(['DRAFT']);
     expect(filters.fromDate).toBe('2025-01-01');
     expect(filters.toDate).toBe('2025-01-31');
     expect(filters.createdBy).toBe('user-001');

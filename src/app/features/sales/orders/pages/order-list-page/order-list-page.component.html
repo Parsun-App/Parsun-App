@@ -2,7 +2,7 @@
   <div class="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
     <app-page-header
       [hero]="true"
-      kicker="finance.billing.creditnotes.parsunManagement"
+      kicker="finance.billing.creditnotes.cashlyManagement"
       title="sales.orders.orders"
       subtitle="sales.orders.manageCustomerOrders"
     />
@@ -19,42 +19,38 @@
               [placeholder]="'shared.searchByNumberOrCustomer' | translate"
               (search)="onSearch($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               <app-filter-field labelKey="finance.billing.invoices.status">
-                <p-select
+                <app-multi-select
                   [options]="statusOptions | translateOptions"
-                  [ngModel]="filterStatus()"
-                  (onChange)="onStatusFilterChange($event.value)"
+                  [ngModel]="filterStatuses()"
+                  (ngModelChange)="onStatusFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'finance.billing.invoices.allStatuses' | translate"
-                  styleClass="w-full"
+                  placeholder="finance.billing.invoices.allStatuses"
+                  [maxSelectedLabels]="2"
                 />
               </app-filter-field>
               <app-filter-field labelKey="shared.dateFrom">
-                <p-datepicker
+                <app-date-input
                   [ngModel]="dateFrom()"
                   (ngModelChange)="onDateFromChange($event)"
-                  [showIcon]="true"
                   [showClear]="true"
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'shared.dateFrom' | translate"
-                  appendTo="body"
-                  styleClass="w-full"
-                  [fluid]="true"
                 />
               </app-filter-field>
               <app-filter-field labelKey="shared.dateTo">
-                <p-datepicker
+                <app-date-input
                   [ngModel]="dateTo()"
                   (ngModelChange)="onDateToChange($event)"
-                  [showIcon]="true"
                   [showClear]="true"
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'shared.dateTo' | translate"
-                  appendTo="body"
-                  styleClass="w-full"
-                  [fluid]="true"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -83,6 +79,7 @@
         />
       </app-panel-card>
     } @else {
+      @if (!viewport.isMobile()) {
       <app-list-container class="mt-4 hidden md:block">
         <div class="relative">
           @if (loading()) {
@@ -156,19 +153,10 @@
                       <div class="font-medium">{{ order.customerAlias }}</div>
                     </td>
                     <td>
-                      <div class="flex flex-col items-start gap-1">
-                        <app-text-badge
-                          [label]="getStatusLabel(order.status) | translate"
-                          [variant]="getStatusVariant(order.status)"
-                        />
-                        @if (order.status === 'CUSTOMER_DRAFT') {
-                          <app-status-badge
-                            [active]="!!order.stockAssigned"
-                            activeLabel="Stock asignado"
-                            inactiveLabel="Sin stock"
-                          />
-                        }
-                      </div>
+                      <app-text-badge
+                        [label]="getStatusLabel(order.status) | translate"
+                        [variant]="getStatusVariant(order.status)"
+                      />
                     </td>
                     <td class="text-right">
                       <span class="text-sm font-medium">{{
@@ -205,7 +193,9 @@
           }
         </div>
       </app-list-container>
+      }
 
+      @if (viewport.isMobile()) {
       <div class="md:hidden mt-6 relative">
         @if (loading()) {
           <div
@@ -246,13 +236,6 @@
                         [label]="getStatusLabel(order.status) | translate"
                         [variant]="getStatusVariant(order.status)"
                       />
-                      @if (order.status === 'CUSTOMER_DRAFT') {
-                        <app-status-badge
-                          [active]="!!order.stockAssigned"
-                          activeLabel="Stock asignado"
-                          inactiveLabel="Sin stock"
-                        />
-                      }
                     </div>
                   </div>
                   <div class="text-xs text-surface-400 ml-2">
@@ -282,15 +265,19 @@
           </div>
         }
       </div>
+      }
     }
   </div>
 </div>
+@if (cancelDialogVisible()) {
 <app-cancel-order-dialog
   [visible]="cancelDialogVisible()"
   [order]="orderToCancel()"
   (confirmed)="onCancelDialogConfirmed($event)"
   (cancelled)="onCancelDialogDismissed()"
 />
+}
+@if (invoiceDialogVisible()) {
 <app-convert-order-to-invoice-dialog
   [visible]="invoiceDialogVisible()"
   [orderId]="orderToInvoice()?.id ?? null"
@@ -301,10 +288,13 @@
   (confirmed)="onInvoiceDialogConfirmed($event)"
   (cancelled)="onInvoiceDialogDismissed()"
 />
+}
 
+@if (confirmOrderId()) {
 <app-confirm-order-dialog
   [visible]="!!confirmOrderId()"
   [orderId]="confirmOrderId()"
   (confirmed)="onOrderConfirmed($event)"
   (cancelled)="confirmOrderId.set(null)"
 />
+}
