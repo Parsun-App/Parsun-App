@@ -35,28 +35,34 @@
 
           @if (isComposite()) {
             <p-tabpanel value="1">
-              <app-product-composition-section
-                [componentsArray]="componentsArray"
-                [currentProductId]="entityId()"
-                (addComponent)="addComponent()"
-                (removeComponent)="removeComponent($event)"
-              />
+              <div class="p-6">
+                <app-product-composition-section
+                  [componentsArray]="componentsArray"
+                  [currentProductId]="entityId()"
+                  (addComponent)="addComponent()"
+                  (removeComponent)="removeComponent($event)"
+                />
+              </div>
             </p-tabpanel>
           }
 
           <p-tabpanel value="2">
-            <app-product-minimum-stock-section
-              [productId]="entityId()"
-              [baseUnit]="baseUnitCode()"
-              [mode]="isEditMode() ? 'edit' : 'create'"
-              [initialRows]="pendingMinimums()"
-              (minimumsChange)="onMinimumsChange($event)"
-              (minimumEdited)="onMinimumEdited()"
-            />
+            <div class="p-6">
+              <app-product-minimum-stock-section
+                [productId]="entityId()"
+                [baseUnit]="baseUnitCode()"
+                [mode]="isEditMode() ? 'edit' : 'create'"
+                [initialRows]="pendingMinimums()"
+                (minimumsChange)="onMinimumsChange($event)"
+                (minimumEdited)="onMinimumEdited()"
+              />
+            </div>
           </p-tabpanel>
 
           <p-tabpanel value="3">
-            <app-product-prices-section [form]="form" />
+            <div class="p-6">
+              <app-product-prices-section [form]="form" />
+            </div>
           </p-tabpanel>
         </p-tabpanels>
       </p-tabs>
