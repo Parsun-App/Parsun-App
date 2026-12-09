@@ -317,9 +317,10 @@ body {
   color: var(--parsun-ink);
 }
 
-.cashly-panel {
-  background: var(--cashly-panel);
-  border: 1px solid var(--cashly-line);
+.parsun-panel,
+app-loading-spinner > div {
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
   border-radius: 28px;
   max-width: 100%;
   @apply shadow-xl;
@@ -1032,7 +1033,7 @@ app-user-avatar .p-avatar img {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  color: var(--cashly-muted);
+  color: var(--parsun-muted);
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -1042,11 +1043,11 @@ app-user-avatar .p-avatar img {
 
 .cashly-selection-label .pi {
   font-size: 0.75rem;
-  color: var(--cashly-muted);
+  color: var(--parsun-muted);
 }
 
 .cashly-selection-hint {
-  color: var(--cashly-muted);
+  color: var(--parsun-muted);
   font-size: 0.75rem;
   line-height: 1.35;
 }
@@ -1070,8 +1071,8 @@ app-user-avatar .p-avatar img {
 .cashly-multi-select.p-inputwrapper {
   width: 100%;
   min-height: 2.75rem;
-  background: var(--cashly-panel);
-  border: 1px solid var(--cashly-line);
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
   border-radius: 14px;
   box-shadow: none;
   transition:
@@ -1081,21 +1082,21 @@ app-user-avatar .p-avatar img {
 
 .cashly-select.p-select:not(.p-disabled):hover,
 .cashly-multi-select.p-multiselect:not(.p-disabled):hover {
-  border-color: color-mix(in srgb, var(--cashly-ink) 28%, var(--cashly-line));
+  border-color: color-mix(in srgb, var(--parsun-ink) 28%, var(--parsun-line));
 }
 
 .cashly-select.p-select:focus-within,
 .cashly-multi-select.p-multiselect:focus-within,
 .cashly-select.p-select.p-focus,
 .cashly-multi-select.p-multiselect.p-focus {
-  border-color: var(--cashly-ink);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cashly-ink) 10%, transparent);
+  border-color: var(--parsun-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--parsun-ink) 10%, transparent);
 }
 
 .cashly-select.p-select .p-select-label,
 .cashly-multi-select.p-multiselect .p-multiselect-label {
   padding: 0.6rem 0.75rem;
-  color: var(--cashly-ink);
+  color: var(--parsun-ink);
   font-size: 0.8125rem;
   line-height: 1.4;
 }
@@ -1103,7 +1104,7 @@ app-user-avatar .p-avatar img {
 .cashly-select.p-select .p-select-label.p-placeholder,
 .cashly-multi-select.p-multiselect .p-multiselect-label.p-placeholder,
 .cashly-multi-select.p-multiselect .p-multiselect-label-empty {
-  color: var(--cashly-muted);
+  color: var(--parsun-muted);
   opacity: 1;
 }
 
@@ -1152,7 +1153,7 @@ app-user-avatar .p-avatar img {
 .cashly-multi-select.p-multiselect .p-multiselect-dropdown {
   width: 2.6rem !important;
   min-width: 2.6rem !important;
-  color: var(--cashly-muted);
+  color: var(--parsun-muted);
   background: transparent;
 }
 
@@ -1169,7 +1170,7 @@ app-user-avatar .p-avatar img {
 
 .cashly-select.p-select .p-select-clear-icon,
 .cashly-multi-select.p-multiselect .p-multiselect-clear-icon {
-  color: var(--cashly-muted);
+  color: var(--parsun-muted);
   font-size: 0.75rem;
 }
 
@@ -1177,9 +1178,9 @@ app-user-avatar .p-avatar img {
   gap: 0.3rem;
   padding: 0.15rem 0.5rem;
   background: var(--p-surface-100);
-  border: 1px solid var(--cashly-line);
+  border: 1px solid var(--parsun-line);
   border-radius: 999px;
-  color: var(--cashly-ink);
+  color: var(--parsun-ink);
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -1194,19 +1195,19 @@ app-user-avatar .p-avatar img {
   width: 0.7rem;
   height: 0.7rem;
   margin-left: 0.1rem;
-  color: var(--cashly-muted);
+  color: var(--parsun-muted);
   transition: color 120ms ease;
 }
 
 .cashly-multi-select.p-multiselect .p-multiselect-label .p-chip .p-chip-remove-icon:hover {
-  color: var(--cashly-ink);
+  color: var(--parsun-ink);
 }
 
 .cashly-selection-panel.p-select-overlay,
 .cashly-selection-panel.p-multiselect-overlay {
   padding: 0.35rem;
-  background: var(--cashly-panel);
-  border: 1px solid var(--cashly-line);
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
   border-radius: 18px;
   box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.28);
 }
@@ -1226,7 +1227,7 @@ app-user-avatar .p-avatar img {
   margin: 0.1rem 0;
   padding: 0.55rem 0.65rem;
   border-radius: 11px;
-  color: var(--cashly-ink);
+  color: var(--parsun-ink);
   font-size: 0.8125rem;
   line-height: 1.35;
   transition: background 120ms ease;
@@ -1237,7 +1238,7 @@ app-user-avatar .p-avatar img {
 .cashly-selection-panel .p-multiselect-option:hover,
 .cashly-selection-panel .p-multiselect-option.p-focus {
   background: var(--p-surface-100);
-  color: var(--cashly-ink);
+  color: var(--parsun-ink);
 }
 
 .my-app-dark .cashly-selection-panel .p-select-option:hover,
@@ -1250,7 +1251,7 @@ app-user-avatar .p-avatar img {
 .cashly-selection-panel .p-select-option.p-select-option-selected,
 .cashly-selection-panel .p-multiselect-option.p-multiselect-option-selected {
   background: var(--p-surface-100);
-  color: var(--cashly-ink);
+  color: var(--parsun-ink);
   font-weight: 600;
 }
 
@@ -1266,7 +1267,7 @@ app-user-avatar .p-avatar img {
   gap: 0.6rem;
   margin-bottom: 0.25rem;
   padding: 0.4rem 0.5rem 0.65rem;
-  border-bottom: 1px solid var(--cashly-line);
+  border-bottom: 1px solid var(--parsun-line);
 }
 
 .cashly-selection-panel .p-select-filter,
@@ -1274,24 +1275,24 @@ app-user-avatar .p-avatar img {
   width: 100%;
   padding: 0.5rem 0.65rem !important;
   background: transparent !important;
-  border: 1px solid var(--cashly-line) !important;
+  border: 1px solid var(--parsun-line) !important;
   border-radius: 10px !important;
-  color: var(--cashly-ink) !important;
+  color: var(--parsun-ink) !important;
   font-size: 0.8125rem;
 }
 
 .cashly-selection-panel .p-checkbox-box {
   width: 1.05rem;
   height: 1.05rem;
-  border: 1px solid color-mix(in srgb, var(--cashly-ink) 30%, var(--cashly-line));
+  border: 1px solid color-mix(in srgb, var(--parsun-ink) 30%, var(--parsun-line));
   border-radius: 5px;
   background: transparent;
 }
 
 .cashly-selection-panel .p-checkbox-checked .p-checkbox-box {
-  background: var(--cashly-ink);
-  border-color: var(--cashly-ink);
-  color: var(--cashly-panel);
+  background: var(--parsun-ink);
+  border-color: var(--parsun-ink);
+  color: var(--parsun-panel);
 }
 
 .cashly-selection-panel .p-checkbox-icon {
@@ -1302,7 +1303,7 @@ app-user-avatar .p-avatar img {
 .cashly-selection-panel .p-select-empty-message,
 .cashly-selection-panel .p-multiselect-empty-message {
   padding: 0.75rem;
-  color: var(--cashly-muted);
+  color: var(--parsun-muted);
   font-size: 0.8125rem;
   text-align: center;
 }
@@ -1315,20 +1316,20 @@ app-user-avatar .p-avatar img {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.6rem 0.75rem;
-  background: var(--cashly-panel);
-  border: 1px solid var(--cashly-line);
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
   border-radius: 14px;
-  color: var(--cashly-ink);
+  color: var(--parsun-ink);
   font-size: 0.8125rem;
   box-shadow: none;
 }
 
 .cashly-date .p-datepicker-input:enabled:hover {
-  border-color: color-mix(in srgb, var(--cashly-ink) 28%, var(--cashly-line));
+  border-color: color-mix(in srgb, var(--parsun-ink) 28%, var(--parsun-line));
 }
 
 .cashly-date .p-datepicker-input:enabled:focus {
-  border-color: var(--cashly-ink);
+  border-color: var(--parsun-ink);
   box-shadow: none;
 }
 
@@ -1336,15 +1337,15 @@ app-user-avatar .p-avatar img {
   width: 2.75rem;
   min-width: 2.75rem;
   padding: 0 0.75rem;
-  background: var(--cashly-panel);
-  border: 1px solid var(--cashly-line);
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
   border-left: 0;
   border-radius: 0 14px 14px 0;
-  color: var(--cashly-muted);
+  color: var(--parsun-muted);
 }
 
 .cashly-date .p-datepicker-dropdown:hover {
-  color: var(--cashly-ink);
+  color: var(--parsun-ink);
   background: var(--p-surface-100);
 }
 
@@ -1358,13 +1359,13 @@ app-user-avatar .p-avatar img {
 }
 
 .cashly-date:focus-within .p-datepicker-input {
-  border-color: var(--cashly-ink);
+  border-color: var(--parsun-ink);
 }
 
 .cashly-date-panel.p-datepicker-panel {
   padding: 0.5rem;
-  background: var(--cashly-panel);
-  border: 1px solid var(--cashly-line);
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
   border-radius: 18px;
   box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.28);
 }
@@ -1376,28 +1377,28 @@ app-user-avatar .p-avatar img {
 .p-select:not(.cashly-select),
 .p-multiselect:not(.cashly-multi-select) {
   min-height: 2.75rem;
-  background: var(--cashly-panel);
-  border: 1px solid var(--cashly-line);
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
   border-radius: 14px;
   box-shadow: none;
 }
 
 .p-select:not(.cashly-select):not(.p-disabled):hover,
 .p-multiselect:not(.cashly-multi-select):not(.p-disabled):hover {
-  border-color: color-mix(in srgb, var(--cashly-ink) 28%, var(--cashly-line));
+  border-color: color-mix(in srgb, var(--parsun-ink) 28%, var(--parsun-line));
 }
 
 .p-select:not(.cashly-select):focus-within,
 .p-multiselect:not(.cashly-multi-select):focus-within {
-  border-color: var(--cashly-ink);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cashly-ink) 10%, transparent);
+  border-color: var(--parsun-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--parsun-ink) 10%, transparent);
 }
 
 .p-select-overlay:not(.cashly-selection-panel),
 .p-multiselect-overlay:not(.cashly-selection-panel) {
   padding: 0.35rem;
-  background: var(--cashly-panel);
-  border: 1px solid var(--cashly-line);
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
   border-radius: 18px;
   box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.28);
 }
