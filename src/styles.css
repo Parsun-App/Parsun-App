@@ -756,52 +756,52 @@ a:focus-visible {
 }
 
 .parsun-informative :is([data-module='sales'], .parsun-module-sales) {
-  --parsun-accent: #1d4ed8;
+  --parsun-accent: #1e40af;
 }
 .my-app-dark.parsun-informative :is([data-module='sales'], .parsun-module-sales) {
   --parsun-accent: #93c5fd;
 }
 .parsun-informative :is([data-module='procurement'], .parsun-module-procurement) {
-  --parsun-accent: #7e22ce;
+  --parsun-accent: #b91c2c;
 }
 .my-app-dark.parsun-informative :is([data-module='procurement'], .parsun-module-procurement) {
-  --parsun-accent: #d8b4fe;
+  --parsun-accent: #fca5a5;
 }
 .parsun-informative :is([data-module='catalog'], .parsun-module-catalog) {
-  --parsun-accent: #0f766e;
+  --parsun-accent: #2563eb;
 }
 .my-app-dark.parsun-informative :is([data-module='catalog'], .parsun-module-catalog) {
-  --parsun-accent: #5eead4;
+  --parsun-accent: #bfdbfe;
 }
 .parsun-informative :is([data-module='inventory'], .parsun-module-inventory) {
-  --parsun-accent: #a16207;
+  --parsun-accent: #1d4ed8;
 }
 .my-app-dark.parsun-informative :is([data-module='inventory'], .parsun-module-inventory) {
-  --parsun-accent: #fcd34d;
+  --parsun-accent: #60a5fa;
 }
 .parsun-informative :is([data-module='finance'], .parsun-module-finance) {
-  --parsun-accent: #15803d;
+  --parsun-accent: #dc2626;
 }
 .my-app-dark.parsun-informative :is([data-module='finance'], .parsun-module-finance) {
-  --parsun-accent: #86efac;
+  --parsun-accent: #f87171;
 }
 .parsun-informative :is([data-module='partners'], .parsun-module-partners) {
-  --parsun-accent: #be185d;
+  --parsun-accent: #1e3a8a;
 }
 .my-app-dark.parsun-informative :is([data-module='partners'], .parsun-module-partners) {
-  --parsun-accent: #f9a8d4;
+  --parsun-accent: #fda4af;
 }
 .parsun-informative :is([data-module='analytics'], .parsun-module-analytics) {
-  --parsun-accent: #4338ca;
+  --parsun-accent: #3b82f6;
 }
 .my-app-dark.parsun-informative :is([data-module='analytics'], .parsun-module-analytics) {
-  --parsun-accent: #a5b4fc;
+  --parsun-accent: #7dd3fc;
 }
 .parsun-informative :is([data-module='platform'], .parsun-module-platform) {
-  --parsun-accent: #475569;
+  --parsun-accent: #991b1b;
 }
 .my-app-dark.parsun-informative :is([data-module='platform'], .parsun-module-platform) {
-  --parsun-accent: #cbd5e1;
+  --parsun-accent: #fecaca;
 }
 
 .parsun-informative .parsun-workspace {
