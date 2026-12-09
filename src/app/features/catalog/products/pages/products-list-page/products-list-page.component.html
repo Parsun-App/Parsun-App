@@ -155,7 +155,7 @@
                       </div>
                     </th>
                     <th class="w-32 text-right">
-                      <div class="font-semibold">{{ 'catalog.products.pvp' | translate }}</div>
+                      <div class="font-semibold">{{ 'catalog.products.pve' | translate }}</div>
                     </th>
                     <th class="w-24">
                       <div class="font-semibold">
@@ -205,13 +205,6 @@
                         {{
                           getPriceForProduct(product)
                             | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                        }}
-                      </div>
-                    </td>
-                    <td class="text-right">
-                      <div class="font-medium">
-                        {{
-                          getPvpForProduct(product) | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                         }}
                       </div>
                     </td>

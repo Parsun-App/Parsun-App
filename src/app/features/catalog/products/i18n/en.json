@@ -90,7 +90,6 @@
   "catalog.products.permissions.create": "Create product",
   "catalog.products.permissions.commercialCatalogPdf": "Commercial Catalog PDF",
   "catalog.products.pve": "PVE",
-  "catalog.products.pvp": "PVP",
   "catalog.products.minimumStock": "Minimum stock",
   "catalog.products.minimumStockByWarehouse": "Minimum stock by warehouse",
   "catalog.products.minimumStockByWarehouseHint": "Set the minimum stock per warehouse. You will be warned when stock reaches it.",

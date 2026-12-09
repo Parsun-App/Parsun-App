@@ -204,10 +204,6 @@ export class ProductsListPageComponent implements OnInit {
     });
   }
 
-  getPvpForProduct(product: ProductList): number {
-    return this.getPriceForProduct(product);
-  }
-
   getPriceForProduct(product: ProductList): number {
     const selected = this.selectedPriceTypeId();
     if (!selected) return product.purchasePrice ?? 0;

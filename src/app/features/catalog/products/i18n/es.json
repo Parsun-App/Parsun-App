@@ -90,7 +90,6 @@
   "catalog.products.permissions.create": "Crear producto",
   "catalog.products.permissions.commercialCatalogPdf": "Catálogo Comercial PDF",
   "catalog.products.pve": "PVE",
-  "catalog.products.pvp": "PVP",
   "catalog.products.minimumStock": "Existencia mínima",
   "catalog.products.minimumStockByWarehouse": "Existencias mínimas por almacén",
   "catalog.products.minimumStockByWarehouseHint": "Define la existencia mínima por almacén. Se avisará cuando el stock llegue a ese valor.",
