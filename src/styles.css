@@ -807,6 +807,16 @@ a:focus-visible {
 .parsun-informative .parsun-workspace {
   --parsun-accent-soft: color-mix(in srgb, var(--parsun-accent) 8%, var(--parsun-panel));
   --parsun-accent-line: color-mix(in srgb, var(--parsun-accent) 32%, var(--parsun-line));
+  --p-primary-color: var(--parsun-accent);
+  --p-primary-hover-color: color-mix(in srgb, var(--parsun-accent) 86%, #000);
+  --p-primary-active-color: color-mix(in srgb, var(--parsun-accent) 74%, #000);
+  --p-primary-contrast-color: #ffffff;
+}
+
+.my-app-dark.parsun-informative .parsun-workspace {
+  --p-primary-hover-color: color-mix(in srgb, var(--parsun-accent) 86%, #fff);
+  --p-primary-active-color: color-mix(in srgb, var(--parsun-accent) 74%, #fff);
+  --p-primary-contrast-color: #172554;
 }
 .parsun-informative .parsun-page-header h1 {
   color: var(--parsun-accent);
@@ -1431,36 +1441,36 @@ app-user-avatar .p-avatar img {
 
 /* Company palette in informative mode */
 .parsun-informative .p-button.p-button-contrast:not(.p-button-outlined):not(.p-button-text) {
-  background: #1e40af;
-  border-color: #1e40af;
+  background: var(--parsun-accent);
+  border-color: var(--parsun-accent);
   color: #ffffff;
 }
 .parsun-informative .p-button.p-button-contrast:not(.p-button-outlined):not(.p-button-text):hover {
-  background: #1e3a8a;
-  border-color: #1e3a8a;
+  background: color-mix(in srgb, var(--parsun-accent) 86%, #000);
+  border-color: color-mix(in srgb, var(--parsun-accent) 86%, #000);
 }
 .parsun-informative .p-button.p-button-contrast.p-button-outlined {
   background: transparent;
-  border-color: #1e40af;
-  color: #1e40af;
+  border-color: var(--parsun-accent);
+  color: var(--parsun-accent);
 }
 .parsun-informative .p-button.p-button-contrast.p-button-outlined:hover {
-  background: color-mix(in srgb, #1e40af 10%, transparent);
+  background: color-mix(in srgb, var(--parsun-accent) 10%, transparent);
 }
 .my-app-dark.parsun-informative
   .p-button.p-button-contrast:not(.p-button-outlined):not(.p-button-text) {
-  background: #60a5fa;
-  border-color: #60a5fa;
+  background: var(--parsun-accent);
+  border-color: var(--parsun-accent);
   color: #172554;
 }
 .my-app-dark.parsun-informative
   .p-button.p-button-contrast:not(.p-button-outlined):not(.p-button-text):hover {
-  background: #93c5fd;
-  border-color: #93c5fd;
+  background: color-mix(in srgb, var(--parsun-accent) 86%, #fff);
+  border-color: color-mix(in srgb, var(--parsun-accent) 86%, #fff);
 }
 .my-app-dark.parsun-informative .p-button.p-button-contrast.p-button-outlined {
-  border-color: #60a5fa;
-  color: #93c5fd;
+  border-color: var(--parsun-accent);
+  color: var(--parsun-accent);
 }
 
 .parsun-informative .p-dialog-close-button {
@@ -1483,46 +1493,46 @@ app-user-avatar .p-avatar img {
 }
 
 .parsun-informative app-text-badge span[class*='bg-surface-900'] {
-  background: #1e40af !important;
+  background: var(--parsun-accent) !important;
   color: #ffffff !important;
 }
 .my-app-dark.parsun-informative app-text-badge span[class*='bg-surface-900'] {
-  background: #60a5fa !important;
+  background: var(--parsun-accent) !important;
   color: #172554 !important;
 }
 
 .parsun-informative app-text-badge span[class*='bg-blue-100'] {
-  background: color-mix(in srgb, #1e40af 12%, transparent) !important;
-  color: #1e40af !important;
+  background: color-mix(in srgb, var(--parsun-accent) 12%, transparent) !important;
+  color: var(--parsun-accent) !important;
 }
 .my-app-dark.parsun-informative app-text-badge span[class*='bg-blue-100'] {
-  background: color-mix(in srgb, #60a5fa 18%, transparent) !important;
-  color: #93c5fd !important;
+  background: color-mix(in srgb, var(--parsun-accent) 18%, transparent) !important;
+  color: var(--parsun-accent) !important;
 }
 
 .parsun-informative app-back-button .p-button.p-button-outlined {
-  color: #1e40af;
-  border-color: #1e40af;
+  color: var(--parsun-accent);
+  border-color: var(--parsun-accent);
   background: transparent;
 }
 .parsun-informative app-back-button .p-button.p-button-outlined:hover {
-  background: color-mix(in srgb, #1e40af 10%, transparent);
+  background: color-mix(in srgb, var(--parsun-accent) 10%, transparent);
 }
 .parsun-informative app-back-button .p-button:not(.p-button-outlined):not(.p-button-text) {
-  background: #1e40af;
-  border-color: #1e40af;
+  background: var(--parsun-accent);
+  border-color: var(--parsun-accent);
   color: #ffffff;
 }
 .my-app-dark.parsun-informative app-back-button .p-button.p-button-outlined {
-  color: #93c5fd;
-  border-color: #60a5fa;
+  color: var(--parsun-accent);
+  border-color: var(--parsun-accent);
 }
 .my-app-dark.parsun-informative app-back-button .p-button.p-button-outlined:hover {
-  background: color-mix(in srgb, #60a5fa 16%, transparent);
+  background: color-mix(in srgb, var(--parsun-accent) 16%, transparent);
 }
 .my-app-dark.parsun-informative app-back-button .p-button:not(.p-button-outlined):not(.p-button-text) {
-  background: #60a5fa;
-  border-color: #60a5fa;
+  background: var(--parsun-accent);
+  border-color: var(--parsun-accent);
   color: #172554;
 }
 
@@ -1543,16 +1553,6 @@ app-user-avatar .parsun-user-avatar {
   color: #172554;
 }
 
-.parsun-informative :is(app-receivables-page, app-payables-page, app-cash-register-page, app-cash-register-history-page) {
-  --parsun-accent: #1e40af;
-  --parsun-accent-soft: color-mix(in srgb, #1e40af 8%, var(--parsun-panel));
-  --parsun-accent-line: color-mix(in srgb, #1e40af 32%, var(--parsun-line));
-}
-.my-app-dark.parsun-informative :is(app-receivables-page, app-payables-page, app-cash-register-page, app-cash-register-history-page) {
-  --parsun-accent: #93c5fd;
-  --parsun-accent-soft: color-mix(in srgb, #60a5fa 12%, var(--parsun-panel));
-  --parsun-accent-line: color-mix(in srgb, #60a5fa 32%, var(--parsun-line));
-}
 
 
 .notification-brand-bar {
@@ -1621,8 +1621,8 @@ app-user-avatar .parsun-user-avatar {
 }
 
 .parsun-informative .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
-  background: #1e40af;
-  border-color: #1e40af;
+  background: var(--parsun-accent);
+  border-color: var(--parsun-accent);
 }
 .parsun-informative .p-toggleswitch:not(.p-toggleswitch-checked) .p-toggleswitch-slider {
   background: var(--p-surface-300);
@@ -1632,8 +1632,8 @@ app-user-avatar .parsun-user-avatar {
   background: #ffffff;
 }
 .my-app-dark.parsun-informative .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
-  background: #60a5fa;
-  border-color: #60a5fa;
+  background: var(--parsun-accent);
+  border-color: var(--parsun-accent);
 }
 .my-app-dark.parsun-informative .p-toggleswitch:not(.p-toggleswitch-checked) .p-toggleswitch-slider {
   background: var(--p-surface-700);
@@ -1641,35 +1641,35 @@ app-user-avatar .parsun-user-avatar {
 }
 
 .parsun-informative app-status-badge span[class*='bg-surface-900'] {
-  background: #1e40af !important;
+  background: var(--parsun-accent) !important;
   color: #ffffff !important;
 }
 .parsun-informative app-status-badge span[class*='bg-surface-300'] {
-  background: color-mix(in srgb, #1e40af 10%, transparent) !important;
-  color: #1e40af !important;
+  background: color-mix(in srgb, var(--parsun-accent) 10%, transparent) !important;
+  color: var(--parsun-accent) !important;
 }
 .my-app-dark.parsun-informative app-status-badge span[class*='bg-surface-900'] {
-  background: #60a5fa !important;
+  background: var(--parsun-accent) !important;
   color: #172554 !important;
 }
 .my-app-dark.parsun-informative app-status-badge span[class*='bg-surface-300'] {
-  background: color-mix(in srgb, #60a5fa 18%, transparent) !important;
-  color: #93c5fd !important;
+  background: color-mix(in srgb, var(--parsun-accent) 18%, transparent) !important;
+  color: var(--parsun-accent) !important;
 }
 
 .parsun-informative button[class*='bg-surface-900'] {
-  background: #1e40af !important;
+  background: var(--parsun-accent) !important;
   color: #ffffff !important;
 }
 .parsun-informative button[class*='bg-surface-900']:hover {
-  background: #1e3a8a !important;
+  background: color-mix(in srgb, var(--parsun-accent) 86%, #000) !important;
 }
 .my-app-dark.parsun-informative button[class*='bg-surface-900'] {
-  background: #60a5fa !important;
+  background: var(--parsun-accent) !important;
   color: #172554 !important;
 }
 .my-app-dark.parsun-informative button[class*='bg-surface-900']:hover {
-  background: #93c5fd !important;
+  background: color-mix(in srgb, var(--parsun-accent) 86%, #fff) !important;
 }
 
 .parsun-informative .parsun-brand-name,
