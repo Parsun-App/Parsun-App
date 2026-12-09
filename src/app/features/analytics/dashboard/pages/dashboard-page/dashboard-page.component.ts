@@ -112,7 +112,8 @@ export class DashboardPageComponent implements OnInit {
     if (!summary) return 0;
     return summary.monthlyProfit ?? summary.monthlySales - this.monthlyExpenses();
   });
-  readonly collectedIncome = computed(() => this.summary()?.monthlyCollected ?? 0);
+  readonly pendingOrdersCount = computed(() => this.summary()?.pendingOrders ?? 0);
+  readonly lowStockCount = computed(() => this.summary()?.lowStockProducts ?? 0);
   readonly periodCollectedIncome = computed(() => this.profitSummary()?.billing ?? 0);
   readonly netProfit = computed(
     () => this.profitSummary()?.net ?? this.summary()?.monthlyProfit ?? this.monthlyProfit(),
@@ -471,8 +472,8 @@ export class DashboardPageComponent implements OnInit {
       this.receivablesApi.getGlobalSummary(),
       (summary) => {
         this.receivablesTotalDebt.set(summary.totalDebt);
-        this.receivablesPendingCount.set(summary.currentInvoicesCount);
-        this.receivablesOverdueCount.set(summary.overdueInvoicesCount);
+        this.receivablesPendingCount.set(summary.currentInvoicesCount ?? 0);
+        this.receivablesOverdueCount.set(summary.overdueInvoicesCount ?? 0);
       },
       () => this.receivablesTotalDebt.set(null),
     );
@@ -480,8 +481,8 @@ export class DashboardPageComponent implements OnInit {
       this.payablesApi.getGlobalSummary(),
       (summary) => {
         this.payablesTotalDebt.set(summary.totalDebt);
-        this.payablesPendingCount.set(summary.currentPurchasesCount);
-        this.payablesOverdueCount.set(summary.overduePurchasesCount);
+        this.payablesPendingCount.set(summary.currentPurchasesCount ?? 0);
+        this.payablesOverdueCount.set(summary.overduePurchasesCount ?? 0);
       },
       () => this.payablesTotalDebt.set(null),
     );

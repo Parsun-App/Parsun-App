@@ -213,6 +213,37 @@ describe('Dashboard chart theme', () => {
     expect(component.profitChartData().datasets[0].data).toEqual([500, 200, 300]);
   });
 
+  it('exposes every operational count returned by the summary endpoint', () => {
+    TestBed.overrideProvider(DashboardApiService, {
+      useValue: {
+        getSummary: () =>
+          of({
+            monthlySales: 0,
+            monthlyExpenses: 0,
+            monthlyProfit: 0,
+            pendingOrders: 12,
+            pendingInvoices: 379,
+            overdueInvoices: 6063,
+            overdueReceivables: 15607239.94,
+            lowStockProducts: 670,
+          }),
+        getMonthlySales: () => of([]),
+        getTopProducts: () => of([]),
+        getTopCustomers: () => of([]),
+        getProfitSummary: () => of({ billing: 0, expenses: 0, net: 0 }),
+        getInvoiceDueSchedule: () => of([]),
+        getPurchaseDueSchedule: () => of([]),
+      },
+    });
+    const component = createComponent();
+    component.ngOnInit();
+
+    expect(component.pendingOrdersCount()).toBe(12);
+    expect(component.pendingInvoiceCount()).toBe(379);
+    expect(component.overdueInvoiceCount()).toBe(6063);
+    expect(component.lowStockCount()).toBe(670);
+  });
+
   it('reloads the profit chart for the selected period', () => {
     const profitSummary = vi.fn(() => of({ billing: 900, expenses: 400, net: 500 }));
     TestBed.overrideProvider(DashboardApiService, {

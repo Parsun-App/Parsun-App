@@ -17,7 +17,7 @@
   </div>
   @if (summary() || loading()) {
     @if (summary()) {
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4 mb-6">
         <app-metric-card
           labelKey="analytics.dashboard.monthlySales"
           icon="pi pi-dollar"
@@ -33,7 +33,7 @@
           icon="pi pi-chart-line"
           module="sales"
         >
-          {{ collectedIncome() | localizedNumber: '1.2-2' }}$
+          {{ monthlyProfit() | localizedNumber: '1.2-2' }}$
         </app-metric-card>
 
         <app-metric-card
@@ -41,7 +41,17 @@
           icon="pi pi-receipt"
           module="finance"
         >
-          {{ monthlyExpenses() | localizedNumber: '1.2-2' }}$
+          <span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2">
+            <span class="whitespace-nowrap">
+              {{ monthlyExpenses() | localizedNumber: '1.2-2' }}$
+            </span>
+            <span
+              class="inline-flex items-center rounded-full bg-surface-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-surface-700 dark:bg-surface-800 dark:text-surface-200"
+            >
+              {{ lowStockCount() | localizedNumber: '1.0-0' }}
+              {{ 'analytics.dashboard.lowStock' | translate }}
+            </span>
+          </span>
         </app-metric-card>
 
         <app-metric-card
@@ -50,35 +60,33 @@
           module="finance"
           [tone]="receivablesAmount() > 0 ? 'positive' : 'default'"
         >
-          <div class="flex items-baseline justify-between gap-2">
+          <span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2">
             <span class="whitespace-nowrap">
               {{ receivablesAmount() | localizedNumber: '1.2-2' }}$
             </span>
-            <div class="flex flex-col items-end gap-1">
+            <span class="flex flex-col items-end gap-1">
               <span
                 class="inline-flex items-center rounded-full bg-surface-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-surface-700 dark:bg-surface-800 dark:text-surface-200"
                 [title]="
-                  receivablesPendingCount() +
+                  pendingInvoiceCount() +
                   ' ' +
                   ('analytics.dashboard.pendingInvoicesTitle' | translate)
                 "
               >
-                {{ receivablesPendingCount() }}
+                {{ pendingInvoiceCount() }}
                 {{ 'analytics.dashboard.pendingShort' | translate }}
               </span>
               <span
                 class="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-red-700 dark:bg-red-900/30 dark:text-red-400"
                 [title]="
-                  receivablesOverdueCount() +
-                  ' ' +
-                  ('analytics.dashboard.overdueInvoices' | translate)
+                  overdueInvoiceCount() + ' ' + ('analytics.dashboard.overdueInvoices' | translate)
                 "
               >
-                {{ receivablesOverdueCount() }}
+                {{ overdueInvoiceCount() }}
                 {{ 'analytics.dashboard.overdueShort' | translate }}
               </span>
-            </div>
-          </div>
+            </span>
+          </span>
         </app-metric-card>
 
         <app-metric-card
@@ -87,11 +95,11 @@
           module="finance"
           [tone]="payablesAmount() > 0 ? 'negative' : 'default'"
         >
-          <div class="flex items-baseline justify-between gap-2">
+          <span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2">
             <span class="whitespace-nowrap">
               {{ payablesAmount() | localizedNumber: '1.2-2' }}$
             </span>
-            <div class="flex flex-col items-end gap-1">
+            <span class="flex flex-col items-end gap-1">
               <span
                 class="inline-flex items-center rounded-full bg-surface-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-surface-700 dark:bg-surface-800 dark:text-surface-200"
                 [title]="
@@ -114,8 +122,8 @@
                 {{ payablesOverdueCount() }}
                 {{ 'analytics.dashboard.overdueShort' | translate }}
               </span>
-            </div>
-          </div>
+            </span>
+          </span>
         </app-metric-card>
       </div>
     }
