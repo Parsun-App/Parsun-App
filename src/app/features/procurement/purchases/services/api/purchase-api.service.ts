@@ -1,7 +1,7 @@
 import { DocumentListAction } from '@shared/models/document-list-action';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, shareReplay } from 'rxjs';
 import { PurchaseList } from '@features/procurement/purchases/models/interfaces/purchase-list.interface';
 import { PurchaseDetails } from '@features/procurement/purchases/models/interfaces/purchase-details.interface';
 import { PurchaseCreate } from '@features/procurement/purchases/models/interfaces/purchase-create.interface';
@@ -10,6 +10,9 @@ import { PurchaseProduct } from '@features/procurement/purchases/models/interfac
 import { PurchaseWarehouse } from '@features/procurement/purchases/models/interfaces/purchase-warehouse.interface';
 import { PurchaseStatus } from '@features/procurement/purchases/models/enums/purchase-status.enum';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
+import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
+import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
+import { LotType } from '@core/units/lot.models';
 
 export interface CancelPurchaseRequest {
   reason: string;
@@ -78,6 +81,10 @@ interface PurchaseDetailApiResponse {
     quantity: number;
     unitCost: number;
     subtotal: number;
+    sellByLot?: boolean;
+    lotType?: string | null;
+    unitsPerLot?: number | null;
+    baseQuantity?: number;
     allocations: {
       warehouseId: string;
       warehouseName: string;
@@ -97,6 +104,8 @@ interface PurchaseDetailApiResponse {
 
 @Injectable({ providedIn: 'root' })
 export class PurchaseApiService {
+  private readonly productApi = inject(ProductApiService);
+  private catalogCache$?: Observable<Map<string, ProductList>>;
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api/purchases';
 
@@ -138,9 +147,10 @@ export class PurchaseApiService {
   }
 
   getById(id: string): Observable<PurchaseDetails> {
-    return this.http
-      .get<PurchaseDetailApiResponse>(`${this.baseUrl}/${id}`)
-      .pipe(map((r) => this.toPurchaseDetails(r)));
+    return forkJoin([
+      this.http.get<PurchaseDetailApiResponse>(`${this.baseUrl}/${id}`),
+      this.productCatalog(),
+    ]).pipe(map(([response, catalog]) => this.toPurchaseDetails(response, catalog)));
   }
 
   create(data: PurchaseCreate): Observable<PurchaseDetails> {
@@ -181,14 +191,48 @@ export class PurchaseApiService {
       params = params.set('composite', String(filters.composite));
     if (filters.page !== undefined) params = params.set('page', String(filters.page));
     if (filters.size !== undefined) params = params.set('size', String(filters.size));
-    return this.http.get<PageResponse<PurchaseProduct>>(`${this.baseUrl}/products`, { params });
+    return forkJoin([
+      this.http.get<PageResponse<PurchaseProduct>>(`${this.baseUrl}/products`, { params }),
+      this.productCatalog(),
+    ]).pipe(
+      map(([response, catalog]) => ({
+        ...response,
+        content: response.content.map((product) => this.withCatalogUnits(product, catalog)),
+      })),
+    );
   }
 
   getWarehousesForPurchase(): Observable<PurchaseWarehouse[]> {
     return this.http.get<PurchaseWarehouse[]>(`${this.baseUrl}/warehouses`);
   }
 
-  private toPurchaseDetails(r: PurchaseDetailApiResponse): PurchaseDetails {
+  private productCatalog(): Observable<Map<string, ProductList>> {
+    if (!this.catalogCache$) {
+      this.catalogCache$ = this.productApi.getAllSimple().pipe(
+        map((products) => new Map(products.map((product) => [product.id, product]))),
+        catchError(() => of(new Map<string, ProductList>())),
+        shareReplay(1),
+      );
+    }
+    return this.catalogCache$;
+  }
+
+  private withCatalogUnits(product: PurchaseProduct, catalog: Map<string, ProductList>): PurchaseProduct {
+    const listed = catalog.get(product.id);
+    if (!listed) return product;
+    return {
+      ...product,
+      baseUnit: product.baseUnit ?? listed.baseUnit,
+      sellByLot: product.sellByLot ?? listed.sellByLot,
+      lotType: product.lotType ?? listed.lotType,
+      unitsPerLot: product.unitsPerLot ?? listed.unitsPerLot,
+    };
+  }
+
+  private toPurchaseDetails(
+    r: PurchaseDetailApiResponse,
+    catalog: Map<string, ProductList> = new Map(),
+  ): PurchaseDetails {
     return {
       id: r.id,
       purchaseNumber: r.purchaseNumber,
@@ -208,6 +252,11 @@ export class PurchaseApiService {
         quantity: l.quantity,
         unitCost: l.unitCost,
         subtotal: l.subtotal,
+        baseUnit: catalog.get(l.productId)?.baseUnit,
+        sellByLot: l.sellByLot,
+        lotType: (l.lotType as LotType | null) ?? null,
+        unitsPerLot: l.unitsPerLot ?? null,
+        baseQuantity: l.baseQuantity,
         allocations: (l.allocations ?? []).map((a) => ({
           warehouseId: a.warehouseId,
           warehouseName: a.warehouseName,
