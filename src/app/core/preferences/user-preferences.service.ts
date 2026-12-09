@@ -134,9 +134,9 @@ export class UserPreferencesService {
 
       const modalSize = this.modalSize();
       if (this.browser)
-        this.document.documentElement.classList.toggle('cashly-modal-small', modalSize === 'small');
+        this.document.documentElement.classList.toggle('parsun-modal-small', modalSize === 'small');
       if (this.browser)
-        this.document.documentElement.classList.toggle('cashly-modal-large', modalSize === 'large');
+        this.document.documentElement.classList.toggle('parsun-modal-large', modalSize === 'large');
     });
     inject(DestroyRef).onDestroy(() => this.requests.unsubscribe());
   }

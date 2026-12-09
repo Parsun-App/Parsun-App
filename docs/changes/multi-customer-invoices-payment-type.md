@@ -15,7 +15,7 @@ Al crear facturas para varios clientes a la vez:
 
 ## 2. Estado actual
 
-### Frontend (`cashly-app`)
+### Frontend (`parsun-app`)
 
 - `invoice-form-page.component.ts` ya tiene un modo `bulkMode` y crea una factura por cada cliente seleccionado con `forkJoin` de `POST /api/invoices`.
 - Hoy el flujo abre el selector de clientes inmediatamente al activar el modo masivo, sin pedir forma de pago.
@@ -24,7 +24,7 @@ Al crear facturas para varios clientes a la vez:
 - El selector de clientes usa el lookup compartido de clientes (`CUSTOMER_LOOKUP`) contra `GET /api/customers`.
 - El filtro de clientes **no** soporta `paymentType` ni en el frontend ni en la API.
 
-### Backend (`cashly-api`)
+### Backend (`parsun-api`)
 
 - `CustomerListResponse` ya devuelve `paymentType` y `creditDays`; no hace falta agregarlos.
 - La forma de pago del cliente se **deriva** de `creditLimit > 0` (`Customer.getPaymentType()`): crédito si tiene límite de crédito, contado si no.
@@ -197,7 +197,7 @@ Recomendación: **no** agregarlo ahora; mantener el cálculo en el servidor evit
 
 ---
 
-## 4. Plan frontend (`cashly-app`)
+## 4. Plan frontend (`parsun-app`)
 
 ### Fase 1 — Selección de forma de pago + filtro (obligatoria)
 
@@ -321,7 +321,7 @@ El multiplicador de stock es `selectedCustomers().length`. Ejemplo: 3 clientes y
 
 ---
 
-## 5. Plan backend (`cashly-api`)
+## 5. Plan backend (`parsun-api`)
 
 ### Fase 1 — Filtro `paymentType`
 

@@ -40,14 +40,14 @@ describe('SelectComponent', () => {
   });
 
   it('should render the label', () => {
-    const label = fixture.nativeElement.querySelector('.cashly-selection-label');
+    const label = fixture.nativeElement.querySelector('.parsun-selection-label');
     expect(label?.textContent?.trim()).toBeTruthy();
   });
 
   it('should render the select with the app selection class', () => {
     const select = fixture.nativeElement.querySelector('p-select');
     expect(select).toBeTruthy();
-    expect(select.classList.contains('cashly-select')).toBe(true);
+    expect(select.classList.contains('parsun-select')).toBe(true);
   });
 
   it('should write the incoming value', () => {

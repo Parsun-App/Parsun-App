@@ -396,9 +396,9 @@ test('given mobile navigation when opening treasury then nested destinations sta
   await page.goto('/analytics/dashboard');
   await openMobile(page, ['Finanzas', 'Tesorería']);
   const receivables = page
-    .locator('.cashly-navigation-drawer')
+    .locator('.parsun-navigation-drawer')
     .getByText('Cuentas por cobrar', { exact: true });
-  await page.locator('.cashly-navigation-drawer').evaluate(async (drawer) => {
+  await page.locator('.parsun-navigation-drawer').evaluate(async (drawer) => {
     await Promise.all(
       drawer
         .getAnimations({ subtree: true })

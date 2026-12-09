@@ -1,6 +1,6 @@
 <div class="flex flex-col gap-1.5">
   @if (label()) {
-    <label [for]="inputId()" class="cashly-selection-label">
+    <label [for]="inputId()" class="parsun-selection-label">
       @if (icon()) {
         <i class="pi {{ icon() }}"></i>
       }
@@ -23,16 +23,16 @@
     [disabled]="isDisabled()"
     [appendTo]="appendTo()"
     [fluid]="true"
-    styleClass="cashly-date w-full"
-    panelStyleClass="cashly-date-panel"
+    styleClass="parsun-date w-full"
+    panelStyleClass="parsun-date-panel"
   />
 
   @if (errorMessage()) {
-    <small class="cashly-selection-error">
+    <small class="parsun-selection-error">
       <i class="pi pi-exclamation-circle"></i>
       {{ errorMessage() | translate }}
     </small>
   } @else if (hint()) {
-    <small class="cashly-selection-hint">{{ hint() | translate }}</small>
+    <small class="parsun-selection-hint">{{ hint() | translate }}</small>
   }
 </div>

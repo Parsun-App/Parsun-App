@@ -8,7 +8,7 @@
 | Total JS (gzip)      | 1400 KB |
 | Largest chunk (gzip) | 220 KB  |
 
-`bun run perf:budget` checks the production output in `dist/cashly-app/browser`. Override with `DIST_DIR`, `MAX_INITIAL_KB`, `MAX_TOTAL_KB` or `MAX_CHUNK_KB`.
+`bun run perf:budget` checks the production output in `dist/parsun-app/browser`. Override with `DIST_DIR`, `MAX_INITIAL_KB`, `MAX_TOTAL_KB` or `MAX_CHUNK_KB`.
 
 ## Local checks
 
@@ -23,7 +23,7 @@ Open the generated `stats.json` with `npx esbuild-visualizer --metadata stats.js
 
 ```bash
 bunx ng build --configuration production
-bunx http-server dist/cashly-app/browser -p 4200
+bunx http-server dist/parsun-app/browser -p 4200
 npx lighthouse http://localhost:4200 --view --preset=desktop
 ```
 

@@ -40,14 +40,14 @@ describe('MultiSelectComponent', () => {
   });
 
   it('should render the label', () => {
-    const label = fixture.nativeElement.querySelector('.cashly-selection-label');
+    const label = fixture.nativeElement.querySelector('.parsun-selection-label');
     expect(label?.textContent?.trim()).toBeTruthy();
   });
 
   it('should render the multiselect with the app selection class', () => {
     const select = fixture.nativeElement.querySelector('p-multiselect');
     expect(select).toBeTruthy();
-    expect(select.classList.contains('cashly-multi-select')).toBe(true);
+    expect(select.classList.contains('parsun-multi-select')).toBe(true);
   });
 
   it('should render chips by default', () => {

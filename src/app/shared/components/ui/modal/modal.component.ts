@@ -109,7 +109,7 @@ export class ModalComponent {
     }
     this.onShow.emit();
     if (!this.maximizable()) return;
-    if (!this.document.documentElement.classList.contains('cashly-modal-large')) return;
+    if (!this.document.documentElement.classList.contains('parsun-modal-large')) return;
 
     const dialog = this.dialog();
     if (dialog && !dialog.maximized) dialog.maximize();
