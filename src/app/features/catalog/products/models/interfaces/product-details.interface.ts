@@ -22,7 +22,6 @@ export interface ProductDetails {
   unitsPerLot?: number | null;
   photo: string | null;
   purchasePrice?: number;
-  taxRate?: number;
   description?: string;
   active: boolean;
   deletable?: boolean;

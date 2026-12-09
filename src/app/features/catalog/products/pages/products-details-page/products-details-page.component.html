@@ -91,10 +91,6 @@
                     : '—'
                 "
               />
-              <app-details-info-field
-                [label]="'catalog.products.taxRate' | translate"
-                [value]="p.taxRate != null ? p.taxRate + '%' : '—'"
-              />
               @if (canViewStock()) {
                 <app-details-info-field
                   [label]="'catalog.products.totalStock' | translate"
@@ -285,14 +281,13 @@
                       pp.priceTypeName
                     }}</span>
                     <span class="text-2xl font-bold text-surface-900 dark:text-surface-100">{{
-                      pvp(pp.price, p.taxRate) | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                      pp.price | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                     }}</span>
                     <span class="text-xs text-surface-500 dark:text-surface-400">
                       {{ 'catalog.products.pvp' | translate }} · PVE
                       {{ pp.price | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                     </span>
                     <span class="text-xs text-surface-500 dark:text-surface-400">
-                      {{ 'catalog.products.taxRate' | translate }}: {{ p.taxRate ?? 0 }}% ·
                       {{ 'catalog.products.margin' | translate }}
                       {{ pp.profitMargin != null ? pp.profitMargin + '%' : '—' }}
                     </span>

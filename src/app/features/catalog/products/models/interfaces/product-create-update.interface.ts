@@ -14,7 +14,6 @@ export interface ProductCreate {
   composite: boolean;
   baseUnit?: string;
   purchasePrice?: number;
-  taxRate?: number;
   components?: ProductComponentInput[];
   productPrices: ProductPriceFormItem[];
   sellByLot?: boolean;
@@ -28,7 +27,6 @@ export interface ProductUpdate {
   description?: string;
   baseUnit?: string;
   purchasePrice?: number;
-  taxRate?: number;
   components?: ProductComponentInput[];
   productPrices: ProductPriceFormItem[];
   sellByLot?: boolean;

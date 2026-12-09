@@ -53,7 +53,6 @@ interface ProductFormData {
   composite: boolean;
   baseUnit: string | null;
   purchasePrice: number | null;
-  taxRate: number | null;
   photo: File | null;
   components: { componentProductId: string | null; quantity: number }[];
   lotType: LotType | null;
@@ -158,7 +157,6 @@ export class ProductsFormPageComponent
       composite: [false],
       baseUnit: [null, [Validators.required]],
       purchasePrice: [null, [Validators.min(0)]],
-      taxRate: [null, [Validators.min(0), Validators.max(100)]],
       photo: [null],
       components: this.fb.array([]),
       lotType: [null],
@@ -319,7 +317,6 @@ export class ProductsFormPageComponent
       composite: data.composite,
       baseUnit: data.baseUnit ?? 'UNIT',
       purchasePrice: data.purchasePrice,
-      taxRate: data.taxRate,
       lotType: data.lotType ?? null,
       unitsPerLot: data.unitsPerLot ?? null,
     });
@@ -369,7 +366,6 @@ export class ProductsFormPageComponent
           composite: product.composite,
           baseUnit: product.baseUnit ?? 'UNIT',
           purchasePrice: product.purchasePrice ?? null,
-          taxRate: product.taxRate ?? null,
           lotType: product.lotType ?? null,
           unitsPerLot: product.unitsPerLot ?? null,
         });
@@ -429,7 +425,6 @@ export class ProductsFormPageComponent
       active: value.active,
       composite: value.composite,
       purchasePrice: value.purchasePrice ?? undefined,
-      taxRate: value.taxRate ?? undefined,
       components,
       sellByLot: lotEnabled && value.baseUnit === 'UNIT' && !!value.lotType && !!value.unitsPerLot,
       lotType: lotEnabled && value.baseUnit === 'UNIT' ? (value.lotType ?? undefined) : undefined,

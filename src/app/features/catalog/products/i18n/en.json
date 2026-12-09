@@ -89,7 +89,6 @@
   "catalog.products.permissions.delete": "Delete product",
   "catalog.products.permissions.create": "Create product",
   "catalog.products.permissions.commercialCatalogPdf": "Commercial Catalog PDF",
-  "catalog.products.taxRate": "Tax rate (%)",
   "catalog.products.pve": "PVE",
   "catalog.products.pvp": "PVP",
   "catalog.products.minimumStock": "Minimum stock",

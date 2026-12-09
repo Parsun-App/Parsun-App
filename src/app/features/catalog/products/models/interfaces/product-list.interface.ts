@@ -18,7 +18,6 @@ export interface ProductList {
   unitsPerLot?: number | null;
   active: boolean;
   purchasePrice?: number;
-  taxRate?: number;
   productPrices: ProductPriceListItem[];
   stockTotal?: number;
   lowStock?: boolean;

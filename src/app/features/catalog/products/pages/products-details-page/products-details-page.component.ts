@@ -99,10 +99,6 @@ export class ProductsDetailsPageComponent implements OnInit {
   totalStock = computed(() => this.stockByWarehouse().reduce((sum, s) => sum + s.quantity, 0));
   readonly stockRows = computed<StockOverviewItem[]>(() => this.stockGroup()?.items ?? []);
 
-  pvp(price: number, taxRate?: number): number {
-    return price * (1 + (taxRate ?? 0) / 100);
-  }
-
   loading = signal(false);
   photoUrl = this.photoService.photoUrl;
 

@@ -39,7 +39,6 @@ class HostComponent {
       active: [true],
       composite: [false],
       purchasePrice: [null],
-      taxRate: [null],
       photo: [null],
       components: this.fb.array([]),
       productPrices: this.fb.array([]),

@@ -205,7 +205,7 @@ export class ProductsListPageComponent implements OnInit {
   }
 
   getPvpForProduct(product: ProductList): number {
-    return this.getPriceForProduct(product) * (1 + (product.taxRate ?? 0) / 100);
+    return this.getPriceForProduct(product);
   }
 
   getPriceForProduct(product: ProductList): number {
