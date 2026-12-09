@@ -7,7 +7,6 @@ import { of, throwError } from 'rxjs';
 import { ConfirmationService, MessageService, SortEvent } from 'primeng/api';
 import { ProductsListPageComponent } from '@features/catalog/products/pages/products-list-page/products-list-page.component';
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
-import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
@@ -41,6 +40,7 @@ describe('ProductsListPageComponent', () => {
     purchasePrice: 60,
     productPrices: [{ priceTypeId: 'pt-001', price: 120 }],
     stockTotal: 50,
+    lowStock: false,
     deletable: true,
   };
 
@@ -92,10 +92,6 @@ describe('ProductsListPageComponent', () => {
         { provide: AuthorizationService, useValue: { can: () => true } },
         provideRouter([]),
         { provide: ProductApplicationService, useValue: mockService },
-        {
-          provide: ProductApiService,
-          useValue: { getLowStock: vi.fn().mockReturnValue(of({ content: [], totalElements: 0 })) },
-        },
         { provide: CategoryApplicationService, useValue: mockCategoryService },
         { provide: PriceTypeApplicationService, useValue: mockPriceTypeService },
         { provide: CompanyUnitsService, useValue: companyUnitsMock() },

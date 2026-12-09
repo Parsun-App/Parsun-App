@@ -15,7 +15,7 @@ describe('ProductMinimumStockSectionComponent', () => {
   };
   let mockProductService: {
     getStock: ReturnType<typeof vi.fn>;
-    updateMinimumStock: ReturnType<typeof vi.fn>;
+    updateMinimumStocks: ReturnType<typeof vi.fn>;
   };
 
   const warehouses = [
@@ -46,7 +46,7 @@ describe('ProductMinimumStockSectionComponent', () => {
           },
         ]),
       ),
-      updateMinimumStock: vi.fn().mockReturnValue(of(undefined)),
+      updateMinimumStocks: vi.fn().mockReturnValue(of(undefined)),
     };
 
     TestBed.configureTestingModule({

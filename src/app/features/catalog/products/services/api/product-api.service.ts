@@ -19,6 +19,7 @@ export interface ProductFilters {
   categoryIds?: string[];
   composite?: boolean;
   active?: boolean;
+  lowStock?: boolean;
   page?: number;
   size?: number;
   orderBy?: string;
@@ -50,6 +51,7 @@ export class ProductApiService {
     if (filters?.composite !== undefined)
       params = params.set('composite', String(filters.composite));
     if (filters?.active !== undefined) params = params.set('active', String(filters.active));
+    if (filters?.lowStock !== undefined) params = params.set('lowStock', String(filters.lowStock));
     if (filters?.page !== undefined) params = params.set('page', String(filters.page));
     if (filters?.size !== undefined) params = params.set('size', String(filters.size));
     if (filters?.orderBy) params = params.set('orderBy', filters.orderBy);
@@ -85,20 +87,12 @@ export class ProductApiService {
     return this.http.get<ProductStockByWarehouse[]>(`${this.baseUrl}/${id}/stock`);
   }
 
-  getLowStock(filters: ProductFilters = {}): Observable<PagedResponse<ProductList>> {
-    return this.http.get<PagedResponse<ProductList>>(`${this.baseUrl}/low-stock`, {
-      params: this.buildParams(filters),
-    });
-  }
-
-  updateMinimumStock(
-    warehouseId: string,
+  updateMinimumStocks(
     productId: string,
-    minimumStock: number,
-  ): Observable<ProductStockByWarehouse> {
-    return this.http.put<ProductStockByWarehouse>(
-      `${environment.apiUrl}/warehouses/${warehouseId}/stock/${productId}/minimum`,
-      { minimumStock },
-    );
+    items: { warehouseId: string; minimumStock: number }[],
+  ): Observable<void> {
+    return this.http.put<void>(`${environment.apiUrl}/products/${productId}/stock/minimums`, {
+      items,
+    });
   }
 }

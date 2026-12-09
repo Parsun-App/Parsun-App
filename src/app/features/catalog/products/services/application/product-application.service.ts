@@ -42,7 +42,7 @@ export class ProductApplicationService {
   loadLowStock(filters?: ProductFilters): Observable<PagedResponse<ProductList>> {
     this.loading.set(true);
     this.error.set(null);
-    return this.api.getLowStock(filters).pipe(
+    return this.api.getAll({ ...filters, lowStock: true }).pipe(
       tap({
         next: (res) => {
           this.products.set(res.content ?? []);
@@ -54,12 +54,11 @@ export class ProductApplicationService {
     );
   }
 
-  updateMinimumStock(
-    warehouseId: string,
+  updateMinimumStocks(
     productId: string,
-    minimumStock: number,
-  ): Observable<ProductStockByWarehouse> {
-    return this.api.updateMinimumStock(warehouseId, productId, minimumStock);
+    items: { warehouseId: string; minimumStock: number }[],
+  ): Observable<void> {
+    return this.api.updateMinimumStocks(productId, items);
   }
 
   loadSimpleProducts(): Observable<ProductList[]> {

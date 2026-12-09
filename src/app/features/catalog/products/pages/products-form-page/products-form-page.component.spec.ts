@@ -78,7 +78,7 @@ describe('ProductsFormPageComponent', () => {
       toggleActive: vi.fn().mockReturnValue(of(mockProduct)),
       delete: vi.fn().mockReturnValue(of(undefined)),
       getStock: vi.fn().mockReturnValue(of([])),
-      updateMinimumStock: vi.fn(),
+      updateMinimumStocks: vi.fn(),
       products: signal([]),
       simpleProducts: signal([]),
       currentProduct: signal(null),

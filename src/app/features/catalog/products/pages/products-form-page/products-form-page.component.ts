@@ -260,22 +260,22 @@ export class ProductsFormPageComponent
     const rows = this.pendingMinimums();
     if (!rows.length) return of(undefined);
     const tasks: Observable<unknown>[] = [];
-    for (const row of rows) {
-      if (includeStock && row.quantity > 0) {
-        tasks.push(
-          this.warehouseService.addEntry(row.warehouseId, {
-            items: [
-              {
-                productId,
-                quantity: row.quantity,
-                minimumStock: row.minimumStock,
-              },
-            ],
-          }),
-        );
-      } else if (row.minimumStock > 0) {
-        tasks.push(this.service.updateMinimumStock(row.warehouseId, productId, row.minimumStock));
+    if (includeStock) {
+      for (const row of rows) {
+        if (row.quantity > 0) {
+          tasks.push(
+            this.warehouseService.addEntry(row.warehouseId, {
+              items: [{ productId, quantity: row.quantity }],
+            }),
+          );
+        }
       }
+    }
+    const minimumItems = rows
+      .filter((row) => (includeStock ? row.minimumStock > 0 : true))
+      .map((row) => ({ warehouseId: row.warehouseId, minimumStock: row.minimumStock }));
+    if (minimumItems.length) {
+      tasks.push(this.service.updateMinimumStocks(productId, minimumItems));
     }
     return tasks.length ? forkJoin(tasks).pipe(map(() => undefined)) : of(undefined);
   }

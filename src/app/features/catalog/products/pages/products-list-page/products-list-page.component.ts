@@ -42,7 +42,6 @@ import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
-import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
 import { ProductFilters } from '@features/catalog/products/services/api/product-api.service';
@@ -98,7 +97,6 @@ import { SelectComponent } from '@shared/components/ui/selection/select/select.c
 export class ProductsListPageComponent implements OnInit {
   private readonly deletion = inject(DeleteDialogService);
   private service = inject(ProductApplicationService);
-  private productApi = inject(ProductApiService);
   private categoryService = inject(CategoryApplicationService);
   private priceTypeService = inject(PriceTypeApplicationService);
   private router = inject(Router);
@@ -120,7 +118,6 @@ export class ProductsListPageComponent implements OnInit {
   filterCategoryIds = signal<string[]>([]);
   filterLowStock = signal('');
   selectedPriceTypeId = signal<string | null>(null);
-  lowStockIds = signal<Set<string>>(new Set());
 
   activeFilterOptions = [
     { label: 'Activos', value: 'true' },
@@ -332,13 +329,7 @@ export class ProductsListPageComponent implements OnInit {
   }
 
   isLowStock(product: ProductList): boolean {
-    return this.lowStockIds().has(product.id);
-  }
-
-  private loadLowStockIds(): void {
-    this.productApi.getLowStock({ size: 1000 }).subscribe((response) => {
-      this.lowStockIds.set(new Set((response.content ?? []).map((product) => product.id)));
-    });
+    return product.lowStock === true;
   }
 
   applyFilters(): void {
@@ -357,10 +348,10 @@ export class ProductsListPageComponent implements OnInit {
     if (this.filterActive()) filters.active = this.filterActive() === 'true';
     if (this.filterComposite()) filters.composite = this.filterComposite() === 'true';
     if (this.filterCategoryIds().length > 0) filters.categoryIds = this.filterCategoryIds();
+    if (this.filterLowStock()) filters.lowStock = true;
     const request = this.filterLowStock()
       ? this.service.loadLowStock(filters)
       : this.service.loadAll(filters);
     request.subscribe();
-    this.loadLowStockIds();
   }
 }

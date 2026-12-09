@@ -16,7 +16,6 @@ import {
   booleanLookupFilter,
   lookupOption,
   pageLookupResult,
-  textLookupFilter,
 } from '@shared/utils/navigation-lookup';
 
 const ACTIVE_OPTIONS = [lookupOption('Activos', 'true'), lookupOption('Inactivos', 'false')];
@@ -73,15 +72,12 @@ export const PRODUCT_LOOKUP: LookupDefinition = {
       size: query.size,
       active: booleanLookupFilter(query.filters['active']),
       composite: booleanLookupFilter(query.filters['composite']),
+      lowStock: booleanLookupFilter(query.filters['lowStock']),
       categoryIds: arrayLookupFilter(query.filters['categoryIds']),
       orderBy: 'name',
       orderDir: 'asc',
     };
-    const request =
-      textLookupFilter(query.filters['lowStock']) === 'true'
-        ? api.getLowStock(filters)
-        : api.getAll(filters);
-    return request.pipe(
+    return api.getAll(filters).pipe(
       switchMap((response) =>
         stockTotals(
           api,

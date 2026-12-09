@@ -21,5 +21,6 @@ export interface ProductList {
   taxRate?: number;
   productPrices: ProductPriceListItem[];
   stockTotal?: number;
+  lowStock?: boolean;
   deletable: boolean;
 }
