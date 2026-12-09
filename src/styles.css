@@ -1413,3 +1413,277 @@ app-user-avatar .p-avatar img {
   padding: 0.2rem 0.5rem;
   font-size: 0.8125rem;
 }
+
+.parsun-informative {
+  --p-primary-color: #1e40af;
+  --p-primary-contrast-color: #ffffff;
+  --p-primary-hover-color: #1e3a8a;
+  --p-primary-active-color: #172554;
+  --p-red-500: #b91c2c;
+}
+
+.my-app-dark.parsun-informative {
+  --p-primary-color: #60a5fa;
+  --p-primary-contrast-color: #172554;
+  --p-primary-hover-color: #93c5fd;
+  --p-primary-active-color: #bfdbfe;
+}
+
+/* Company palette in informative mode */
+.parsun-informative .p-button.p-button-contrast:not(.p-button-outlined):not(.p-button-text) {
+  background: #1e40af;
+  border-color: #1e40af;
+  color: #ffffff;
+}
+.parsun-informative .p-button.p-button-contrast:not(.p-button-outlined):not(.p-button-text):hover {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+}
+.parsun-informative .p-button.p-button-contrast.p-button-outlined {
+  background: transparent;
+  border-color: #1e40af;
+  color: #1e40af;
+}
+.parsun-informative .p-button.p-button-contrast.p-button-outlined:hover {
+  background: color-mix(in srgb, #1e40af 10%, transparent);
+}
+.my-app-dark.parsun-informative
+  .p-button.p-button-contrast:not(.p-button-outlined):not(.p-button-text) {
+  background: #60a5fa;
+  border-color: #60a5fa;
+  color: #172554;
+}
+.my-app-dark.parsun-informative
+  .p-button.p-button-contrast:not(.p-button-outlined):not(.p-button-text):hover {
+  background: #93c5fd;
+  border-color: #93c5fd;
+}
+.my-app-dark.parsun-informative .p-button.p-button-contrast.p-button-outlined {
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+.parsun-informative .p-dialog-close-button {
+  color: #1e40af;
+}
+.parsun-informative .p-dialog-close-button:hover {
+  background: color-mix(in srgb, #1e40af 12%, transparent);
+}
+.my-app-dark.parsun-informative .p-dialog-close-button {
+  color: #93c5fd;
+}
+
+.parsun-informative app-user-avatar .p-avatar {
+  background: #1e40af !important;
+  color: #ffffff !important;
+}
+.my-app-dark.parsun-informative app-user-avatar .p-avatar {
+  background: #60a5fa !important;
+  color: #172554 !important;
+}
+
+.parsun-informative app-text-badge span[class*='bg-surface-900'] {
+  background: #1e40af !important;
+  color: #ffffff !important;
+}
+.my-app-dark.parsun-informative app-text-badge span[class*='bg-surface-900'] {
+  background: #60a5fa !important;
+  color: #172554 !important;
+}
+
+.parsun-informative app-text-badge span[class*='bg-blue-100'] {
+  background: color-mix(in srgb, #1e40af 12%, transparent) !important;
+  color: #1e40af !important;
+}
+.my-app-dark.parsun-informative app-text-badge span[class*='bg-blue-100'] {
+  background: color-mix(in srgb, #60a5fa 18%, transparent) !important;
+  color: #93c5fd !important;
+}
+
+.parsun-informative app-back-button .p-button.p-button-outlined {
+  color: #1e40af;
+  border-color: #1e40af;
+  background: transparent;
+}
+.parsun-informative app-back-button .p-button.p-button-outlined:hover {
+  background: color-mix(in srgb, #1e40af 10%, transparent);
+}
+.parsun-informative app-back-button .p-button:not(.p-button-outlined):not(.p-button-text) {
+  background: #1e40af;
+  border-color: #1e40af;
+  color: #ffffff;
+}
+.my-app-dark.parsun-informative app-back-button .p-button.p-button-outlined {
+  color: #93c5fd;
+  border-color: #60a5fa;
+}
+.my-app-dark.parsun-informative app-back-button .p-button.p-button-outlined:hover {
+  background: color-mix(in srgb, #60a5fa 16%, transparent);
+}
+.my-app-dark.parsun-informative app-back-button .p-button:not(.p-button-outlined):not(.p-button-text) {
+  background: #60a5fa;
+  border-color: #60a5fa;
+  color: #172554;
+}
+
+app-user-avatar .parsun-user-avatar {
+  background: var(--p-surface-900);
+  color: var(--p-surface-0);
+}
+.my-app-dark app-user-avatar .parsun-user-avatar {
+  background: var(--p-surface-0);
+  color: var(--p-surface-900);
+}
+.parsun-informative app-user-avatar .parsun-user-avatar {
+  background: #1e40af;
+  color: #ffffff;
+}
+.my-app-dark.parsun-informative app-user-avatar .parsun-user-avatar {
+  background: #60a5fa;
+  color: #172554;
+}
+
+.parsun-informative :is(app-receivables-page, app-payables-page, app-cash-register-page, app-cash-register-history-page) {
+  --parsun-accent: #1e40af;
+  --parsun-accent-soft: color-mix(in srgb, #1e40af 8%, var(--parsun-panel));
+  --parsun-accent-line: color-mix(in srgb, #1e40af 32%, var(--parsun-line));
+}
+.my-app-dark.parsun-informative :is(app-receivables-page, app-payables-page, app-cash-register-page, app-cash-register-history-page) {
+  --parsun-accent: #93c5fd;
+  --parsun-accent-soft: color-mix(in srgb, #60a5fa 12%, var(--parsun-panel));
+  --parsun-accent-line: color-mix(in srgb, #60a5fa 32%, var(--parsun-line));
+}
+
+
+.notification-brand-bar {
+  display: none;
+  height: 4px;
+  background: linear-gradient(90deg, #1e40af 0%, #2563eb 55%, #b91c2c 100%);
+}
+.parsun-informative .notification-brand-bar {
+  display: block;
+}
+.parsun-informative .notification-badge {
+  background: #b91c2c;
+}
+.parsun-informative .notification-bell-icon {
+  color: #1e40af;
+}
+.parsun-informative .notification-mark-read {
+  border-color: color-mix(in srgb, #1e40af 40%, transparent);
+  color: #1e40af;
+}
+.parsun-informative .notification-mark-read:hover {
+  background: color-mix(in srgb, #1e40af 10%, transparent);
+}
+.parsun-informative .notification-action {
+  background: linear-gradient(120deg, #1e40af 0%, #b91c2c 100%);
+  color: #ffffff;
+}
+.parsun-informative .notification-action:hover {
+  opacity: 0.9;
+}
+.my-app-dark.parsun-informative .notification-bell-icon {
+  color: #93c5fd;
+}
+.my-app-dark.parsun-informative .notification-mark-read {
+  border-color: color-mix(in srgb, #60a5fa 45%, transparent);
+  color: #93c5fd;
+}
+.my-app-dark.parsun-informative .notification-mark-read:hover {
+  background: color-mix(in srgb, #60a5fa 16%, transparent);
+}
+
+.pending-tabs-brand-bar {
+  display: none;
+  height: 4px;
+  background: linear-gradient(90deg, #1e40af 0%, #2563eb 55%, #b91c2c 100%);
+}
+.parsun-informative .pending-tabs-brand-bar {
+  display: block;
+}
+.parsun-informative .pending-tabs-badge {
+  background: #b91c2c;
+}
+.parsun-informative .pending-tabs-icon,
+.parsun-informative .pending-tabs-title {
+  color: #1e40af !important;
+}
+.parsun-informative .pending-tab-item:hover {
+  background: color-mix(in srgb, #1e40af 8%, var(--parsun-panel));
+}
+.my-app-dark.parsun-informative .pending-tabs-icon,
+.my-app-dark.parsun-informative .pending-tabs-title {
+  color: #93c5fd !important;
+}
+.my-app-dark.parsun-informative .pending-tab-item:hover {
+  background: color-mix(in srgb, #60a5fa 12%, var(--parsun-panel));
+}
+
+.parsun-informative .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+.parsun-informative .p-toggleswitch:not(.p-toggleswitch-checked) .p-toggleswitch-slider {
+  background: var(--p-surface-300);
+  border-color: var(--p-surface-300);
+}
+.parsun-informative .p-toggleswitch .p-toggleswitch-handle {
+  background: #ffffff;
+}
+.my-app-dark.parsun-informative .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
+  background: #60a5fa;
+  border-color: #60a5fa;
+}
+.my-app-dark.parsun-informative .p-toggleswitch:not(.p-toggleswitch-checked) .p-toggleswitch-slider {
+  background: var(--p-surface-700);
+  border-color: var(--p-surface-700);
+}
+
+.parsun-informative app-status-badge span[class*='bg-surface-900'] {
+  background: #1e40af !important;
+  color: #ffffff !important;
+}
+.parsun-informative app-status-badge span[class*='bg-surface-300'] {
+  background: color-mix(in srgb, #1e40af 10%, transparent) !important;
+  color: #1e40af !important;
+}
+.my-app-dark.parsun-informative app-status-badge span[class*='bg-surface-900'] {
+  background: #60a5fa !important;
+  color: #172554 !important;
+}
+.my-app-dark.parsun-informative app-status-badge span[class*='bg-surface-300'] {
+  background: color-mix(in srgb, #60a5fa 18%, transparent) !important;
+  color: #93c5fd !important;
+}
+
+.parsun-informative button[class*='bg-surface-900'] {
+  background: #1e40af !important;
+  color: #ffffff !important;
+}
+.parsun-informative button[class*='bg-surface-900']:hover {
+  background: #1e3a8a !important;
+}
+.my-app-dark.parsun-informative button[class*='bg-surface-900'] {
+  background: #60a5fa !important;
+  color: #172554 !important;
+}
+.my-app-dark.parsun-informative button[class*='bg-surface-900']:hover {
+  background: #93c5fd !important;
+}
+
+.parsun-informative .parsun-brand-name,
+.parsun-informative .parsun-page-kicker,
+.parsun-informative .login-company-name {
+  color: #1e40af !important;
+}
+.my-app-dark.parsun-informative .parsun-brand-name,
+.my-app-dark.parsun-informative .parsun-page-kicker {
+  color: #93c5fd !important;
+}
+.parsun-informative app-back-button .p-button.p-button-outlined {
+  background: color-mix(in srgb, #1e40af 7%, transparent);
+}
+.my-app-dark.parsun-informative app-back-button .p-button.p-button-outlined {
+  background: color-mix(in srgb, #60a5fa 12%, transparent);
+}
