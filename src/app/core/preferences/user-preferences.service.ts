@@ -49,6 +49,49 @@ function validPreferences(value: unknown): value is UserPreferences {
   );
 }
 
+function normalizePreferences(value: unknown, fallback: UserPreferences): UserPreferences | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const preferences = value as Partial<Record<keyof UserPreferences, unknown>>;
+  const language =
+    preferences.language === 'en' || preferences.language === 'es'
+      ? preferences.language
+      : null;
+  const themeMode =
+    preferences.themeMode === 'system' ||
+    preferences.themeMode === 'light' ||
+    preferences.themeMode === 'dark'
+      ? preferences.themeMode
+      : null;
+  const colorMode =
+    preferences.colorMode === 'minimal' || preferences.colorMode === 'informative'
+      ? preferences.colorMode
+      : null;
+  const shortcutsEnabled =
+    typeof preferences.shortcutsEnabled === 'boolean' ? preferences.shortcutsEnabled : null;
+  const showShortcutHints =
+    typeof preferences.showShortcutHints === 'boolean' ? preferences.showShortcutHints : null;
+  if (
+    !language ||
+    !themeMode ||
+    !colorMode ||
+    shortcutsEnabled === null ||
+    showShortcutHints === null
+  ) {
+    return null;
+  }
+  return {
+    language,
+    themeMode,
+    colorMode,
+    shortcutsEnabled,
+    showShortcutHints,
+    modalSize:
+      preferences.modalSize === 'small' || preferences.modalSize === 'large'
+        ? preferences.modalSize
+        : fallback.modalSize,
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class UserPreferencesService {
   private readonly translations = inject(TranslationService);
@@ -171,13 +214,14 @@ export class UserPreferencesService {
       this.http.get<unknown>(this.endpoint).subscribe({
         next: (value) => {
           if (epoch !== this.epoch || this.identity() !== this.userId) return;
-          if (!validPreferences(value)) {
+          const preferences = normalizePreferences(value, this.state());
+          if (!preferences) {
             this.loadError();
             return;
           }
-          this.confirmed = value;
-          this.state.set(value);
-          this.writeCache(value);
+          this.confirmed = preferences;
+          this.state.set(preferences);
+          this.writeCache(preferences);
           this.loading.set(false);
           this.loadFailed = false;
           this.ready.set(true);
@@ -229,13 +273,14 @@ export class UserPreferencesService {
       this.http.put<unknown>(this.endpoint, next).subscribe({
         next: (value) => {
           if (epoch !== this.epoch || this.identity() !== this.userId) return;
-          if (!validPreferences(value)) {
+          const preferences = normalizePreferences(value, next);
+          if (!preferences) {
             this.saveError(next);
             return;
           }
-          this.confirmed = value;
-          this.writeCache(value);
-          if (!this.queue.length) this.state.set(value);
+          this.confirmed = preferences;
+          this.writeCache(preferences);
+          if (!this.queue.length) this.state.set(preferences);
           this.flush();
         },
         error: () => {
