@@ -79,6 +79,7 @@ export class PurchaseReturnFormPageComponent implements OnInit {
   readonly isSubmitting = signal(false);
   readonly selectedPurchase = signal<PurchaseDetails | null>(null);
   readonly lines = signal<PurchaseReturnLineFormData[]>([]);
+  readonly PurchaseReturnType = PurchaseReturnType;
   readonly returnType = signal<PurchaseReturnType>(PurchaseReturnType.MANUAL);
 
   readonly returnTypeOptions = Object.values(PurchaseReturnType).map((type) => ({
@@ -256,6 +257,7 @@ export class PurchaseReturnFormPageComponent implements OnInit {
 
     forkJoin({ details: returns$, units: units$ }).subscribe(({ details, units }) => {
       const returned = this.returnedByLine(details);
+      const returnedByWarehouse = this.returnedByWarehouse(details);
       const baseUnits = new Map(
         units
           .filter((unit): unit is { id: string; baseUnit: string } => !!unit)
@@ -280,6 +282,7 @@ export class PurchaseReturnFormPageComponent implements OnInit {
               warehouseId: allocation.warehouseId,
               warehouseName: allocation.warehouseName,
               receivedQuantity: allocation.allocatedQuantity,
+              returnedQuantity: returnedByWarehouse.get(line.id)?.get(allocation.warehouseId) ?? 0,
             })),
           };
         }),
@@ -289,14 +292,24 @@ export class PurchaseReturnFormPageComponent implements OnInit {
   }
 
   private applyReturnType(): void {
-    if (this.returnType() !== PurchaseReturnType.AUTOMATIC) return;
+    if (this.returnType() !== PurchaseReturnType.AUTOMATIC) {
+      this.lines.update((current) =>
+        current.map((line) => ({ ...line, quantity: 0, allocations: [] })),
+      );
+      return;
+    }
     this.lines.update((current) =>
       current.map((line) => {
         let remaining = line.pendingQuantity;
-        const allocations = [];
+        const allocations: {
+          warehouseId: string;
+          warehouseName: string;
+          allocated: number;
+        }[] = [];
         for (const warehouse of line.warehouseAllocations) {
           if (remaining <= 0) break;
-          const allocated = Math.min(warehouse.receivedQuantity, remaining);
+          const available = Math.max(0, warehouse.receivedQuantity - warehouse.returnedQuantity);
+          const allocated = Math.min(available, remaining);
           if (allocated <= 0) continue;
           allocations.push({
             warehouseId: warehouse.warehouseId,
@@ -323,4 +336,30 @@ export class PurchaseReturnFormPageComponent implements OnInit {
     }
     return returned;
   }
+
+  private returnedByWarehouse(
+    details: readonly PurchaseReturnDetailForAllocations[],
+  ): Map<string, Map<string, number>> {
+    const result = new Map<string, Map<string, number>>();
+    for (const detail of details) {
+      for (const line of detail.lines) {
+        const warehouses = result.get(line.purchaseLineId) ?? new Map<string, number>();
+        for (const allocation of line.allocations) {
+          warehouses.set(
+            allocation.warehouseId,
+            (warehouses.get(allocation.warehouseId) ?? 0) + allocation.allocated,
+          );
+        }
+        result.set(line.purchaseLineId, warehouses);
+      }
+    }
+    return result;
+  }
+}
+
+interface PurchaseReturnDetailForAllocations {
+  lines: readonly {
+    purchaseLineId: string;
+    allocations: readonly { warehouseId: string; allocated: number }[];
+  }[];
 }

@@ -28,7 +28,7 @@
       <p-select
         [options]="returnTypeOptions | translateOptions"
         [ngModel]="selectedReturnType()"
-        (ngModelChange)="selectedReturnType.set($event)"
+        (ngModelChange)="onReturnTypeChange($event)"
         optionLabel="label"
         optionValue="value"
         styleClass="w-full"
@@ -58,6 +58,7 @@
     } @else {
       <app-purchase-return-lines-table
         [returnLines]="returnLines()"
+        [automatic]="selectedReturnType() === ReturnType.AUTOMATIC"
         (returnLinesChange)="onLinesChange($event)"
       />
     }

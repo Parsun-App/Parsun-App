@@ -14,6 +14,8 @@ import {
 } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -54,6 +56,7 @@ import {
   PurchaseConfirmationRequest,
 } from '@features/procurement/purchases/components/confirm-purchase-dialog/confirm-purchase-dialog.component';
 import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchase-returns/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
+import { PurchaseReturnApiService } from '@features/procurement/purchase-returns/services/api/purchase-return-api.service';
 @Component({
   selector: 'app-purchase-detail-page',
   standalone: true,
@@ -93,9 +96,11 @@ export class PurchaseDetailPageComponent implements OnInit {
   private readonly cancellation = inject(CancelDialogService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly pdfViewerService = inject(PdfViewerService);
+  private readonly returnApi = inject(PurchaseReturnApiService);
 
   readonly purchase = this.purchaseService.currentPurchase;
   readonly loading = this.purchaseService.loading;
+  private readonly returnedByLine = signal<Record<string, number>>({});
 
   readonly PurchaseStatus = PurchaseStatus;
   readonly confirmDialogVisible = signal(false);
@@ -114,6 +119,7 @@ export class PurchaseDetailPageComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.purchaseService.loadById(id).subscribe({
+        next: () => this.loadReturnedQuantities(id),
         error: () => {
           this.messageService.add({
             severity: 'error',
@@ -125,6 +131,32 @@ export class PurchaseDetailPageComponent implements OnInit {
         },
       });
     }
+  }
+
+  returnedQuantityFor(lineId: string): number {
+    return this.returnedByLine()[lineId] ?? 0;
+  }
+
+  private loadReturnedQuantities(purchaseId: string): void {
+    this.returnApi
+      .getAll({ purchaseId, page: 0, size: 100 })
+      .pipe(
+        switchMap((response) =>
+          response.content.length
+            ? forkJoin(response.content.map((item) => this.returnApi.getById(item.id)))
+            : of([]),
+        ),
+        catchError(() => of([])),
+      )
+      .subscribe((details) => {
+        const totals: Record<string, number> = {};
+        for (const detail of details) {
+          for (const line of detail.lines) {
+            totals[line.purchaseLineId] = (totals[line.purchaseLineId] ?? 0) + line.quantity;
+          }
+        }
+        this.returnedByLine.set(totals);
+      });
   }
 
   onBack(): void {
@@ -214,7 +246,10 @@ export class PurchaseDetailPageComponent implements OnInit {
   onReturnDialogConfirmed(): void {
     this.returnDialogVisible.set(false);
     const purchase = this.purchase();
-    if (purchase) this.purchaseService.loadById(purchase.id).subscribe();
+    if (!purchase) return;
+    this.purchaseService
+      .loadById(purchase.id)
+      .subscribe({ next: () => this.loadReturnedQuantities(purchase.id) });
   }
 
   onReturnDialogDismissed(): void {

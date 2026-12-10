@@ -17,6 +17,7 @@ export interface PurchaseReturnReceivedAllocation {
   warehouseId: string;
   warehouseName: string;
   receivedQuantity: number;
+  returnedQuantity: number;
 }
 
 export interface PurchaseReturnLineFormData {
@@ -51,6 +52,7 @@ export class PurchaseReturnLinesTableComponent {
   private readonly units = inject(CompanyUnitsService);
 
   readonly returnLines = input.required<PurchaseReturnLineFormData[]>();
+  readonly automatic = input<boolean>(false);
   readonly returnLinesChange = output<PurchaseReturnLineFormData[]>();
 
   readonly totalAmount = computed(() =>
@@ -63,18 +65,21 @@ export class PurchaseReturnLinesTableComponent {
 
   allocationEntriesFor(line: PurchaseReturnLineFormData): () => WarehouseStockEntry[] {
     return () =>
-      line.warehouseAllocations.map((allocation) => ({
-        warehouseId: allocation.warehouseId,
-        warehouseCode: '',
-        warehouseName: allocation.warehouseName,
-        quantity: allocation.receivedQuantity,
-        reserved: 0,
-        available: allocation.receivedQuantity,
-        allocated:
-          line.allocations.find((item) => item.warehouseId === allocation.warehouseId)?.allocated ??
-          0,
-        allowsDecimals: this.allowsDecimalsFor(line),
-      }));
+      line.warehouseAllocations.map((allocation) => {
+        const available = Math.max(0, allocation.receivedQuantity - allocation.returnedQuantity);
+        return {
+          warehouseId: allocation.warehouseId,
+          warehouseCode: '',
+          warehouseName: allocation.warehouseName,
+          quantity: available,
+          reserved: 0,
+          available,
+          allocated:
+            line.allocations.find((item) => item.warehouseId === allocation.warehouseId)
+              ?.allocated ?? 0,
+          allowsDecimals: this.allowsDecimalsFor(line),
+        };
+      });
   }
 
   onAllocationSaved(line: PurchaseReturnLineFormData, entries: WarehouseStockEntry[]): void {
@@ -83,10 +88,14 @@ export class PurchaseReturnLinesTableComponent {
 
     for (const entry of entries) {
       if (remaining <= 0) break;
-      const received =
-        line.warehouseAllocations.find((item) => item.warehouseId === entry.warehouseId)
-          ?.receivedQuantity ?? 0;
-      const allocated = Math.min(Math.max(0, entry.allocated ?? 0), received, remaining);
+      const warehouse = line.warehouseAllocations.find(
+        (item) => item.warehouseId === entry.warehouseId,
+      );
+      const available = Math.max(
+        0,
+        (warehouse?.receivedQuantity ?? 0) - (warehouse?.returnedQuantity ?? 0),
+      );
+      const allocated = Math.min(Math.max(0, entry.allocated ?? 0), available, remaining);
       if (allocated <= 0) continue;
       allocations.push({
         warehouseId: entry.warehouseId,

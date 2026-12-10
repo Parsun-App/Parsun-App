@@ -247,12 +247,22 @@
                     <span class="font-medium text-sm">{{ line.productName }}</span>
                     <app-code-badge [label]="line.productCode" />
                   </div>
-                  <div class="grid grid-cols-3 gap-x-3 gap-y-2 text-sm">
+                  <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
                     <div class="flex flex-col gap-0.5">
                       <span class="text-xs text-surface-400">{{
                         'finance.billing.returns.quantity' | translate
                       }}</span>
                       <span class="font-mono">{{ line.quantity | localizedNumber: '1.0-3' }}</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                      <span class="text-xs text-surface-400">{{
+                        'procurement.purchases.returnedQuantity' | translate
+                      }}</span>
+                      <span
+                        class="font-mono"
+                        [class.text-amber-600]="returnedQuantityFor(line.id) > 0"
+                        >{{ returnedQuantityFor(line.id) | localizedNumber: '1.0-3' }}</span
+                      >
                     </div>
                     <div class="flex flex-col gap-0.5">
                       <span class="text-xs text-surface-400">{{
@@ -289,6 +299,9 @@
                   <tr>
                     <th>{{ 'finance.billing.returns.product' | translate }}</th>
                     <th class="text-right">{{ 'finance.billing.returns.quantity' | translate }}</th>
+                    <th class="text-right">
+                      {{ 'procurement.purchases.returnedQuantity' | translate }}
+                    </th>
                     <th class="text-right">{{ 'procurement.purchases.unitCost' | translate }}</th>
                     <th class="text-right">{{ 'finance.billing.returns.subtotal' | translate }}</th>
                   </tr>
@@ -305,6 +318,13 @@
                       <span class="font-mono">{{ line.quantity | localizedNumber: '1.0-3' }}</span>
                     </td>
                     <td class="text-right">
+                      <span
+                        class="font-mono"
+                        [class.text-amber-600]="returnedQuantityFor(line.id) > 0"
+                        >{{ returnedQuantityFor(line.id) | localizedNumber: '1.0-3' }}</span
+                      >
+                    </td>
+                    <td class="text-right">
                       <span class="font-mono">{{ line.unitCost | localizedNumber: '1.2-2' }}</span>
                     </td>
                     <td class="text-right">
@@ -316,7 +336,7 @@
                 </ng-template>
                 <ng-template pTemplate="footer">
                   <tr>
-                    <td colspan="3" class="text-right font-semibold">
+                    <td colspan="4" class="text-right font-semibold">
                       {{ 'finance.billing.returns.total' | translate }}
                     </td>
                     <td class="text-right">

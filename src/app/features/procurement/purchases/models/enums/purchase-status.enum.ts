@@ -71,7 +71,6 @@ const CANCEL_STATUSES: readonly PurchaseStatus[] = [
 ];
 
 const RETURN_STATUSES: readonly PurchaseStatus[] = [
-  PurchaseStatus.DRAFT,
   PurchaseStatus.MANUFACTURING,
   PurchaseStatus.SENT,
   PurchaseStatus.RECEIVING,

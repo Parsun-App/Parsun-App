@@ -117,6 +117,7 @@
   "procurement.purchases.receive": "Receive",
   "procurement.purchases.registerReturn": "Register return",
   "procurement.purchases.returnedTotal": "Returned total",
+  "procurement.purchases.returnedQuantity": "Returned quantity",
   "procurement.purchases.confirmedAt": "Confirmed at",
   "procurement.purchases.cancelledAt": "Cancelled at",
   "procurement.purchases.confirmationPassword": "Confirmation password",

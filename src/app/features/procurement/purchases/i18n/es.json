@@ -117,6 +117,7 @@
   "procurement.purchases.receive": "Recibir",
   "procurement.purchases.registerReturn": "Devolución",
   "procurement.purchases.returnedTotal": "Total devuelto",
+  "procurement.purchases.returnedQuantity": "Cantidad devuelta",
   "procurement.purchases.confirmedAt": "Confirmado en",
   "procurement.purchases.cancelledAt": "Cancelado en",
   "procurement.purchases.confirmationPassword": "Contraseña de confirmación",

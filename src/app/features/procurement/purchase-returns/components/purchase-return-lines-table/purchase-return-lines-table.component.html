@@ -55,14 +55,21 @@
             </td>
             <td class="text-center py-2">
               <div class="flex justify-center">
-                <app-stock-allocation-button
-                  [buildEntries]="allocationEntriesFor(line)"
-                  [productLabel]="line.productName"
-                  [showStockDetails]="true"
-                  [allowsDecimals]="allowsDecimalsFor(line)"
-                  [emptyMessageKey]="'finance.billing.returns.noStockAvailableInWarehouses'"
-                  (saved)="onAllocationSaved(line, $event)"
-                />
+                @if (automatic()) {
+                  <span class="text-xs text-surface-500 dark:text-surface-400">
+                    {{ 'finance.billing.returns.automatic' | translate }}
+                  </span>
+                } @else {
+                  <app-stock-allocation-button
+                    [buildEntries]="allocationEntriesFor(line)"
+                    [productLabel]="line.productName"
+                    [showStockDetails]="true"
+                    [allowsDecimals]="allowsDecimalsFor(line)"
+                    [allowZero]="true"
+                    [emptyMessageKey]="'finance.billing.returns.noStockAvailableInWarehouses'"
+                    (saved)="onAllocationSaved(line, $event)"
+                  />
+                }
               </div>
             </td>
             <td class="text-right py-2">{{ line.unitCost | localizedNumber: '1.2-2' }}</td>

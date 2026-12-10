@@ -107,6 +107,7 @@
           <div class="mt-6">
             <app-purchase-return-lines-table
               [returnLines]="lines()"
+              [automatic]="returnType() === PurchaseReturnType.AUTOMATIC"
               (returnLinesChange)="lines.set($event)"
             />
           </div>
