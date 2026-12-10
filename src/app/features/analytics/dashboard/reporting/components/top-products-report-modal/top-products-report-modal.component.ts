@@ -13,7 +13,6 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { LanguageService } from '@core/i18n/language.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { TopProductsReportFilters } from '@features/analytics/dashboard/reporting/models/interfaces/top-products-report-filters.interface';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
@@ -37,8 +36,6 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
   templateUrl: './top-products-report-modal.component.html',
 })
 export class TopProductsReportModalComponent {
-  private readonly categoryService = inject(CategoryApplicationService);
-
   readonly locale = inject(LanguageService).locale;
 
   readonly visible = input(false);
@@ -52,22 +49,6 @@ export class TopProductsReportModalComponent {
   readonly limit = signal<number | null>(10);
 
   readonly dateFormat = computed(() => (this.locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'));
-
-  readonly categoryOptions = computed(() =>
-    this.categoryService.categories().map((category) => ({
-      value: category.id,
-      label: category.name,
-    })),
-  );
-
-  private readonly loadOnOpen = effect(() => {
-    if (this.visible()) this.loadCategories();
-  });
-
-  loadCategories(): void {
-    if (this.categoryService.categories().length > 0) return;
-    this.categoryService.loadAll({ size: 1000 }).subscribe({ error: () => undefined });
-  }
 
   onHide(): void {
     this.visibleChange.emit(false);

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { DocumentListAction } from '@shared/models/document-list-action';
-import { Observable, map } from 'rxjs';
+import { Observable, map, of, switchMap } from 'rxjs';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
 import { ProductDetails } from '@features/catalog/products/models/interfaces/product-details.interface';
 import {
@@ -60,7 +60,17 @@ export class ProductApiService {
   }
 
   getAllSimple(): Observable<ProductList[]> {
-    return this.getAll({ size: 1000, active: true }).pipe(map((res) => res.content ?? []));
+    return this.loadAllSimple(0);
+  }
+
+  private loadAllSimple(page: number): Observable<ProductList[]> {
+    return this.getAll({ size: 100, active: true, page }).pipe(
+      switchMap((response) => {
+        const content = response.content ?? [];
+        if (response.last || content.length < 100) return of(content);
+        return this.loadAllSimple(page + 1).pipe(map((next) => [...content, ...next]));
+      }),
+    );
   }
 
   getById(id: string): Observable<ProductDetails> {

@@ -95,7 +95,7 @@ export class ProductGeneralSectionComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.categoryService.categories().length === 0) {
-      this.categoryService.loadAll({ size: 1000 }).subscribe();
+      this.categoryService.loadAll({ size: 100 }).subscribe();
     }
     if (!this.companyUnits.units()) {
       this.companyUnits.load().subscribe({ error: () => undefined });

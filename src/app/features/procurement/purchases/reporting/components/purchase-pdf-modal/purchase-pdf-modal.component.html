@@ -46,16 +46,14 @@
         </div>
       </div>
 
-      <app-select
-        inputId="supplier"
+      <app-lookup-multi-select
+        route="/partners/suppliers"
+        title="procurement.purchases.supplier2"
         label="procurement.purchases.supplier2"
-        [options]="supplierOptions()"
-        [(ngModel)]="supplierId"
+        icon="pi pi-truck"
+        [(ngModel)]="supplierIds"
         optionLabel="label"
         optionValue="value"
-        placeholder="procurement.purchases.allSuppliers"
-        [filter]="true"
-        filterPlaceholder="procurement.purchases.searchSuppliersLabel"
       />
 
       <app-multi-select
@@ -74,7 +72,6 @@
         title="finance.billing.returns.product"
         label="finance.billing.returns.product"
         icon="pi pi-box"
-        [options]="productOptions()"
         [(ngModel)]="productIds"
         optionLabel="label"
         optionValue="value"
@@ -85,7 +82,6 @@
         title="finance.billing.invoices.category"
         label="finance.billing.invoices.category"
         icon="pi pi-tags"
-        [options]="categoryOptions()"
         [(ngModel)]="categoryIds"
         optionLabel="label"
         optionValue="value"

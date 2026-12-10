@@ -4,9 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
 import { CommercialCatalogPdfModalComponent } from '@features/catalog/products/reporting/components/commercial-catalog-pdf-modal/commercial-catalog-pdf-modal.component';
-import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
-import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 
 @Component({
   template: `<app-commercial-catalog-pdf-modal
@@ -22,13 +20,6 @@ class HostComponent {
   onGeneratePdf = vi.fn();
 }
 
-function createMockCategoryService() {
-  return {
-    categories: vi.fn(() => []),
-    loadAll: vi.fn(() => ({ subscribe: vi.fn() })),
-  };
-}
-
 function createMockPriceTypeService() {
   return {
     priceTypes: vi.fn(() => []),
@@ -36,25 +27,14 @@ function createMockPriceTypeService() {
   };
 }
 
-function createMockWarehouseService() {
-  return {
-    simpleWarehouses: vi.fn(() => []),
-    loadSimpleWarehouses: vi.fn(() => ({ subscribe: vi.fn() })),
-  };
-}
-
 describe('CommercialCatalogPdfModalComponent', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
   let component: CommercialCatalogPdfModalComponent;
-  let mockCategoryService: ReturnType<typeof createMockCategoryService>;
   let mockPriceTypeService: ReturnType<typeof createMockPriceTypeService>;
-  let mockWarehouseService: ReturnType<typeof createMockWarehouseService>;
 
   beforeEach(() => {
-    mockCategoryService = createMockCategoryService();
     mockPriceTypeService = createMockPriceTypeService();
-    mockWarehouseService = createMockWarehouseService();
 
     TestBed.configureTestingModule({
       imports: [HostComponent],
@@ -62,9 +42,7 @@ describe('CommercialCatalogPdfModalComponent', () => {
       providers: [
         provideRouter([]),
         { provide: AuthorizationService, useValue: { can: () => true } },
-        { provide: CategoryApplicationService, useValue: mockCategoryService },
         { provide: PriceTypeApplicationService, useValue: mockPriceTypeService },
-        { provide: WarehouseApplicationService, useValue: mockWarehouseService },
       ],
     });
 
@@ -96,10 +74,9 @@ describe('CommercialCatalogPdfModalComponent', () => {
     expect(component.priceTypeId()).toBeNull();
   });
 
-  it('should call loadAll for categories and priceTypes on loadFilters', () => {
+  it('should load price types on loadFilters', () => {
     component.loadFilters();
-    expect(mockCategoryService.loadAll).toHaveBeenCalledWith({ size: 1000 });
-    expect(mockPriceTypeService.loadAll).toHaveBeenCalled();
+    expect(mockPriceTypeService.loadAll).toHaveBeenCalledWith({ size: 100 });
   });
 
   it('should emit onGeneratePdf with filters on generatePdf', () => {
@@ -137,9 +114,6 @@ describe('CommercialCatalogPdfModalComponent', () => {
       { id: 'pt-1', name: 'Minorista' },
       { id: 'pt-2', name: 'Mayorista' },
     ]);
-    mockCategoryService.categories.mockReturnValue([]);
-    mockCategoryService.loadAll.mockReturnValue({ subscribe: vi.fn() });
-    mockPriceTypeService.loadAll.mockReturnValue({ subscribe: vi.fn() });
 
     fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();

@@ -235,6 +235,9 @@ export class CustomerDebtDialogComponent {
           this.transactions.set([]);
           this.balanceTotalRecords.set(0);
           this.selectedBalanceFilters.set([]);
+          if (this.service.customerInvoicesCustomerId() !== id) {
+            this.service.customerInvoices.set([]);
+          }
           this.loadSummary(id);
           this.loadInvoices(id, [], true);
         }
@@ -278,7 +281,22 @@ export class CustomerDebtDialogComponent {
     else this.onCreateAdvance();
   }
 
-  protected invoiceActions(invoice: CustomerInvoiceDebt): ListAction[] {
+  protected readonly invoiceActionsById = computed(() => {
+    const loadingReturns = this.loadingReturnInvoice();
+    const loadingNotes = this.loadingNoteInvoice();
+    return new Map(
+      this.invoices().map((invoice) => [
+        invoice.invoiceId,
+        this.buildInvoiceActions(invoice, loadingReturns, loadingNotes),
+      ]),
+    );
+  });
+
+  private buildInvoiceActions(
+    invoice: CustomerInvoiceDebt,
+    loadingReturns: boolean,
+    loadingNotes: boolean,
+  ): ListAction[] {
     const actions: ListAction[] = [
       listAction('Ver factura', 'READ', 'file-pdf', () => this.onViewInvoicePdf(invoice)),
       listAction('Ver historial de pagos', 'READ', 'history', () =>
@@ -289,10 +307,10 @@ export class CustomerDebtDialogComponent {
       actions.push(
         listAction('Devolución', 'CREATE', 'undo', () => this.onViewInvoiceReturns(invoice), {
           module: BusinessModule.SALES_INVOICES_RETURNS,
-          disabled: this.loadingReturnInvoice(),
+          disabled: loadingReturns,
         }),
         listAction('Nota', 'CREATE', 'file-edit', () => this.onViewInvoiceNotes(invoice), {
-          disabled: this.loadingNoteInvoice(),
+          disabled: loadingNotes,
         }),
       );
     }
@@ -824,7 +842,7 @@ export class CustomerDebtDialogComponent {
     statuses: InvoiceStatusFilter[],
     isInitialLoad = false,
   ): void {
-    this.loadingInvoices.set(true);
+    this.loadingInvoices.set(this.invoices().length === 0);
     const first = this.invoiceFirst();
     const rows = this.invoiceRows();
 
@@ -870,20 +888,18 @@ export class CustomerDebtDialogComponent {
     const rows = this.balanceRows();
     const filter = this.selectedBalanceFilters();
 
-    this.balanceApi
-      .getTransactions(customerId, Math.floor(first / rows), rows, filter)
-      .subscribe({
-        next: (response) => {
-          this.transactions.set(response.content ?? []);
-          this.balanceTotalRecords.set(response.totalElements ?? 0);
-          this.loadingTransactions.set(false);
-        },
-        error: () => {
-          this.transactions.set([]);
-          this.balanceTotalRecords.set(0);
-          this.loadingTransactions.set(false);
-        },
-      });
+    this.balanceApi.getTransactions(customerId, Math.floor(first / rows), rows, filter).subscribe({
+      next: (response) => {
+        this.transactions.set(response.content ?? []);
+        this.balanceTotalRecords.set(response.totalElements ?? 0);
+        this.loadingTransactions.set(false);
+      },
+      error: () => {
+        this.transactions.set([]);
+        this.balanceTotalRecords.set(0);
+        this.loadingTransactions.set(false);
+      },
+    });
   }
 
   private toDateParameter(value: Date): string {

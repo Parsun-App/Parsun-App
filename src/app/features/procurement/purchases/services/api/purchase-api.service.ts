@@ -99,6 +99,7 @@ interface PurchaseDetailApiResponse {
     lotType?: string | null;
     unitsPerLot?: number | null;
     baseQuantity?: number;
+    returnedQuantity?: number;
     allocations: {
       warehouseId: string;
       warehouseName: string;
@@ -273,6 +274,7 @@ export class PurchaseApiService {
         lotType: (l.lotType as LotType | null) ?? null,
         unitsPerLot: l.unitsPerLot ?? null,
         baseQuantity: l.baseQuantity,
+        returnedQuantity: l.returnedQuantity ?? 0,
         allocations: (l.allocations ?? []).map((a) => ({
           warehouseId: a.warehouseId,
           warehouseName: a.warehouseName,

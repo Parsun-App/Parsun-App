@@ -1,21 +1,10 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
-import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { PurchaseInventoryReportFilters } from '@features/procurement/purchases/reporting/services/api/purchase-inventory-report-api.service';
 
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
@@ -40,9 +29,6 @@ import { LookupMultiSelectComponent } from '@shared/components/ui/selection/look
   templateUrl: './purchase-inventory-report-modal.component.html',
 })
 export class PurchaseInventoryReportModalComponent {
-  private readonly categoryService = inject(CategoryApplicationService);
-  private readonly warehouseService = inject(WarehouseApplicationService);
-
   readonly visible = input(false);
   readonly visibleChange = output<boolean>();
   readonly onGeneratePdf = output<PurchaseInventoryReportFilters>();
@@ -51,46 +37,7 @@ export class PurchaseInventoryReportModalComponent {
   readonly warehouseIds = signal<string[]>([]);
   readonly categoryIds = signal<string[]>([]);
   readonly search = signal('');
-  readonly loading = signal(true);
-
-  private readonly loadOnOpen = effect(() => {
-    if (this.visible()) this.loadFilters();
-  });
-
-  readonly categoryOptions = computed(() =>
-    this.categoryService.categories().map((category) => ({
-      value: category.id,
-      label: category.name,
-    })),
-  );
-
-  readonly warehouseOptions = computed(() =>
-    this.warehouseService.simpleWarehouses().map((warehouse) => ({
-      value: warehouse.id,
-      label: `${warehouse.name} (${warehouse.state})`,
-    })),
-  );
-
-  loadFilters(): void {
-    const needsCategories = this.categoryService.categories().length === 0;
-    const needsWarehouses = this.warehouseService.simpleWarehouses().length === 0;
-    if (!needsCategories && !needsWarehouses) {
-      this.loading.set(false);
-      return;
-    }
-    this.loading.set(true);
-    let pending = Number(needsCategories) + Number(needsWarehouses);
-    const done = () => {
-      pending -= 1;
-      if (pending === 0) this.loading.set(false);
-    };
-    if (needsCategories) {
-      this.categoryService.loadAll({ size: 1000 }).subscribe({ next: done, error: done });
-    }
-    if (needsWarehouses) {
-      this.warehouseService.loadSimpleWarehouses().subscribe({ next: done, error: done });
-    }
-  }
+  readonly loading = signal(false);
 
   onHide(): void {
     this.visibleChange.emit(false);

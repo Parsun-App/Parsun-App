@@ -42,7 +42,6 @@ import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
-import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
 import { ProductFilters } from '@features/catalog/products/services/api/product-api.service';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
@@ -97,7 +96,6 @@ import { SelectComponent } from '@shared/components/ui/selection/select/select.c
 export class ProductsListPageComponent implements OnInit {
   private readonly deletion = inject(DeleteDialogService);
   private service = inject(ProductApplicationService);
-  private categoryService = inject(CategoryApplicationService);
   private priceTypeService = inject(PriceTypeApplicationService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
@@ -106,7 +104,6 @@ export class ProductsListPageComponent implements OnInit {
   products = this.service.products;
   loading = this.service.loading;
   totalElements = this.service.totalElements;
-  categories = this.categoryService.categories;
 
   searchTerm = signal('');
   first = signal(0);
@@ -164,8 +161,6 @@ export class ProductsListPageComponent implements OnInit {
     return count;
   });
 
-  categoryOptions = computed(() => this.categories().map((c) => ({ label: c.name, value: c.id })));
-
   priceTypeOptions = computed(() =>
     this.priceTypeService
       .priceTypes()
@@ -194,8 +189,7 @@ export class ProductsListPageComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.categoryService.loadAll({ size: 1000 }).subscribe();
-    this.priceTypeService.loadAll({ size: 1000 }).subscribe(() => {
+    this.priceTypeService.loadAll({ size: 100 }).subscribe(() => {
       const types = this.priceTypeService.priceTypes().filter((pt) => pt.active);
       if (types.length > 0) {
         this.selectedPriceTypeId.set(types[0].id);

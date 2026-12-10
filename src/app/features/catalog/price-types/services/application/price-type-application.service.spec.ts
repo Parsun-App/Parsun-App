@@ -53,8 +53,8 @@ describe('PriceTypeApplicationService', () => {
   });
 
   it('should_pass_filters_to_api', () => {
-    service.loadAll({ size: 1000 }).subscribe();
-    expect(apiMock.getAll).toHaveBeenCalledWith({ size: 1000 });
+    service.loadAll({ size: 100 }).subscribe();
+    expect(apiMock.getAll).toHaveBeenCalledWith({ size: 100 });
   });
 
   it('should_load_price_type_by_id_and_update_selected', () => {

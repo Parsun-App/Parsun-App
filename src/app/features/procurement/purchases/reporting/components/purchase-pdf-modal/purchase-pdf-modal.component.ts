@@ -66,10 +66,6 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
 export class PurchasePdfModalComponent {
   readonly locale = inject(LanguageService).locale;
 
-  private readonly productApi = inject(ProductApiService);
-  private readonly categoryApi = inject(CategoryApiService);
-  private readonly supplierApi = inject(SupplierApiService);
-
   readonly visible = input(false);
   readonly visibleChange = output<boolean>();
   readonly onGeneratePdf = output<PurchasesPdfFilters>();
@@ -77,17 +73,12 @@ export class PurchasePdfModalComponent {
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
   readonly statuses = signal<string[]>([]);
-  readonly supplierId = signal<string | null>(null);
+  readonly supplierIds = signal<string[]>([]);
   readonly productIds = signal<string[]>([]);
   readonly categoryIds = signal<string[]>([]);
   readonly mode = signal<'SIMPLE' | 'DETAILED'>('SIMPLE');
 
-  readonly loading = signal(true);
-  private filtersLoaded = false;
-
-  private readonly loadOnOpen = effect(() => {
-    if (this.visible()) this.loadFilters();
-  });
+  readonly loading = signal(false);
 
   readonly statusOptions: SelectOption[] = [
     { value: 'DRAFT', label: 'Borrador' },
@@ -100,56 +91,6 @@ export class PurchasePdfModalComponent {
     { value: 'DETAILED', label: 'Detallado' },
   ];
 
-  readonly supplierOptions = signal<SelectOption[]>([
-    { value: null, label: 'Todos los proveedores' },
-  ]);
-  readonly productOptions = signal<SelectOption[]>([]);
-  readonly categoryOptions = signal<SelectOption[]>([]);
-
-  loadFilters(): void {
-    if (this.filtersLoaded) {
-      this.loading.set(false);
-      return;
-    }
-    this.filtersLoaded = true;
-    this.loading.set(true);
-
-    let pending = 3;
-    const done = () => {
-      pending -= 1;
-      if (pending === 0) this.loading.set(false);
-    };
-
-    this.supplierApi.getAll({ size: 1000 }).subscribe({
-      next: (response) => {
-        this.supplierOptions.set([
-          { value: null, label: 'Todos los proveedores' },
-          ...(response.content ?? []).map((s) => ({ value: s.id, label: s.legalName })),
-        ]);
-        done();
-      },
-      error: done,
-    });
-
-    this.productApi.getAllSimple().subscribe({
-      next: (products) => {
-        this.productOptions.set(products.map((p) => ({ value: p.id, label: p.name })));
-        done();
-      },
-      error: done,
-    });
-
-    this.categoryApi.getAll({ size: 1000 }).subscribe({
-      next: (response) => {
-        this.categoryOptions.set(
-          (response.content ?? []).map((c) => ({ value: c.id, label: c.name })),
-        );
-        done();
-      },
-      error: done,
-    });
-  }
-
   onHide(): void {
     this.visibleChange.emit(false);
   }
@@ -158,7 +99,7 @@ export class PurchasePdfModalComponent {
     const filters: PurchasesPdfFilters = {
       dateFrom: this.dateFrom() ? this.formatDate(this.dateFrom()!) : undefined,
       dateTo: this.dateTo() ? this.formatDate(this.dateTo()!) : undefined,
-      supplierId: this.supplierId() ?? undefined,
+      supplierId: this.supplierIds()[0] ?? undefined,
       statuses: this.statuses().length > 0 ? this.statuses() : undefined,
       productIds: this.productIds().length > 0 ? this.productIds() : undefined,
       categoryIds: this.categoryIds().length > 0 ? this.categoryIds() : undefined,

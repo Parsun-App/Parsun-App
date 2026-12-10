@@ -7,7 +7,6 @@ import { of, throwError } from 'rxjs';
 import { ConfirmationService, MessageService, SortEvent } from 'primeng/api';
 import { ProductsListPageComponent } from '@features/catalog/products/pages/products-list-page/products-list-page.component';
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
-import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
 import { CatalogPdfApiService } from '@features/catalog/products/reporting/services/api/catalog-pdf-api.service';
@@ -24,7 +23,6 @@ describe('ProductsListPageComponent', () => {
   let component: ProductsListPageComponent;
   let fixture: ComponentFixture<ProductsListPageComponent>;
   let mockService: Partial<ProductApplicationService>;
-  let mockCategoryService: Partial<CategoryApplicationService>;
   let mockPriceTypeService: Partial<PriceTypeApplicationService>;
   let router: Router;
   let messageService: MessageService;
@@ -76,11 +74,6 @@ describe('ProductsListPageComponent', () => {
       totalElements: signal(1),
     };
 
-    mockCategoryService = {
-      loadAll: vi.fn().mockReturnValue(of({ content: [], totalElements: 0 })),
-      categories: signal([{ id: 'cat-001', name: 'Test Category' }]),
-    };
-
     mockPriceTypeService = {
       loadAll: vi.fn().mockReturnValue(of(undefined)),
       priceTypes: signal([{ id: 'pt-001', name: 'Retail', active: true }]),
@@ -92,7 +85,6 @@ describe('ProductsListPageComponent', () => {
         { provide: AuthorizationService, useValue: { can: () => true } },
         provideRouter([]),
         { provide: ProductApplicationService, useValue: mockService },
-        { provide: CategoryApplicationService, useValue: mockCategoryService },
         { provide: PriceTypeApplicationService, useValue: mockPriceTypeService },
         { provide: CompanyUnitsService, useValue: companyUnitsMock() },
         MessageService,
@@ -133,9 +125,8 @@ describe('ProductsListPageComponent', () => {
     expect(component.filterCategoryIds()).toEqual([]);
   });
 
-  it('should load categories and price types on init', () => {
+  it('should load price types on init', () => {
     fixture.detectChanges();
-    expect(mockCategoryService.loadAll).toHaveBeenCalledWith({ size: 1000 });
     expect(mockPriceTypeService.loadAll).toHaveBeenCalled();
     expect(mockService.loadAll).toHaveBeenCalled();
   });
@@ -179,11 +170,6 @@ describe('ProductsListPageComponent', () => {
     component.filterComposite.set('true');
     component.filterCategoryIds.set(['cat-001']);
     expect(component.activeFilterCount()).toBe(3);
-  });
-
-  it('should generate category options', () => {
-    const options = component.categoryOptions();
-    expect(options).toContainEqual({ label: 'Test Category', value: 'cat-001' });
   });
 
   it('should generate price type options from active types', () => {

@@ -268,7 +268,7 @@ describe('WarehouseApiService', () => {
   });
 
   describe('getStock()', () => {
-    it('should GET /api/warehouses/:id/stock with size 1000', () => {
+    it('should GET /api/warehouses/:id/stock with size 100', () => {
       const mockStock: WarehouseStockItem[] = [
         { productId: 'p1', productName: 'Motor 10HP', composite: true, quantity: 50 },
       ];
@@ -280,7 +280,7 @@ describe('WarehouseApiService', () => {
       const req = httpMock.expectOne(
         (r) => r.url === '/api/warehouses/wh-001/stock' && r.method === 'GET',
       );
-      expect(req.request.params.get('size')).toBe('1000');
+      expect(req.request.params.get('size')).toBe('100');
       req.flush(
         mockPagedResponse([
           { productId: 'p1', productName: 'Motor 10HP', composite: true, quantity: 50 },
@@ -296,7 +296,7 @@ describe('WarehouseApiService', () => {
       const req = httpMock.expectOne(
         (r) => r.url === '/api/warehouses/wh-001/stock' && r.method === 'GET',
       );
-      req.flush({ content: null, totalElements: 0, totalPages: 0, size: 1000, number: 0 });
+      req.flush({ content: null, totalElements: 0, totalPages: 0, size: 100, number: 0 });
     });
   });
 

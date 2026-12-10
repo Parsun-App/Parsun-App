@@ -188,7 +188,7 @@ export class ProductsFormPageComponent
 
     this.units.load().subscribe({ error: () => undefined });
     this.companySettings.load().subscribe({ error: () => undefined });
-    this.priceTypeService.loadAll({ size: 1000 }).subscribe();
+    this.priceTypeService.loadAll({ size: 100 }).subscribe();
     this.form.statusChanges.subscribe(() => this.updateSubmitTooltip());
     this.updateSubmitTooltip();
     this.form

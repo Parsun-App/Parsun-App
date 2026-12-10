@@ -19,8 +19,6 @@ import {
   OrderPdfApiService,
   OrdersPdfFilters,
 } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
-import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
-import { CategoryApiService } from '@features/catalog/categories/services/api/category-api.service';
 
 interface SelectOption {
   value: string | null;
@@ -59,9 +57,6 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
 export class OrderPdfModalComponent {
   readonly locale = inject(LanguageService).locale;
 
-  private readonly productApi = inject(ProductApiService);
-  private readonly categoryApi = inject(CategoryApiService);
-
   readonly visible = input(false);
   readonly visibleChange = output<boolean>();
   readonly onGeneratePdf = output<OrdersPdfFilters>();
@@ -74,12 +69,7 @@ export class OrderPdfModalComponent {
   readonly categoryIds = signal<string[]>([]);
   readonly mode = signal<'SIMPLE' | 'DETAILED'>('SIMPLE');
 
-  readonly loading = signal(true);
-  private filtersLoaded = false;
-
-  private readonly loadOnOpen = effect(() => {
-    if (this.visible()) this.loadFilters();
-  });
+  readonly loading = signal(false);
 
   readonly statusOptions: SelectOption[] = [
     { value: null, label: 'Todos los estados' },
@@ -93,48 +83,6 @@ export class OrderPdfModalComponent {
     { value: 'SIMPLE', label: 'Simple' },
     { value: 'DETAILED', label: 'Detallado' },
   ];
-
-  readonly productOptions = signal<SelectOption[]>([{ value: null, label: 'Todos los productos' }]);
-  readonly categoryOptions = signal<SelectOption[]>([
-    { value: null, label: 'Todas las categorías' },
-  ]);
-
-  loadFilters(): void {
-    if (this.filtersLoaded) {
-      this.loading.set(false);
-      return;
-    }
-    this.filtersLoaded = true;
-    this.loading.set(true);
-
-    let pending = 2;
-    const done = () => {
-      pending -= 1;
-      if (pending === 0) this.loading.set(false);
-    };
-
-    this.productApi.getAllSimple().subscribe({
-      next: (products) => {
-        this.productOptions.set([
-          { value: null, label: 'Todos los productos' },
-          ...products.map((p) => ({ value: p.id, label: p.name })),
-        ]);
-        done();
-      },
-      error: done,
-    });
-
-    this.categoryApi.getAll({ size: 1000 }).subscribe({
-      next: (response) => {
-        this.categoryOptions.set([
-          { value: null, label: 'Todas las categorías' },
-          ...(response.content ?? []).map((c) => ({ value: c.id, label: c.name })),
-        ]);
-        done();
-      },
-      error: done,
-    });
-  }
 
   onHide(): void {
     this.visibleChange.emit(false);

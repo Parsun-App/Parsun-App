@@ -10,16 +10,12 @@ import { ProductsDetailsPageComponent } from '@features/catalog/products/pages/p
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
 import { ProductPhotoService } from '@features/catalog/products/services/api/product-photo.service';
 import { ProductDetails } from '@features/catalog/products/models/interfaces/product-details.interface';
-import { ProductStockByWarehouse } from '@features/catalog/products/models/interfaces/product-stock-by-warehouse.interface';
 import { CatalogPdfApiService } from '@features/catalog/products/reporting/services/api/catalog-pdf-api.service';
 import { StockPdfApiService } from '@features/inventory/warehouses/reporting/services/api/stock-pdf-api.service';
 import { MovementsPdfApiService } from '@features/inventory/warehouses/reporting/services/api/movements-pdf-api.service';
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
 import { InvoicePdfApiService } from '@features/sales/invoices/invoices/reporting/services/api/invoice-pdf-api.service';
 import { QuotePdfApiService } from '@features/sales/quotes/reporting/services/api/quote-pdf-api.service';
-import { CompanyUnitsService } from '@core/units/company-units.service';
-import { companyUnitsMock } from '@core/units/testing/company-units.mock';
-import { StockOverviewApiService } from '@features/inventory/warehouses/services/api/stock-overview-api.service';
 
 describe('ProductsDetailsPageComponent', () => {
   let component: ProductsDetailsPageComponent;
@@ -40,6 +36,7 @@ describe('ProductsDetailsPageComponent', () => {
     active: true,
     description: 'Test description',
     purchasePrice: 80,
+    stockTotal: 80,
     components: [],
     productPrices: [
       {
@@ -54,21 +51,6 @@ describe('ProductsDetailsPageComponent', () => {
     updatedAt: '2025-01-01T00:00:00Z',
   };
 
-  const mockStock: ProductStockByWarehouse[] = [
-    {
-      warehouseId: 'wh-001',
-      warehouseName: 'Main Warehouse',
-      quantity: 50,
-      lastMovementAt: '2025-01-01T00:00:00Z',
-    },
-    {
-      warehouseId: 'wh-002',
-      warehouseName: 'Secondary Warehouse',
-      quantity: 30,
-      lastMovementAt: null,
-    },
-  ];
-
   const pdfMocks = [
     { provide: CatalogPdfApiService, useValue: { downloadPdf: vi.fn() } },
     { provide: StockPdfApiService, useValue: { getPdf: vi.fn() } },
@@ -81,13 +63,11 @@ describe('ProductsDetailsPageComponent', () => {
   function configureTestBed(
     id: string | null = 'prod-001',
     loadByIdValue: any = of(mockProduct),
-    getStockValue: any = of(mockStock),
     toggleActiveValue: any = of({ ...mockProduct, active: false }),
   ) {
     mockService = {
       loadAll: vi.fn().mockReturnValue(of({ content: [], totalElements: 0 })),
       loadById: vi.fn().mockReturnValue(loadByIdValue),
-      getStock: vi.fn().mockReturnValue(getStockValue),
       toggleActive: vi.fn().mockReturnValue(toggleActiveValue),
       products: signal([]),
       simpleProducts: signal([]),
@@ -110,8 +90,6 @@ describe('ProductsDetailsPageComponent', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => id } } } },
         { provide: ProductApplicationService, useValue: mockService },
         { provide: ProductPhotoService, useValue: mockPhotoService },
-        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
-        { provide: StockOverviewApiService, useValue: { getOverview: () => of(null) } },
         MessageService,
         ...pdfMocks,
       ],
@@ -142,28 +120,19 @@ describe('ProductsDetailsPageComponent', () => {
     expect(component.product()).toBeNull();
   });
 
-  it('should have empty stock initially', () => {
-    expect(component.stockByWarehouse()).toEqual([]);
-  });
-
   it('should not be loading initially', () => {
     expect(component.loading()).toBe(false);
   });
 
-  it('should calculate totalStock from stockByWarehouse', () => {
-    component.stockByWarehouse.set(mockStock);
+  it('should read total stock from the product detail', () => {
+    component.product.set(mockProduct);
     expect(component.totalStock()).toBe(80);
-  });
-
-  it('should calculate totalStock as 0 when stock is empty', () => {
-    component.stockByWarehouse.set([]);
-    expect(component.totalStock()).toBe(0);
   });
 
   it('should read lot fields directly from the product', () => {
     component.product.set({ ...mockProduct, sellByLot: true, lotType: 'BOX', unitsPerLot: 12 });
     expect(component.lotType()).toBe('Caja');
-    expect(component.unitsPerLot()).toBe('12 Unidad (u)');
+    expect(component.unitsPerLot()).toBe('12 UNIT');
   });
 
   it('should show empty lot values when the product has no lot', () => {
@@ -175,14 +144,12 @@ describe('ProductsDetailsPageComponent', () => {
   it('should load product on init', () => {
     fixture.detectChanges();
     expect(mockService.loadById).toHaveBeenCalledWith('prod-001');
-    expect(mockService.getStock).toHaveBeenCalledWith('prod-001');
   });
 
-  it('should set product and stock on load success', () => {
+  it('should set product on load success', () => {
     fixture.detectChanges();
     expect(component.product()?.id).toBe('prod-001');
     expect(component.product()?.name).toBe('Test Product');
-    expect(component.stockByWarehouse().length).toBe(2);
   });
 
   it('should load photo on load success', () => {
@@ -215,20 +182,6 @@ describe('ProductsDetailsPageComponent', () => {
       life: 5000,
     });
     expect(navigateSpy).toHaveBeenCalledWith(['/catalog/products']);
-  });
-
-  it('should handle getStock error gracefully', () => {
-    (TestBed as TestBedStatic).resetTestingModule();
-    configureTestBed(
-      'prod-001',
-      of(mockProduct),
-      throwError(() => new Error('Stock error')),
-    );
-    createComponent();
-    fixture.detectChanges();
-
-    expect(component.product()?.id).toBe('prod-001');
-    expect(component.stockByWarehouse()).toEqual([]);
   });
 
   it('should not load product if id is null', () => {
@@ -274,7 +227,6 @@ describe('ProductsDetailsPageComponent', () => {
     configureTestBed(
       'prod-001',
       of(mockProduct),
-      of(mockStock),
       throwError(() => new Error('Failed')),
     );
     createComponent();

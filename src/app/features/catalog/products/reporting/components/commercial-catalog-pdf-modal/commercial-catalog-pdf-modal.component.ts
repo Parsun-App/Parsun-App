@@ -14,9 +14,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
-import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { CommercialCatalogPdfFilters } from '@features/catalog/products/reporting/models/interfaces/commercial-catalog-pdf-filters.interface';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 
@@ -44,9 +42,7 @@ import { SelectComponent } from '@shared/components/ui/selection/select/select.c
   templateUrl: './commercial-catalog-pdf-modal.component.html',
 })
 export class CommercialCatalogPdfModalComponent {
-  private readonly categoryService = inject(CategoryApplicationService);
   private readonly priceTypeService = inject(PriceTypeApplicationService);
-  private readonly warehouseService = inject(WarehouseApplicationService);
 
   readonly visible = input(false);
   readonly visibleChange = output<boolean>();
@@ -70,17 +66,6 @@ export class CommercialCatalogPdfModalComponent {
     { value: null, label: 'Todos' },
   ];
 
-  readonly categoryOptions = computed(() =>
-    this.categoryService.categories().map((c) => ({ value: c.id, label: c.name })),
-  );
-
-  readonly warehouseOptions = computed(() =>
-    this.warehouseService.simpleWarehouses().map((w) => ({
-      value: w.id,
-      label: `${w.name} (${w.state})`,
-    })),
-  );
-
   readonly showStockOptions = [
     { value: true, label: 'Mostrar stock' },
     { value: false, label: 'No mostrar stock' },
@@ -92,39 +77,14 @@ export class CommercialCatalogPdfModalComponent {
   ]);
 
   loadFilters(): void {
-    const needsCategories = this.categoryService.categories().length === 0;
-    const needsPriceTypes = this.priceTypeService.priceTypes().length === 0;
-    const needsWarehouses = this.warehouseService.simpleWarehouses().length === 0;
-    if (!needsCategories && !needsPriceTypes && !needsWarehouses) {
+    if (this.priceTypeService.priceTypes().length > 0) {
       this.loading.set(false);
       return;
     }
     this.loading.set(true);
-
-    let completed = 0;
-    const total = Number(needsCategories) + Number(needsPriceTypes) + Number(needsWarehouses);
-    const checkDone = () => {
-      completed++;
-      if (completed >= total) this.loading.set(false);
-    };
-
-    if (needsCategories) {
-      this.categoryService.loadAll({ size: 1000 }).subscribe({ next: checkDone, error: checkDone });
-    } else {
-      completed++;
-    }
-    if (needsPriceTypes) {
-      this.priceTypeService
-        .loadAll({ size: 1000 })
-        .subscribe({ next: checkDone, error: checkDone });
-    } else {
-      completed++;
-    }
-    if (needsWarehouses) {
-      this.warehouseService.loadSimpleWarehouses().subscribe({ next: checkDone, error: checkDone });
-    } else {
-      completed++;
-    }
+    this.priceTypeService
+      .loadAll({ size: 100 })
+      .subscribe({ next: () => this.loading.set(false), error: () => this.loading.set(false) });
   }
 
   private buildFilters(): CommercialCatalogPdfFilters {

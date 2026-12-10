@@ -109,7 +109,7 @@ describe('ProductGeneralSectionComponent', () => {
     (mockCategoryService.categories as ReturnType<typeof signal>).set([]);
     createHostComponent();
 
-    expect(mockCategoryService.loadAll).toHaveBeenCalledWith({ size: 1000 });
+    expect(mockCategoryService.loadAll).toHaveBeenCalledWith({ size: 100 });
   });
 
   it('should not load categories if already loaded', () => {

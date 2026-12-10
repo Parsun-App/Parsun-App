@@ -55,7 +55,9 @@ describe('ReceivablesPdfApiService', () => {
     });
 
     it('should GET with date range filters', () => {
-      service.getAccountsReceivablePdf({ dateFrom: '2025-01-01', dateTo: '2025-12-31' }).subscribe();
+      service
+        .getAccountsReceivablePdf({ dateFrom: '2025-01-01', dateTo: '2025-12-31' })
+        .subscribe();
 
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/finance/accounts-receivable/pdf' && r.method === 'GET',

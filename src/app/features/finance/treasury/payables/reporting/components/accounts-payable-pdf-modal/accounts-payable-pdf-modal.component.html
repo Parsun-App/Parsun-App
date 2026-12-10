@@ -11,16 +11,14 @@
     </div>
   } @else {
     <div class="flex flex-col gap-4">
-      <app-select
-        inputId="supplier"
+      <app-lookup-multi-select
+        route="/partners/suppliers"
+        title="shared.supplier"
         label="shared.supplier"
-        [options]="supplierOptions()"
-        [(ngModel)]="supplierId"
+        icon="pi pi-truck"
+        [(ngModel)]="supplierIds"
         optionLabel="label"
         optionValue="value"
-        placeholder="finance.treasury.payables.allSuppliers"
-        [filter]="true"
-        filterPlaceholder="partners.suppliers.searchByNameAliasOrTaxId"
       />
 
       <div class="flex items-center gap-2">

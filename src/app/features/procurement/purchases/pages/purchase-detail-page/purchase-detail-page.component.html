@@ -260,8 +260,8 @@
                       }}</span>
                       <span
                         class="font-mono"
-                        [class.text-amber-600]="returnedQuantityFor(line.id) > 0"
-                        >{{ returnedQuantityFor(line.id) | localizedNumber: '1.0-3' }}</span
+                        [class.text-amber-600]="(line.returnedQuantity ?? 0) > 0"
+                        >{{ line.returnedQuantity ?? 0 | localizedNumber: '1.0-3' }}</span
                       >
                     </div>
                     <div class="flex flex-col gap-0.5">
@@ -320,8 +320,8 @@
                     <td class="text-right">
                       <span
                         class="font-mono"
-                        [class.text-amber-600]="returnedQuantityFor(line.id) > 0"
-                        >{{ returnedQuantityFor(line.id) | localizedNumber: '1.0-3' }}</span
+                        [class.text-amber-600]="(line.returnedQuantity ?? 0) > 0"
+                        >{{ line.returnedQuantity ?? 0 | localizedNumber: '1.0-3' }}</span
                       >
                     </td>
                     <td class="text-right">
