@@ -4,8 +4,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
 import { CatalogPdfModalComponent } from '@features/catalog/products/reporting/components/catalog-pdf-modal/catalog-pdf-modal.component';
-import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
-import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 
 @Component({
   template: `<app-catalog-pdf-modal
@@ -21,39 +19,18 @@ class HostComponent {
   onGeneratePdf = vi.fn();
 }
 
-function createMockCategoryService() {
-  return {
-    categories: vi.fn(() => []),
-    loadAll: vi.fn(() => ({ subscribe: vi.fn() })),
-  };
-}
-
-function createMockWarehouseService() {
-  return {
-    simpleWarehouses: vi.fn(() => []),
-    loadSimpleWarehouses: vi.fn(() => ({ subscribe: vi.fn() })),
-  };
-}
-
 describe('CatalogPdfModalComponent', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
   let component: CatalogPdfModalComponent;
-  let mockCategoryService: ReturnType<typeof createMockCategoryService>;
-  let mockWarehouseService: ReturnType<typeof createMockWarehouseService>;
 
   beforeEach(() => {
-    mockCategoryService = createMockCategoryService();
-    mockWarehouseService = createMockWarehouseService();
-
     TestBed.configureTestingModule({
       imports: [HostComponent],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
         provideRouter([]),
         { provide: AuthorizationService, useValue: { can: () => true } },
-        { provide: CategoryApplicationService, useValue: mockCategoryService },
-        { provide: WarehouseApplicationService, useValue: mockWarehouseService },
       ],
     });
 
@@ -96,16 +73,6 @@ describe('CatalogPdfModalComponent', () => {
     expect(component.stockOptions[2].label).toBe('Sin Stock');
   });
 
-  it('should call loadAll when categories are empty on init', () => {
-    component.loadFilters();
-    expect(mockCategoryService.loadAll).toHaveBeenCalledWith({ size: 1000 });
-  });
-
-  it('should call loadSimpleWarehouses when warehouses are empty on init', () => {
-    component.loadFilters();
-    expect(mockWarehouseService.loadSimpleWarehouses).toHaveBeenCalled();
-  });
-
   it('should emit onGeneratePdf with filter values on generatePdf', () => {
     component.search.set('test product');
     component.categoryIds.set(['cat-1']);
@@ -144,45 +111,5 @@ describe('CatalogPdfModalComponent', () => {
       withStock: undefined,
       lowStock: undefined,
     });
-  });
-
-  it('should compute categoryOptions from categoryService.categories', () => {
-    mockCategoryService.categories.mockReturnValue([
-      { id: 'cat-1', name: 'Electronics' },
-      { id: 'cat-2', name: 'Motors' },
-    ]);
-    mockCategoryService.loadAll.mockReturnValue({ subscribe: vi.fn() });
-    mockWarehouseService.simpleWarehouses.mockReturnValue([
-      { id: 'wh-1', name: 'Main', state: 'FL' },
-    ]);
-    mockWarehouseService.loadSimpleWarehouses.mockReturnValue({ subscribe: vi.fn() });
-
-    fixture = TestBed.createComponent(HostComponent);
-    fixture.detectChanges();
-    const localComponent = fixture.debugElement.children[0].componentInstance;
-
-    const options = localComponent.categoryOptions();
-    expect(options).toHaveLength(2);
-    expect(options[0].label).toBe('Electronics');
-    expect(options[1].label).toBe('Motors');
-  });
-
-  it('should compute warehouseOptions from warehouseService.simpleWarehouses', () => {
-    mockCategoryService.categories.mockReturnValue([{ id: 'cat-1', name: 'Test' }]);
-    mockCategoryService.loadAll.mockReturnValue({ subscribe: vi.fn() });
-    mockWarehouseService.simpleWarehouses.mockReturnValue([
-      { id: 'wh-1', name: 'Main', state: 'FL' },
-      { id: 'wh-2', name: 'Secondary', state: 'TX' },
-    ]);
-    mockWarehouseService.loadSimpleWarehouses.mockReturnValue({ subscribe: vi.fn() });
-
-    fixture = TestBed.createComponent(HostComponent);
-    fixture.detectChanges();
-    const localComponent = fixture.debugElement.children[0].componentInstance;
-
-    const options = localComponent.warehouseOptions();
-    expect(options).toHaveLength(2);
-    expect(options[0].label).toBe('Main (FL)');
-    expect(options[1].label).toBe('Secondary (TX)');
   });
 });

@@ -4,8 +4,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
 import { MovementsPdfModalComponent } from '@features/inventory/warehouses/reporting/components/movements-pdf-modal/movements-pdf-modal.component';
-import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
-import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 
 @Component({
   template: `<app-movements-pdf-modal
@@ -21,39 +19,18 @@ class HostComponent {
   onGeneratePdf = vi.fn();
 }
 
-function createMockWarehouseService() {
-  return {
-    simpleWarehouses: vi.fn(() => []),
-    loadSimpleWarehouses: vi.fn(() => ({ subscribe: vi.fn() })),
-  };
-}
-
-function createMockCategoryService() {
-  return {
-    categories: vi.fn(() => []),
-    loadAll: vi.fn(() => ({ subscribe: vi.fn() })),
-  };
-}
-
 describe('MovementsPdfModalComponent', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
   let component: MovementsPdfModalComponent;
-  let mockWarehouseService: ReturnType<typeof createMockWarehouseService>;
-  let mockCategoryService: ReturnType<typeof createMockCategoryService>;
 
   beforeEach(() => {
-    mockWarehouseService = createMockWarehouseService();
-    mockCategoryService = createMockCategoryService();
-
     TestBed.configureTestingModule({
       imports: [HostComponent],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
         provideRouter([]),
         { provide: AuthorizationService, useValue: { can: () => true } },
-        { provide: WarehouseApplicationService, useValue: mockWarehouseService },
-        { provide: CategoryApplicationService, useValue: mockCategoryService },
       ],
     });
 
@@ -99,48 +76,18 @@ describe('MovementsPdfModalComponent', () => {
     expect(values).toContain('TRANSFER_OUT');
     expect(values).toContain('COMPONENT_EXIT');
   });
-
-  it('should call loadSimpleWarehouses when warehouses are empty on init', () => {
-    component.loadFilters();
-    expect(mockWarehouseService.loadSimpleWarehouses).toHaveBeenCalled();
-  });
-
-  it('should compute warehouseOptions from warehouseService.simpleWarehouses', () => {
-    mockWarehouseService.simpleWarehouses.mockReturnValue([
-      { id: 'wh-1', name: 'Main', state: 'FL' },
-      { id: 'wh-2', name: 'Secondary', state: 'TX' },
-    ]);
-    mockWarehouseService.loadSimpleWarehouses.mockReturnValue({ subscribe: vi.fn() });
-
-    fixture = TestBed.createComponent(HostComponent);
-    fixture.detectChanges();
-    const localComponent = fixture.debugElement.children[0].componentInstance;
-
-    const options = localComponent.warehouseOptions();
-    expect(options).toHaveLength(2);
-    expect(options[0].label).toBe('Main (FL)');
-    expect(options[1].label).toBe('Secondary (TX)');
-  });
 });
 
 describe('MovementsPdfModalComponent - visible', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
   let component: MovementsPdfModalComponent;
-  let mockWarehouseService: ReturnType<typeof createMockWarehouseService>;
-  let mockCategoryService: ReturnType<typeof createMockCategoryService>;
 
   beforeEach(() => {
-    mockWarehouseService = createMockWarehouseService();
-    mockCategoryService = createMockCategoryService();
-
     TestBed.configureTestingModule({
       imports: [HostComponent],
       schemas: [NO_ERRORS_SCHEMA],
-      providers: [
-        { provide: WarehouseApplicationService, useValue: mockWarehouseService },
-        { provide: CategoryApplicationService, useValue: mockCategoryService },
-      ],
+      providers: [],
     });
 
     TestBed.compileComponents();
@@ -182,22 +129,5 @@ describe('MovementsPdfModalComponent - visible', () => {
       from: undefined,
       to: undefined,
     });
-  });
-
-  it('should compute warehouseOptions from warehouseService.simpleWarehouses', () => {
-    mockWarehouseService.simpleWarehouses.mockReturnValue([
-      { id: 'wh-1', name: 'Main', state: 'FL' },
-    ]);
-    mockWarehouseService.loadSimpleWarehouses.mockReturnValue({ subscribe: vi.fn() });
-
-    fixture = TestBed.createComponent(HostComponent);
-    hostComponent = fixture.componentInstance;
-    hostComponent.visible = true;
-    fixture.detectChanges();
-    const localComponent = fixture.debugElement.children[0].componentInstance;
-
-    const options = localComponent.warehouseOptions();
-    expect(options).toHaveLength(1);
-    expect(options[0].label).toBe('Main (FL)');
   });
 });

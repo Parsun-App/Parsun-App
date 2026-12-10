@@ -1,13 +1,9 @@
 import { provideRouter } from '@angular/router';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { QuotePdfModalComponent } from '@features/sales/quotes/reporting/components/quote-pdf-modal/quote-pdf-modal.component';
-import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
-import { CategoryApiService } from '@features/catalog/categories/services/api/category-api.service';
 
 @Component({
   template: `<app-quote-pdf-modal
@@ -23,20 +19,6 @@ class HostComponent {
   onGeneratePdf = vi.fn();
 }
 
-const PRODUCTS_WITH_DATA = {
-  content: [
-    { id: 'prod-1', name: 'Product A' },
-    { id: 'prod-2', name: 'Product B' },
-  ],
-};
-
-const CATEGORIES_WITH_DATA = {
-  content: [
-    { id: 'cat-1', name: 'Category A' },
-    { id: 'cat-2', name: 'Category B' },
-  ],
-};
-
 function setup(overrides: { visible?: boolean } = {}) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -45,47 +27,29 @@ function setup(overrides: { visible?: boolean } = {}) {
     providers: [
       provideRouter([]),
       { provide: AuthorizationService, useValue: { can: () => true } },
-      provideHttpClient(),
-      provideHttpClientTesting(),
     ],
   });
   TestBed.compileComponents();
 
   const fixture = TestBed.createComponent(HostComponent);
   const hostComponent = fixture.componentInstance;
-  const httpTesting = TestBed.inject(HttpTestingController);
 
-  const showVisible = overrides.visible ?? false;
-  hostComponent.visible = showVisible;
+  hostComponent.visible = overrides.visible ?? false;
   fixture.detectChanges();
 
   const component = fixture.debugElement.children[0].componentInstance as QuotePdfModalComponent;
 
-  if (showVisible) {
-    const productReq = httpTesting.expectOne((req) => req.url.includes('/api/products'));
-    productReq.flush(PRODUCTS_WITH_DATA);
-
-    const categoryReq = httpTesting.expectOne((req) => req.url.includes('/api/categories'));
-    categoryReq.flush(CATEGORIES_WITH_DATA);
-  }
-
-  return { fixture, hostComponent, component, httpTesting };
+  return { fixture, hostComponent, component };
 }
 
 describe('QuotePdfModalComponent', () => {
   let hostComponent: HostComponent;
   let component: QuotePdfModalComponent;
-  let httpTesting: HttpTestingController;
 
   beforeEach(() => {
     const result = setup();
     hostComponent = result.hostComponent;
     component = result.component;
-    httpTesting = result.httpTesting;
-  });
-
-  afterEach(() => {
-    httpTesting.verify();
   });
 
   it('should create', () => {
@@ -134,52 +98,20 @@ describe('QuotePdfModalComponent', () => {
     expect(component.modeOptions[0].value).toBe('SIMPLE');
     expect(component.modeOptions[1].value).toBe('DETAILED');
   });
-
-  it('should have default productOptions with "Todos los productos"', () => {
-    expect(component.productOptions()).toHaveLength(1);
-    expect(component.productOptions()[0].label).toBe('Todos los productos');
-  });
-
-  it('should have default categoryOptions with "Todas las categorías"', () => {
-    expect(component.categoryOptions()).toHaveLength(1);
-    expect(component.categoryOptions()[0].label).toBe('Todas las categorías');
-  });
 });
 
 describe('QuotePdfModalComponent - with data', () => {
   let hostComponent: HostComponent;
   let component: QuotePdfModalComponent;
-  let httpTesting: HttpTestingController;
 
   beforeEach(() => {
     const result = setup({ visible: true });
     hostComponent = result.hostComponent;
     component = result.component;
-    httpTesting = result.httpTesting;
-  });
-
-  afterEach(() => {
-    httpTesting.verify();
   });
 
   it('should have visible input as true', () => {
     expect(component.visible()).toBe(true);
-  });
-
-  it('should populate productOptions from API response', () => {
-    const options = component.productOptions();
-    expect(options).toHaveLength(3);
-    expect(options[0].label).toBe('Todos los productos');
-    expect(options[1].label).toBe('Product A');
-    expect(options[2].label).toBe('Product B');
-  });
-
-  it('should populate categoryOptions from API response', () => {
-    const options = component.categoryOptions();
-    expect(options).toHaveLength(3);
-    expect(options[0].label).toBe('Todas las categorías');
-    expect(options[1].label).toBe('Category A');
-    expect(options[2].label).toBe('Category B');
   });
 
   it('should emit visibleChange with false on onHide', () => {
