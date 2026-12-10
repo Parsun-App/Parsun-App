@@ -48,6 +48,7 @@ export class ReceivablesApplicationService {
   readonly customers = signal<CustomerDebtList[]>([]);
   readonly currentCustomer = signal<CustomerDebtSummary | null>(null);
   readonly customerInvoices = signal<CustomerInvoiceDebt[]>([]);
+  readonly customerInvoicesCustomerId = signal<string | null>(null);
   readonly pendingPayments = signal<PendingPayment[]>([]);
   readonly rejectedPayments = signal<PendingPayment[]>([]);
   readonly merchantPayments = signal<PendingPayment[]>([]);
@@ -162,6 +163,7 @@ export class ReceivablesApplicationService {
       tap({
         next: (res) => {
           this.customerInvoices.set(res.content ?? []);
+          this.customerInvoicesCustomerId.set(customerId);
           this.totalCustomerInvoices.set(res.totalElements ?? 0);
         },
         error: () => {

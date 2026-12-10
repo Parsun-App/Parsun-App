@@ -83,6 +83,7 @@ describe('ReceivablesActionDialogHostComponent', () => {
   let receivableService: {
     currentCustomer: WritableSignal<CustomerDebtSummary | null>;
     customerInvoices: WritableSignal<CustomerInvoiceDebt[]>;
+    customerInvoicesCustomerId: WritableSignal<string | null>;
     loading: WritableSignal<boolean>;
     totalCustomerInvoices: WritableSignal<number>;
     customerDebtChange: Subject<void>;
@@ -104,6 +105,7 @@ describe('ReceivablesActionDialogHostComponent', () => {
     receivableService = {
       currentCustomer,
       customerInvoices: signal<CustomerInvoiceDebt[]>([]),
+      customerInvoicesCustomerId: signal<string | null>(null),
       loading: signal(false),
       totalCustomerInvoices: signal(0),
       customerDebtChange: new Subject<void>(),

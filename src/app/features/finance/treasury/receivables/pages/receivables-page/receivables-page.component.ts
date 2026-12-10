@@ -251,6 +251,7 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
 
   onViewCustomerDebt(customer: CustomerDebtList): void {
     this.selectedCustomer.set(customer);
+    this.service.loadCustomerInvoices(customer.customerId, { page: 0, size: 10 }).subscribe();
     this.customerDebtVisible.set(true);
   }
 
