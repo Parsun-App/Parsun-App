@@ -28,6 +28,8 @@
           <img
             [src]="service.logoUrl() || '/parsun-logo.png'"
             alt="Logotipo de la empresa"
+            loading="lazy"
+            decoding="async"
             class="w-20 h-20 object-contain rounded-2xl shrink-0"
           />
           <div class="min-w-0 flex-1">
@@ -133,6 +135,65 @@
           </app-details-info-grid>
         </div>
       </app-panel-card>
+      @if (unitsEnabled()) {
+        <app-panel-card>
+          <app-details-card-header
+            [title]="'platform.company.measurementUnits' | translate"
+            [subtitle]="'platform.company.unitsSubtitle' | translate"
+          />
+          <div class="p-4 sm:p-6 flex flex-col gap-4">
+            @if (unitsService.loading() && !unitsService.units()) {
+              <div class="text-sm text-surface-500 dark:text-surface-400" role="status">
+                {{ 'platform.company.loadingUnits' | translate }}
+              </div>
+            } @else if (unitsService.error() && !unitsService.units()) {
+              <div class="flex flex-col items-start gap-3" role="alert">
+                <p class="text-sm text-surface-500 dark:text-surface-400">
+                  {{ 'platform.company.couldNotLoadUnits' | translate }}
+                </p>
+                <p-button
+                  [label]="'inventory.warehouses.retry' | translate"
+                  icon="pi pi-refresh"
+                  [outlined]="true"
+                  size="small"
+                  (onClick)="retryUnits()"
+                />
+              </div>
+            } @else {
+              <app-details-info-grid [columns]="2" [fillLastRow]="true">
+                <app-details-info-field
+                  [label]="'platform.company.companyType' | translate"
+                  [value]="presetLabel()"
+                />
+              </app-details-info-grid>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                @for (group of enabledUnitGroups(); track group.kind) {
+                  <section
+                    class="rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-900 p-4 sm:p-5"
+                  >
+                    <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-200">
+                      {{ kindLabels[group.kind] | translate }}
+                    </h3>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                      @for (unit of group.units; track unit.code) {
+                        <span
+                          class="text-xs rounded-lg px-2.5 py-1 border border-surface-300 dark:border-surface-600 text-surface-700 dark:text-surface-300"
+                        >
+                          {{ unit.label }} ({{ unit.symbol }})
+                        </span>
+                      }
+                    </div>
+                  </section>
+                } @empty {
+                  <p class="text-sm text-surface-400 sm:col-span-2">
+                    {{ 'platform.company.noUnitsEnabled' | translate }}
+                  </p>
+                }
+              </div>
+            }
+          </div>
+        </app-panel-card>
+      }
     }
   </div>
 </div>

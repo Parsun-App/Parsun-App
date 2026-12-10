@@ -16,34 +16,31 @@
           [activeCount]="activeFilterCount()"
           buttonClass="block shrink-0"
           (cleared)="clearFilters()"
+          (apply)="applyFilters()"
         >
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-3">
             <div class="flex flex-col gap-1">
               <label for="balance-filter-from" class="text-xs font-medium text-surface-500">{{
                 'finance.billing.invoices.from' | translate
               }}</label>
-              <p-datepicker
+              <app-date-input
                 inputId="balance-filter-from"
                 [ngModel]="filterDateFrom()"
                 (ngModelChange)="filterDateFrom.set($event)"
-                [showIcon]="true"
                 dateFormat="dd/mm/yy"
                 [placeholder]="'finance.billing.invoices.startDate' | translate"
-                styleClass="w-full"
               />
             </div>
             <div class="flex flex-col gap-1">
               <label for="balance-filter-to" class="text-xs font-medium text-surface-500">{{
                 'finance.billing.invoices.to' | translate
               }}</label>
-              <p-datepicker
+              <app-date-input
                 inputId="balance-filter-to"
                 [ngModel]="filterDateTo()"
                 (ngModelChange)="filterDateTo.set($event)"
-                [showIcon]="true"
                 dateFormat="dd/mm/yy"
                 [placeholder]="'finance.billing.invoices.endDate' | translate"
-                styleClass="w-full"
               />
             </div>
           </div>
@@ -52,20 +49,20 @@
             <label for="balance-filter-type" class="text-xs font-medium text-surface-500">{{
               'shared.type' | translate
             }}</label>
-            <p-select
+            <app-multi-select
               inputId="balance-filter-type"
               [options]="transactionTypeOptions | translateOptions"
-              [ngModel]="filterType()"
-              (ngModelChange)="filterType.set($event)"
+              [ngModel]="filterTypes()"
+              (ngModelChange)="filterTypes.set($event)"
               optionLabel="label"
               optionValue="value"
-              [placeholder]="'finance.billing.invoices.allTypes' | translate"
+              placeholder="finance.billing.invoices.allTypes"
               [showClear]="true"
-              styleClass="w-full"
+              [maxSelectedLabels]="2"
             />
           </div>
 
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-3">
             <div class="flex flex-col gap-1">
               <label for="balance-filter-number" class="text-xs font-medium text-surface-500">{{
                 'analytics.dashboard.number' | translate
@@ -110,15 +107,6 @@
               inputStyleClass="w-full"
             />
           </div>
-
-          <div class="flex justify-end border-t border-surface-200 pt-3 dark:border-surface-700">
-            <p-button
-              [label]="'partners.customers.applyFilters' | translate"
-              icon="pi pi-check"
-              severity="contrast"
-              (onClick)="applyFilters(); balanceFilter.close()"
-            />
-          </div>
         </app-list-filter>
 
         <div actions class="flex flex-col gap-2 sm:flex-row">
@@ -135,7 +123,7 @@
             severity="secondary"
             [outlined]="true"
             styleClass="w-full sm:w-auto"
-            (onClick)="supplierPickerVisible.set(true)"
+            (onClick)="openSupplierPicker()"
           />
         </div>
       </app-supplier-balance-summary-card>
@@ -166,11 +154,3 @@
     </div>
   </div>
 </div>
-
-@if (supplierPickerVisible()) {
-  <app-supplier-picker-dialog
-    [visible]="true"
-    (supplierSelected)="onSupplierSelected($event)"
-    (cancelled)="supplierPickerVisible.set(false)"
-  />
-}

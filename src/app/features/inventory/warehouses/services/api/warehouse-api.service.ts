@@ -4,6 +4,7 @@ import { DocumentListAction } from '@shared/models/document-list-action';
 import { Observable, map } from 'rxjs';
 import {
   WarehouseList,
+  WarehouseOption,
   WarehouseDetails,
   WarehouseCreate,
   WarehouseUpdate,
@@ -44,8 +45,24 @@ export class WarehouseApiService {
     return this.http.get<PagedResponse<WarehouseList>>(this.baseUrl, { params });
   }
 
+  getOptions(active = true): Observable<WarehouseOption[]> {
+    const params = new HttpParams().set('active', String(active));
+    return this.http.get<WarehouseOption[]>(`${this.baseUrl}/options`, { params });
+  }
+
   getAllSimple(): Observable<WarehouseList[]> {
-    return this.getAll({ size: 1000, active: true }).pipe(map((res) => res.content ?? []));
+    return this.getOptions(true).pipe(
+      map((options) =>
+        options.map((option) => ({
+          id: option.id,
+          name: option.name,
+          state: '',
+          municipality: '',
+          active: true,
+          deletable: false,
+        })),
+      ),
+    );
   }
 
   getById(id: string): Observable<WarehouseDetails> {

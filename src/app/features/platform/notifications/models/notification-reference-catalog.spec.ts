@@ -29,6 +29,6 @@ describe('notification reference catalog', () => {
 
   it('allows aliases for the same module', () => {
     const values = Object.values(NOTIFICATION_REFERENCE_CATALOG);
-    expect(new Set(values.map((value) => value.moduleKey)).size).toBe(20);
+    expect(new Set(values.map((value) => value.moduleKey)).size).toBe(19);
   });
 });

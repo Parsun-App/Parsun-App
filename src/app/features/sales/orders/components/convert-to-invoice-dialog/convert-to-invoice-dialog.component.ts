@@ -115,12 +115,9 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
     const status = this.creditStatus();
     if (!status || this.paymentType() !== PaymentType.CREDIT) return null;
     const total = this.totalAmount();
-    if (status.availableCredit >= total && !status.hasOverdue && status.canCreateCreditInvoice)
-      return null;
+    if (status.availableCredit >= total) return null;
 
     const parts: string[] = [];
-    if (status.hasOverdue)
-      parts.push(this.translations.t('sales.orders.theCustomerHasOverdueInvoices'));
     if (total > status.availableCredit) {
       const deficit = total - status.availableCredit;
       parts.push(
@@ -131,8 +128,6 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
         }),
       );
     }
-    if (!status.canCreateCreditInvoice)
-      parts.push(this.translations.t('sales.orders.theCustomerCannotCreateCreditInvoices'));
 
     return {
       message: parts.join(' '),

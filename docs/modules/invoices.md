@@ -37,6 +37,10 @@ Legacy `/invoices` redirects to `/sales/invoices`.
 
 - List with search, status, return status, customer, payment type, date, and due-status filters
 - Create invoices manually or from orders/quotes
+- Create one invoice per customer in a batch, choosing the batch payment type first
+- Credit batches only allow customers with credit enabled; cash batches allow every customer
+- Per-customer due date calculated from the customer's credit days
+- Multiple-stock validation: required stock is `quantity × customers`, shown in the UI before submitting
 - Cash (`CASH`) and credit (`CREDIT`) payment terms
 - Per-line warehouse allocations
 - Confirm, cancel with reason, duplicate, and download PDF

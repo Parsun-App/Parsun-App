@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, OnChanges, input, output } from '@a
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { TextareaModule } from 'primeng/textarea';
 import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces/invoice-list.interface';
 
@@ -17,7 +17,7 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
     CancelButtonComponent,
     TranslatePipe,
     PermissionDirective,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     ReactiveFormsModule,
     TextareaModule,

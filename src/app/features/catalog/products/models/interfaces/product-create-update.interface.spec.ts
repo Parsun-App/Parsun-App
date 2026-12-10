@@ -42,12 +42,18 @@ describe('ProductCreate interface', () => {
       purchasePrice: 100,
       components: [{ componentProductId: 'prod-002', quantity: 2 }],
       productPrices: [{ priceTypeId: 'pt-001', price: 100, profitMargin: 33.33 }],
+      sellByLot: true,
+      lotType: 'BOX',
+      unitsPerLot: 12,
     };
 
     expect(product.description).toBe('A new composite product');
     expect(product.purchasePrice).toBe(100);
     expect(product.components).toHaveLength(1);
     expect(product.productPrices).toHaveLength(1);
+    expect(product.sellByLot).toBe(true);
+    expect(product.lotType).toBe('BOX');
+    expect(product.unitsPerLot).toBe(12);
   });
 });
 
@@ -72,11 +78,17 @@ describe('ProductUpdate interface', () => {
       purchasePrice: 120,
       components: [{ componentProductId: 'prod-003', quantity: 1 }],
       productPrices: [{ priceTypeId: 'pt-001', price: 150, profitMargin: 40 }],
+      sellByLot: true,
+      lotType: 'PACK',
+      unitsPerLot: 6,
     };
 
     expect(product.description).toBe('Updated description');
     expect(product.purchasePrice).toBe(120);
     expect(product.components).toHaveLength(1);
     expect(product.productPrices).toHaveLength(1);
+    expect(product.sellByLot).toBe(true);
+    expect(product.lotType).toBe('PACK');
+    expect(product.unitsPerLot).toBe(6);
   });
 });

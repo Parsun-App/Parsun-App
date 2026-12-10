@@ -13,6 +13,9 @@ import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces
 import { InvoiceStatus } from '@features/sales/invoices/invoices/models/enums/invoice-status.enum';
 import { PaymentType } from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
 import { ConfirmInvoiceDialogComponent } from '@features/sales/invoices/invoices/components/confirm-invoice-dialog/confirm-invoice-dialog.component';
+import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
+import { AuthApiService } from '@features/platform/auth/services/api/auth-api.service';
+import { CreditStatusResponse } from '@features/finance/treasury/receivables/models/interfaces/credit-status.interface';
 
 @Component({
   template: `<app-confirm-invoice-dialog
@@ -67,6 +70,31 @@ const creditInvoice: InvoiceList = {
   id: 'inv-002',
   invoiceNumber: 'FAC-002',
   paymentType: PaymentType.CREDIT,
+  subtotal: 13,
+  total: 13,
+};
+
+const blockedCreditStatus: CreditStatusResponse = {
+  customerId: 'customer-1',
+  customerName: 'Acme',
+  customerRif: 'J-1',
+  creditLimit: 1000,
+  pendingBalance: 995,
+  customerBalance: 40,
+  availableCredit: 5,
+  overdueInvoices: [
+    { invoiceNumber: 'FAC-OLD', amount: 5, dueDate: '2026-01-01', daysOverdue: 10 },
+  ],
+  hasOverdue: true,
+  canCreateCreditInvoice: false,
+};
+
+const availableCreditStatus: CreditStatusResponse = {
+  ...blockedCreditStatus,
+  availableCredit: 944.75,
+  overdueInvoices: [],
+  hasOverdue: false,
+  canCreateCreditInvoice: true,
 };
 
 describe('ConfirmInvoiceDialogComponent', () => {
@@ -76,9 +104,13 @@ describe('ConfirmInvoiceDialogComponent', () => {
   let balanceApi: { getBalance: ReturnType<typeof vi.fn> };
   let paymentMethodApi: { getAll: ReturnType<typeof vi.fn> };
   let messageService: { add: ReturnType<typeof vi.fn> };
+  let receivablesApi: { getCreditStatus: ReturnType<typeof vi.fn> };
+  let authApi: { verifyPassword: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     balanceApi = { getBalance: vi.fn(() => of({ totalBalance: 30 })) };
+    receivablesApi = { getCreditStatus: vi.fn(() => of(blockedCreditStatus)) };
+    authApi = { verifyPassword: vi.fn(() => of(undefined)) };
     paymentMethodApi = {
       getAll: vi.fn(() =>
         of({
@@ -104,6 +136,8 @@ describe('ConfirmInvoiceDialogComponent', () => {
         { provide: MessageService, useValue: messageService },
         { provide: CustomerBalanceApiService, useValue: balanceApi },
         { provide: PaymentMethodApiService, useValue: paymentMethodApi },
+        { provide: ReceivablesApiService, useValue: receivablesApi },
+        { provide: AuthApiService, useValue: authApi },
         { provide: LanguageService, useValue: { locale: () => 'es', language: () => 'es' } },
       ],
     });
@@ -184,12 +218,13 @@ describe('ConfirmInvoiceDialogComponent', () => {
     expect(dialog.allPaymentsValid()).toBe(false);
   });
 
-  it('emits the confirmation password for credit invoices', () => {
+  it('verifies the password before emitting a blocked credit invoice', () => {
     open(creditInvoice);
     dialog.confirmationPassword.set('secret');
 
     dialog.submitConfirm();
 
+    expect(authApi.verifyPassword).toHaveBeenCalledWith('secret');
     expect(hostComponent.onConfirmed).toHaveBeenCalledWith({
       useBalance: false,
       balanceAmount: 0,
@@ -203,9 +238,23 @@ describe('ConfirmInvoiceDialogComponent', () => {
     dialog.submitConfirm();
 
     expect(hostComponent.onConfirmed).not.toHaveBeenCalled();
+    expect(authApi.verifyPassword).not.toHaveBeenCalled();
     expect(messageService.add).toHaveBeenCalledWith(
       expect.objectContaining({ severity: 'warn', detail: 'Debe ingresar su contraseña.' }),
     );
+  });
+
+  it('confirms credit invoices without password when credit is available', () => {
+    receivablesApi.getCreditStatus.mockReturnValue(of(availableCreditStatus));
+    open(creditInvoice);
+
+    dialog.submitConfirm();
+
+    expect(authApi.verifyPassword).not.toHaveBeenCalled();
+    expect(hostComponent.onConfirmed).toHaveBeenCalledWith({
+      useBalance: false,
+      balanceAmount: 0,
+    });
   });
 
   it('emits cancelled when the dialog is dismissed', () => {

@@ -1,11 +1,15 @@
 export interface WarehouseList {
   id: string;
-  code: string;
   name: string;
   state: string;
   municipality: string;
   active: boolean;
   deletable: boolean;
+}
+
+export interface WarehouseOption {
+  id: string;
+  name: string;
 }
 
 export interface WarehouseStockItem {
@@ -41,7 +45,6 @@ export interface MovementFilters {
 
 export interface WarehouseDetails {
   id: string;
-  code: string;
   name: string;
   state: string;
   municipality: string;
@@ -56,7 +59,6 @@ export interface WarehouseDetails {
 }
 
 export interface WarehouseCreate {
-  code: string;
   name: string;
   state: string;
   municipality: string;
@@ -76,6 +78,7 @@ export interface StockBatchItem {
   productId: string;
   quantity: number;
   unitPrice?: number;
+  minimumStock?: number;
   notes?: string;
 }
 

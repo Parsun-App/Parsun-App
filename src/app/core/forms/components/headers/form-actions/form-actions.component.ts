@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   AfterViewInit,
   Component,
   DestroyRef,
@@ -21,6 +22,7 @@ import { cloneValue, deepEqual } from '@shared/utils/value-comparison';
 import { TranslationService } from '@core/i18n/translation.service';
 import { fieldLabelKey, requiredFieldsMessage } from '@core/forms/utils/required-fields';
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-form-actions',
   standalone: true,
   imports: [SubmitButtonComponent, TooltipModule, CancelButtonComponent],

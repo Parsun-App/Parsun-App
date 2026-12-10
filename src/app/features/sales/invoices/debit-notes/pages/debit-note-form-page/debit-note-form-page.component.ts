@@ -3,30 +3,21 @@ import { requiredFieldsMessage } from '@core/forms/utils/required-fields';
 import { LanguageService } from '@core/i18n/language.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { InputNumberModule } from 'primeng/inputnumber';
-import { InvoicePickerDialogComponent } from '@shared/ui/invoice-picker-dialog/invoice-picker-dialog.component';
 import { MessageService } from 'primeng/api';
 import { FormContainerComponent } from '@core/forms/components/cards/form-container/form-container.component';
 import { FormHeaderComponent } from '@core/forms/components/headers/form-header/form-header.component';
 
 import { FormActionsComponent } from '@core/forms/components/headers/form-actions/form-actions.component';
 import { DebitNoteApplicationService } from '@features/sales/invoices/debit-notes/services/application/debit-note-application.service';
-import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
 import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces/invoice-list.interface';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/picker-trigger.component';
@@ -46,8 +37,6 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
-    CustomerPickerDialogComponent,
-    InvoicePickerDialogComponent,
   ],
   templateUrl: './debit-note-form-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,21 +50,14 @@ export class DebitNoteFormPageComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(DebitNoteApplicationService);
   private readonly messageService = inject(MessageService);
+  private readonly selection = inject(RecordSelectionService);
 
   readonly isSubmitting = signal<boolean>(false);
-  readonly selectedCustomer = signal<CustomerList | null>(null);
-  readonly selectedCustomerLabel = signal<{ alias: string; legalName: string } | null>(null);
-  readonly pickerVisible = signal<boolean>(false);
-
-  readonly showInvoicePicker = signal(false);
   readonly selectedInvoice = signal<InvoiceList | null>(null);
-
-  readonly selectedCustomerId = computed(() => this.selectedCustomer()?.id ?? null);
 
   readonly submitTooltip = signal('');
 
   private readonly FIELD_LABELS: Record<string, string> = {
-    customerId: 'shared.fields.customer',
     invoiceId: 'shared.fields.invoice',
     amount: 'shared.fields.amount',
     reason: 'shared.fields.reason',
@@ -100,38 +82,19 @@ export class DebitNoteFormPageComponent implements OnInit {
     this.submitTooltip.set(requiredFieldsMessage(this.translations, invalid));
   }
 
-  openPicker(): void {
-    this.pickerVisible.set(true);
-  }
-
-  onCustomerSelected(customer: CustomerList): void {
-    this.selectedCustomer.set(customer);
-    this.selectedCustomerLabel.set({ alias: customer.alias, legalName: customer.legalName });
-    this.form.patchValue({ customerId: customer.id });
-    this.pickerVisible.set(false);
-  }
-
-  onPickerCancelled(): void {
-    this.pickerVisible.set(false);
+  openInvoicePicker(): void {
+    this.selection.open('/sales/invoices', {
+      title: 'shared.invoice',
+      onConfirm: (items) => {
+        const invoice = items[0]?.data as InvoiceList | undefined;
+        if (invoice) this.onInvoiceSelected(invoice);
+      },
+    });
   }
 
   onInvoiceSelected(invoice: InvoiceList): void {
     this.selectedInvoice.set(invoice);
-    this.form.patchValue({ invoiceId: invoice.id });
-    if (!this.selectedCustomer()) {
-      this.selectedCustomer.set({
-        id: invoice.customerId,
-        alias: invoice.customerName,
-        legalName: '',
-      } as CustomerList);
-      this.selectedCustomerLabel.set({ alias: invoice.customerName, legalName: '' });
-      this.form.patchValue({ customerId: invoice.customerId });
-    }
-    this.showInvoicePicker.set(false);
-  }
-
-  onInvoiceCancelled(): void {
-    this.showInvoicePicker.set(false);
+    this.form.patchValue({ invoiceId: invoice.id, customerId: invoice.customerId });
   }
 
   submit(): void {

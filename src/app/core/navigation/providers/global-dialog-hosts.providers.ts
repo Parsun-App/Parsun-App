@@ -68,37 +68,4 @@ export const GLOBAL_DIALOG_HOST_PROVIDERS: Provider[] = [
         ).then((module) => module.WarehouseActionDialogHostComponent),
     },
   },
-  {
-    provide: GLOBAL_DIALOG_HOSTS,
-    multi: true,
-    useValue: {
-      key: 'cash-register',
-      load: () =>
-        import(
-          '@features/finance/treasury/cash-register/components/cash-register-action-dialog-host/cash-register-action-dialog-host.component'
-        ).then((module) => module.CashRegisterActionDialogHostComponent),
-    },
-  },
-  {
-    provide: GLOBAL_DIALOG_HOSTS,
-    multi: true,
-    useValue: {
-      key: 'supplier-picker',
-      load: () =>
-        import(
-          '@features/procurement/purchases/components/supplier-picker-dialog/supplier-picker-action-host.component'
-        ).then((module) => module.SupplierPickerActionHostComponent),
-    },
-  },
-  {
-    provide: GLOBAL_DIALOG_HOSTS,
-    multi: true,
-    useValue: {
-      key: 'customer-picker',
-      load: () =>
-        import(
-          '@features/sales/orders/components/customer-picker-dialog/customer-picker-action-host.component'
-        ).then((module) => module.CustomerPickerActionHostComponent),
-    },
-  },
 ];

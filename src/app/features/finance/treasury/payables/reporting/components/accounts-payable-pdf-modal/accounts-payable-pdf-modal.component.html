@@ -2,38 +2,40 @@
   titleKey="finance.treasury.payables.accountsPayablePdf"
   width="450px"
   [visible]="visible()"
+  [loading]="loading()"
   (visibleChange)="onHide()"
-  (show)="loadSuppliers()"
 >
-  <div class="flex flex-col gap-4">
-    <div class="flex flex-col gap-2">
-      <label for="supplier" class="text-sm font-medium">{{ 'shared.supplier' | translate }}</label>
-      <p-select
-        id="supplier"
-        [options]="supplierOptions() | translateOptions: true"
+  @if (loading()) {
+    <div class="flex justify-center py-10">
+      <app-loading-spinner />
+    </div>
+  } @else {
+    <div class="flex flex-col gap-4">
+      <app-select
+        inputId="supplier"
+        label="shared.supplier"
+        [options]="supplierOptions()"
         [(ngModel)]="supplierId"
         optionLabel="label"
         optionValue="value"
-        [placeholder]="'finance.treasury.payables.allSuppliers' | translate"
+        placeholder="finance.treasury.payables.allSuppliers"
         [filter]="true"
-        [filterPlaceholder]="'partners.suppliers.searchByNameAliasOrTaxId' | translate"
-        styleClass="w-full"
-        appendTo="body"
+        filterPlaceholder="partners.suppliers.searchByNameAliasOrTaxId"
       />
-    </div>
 
-    <div class="flex items-center gap-2">
-      <p-checkbox
-        id="overdueOnly"
-        [(ngModel)]="overdueOnly"
-        [binary]="true"
-        inputId="overdueOnly"
-      />
-      <label for="overdueOnly" class="cursor-pointer text-sm font-medium">
-        {{ 'finance.treasury.payables.overdueOnly' | translate }}
-      </label>
+      <div class="flex items-center gap-2">
+        <p-checkbox
+          id="overdueOnly"
+          [(ngModel)]="overdueOnly"
+          [binary]="true"
+          inputId="overdueOnly"
+        />
+        <label for="overdueOnly" class="cursor-pointer text-sm font-medium">
+          {{ 'finance.treasury.payables.overdueOnly' | translate }}
+        </label>
+      </div>
     </div>
-  </div>
+  }
 
   <ng-container reportFooter>
     <div class="flex justify-end gap-2">

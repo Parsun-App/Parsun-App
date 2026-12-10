@@ -170,7 +170,6 @@ export class CategoriesListPageComponent implements OnInit {
   onActiveFilterChange(value: string | null): void {
     this.filterActive.set(value ?? '');
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   clearFilters(): void {
@@ -232,6 +231,11 @@ export class CategoriesListPageComponent implements OnInit {
 
   onDelete(category: CategoryList): void {
     this.deletion.open('categories', category.id, category.name, () => this.loadWithFilters());
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
   }
 
   private loadWithFilters(): void {

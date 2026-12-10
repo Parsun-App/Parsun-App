@@ -1,7 +1,6 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
   [header]="'finance.treasury.receivables.rejectPayment2' | translate"
-  [modal]="true"
   [style]="{ width: '28rem' }"
   [draggable]="false"
   (visibleChange)="visible.set($event)"
@@ -82,7 +81,7 @@
       ></textarea>
     </div>
   </div>
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <app-cancel-button
       icon=""
       [outlined]="false"
@@ -100,4 +99,4 @@
       (click)="submit()"
     />
   </ng-template>
-</p-dialog>
+</app-modal>

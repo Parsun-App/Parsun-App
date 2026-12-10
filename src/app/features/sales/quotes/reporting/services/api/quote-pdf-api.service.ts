@@ -7,9 +7,9 @@ export interface QuotesPdfFilters {
   dateFrom?: string;
   dateTo?: string;
   customerId?: string;
-  status?: string;
-  productId?: string;
-  categoryId?: string;
+  statuses?: string[];
+  productIds?: string[];
+  categoryIds?: string[];
   mode?: 'SIMPLE' | 'DETAILED';
 }
 
@@ -38,14 +38,14 @@ export class QuotePdfApiService {
     if (filters.customerId) {
       params = params.set('customerId', filters.customerId);
     }
-    if (filters.status) {
-      params = params.set('status', filters.status);
+    for (const status of filters.statuses ?? []) {
+      params = params.append('status', status);
     }
-    if (filters.productId) {
-      params = params.set('productId', filters.productId);
+    for (const productId of filters.productIds ?? []) {
+      params = params.append('productId', productId);
     }
-    if (filters.categoryId) {
-      params = params.set('categoryId', filters.categoryId);
+    for (const categoryId of filters.categoryIds ?? []) {
+      params = params.append('categoryId', categoryId);
     }
     if (filters.mode) {
       params = params.set('mode', filters.mode);

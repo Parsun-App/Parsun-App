@@ -48,6 +48,9 @@ jobs:
       - name: Build production bundle
         run: bunx ng build --configuration production
 
+      - name: Check bundle budget
+        run: bun run perf:budget
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:

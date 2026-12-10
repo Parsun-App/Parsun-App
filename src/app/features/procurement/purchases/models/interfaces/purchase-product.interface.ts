@@ -1,3 +1,5 @@
+import { LotType } from '@core/units/lot.models';
+
 export interface PurchaseProduct {
   id: string;
   code: string;
@@ -5,6 +7,10 @@ export interface PurchaseProduct {
   categoryId: string;
   categoryName: string;
   active: boolean;
+  baseUnit?: string;
+  sellByLot?: boolean;
+  lotType?: LotType | null;
+  unitsPerLot?: number | null;
   stock: number;
   stockItems: PurchaseProductStockItem[];
   purchasePrice: number;

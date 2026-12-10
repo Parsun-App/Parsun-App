@@ -10,6 +10,7 @@ import {
   StockOverviewItem,
   StockOverviewResponse,
 } from '@features/inventory/warehouses/services/api/stock-overview-api.service';
+import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 
 const stockItem: StockOverviewItem = {
   id: 's1',
@@ -144,6 +145,7 @@ describe('WarehouseStockPageComponent', () => {
   let component: WarehouseStockPageComponent;
   let params: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   const api = { getOverview: vi.fn() };
+  const productApi = { getAllSimple: vi.fn().mockReturnValue(of([])) };
   const history = { back: vi.fn() };
   const router = { navigate: vi.fn().mockResolvedValue(true), events: of(), url: '/' };
 
@@ -156,6 +158,7 @@ describe('WarehouseStockPageComponent', () => {
       providers: [
         { provide: ActivatedRoute, useValue: { queryParamMap: params } },
         { provide: StockOverviewApiService, useValue: api },
+        { provide: ProductApiService, useValue: productApi },
         { provide: NavigationHistoryService, useValue: history },
         { provide: Router, useValue: router },
       ],
@@ -168,8 +171,8 @@ describe('WarehouseStockPageComponent', () => {
     fixture.detectChanges();
     expect(api.getOverview).toHaveBeenCalledWith({
       groupBy: 'PRODUCT',
-      warehouseId: 'wh-1',
-      categoryId: undefined,
+      warehouseIds: ['wh-1'],
+      categoryIds: [],
       search: undefined,
       page: 0,
       size: 10,
@@ -194,13 +197,13 @@ describe('WarehouseStockPageComponent', () => {
 
     expect(api.getOverview).toHaveBeenCalledWith({
       groupBy: 'PRODUCT',
-      warehouseId: undefined,
-      categoryId: undefined,
+      warehouseIds: [],
+      categoryIds: [],
       search: undefined,
       page: 0,
       size: 10,
     });
-    expect(component.warehouseId()).toBeNull();
+    expect((component.warehouseIds()[0] ?? null)).toBeNull();
     expect(component.warehouseName()).toBe('Todos los almacenes');
     expect(component.activeFilterCount()).toBe(0);
     expect(component.hasFilters()).toBe(false);
@@ -209,8 +212,8 @@ describe('WarehouseStockPageComponent', () => {
   it('sends filters to the server, resets pagination and synchronizes warehouse query once', () => {
     fixture.detectChanges();
     component.onPageChange({ first: 20, rows: 10 });
-    component.onCategoryChange('cat-1');
-    component.onWarehouseChange('wh-2');
+    component.onCategoryChange(['cat-1']);
+    component.onWarehouseChange(['wh-2']);
     const callsBeforeQuery = api.getOverview.mock.calls.length;
     params.next(convertToParamMap({ warehouseId: 'wh-2' }));
     expect(api.getOverview).toHaveBeenCalledTimes(callsBeforeQuery);
@@ -225,8 +228,8 @@ describe('WarehouseStockPageComponent', () => {
     component.onSearchChange(' M-01 ');
     expect(api.getOverview).toHaveBeenLastCalledWith({
       groupBy: 'PRODUCT',
-      warehouseId: 'wh-2',
-      categoryId: 'cat-1',
+      warehouseIds: ['wh-2'],
+      categoryIds: ['cat-1'],
       search: 'M-01',
       page: 0,
       size: 10,
@@ -236,8 +239,8 @@ describe('WarehouseStockPageComponent', () => {
     component.clearFilters();
     expect(api.getOverview).toHaveBeenLastCalledWith({
       groupBy: 'PRODUCT',
-      warehouseId: undefined,
-      categoryId: undefined,
+      warehouseIds: [],
+      categoryIds: [],
       search: undefined,
       page: 0,
       size: 10,
@@ -252,14 +255,15 @@ describe('WarehouseStockPageComponent', () => {
     fixture.detectChanges();
 
     component.onSearchChange(' M-01 ');
-    component.onCategoryChange('cat-1');
-    component.onWarehouseChange('wh-2');
+    component.onCategoryChange(['cat-1']);
+    component.onWarehouseChange(['wh-2']);
     component.onGroupByChange('NONE');
+    component.applyFilters();
 
     expect(api.getOverview).toHaveBeenLastCalledWith({
       groupBy: 'NONE',
-      warehouseId: 'wh-2',
-      categoryId: 'cat-1',
+      warehouseIds: ['wh-2'],
+      categoryIds: ['cat-1'],
       search: 'M-01',
       page: 0,
       size: 10,
@@ -282,6 +286,7 @@ describe('WarehouseStockPageComponent', () => {
     fixture.detectChanges();
     api.getOverview.mockReturnValue(of(overview('WAREHOUSE')));
     component.onGroupByChange('WAREHOUSE');
+    component.applyFilters();
     fixture.detectChanges();
     expect(api.getOverview).toHaveBeenLastCalledWith(
       expect.objectContaining({ groupBy: 'WAREHOUSE', page: 0 }),
@@ -298,6 +303,7 @@ describe('WarehouseStockPageComponent', () => {
     fixture.detectChanges();
     api.getOverview.mockReturnValue(of(overview('NONE')));
     component.onGroupByChange('NONE');
+    component.applyFilters();
     fixture.detectChanges();
     expect(component.groups()).toEqual([]);
     expect(component.stock()).toHaveLength(1);
@@ -311,18 +317,20 @@ describe('WarehouseStockPageComponent', () => {
     const pending = new Subject<StockOverviewResponse>();
     api.getOverview.mockReturnValueOnce(pending).mockReturnValue(of(overview()));
     fixture.detectChanges();
-    params.next(convertToParamMap({ warehouseId: 'wh-2' }));
+    component.onWarehouseChange(['wh-2']);
+    component.applyFilters();
     expect(api.getOverview).toHaveBeenLastCalledWith(
-      expect.objectContaining({ warehouseId: 'wh-2', page: 0 }),
+      expect.objectContaining({ warehouseIds: ['wh-2'], page: 0 }),
     );
     const staleResponse = overview();
     staleResponse.summary.totalQuantity = 999;
     pending.next(staleResponse);
     expect(component.summary()?.totalQuantity).toBe(800);
     expect(component.loading()).toBe(false);
-    params.next(convertToParamMap({}));
+    component.onWarehouseChange([]);
+    component.applyFilters();
     expect(api.getOverview).toHaveBeenLastCalledWith(
-      expect.objectContaining({ warehouseId: undefined }),
+      expect.objectContaining({ warehouseIds: [] }),
     );
   });
 

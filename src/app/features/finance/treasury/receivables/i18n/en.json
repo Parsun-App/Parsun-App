@@ -190,5 +190,10 @@
   "finance.treasury.receivables.messages.unableToLoadMerchantPayments": "Unable to load merchant payments",
   "finance.treasury.receivables.messages.unableToLoadAllPayments": "Unable to load all payments",
   "finance.treasury.receivables.messages.paymentApprovedSuccessfully": "Payment approved successfully",
-  "finance.treasury.receivables.messages.paymentRejectedSuccessfully": "Payment rejected successfully"
+  "finance.treasury.receivables.messages.paymentRejectedSuccessfully": "Payment rejected successfully",
+  "finance.treasury.receivables.overdueDebt": "Overdue",
+  "finance.treasury.receivables.currentDebt": "Current",
+  "finance.treasury.receivables.overdueInvoices": "Overdue invoices",
+  "finance.treasury.receivables.currentInvoices": "Current invoices",
+  "finance.treasury.receivables.invoiceList": "Invoice list"
 }

@@ -14,8 +14,12 @@ import { QuoteDetails } from '@features/sales/quotes/models/interfaces/quote-det
 import { DocumentConfirmationDialogComponent } from '@shared/components/document-confirmation-dialog/document-confirmation-dialog.component';
 import { DocumentConfirmationModel } from '@shared/models/document-confirmation';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
+import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 
 interface AllocationWithStock {
+  warehouseId: string;
   warehouseName: string;
   warehouseCode: string;
   allocated: number;
@@ -25,6 +29,7 @@ interface AllocationWithStock {
 }
 
 interface LineWithStockInfo {
+  productId: string;
   productName: string;
   productCode: string;
   quantity: number;
@@ -43,6 +48,7 @@ interface LineWithStockInfo {
 })
 export class ConvertToOrderDialogComponent implements OnChanges {
   private readonly api = inject(QuoteApiService);
+  private readonly productService = inject(ProductApplicationService);
   private requestVersion = 0;
 
   readonly visible = input<boolean>(false);
@@ -59,6 +65,7 @@ export class ConvertToOrderDialogComponent implements OnChanges {
     null,
   );
   readonly hasAnyNegativeStock = signal(false);
+  readonly minimums = signal<Map<string, number>>(new Map());
   readonly confirmationModel = computed<DocumentConfirmationModel>(() => {
     const info = this.quoteInfo();
     const rows = this.lines().flatMap((line) =>
@@ -69,6 +76,7 @@ export class ConvertToOrderDialogComponent implements OnChanges {
         quantity: allocation.allocated,
         available: allocation.available,
         availableAfter: allocation.availableAfterReserve,
+        minimumStock: this.minimums().get(`${line.productId}:${allocation.warehouseId}`),
         sufficient: !allocation.wouldBeNegative,
       })),
     );
@@ -137,6 +145,7 @@ export class ConvertToOrderDialogComponent implements OnChanges {
         const mappedLines = quote.lines.map((line) => this.mapLineWithStock(line, quote));
 
         this.lines.set(mappedLines);
+        this.loadMinimums(quote.lines);
         this.hasAnyNegativeStock.set(
           !reviewDocumentStock(
             quote.lines.map((line) => ({
@@ -167,6 +176,23 @@ export class ConvertToOrderDialogComponent implements OnChanges {
     });
   }
 
+  private loadMinimums(lines: QuoteDetails['lines']): void {
+    const ids = [...new Set(lines.map((line) => line.productId))];
+    if (!ids.length) {
+      this.minimums.set(new Map());
+      return;
+    }
+    forkJoin(
+      ids.map((id) => this.productService.getStock(id).pipe(catchError(() => of([])))),
+    ).subscribe((results) => {
+      const map = new Map<string, number>();
+      results.forEach((rows, index) => {
+        rows.forEach((row) => map.set(`${ids[index]}:${row.warehouseId}`, row.minimumStock));
+      });
+      this.minimums.set(map);
+    });
+  }
+
   private mapLineWithStock(line: QuoteDetails['lines'][0], quote: QuoteDetails): LineWithStockInfo {
     const allocations: AllocationWithStock[] = line.allocations.map((wa) => {
       const stockInfo = line.warehouseStocks?.find((ws) => ws.warehouseId === wa.warehouseId);
@@ -176,6 +202,7 @@ export class ConvertToOrderDialogComponent implements OnChanges {
       const wouldBeNegative = availableAfterReserve < 0;
 
       return {
+        warehouseId: wa.warehouseId,
         warehouseName: wa.warehouseName,
         warehouseCode: wa.warehouseCode ?? '',
         allocated: wa.allocatedQuantity,
@@ -186,6 +213,7 @@ export class ConvertToOrderDialogComponent implements OnChanges {
     });
 
     return {
+      productId: line.productId,
       productName: line.productName,
       productCode: line.productCode,
       quantity: line.quantity,

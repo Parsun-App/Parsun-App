@@ -10,6 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
+import { forkJoin } from 'rxjs';
 import {
   DetailActionsMenuComponent,
   DetailsCardHeaderComponent,
@@ -20,8 +21,22 @@ import { PageHeaderComponent } from '@shared/components/ui/page-header/page-head
 import { AuthService } from '@features/platform/auth/services/application/auth-application.service';
 import { CompanyPermission } from '@features/platform/company/permissions';
 import { Company, CompanyService } from '@features/platform/company/company.service';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { CompanySettingsService } from '@core/company/company-settings.service';
+import {
+  UNIT_KINDS,
+  UNIT_KIND_LABEL_KEYS,
+  UnitKind,
+  UnitOption,
+} from '@core/units/models/unit.models';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
+
+interface UnitKindView {
+  kind: UnitKind;
+  units: UnitOption[];
+}
+
 @Component({
   selector: 'app-company-details',
   standalone: true,
@@ -40,6 +55,9 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
 })
 export class CompanyDetailsComponent {
   readonly service = inject(CompanyService);
+  readonly unitsService = inject(CompanyUnitsService);
+  private readonly companySettings = inject(CompanySettingsService);
+  readonly unitsEnabled = computed(() => this.companySettings.unitsEnabled());
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -47,9 +65,22 @@ export class CompanyDetailsComponent {
   readonly loading = signal(true);
   readonly error = signal(false);
   readonly canEdit = computed(() => this.auth.hasPermissionCode(CompanyPermission.EDIT));
+  readonly kindLabels = UNIT_KIND_LABEL_KEYS;
+  readonly presetLabel = computed(() => {
+    const units = this.unitsService.units();
+    const preset = this.unitsService.presets().find((item) => item.code === units?.preset);
+    return this.display(preset?.label ?? units?.preset);
+  });
+  readonly enabledUnitGroups = computed<UnitKindView[]>(() =>
+    UNIT_KINDS.map((kind) => ({
+      kind,
+      units: this.unitsService.enabledUnitOptions().filter((unit) => unit.kind === kind),
+    })).filter((group) => group.units.length > 0),
+  );
 
   constructor() {
     this.load();
+    this.loadUnits();
   }
 
   load(): void {
@@ -68,6 +99,22 @@ export class CompanyDetailsComponent {
           this.loading.set(false);
         },
       });
+  }
+
+  loadUnits(): void {
+    forkJoin([this.unitsService.ensureLoaded(), this.unitsService.loadPresets()])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ error: () => undefined });
+    this.companySettings
+      .load()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ error: () => undefined });
+  }
+
+  retryUnits(): void {
+    forkJoin([this.unitsService.load(true), this.unitsService.loadPresets(true)])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ error: () => undefined });
   }
 
   display(value: string | null | undefined): string {

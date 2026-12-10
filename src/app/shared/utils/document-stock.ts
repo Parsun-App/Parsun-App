@@ -13,6 +13,8 @@ export interface DocumentStockLine {
 }
 
 export interface DocumentStockRow {
+  productId: string;
+  warehouseId: string;
   productName: string;
   warehouseName: string;
   quantity: number;
@@ -38,6 +40,8 @@ export function reviewDocumentStock(
     if (!line.allocations.length) {
       return [
         {
+          productId: line.productId,
+          warehouseId: '',
           productName: line.productName,
           warehouseName: '—',
           quantity: line.quantity,
@@ -54,6 +58,8 @@ export function reviewDocumentStock(
       const requested = demand.get(`${line.productId}:${allocation.warehouseId}`) ?? 0;
       const available = allocation.available + (reserved ? requested : 0);
       return {
+        productId: line.productId,
+        warehouseId: allocation.warehouseId,
         productName: line.productName,
         warehouseName: allocation.warehouseName,
         quantity: allocation.quantity,

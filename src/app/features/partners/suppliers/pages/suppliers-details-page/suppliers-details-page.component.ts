@@ -3,7 +3,14 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -28,6 +35,7 @@ import { BusinessModule } from '@features/platform/auth/user/models/enums/busine
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { BackButtonComponent } from '@shared/components/ui/back-button/back-button.component';
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-suppliers-details-page',
   standalone: true,
   imports: [

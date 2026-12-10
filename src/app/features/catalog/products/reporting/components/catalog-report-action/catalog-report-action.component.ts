@@ -35,7 +35,7 @@ export class CatalogReportActionComponent {
   }
 
   catalogExcel(filters: CatalogPdfFilters): void {
-    this.catalogExcelApi.downloadExcel(filters).subscribe({
+    this.catalogApi.downloadExcel(filters).subscribe({
       next: (blob) => FileDownloadHelper.downloadFromBlob(blob, 'reporte-productos.xlsx'),
     });
   }

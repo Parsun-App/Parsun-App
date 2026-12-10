@@ -1,0 +1,166 @@
+<div class="min-h-screen">
+  <div class="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    @if (loading()) {
+      <app-loading-spinner />
+    }
+    @if (purchaseReturn(); as current) {
+      <div class="flex flex-col gap-6">
+        <app-page-header
+          [title]="'procurement.purchaseReturns.detailTitle' | translate"
+          [subtitle]="'procurement.purchaseReturns.detailSubtitle' | translate"
+        />
+
+        <app-panel-card>
+          <app-details-card-header
+            [title]="
+              ('procurement.purchaseReturns.returnNumber' | translate) + current.returnNumber
+            "
+            [subtitle]="current.supplierName"
+          >
+            <div actions class="flex gap-3 flex-wrap">
+              <app-back-button
+                labelKey="finance.billing.creditnotes.back"
+                styleClass="w-full sm:w-auto"
+                (back)="onBack()"
+              />
+              <app-detail-actions-menu
+                #actionsMenu
+                auditEntityType="PURCHASE"
+                [auditEntityId]="current.id"
+                [auditLabel]="current.returnNumber"
+                [auditSubtitle]="current.supplierName"
+              >
+                <p-button
+                  [appPermission]="'DELETE'"
+                  [label]="'finance.billing.creditnotes.delete' | translate"
+                  icon="pi pi-trash"
+                  severity="danger"
+                  [link]="true"
+                  (onClick)="actionsMenu.hide(); onDelete()"
+                  styleClass="w-full justify-start text-left text-sm"
+                />
+              </app-detail-actions-menu>
+            </div>
+          </app-details-card-header>
+
+          <div class="p-4 sm:p-6">
+            <app-details-info-grid>
+              <app-details-info-field
+                [label]="'procurement.purchaseReturns.returnNumber' | translate"
+                [value]="current.returnNumber"
+                type="code"
+              />
+              <app-details-info-field
+                [label]="'procurement.purchases.purchaseNumber' | translate"
+                [value]="'#' + current.purchaseNumber"
+                type="code"
+              />
+              <app-details-info-field
+                [label]="'procurement.purchases.supplier2' | translate"
+                [value]="current.supplierName"
+              />
+              <app-details-info-field
+                [label]="'finance.treasury.receivables.customerTaxId' | translate"
+                [value]="current.supplierRif"
+              />
+              <app-details-info-field [label]="'shared.type' | translate" type="badge">
+                <app-text-badge
+                  [label]="getReturnTypeLabel(current.returnType) | translate"
+                  variant="label"
+                />
+              </app-details-info-field>
+              <app-details-info-field
+                [label]="'shared.total' | translate"
+                [value]="(current.total | localizedNumber: '1.2-2') || ''"
+                type="currency"
+              />
+              <app-details-info-field
+                [label]="'procurement.purchaseReturns.createdBy' | translate"
+                [value]="current.createdByName"
+              />
+              <app-details-info-field
+                [label]="'finance.billing.creditnotes.createdOn' | translate"
+                [value]="(current.createdAt | localizedDate: 'dd/MM/yyyy HH:mm') || ''"
+              />
+            </app-details-info-grid>
+          </div>
+        </app-panel-card>
+
+        <app-panel-card [title]="'shared.reason' | translate" icon="pi-align-left">
+          <p class="text-sm whitespace-pre-wrap">{{ current.reason }}</p>
+        </app-panel-card>
+
+        <app-panel-card [title]="'procurement.purchaseReturns.lines' | translate" icon="pi-list">
+          @if (current.lines.length > 0) {
+            <div class="overflow-x-auto">
+              <p-table [value]="current.lines" styleClass="p-datatable-sm parsun-detail-lines">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>{{ 'finance.billing.returns.product' | translate }}</th>
+                    <th class="text-right">{{ 'finance.billing.returns.quantity' | translate }}</th>
+                    <th class="text-right">{{ 'procurement.purchases.unitCost' | translate }}</th>
+                    <th class="text-right">{{ 'finance.billing.returns.subtotal' | translate }}</th>
+                    <th>{{ 'procurement.purchaseReturns.allocation' | translate }}</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-line>
+                  <tr>
+                    <td>
+                      <div class="flex flex-col gap-1">
+                        <span class="font-medium">{{ line.productName }}</span>
+                        @if (line.productCode) {
+                          <app-code-badge [label]="line.productCode" />
+                        }
+                      </div>
+                    </td>
+                    <td class="text-right">
+                      <span class="font-mono">{{ line.quantity | localizedNumber: '1.0-3' }}</span>
+                    </td>
+                    <td class="text-right">
+                      <span class="font-mono">{{ line.unitCost | localizedNumber: '1.2-2' }}</span>
+                    </td>
+                    <td class="text-right">
+                      <span class="font-mono font-semibold">{{
+                        line.subtotal | localizedNumber: '1.2-2'
+                      }}</span>
+                    </td>
+                    <td>
+                      <div class="flex flex-wrap gap-2">
+                        @for (allocation of line.allocations; track allocation.warehouseId) {
+                          <span
+                            class="rounded-full bg-surface-100 px-2 py-1 text-xs dark:bg-surface-800"
+                          >
+                            {{ allocation.warehouseName }}:
+                            {{ allocation.allocated | localizedNumber: '1.0-3' }}
+                          </span>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="footer">
+                  <tr>
+                    <td colspan="3" class="text-right font-semibold">
+                      {{ 'shared.total' | translate }}
+                    </td>
+                    <td class="text-right">
+                      <span class="font-mono font-bold text-lg">
+                        {{ current.total | localizedNumber: '1.2-2' }}
+                      </span>
+                    </td>
+                    <td></td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          } @else {
+            <app-empty-state
+              icon="pi-inbox"
+              [message]="'procurement.purchaseReturns.noLines' | translate"
+            />
+          }
+        </app-panel-card>
+      </div>
+    }
+  </div>
+</div>

@@ -1,7 +1,7 @@
 import { TranslationService } from '@core/i18n/translation.service';
 import { requiredFieldsMessage } from '@core/forms/utils/required-fields';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, inject, signal, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormArray, Validators } from '@angular/forms';
 import { TabsModule } from 'primeng/tabs';
@@ -53,6 +53,7 @@ interface SupplierFormData {
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-suppliers-form-page',
   standalone: true,
   imports: [

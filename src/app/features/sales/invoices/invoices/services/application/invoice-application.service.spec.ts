@@ -63,6 +63,21 @@ describe('InvoiceApplicationService', () => {
       ),
       getById: vi.fn().mockReturnValue(of(mockInvoice)),
       create: vi.fn().mockReturnValue(of(mockInvoice)),
+      createBulk: vi.fn().mockReturnValue(
+        of({
+          invoices: [
+            {
+              id: 'inv-001',
+              invoiceNumber: 'INV-001',
+              customerId: 'c1',
+              customerName: 'Customer 1',
+              paymentType: PaymentType.CASH,
+              issueDate: '2026-12-04',
+              dueDate: '2026-12-04',
+            },
+          ],
+        }),
+      ),
       update: vi.fn().mockReturnValue(of(mockInvoice)),
       cancel: vi.fn().mockReturnValue(of(mockInvoice)),
       delete: vi.fn().mockReturnValue(of(undefined)),
@@ -133,6 +148,38 @@ describe('InvoiceApplicationService', () => {
         .subscribe({ error: () => {} });
 
       expect(service.error()).toBe('Create failed');
+    });
+  });
+
+  describe('createBulk()', () => {
+    it('should call api.createBulk', () => {
+      service
+        .createBulk({
+          customerIds: ['c1', 'c2'],
+          paymentType: PaymentType.CASH,
+          notes: '',
+          lines: [],
+        })
+        .subscribe();
+
+      expect(mockApi.createBulk).toHaveBeenCalled();
+    });
+
+    it('should set error on failure', () => {
+      mockApi.createBulk = vi
+        .fn()
+        .mockReturnValue(throwError(() => new Error('Bulk create failed')));
+
+      service
+        .createBulk({
+          customerIds: ['c1', 'c2'],
+          paymentType: PaymentType.CASH,
+          notes: '',
+          lines: [],
+        })
+        .subscribe({ error: () => {} });
+
+      expect(service.error()).toBe('Bulk create failed');
     });
   });
 

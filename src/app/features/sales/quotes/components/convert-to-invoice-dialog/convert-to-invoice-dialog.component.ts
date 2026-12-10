@@ -142,18 +142,15 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
     if (!status || this.paymentType() !== PaymentType.CREDIT) return null;
 
     const total = this.totalAmount();
-    if (status.availableCredit >= total && !status.hasOverdue && status.canCreateCreditInvoice)
-      return null;
+    if (status.availableCredit >= total) return null;
 
     const parts: string[] = [];
-    if (status.hasOverdue) parts.push('El cliente tiene facturas vencidas.');
     if (total > status.availableCredit) {
       const deficit = total - status.availableCredit;
       parts.push(
         `El total (${total.toLocaleString()}) excede el crédito disponible (${status.availableCredit.toLocaleString()}) por ${deficit.toLocaleString()}.`,
       );
     }
-    if (!status.canCreateCreditInvoice) parts.push('El cliente no puede crear facturas a crédito.');
 
     return {
       message: parts.join(' '),

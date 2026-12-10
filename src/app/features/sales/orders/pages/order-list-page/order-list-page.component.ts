@@ -15,21 +15,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
-  effect,
   inject,
   signal,
   computed,
-  untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { DatePickerModule } from 'primeng/datepicker';
 import { LanguageService } from '@core/i18n/language.service';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { PaginatorModule } from 'primeng/paginator';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -44,7 +42,6 @@ import {
   ListFilterComponent,
   ListAction,
   ListActionButtonsComponent,
-  listAction,
   ListContainerComponent,
   viewAction,
   editAction,
@@ -56,7 +53,6 @@ import {
   auditHistoryAction,
 } from '@shared/components/list';
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
-import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-badge.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import { CancelOrderDialogComponent } from '@features/sales/orders/components/cancel-order-dialog/cancel-order-dialog.component';
 import { ConvertToInvoiceDialogComponent } from '@features/sales/orders/components/convert-to-invoice-dialog/convert-to-invoice-dialog.component';
@@ -74,18 +70,19 @@ import {
 import { OrderList } from '@features/sales/orders/models/interfaces/order-list.interface';
 import { PdfViewerService, PdfViewerConfig } from '@core/pdf-viewer';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
-import { ActionDialogService } from '@shared/services/action-dialog.service';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-order-list-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateInputComponent,
     PaginatorComponent,
     FilterFieldComponent,
     PageHeaderComponent,
@@ -98,11 +95,10 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     LocalizedCurrencyPipe,
     CommonModule,
     FormsModule,
-    DatePickerModule,
     ButtonModule,
     TableModule,
     InputTextModule,
-    SelectModule,
+    MultiSelectComponent,
     PaginatorModule,
     IconFieldModule,
     InputIconModule,
@@ -115,7 +111,6 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     ListContainerComponent,
     ListActionButtonsComponent,
     TextBadgeComponent,
-    StatusBadgeComponent,
     ConfirmOrderDialogComponent,
     CancelOrderDialogComponent,
     ConvertToInvoiceDialogComponent,
@@ -125,22 +120,14 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
 })
 export class OrderListPageComponent implements OnInit {
   readonly locale = inject(LanguageService).locale;
+  protected readonly viewport = inject(ViewportService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly orderService = inject(OrderApplicationService);
   private readonly orderPdfApi = inject(OrderPdfApiService);
   private readonly router = inject(Router);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
-  private readonly actionDialogs = inject(ActionDialogService);
   private readonly pdfViewerService = inject(PdfViewerService);
-
-  constructor() {
-    effect(() => {
-      const completion = this.actionDialogs.completion();
-      if (completion?.resource !== 'orders') return;
-      untracked(() => this.loadWithFilters());
-    });
-  }
 
   readonly orders = this.orderService.orders;
   readonly loading = this.orderService.loading;
@@ -149,7 +136,7 @@ export class OrderListPageComponent implements OnInit {
   readonly searchTerm = signal('');
   readonly first = signal(0);
   readonly rows = signal(10);
-  readonly filterStatus = signal('DRAFTS');
+  readonly filterStatuses = signal<string[]>(['DRAFT']);
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
 
@@ -165,15 +152,12 @@ export class OrderListPageComponent implements OnInit {
   readonly orderDir = signal<'asc' | 'desc'>('desc');
 
   readonly statusOptions = [
-    { label: 'Borradores', value: 'DRAFTS' },
-    { label: 'Todos', value: 'ALL' },
     ...Object.values(OrderStatus).map((s) => ({ label: ORDER_STATUS_LABELS[s], value: s })),
   ];
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterStatus() && this.filterStatus() !== 'ALL' && this.filterStatus() !== 'DRAFTS')
-      count++;
+    if (this.filterStatuses().length > 0 && this.filterStatuses().join(',') !== 'DRAFT') count++;
     if (this.dateFrom()) count++;
     if (this.dateTo()) count++;
     return count;
@@ -231,12 +215,11 @@ export class OrderListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
-  onStatusFilterChange(value: string | null): void {
-    const normalized = value ?? 'DRAFTS';
-    if (normalized === this.filterStatus()) return;
-    this.filterStatus.set(normalized);
+  onStatusFilterChange(value: string[] | null): void {
+    const normalized = value ?? [];
+    if (normalized.join(',') === this.filterStatuses().join(',')) return;
+    this.filterStatuses.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onPageChange(event: { first: number; rows: number }): void {
@@ -258,17 +241,15 @@ export class OrderListPageComponent implements OnInit {
   onDateFromChange(value: Date | null): void {
     this.dateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.dateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   clearFilters(): void {
-    this.filterStatus.set('DRAFTS');
+    this.filterStatuses.set(['DRAFT']);
     this.dateFrom.set(null);
     this.dateTo.set(null);
     this.first.set(0);
@@ -292,19 +273,10 @@ export class OrderListPageComponent implements OnInit {
       viewAction(() => this.onView(order)),
       pdfAction(() => this.onDownloadPdf(order)),
     ];
-    if (this.isDraftStatus(order.status)) {
-      actions.push(editAction(() => this.onEdit(order)));
-      if (order.status === OrderStatus.CUSTOMER_DRAFT) {
-        actions.push(
-          listAction('Asignar stock', 'UPDATE', 'warehouse', () => this.openStockAssignment(order), {
-            module: BusinessModule.SALES_ORDERS,
-          }),
-        );
-      }
+    if (order.status === 'DRAFT') {
       actions.push(
-        confirmAction('Confirmar', () => this.onConfirm(order), {
-          disabled: order.status === 'CUSTOMER_DRAFT' && !order.stockAssigned,
-        }),
+        editAction(() => this.onEdit(order)),
+        confirmAction('Confirmar', () => this.onConfirm(order)),
         deleteAction(() => this.onDelete(order)),
       );
     }
@@ -318,21 +290,6 @@ export class OrderListPageComponent implements OnInit {
       auditHistoryAction({ entityType: 'ORDER', entityId: order.id, label: order.orderNumber }),
     );
     return actions;
-  }
-
-  private isDraftStatus(status: OrderStatus | string): boolean {
-    return status === OrderStatus.DRAFT || status === OrderStatus.CUSTOMER_DRAFT;
-  }
-
-  openStockAssignment(record: { id: string }): void {
-    if (!this.actionDialogs.open('orders', 'Asignar stock', record.id)) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo abrir la asignación de stock.',
-        life: 4000,
-      });
-    }
   }
 
   onDelete(order: OrderList): void {
@@ -453,11 +410,18 @@ export class OrderListPageComponent implements OnInit {
     return orderStatusVariant(status);
   }
 
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
+  }
+
   private loadWithFilters(): void {
     const filters: OrderFilters = {};
     if (this.navigationAction()) filters.action = this.navigationAction();
     if (this.searchTerm()) filters.search = this.searchTerm();
-    if (!this.navigationAction() && this.filterStatus()) filters.status = this.filterStatus();
+    if (!this.navigationAction() && this.filterStatuses().length > 0) {
+      filters.statuses = this.filterStatuses();
+    }
     const dateFrom = this.toDateParameter(this.dateFrom());
     const dateTo = this.toDateParameter(this.dateTo());
     if (dateFrom) filters.dateFrom = dateFrom;

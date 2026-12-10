@@ -35,6 +35,10 @@ import { PageHeaderComponent } from '@shared/components/ui/page-header/page-head
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-badge.component';
 import { OrderApplicationService } from '@features/sales/orders/services/application/order-application.service';
+import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
+import { LinkedDocument } from '@shared/models/interfaces/linked-document.interface';
+import { catchError, of } from 'rxjs';
+import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import {
   OrderStatus,
   getOrderStatusLabel,
@@ -57,6 +61,7 @@ import { OrderList } from '@features/sales/orders/models/interfaces/order-list.i
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CodeBadgeComponent,
+    PaginatorModule,
     BackButtonComponent,
     PanelCardComponent,
     TranslatePipe,
@@ -86,6 +91,7 @@ export class OrderDetailPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly orderService = inject(OrderApplicationService);
+  private readonly orderApi = inject(OrderApiService);
   private readonly messageService = inject(MessageService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly actionDialogs = inject(ActionDialogService);
@@ -251,6 +257,90 @@ export class OrderDetailPageComponent implements OnInit {
     this.deletion.open('orders', order.id, order.orderNumber, () =>
       this.router.navigate(['/sales/orders']),
     );
+  }
+
+  readonly linkedPageSize = 5;
+  readonly linkedQuotesExpanded = signal(false);
+  readonly linkedInvoicesExpanded = signal(false);
+  readonly linkedQuotesPage = signal(0);
+  readonly linkedInvoicesPage = signal(0);
+  readonly linkedQuotes = signal<LinkedDocument[]>([]);
+  readonly linkedInvoices = signal<LinkedDocument[]>([]);
+  readonly linkedQuotesTotal = signal(0);
+  readonly linkedInvoicesTotal = signal(0);
+  readonly linkedQuotesLoading = signal(false);
+  readonly linkedInvoicesLoading = signal(false);
+
+  toggleLinkedQuotes(): void {
+    const expanded = !this.linkedQuotesExpanded();
+    this.linkedQuotesExpanded.set(expanded);
+    if (expanded && this.linkedQuotes().length === 0) this.loadLinkedQuotes(0);
+  }
+
+  toggleLinkedInvoices(): void {
+    const expanded = !this.linkedInvoicesExpanded();
+    this.linkedInvoicesExpanded.set(expanded);
+    if (expanded && this.linkedInvoices().length === 0) this.loadLinkedInvoices(0);
+  }
+
+  onLinkedQuotesPage(event: PaginatorState): void {
+    this.loadLinkedQuotes(Math.floor((event.first ?? 0) / (event.rows ?? this.linkedPageSize)));
+  }
+
+  onLinkedInvoicesPage(event: PaginatorState): void {
+    this.loadLinkedInvoices(Math.floor((event.first ?? 0) / (event.rows ?? this.linkedPageSize)));
+  }
+
+  private loadLinkedQuotes(page: number): void {
+    const id = this.order()?.id;
+    if (!id) return;
+    this.linkedQuotesPage.set(page);
+    this.linkedQuotesLoading.set(true);
+    this.orderApi
+      .getLinkedQuotes(id, page, this.linkedPageSize)
+      .pipe(catchError(() => of(this.emptyLinkedPage(page))))
+      .subscribe((response) => {
+        this.linkedQuotes.set(response.content ?? []);
+        this.linkedQuotesTotal.set(response.totalElements ?? 0);
+        this.linkedQuotesLoading.set(false);
+      });
+  }
+
+  private loadLinkedInvoices(page: number): void {
+    const id = this.order()?.id;
+    if (!id) return;
+    this.linkedInvoicesPage.set(page);
+    this.linkedInvoicesLoading.set(true);
+    this.orderApi
+      .getLinkedInvoices(id, page, this.linkedPageSize)
+      .pipe(catchError(() => of(this.emptyLinkedPage(page))))
+      .subscribe((response) => {
+        this.linkedInvoices.set(response.content ?? []);
+        this.linkedInvoicesTotal.set(response.totalElements ?? 0);
+        this.linkedInvoicesLoading.set(false);
+      });
+  }
+
+  private emptyLinkedPage(page: number) {
+    return {
+      content: [] as LinkedDocument[],
+      totalElements: 0,
+      totalPages: 0,
+      size: this.linkedPageSize,
+      number: page,
+      first: true,
+      last: true,
+      empty: true,
+    };
+  }
+
+  goToQuote(quoteId: string): void {
+    this.router.navigate(['/sales/quotes', quoteId]);
+  }
+
+  goToInvoice(invoiceId: string | null | undefined): void {
+    if (!invoiceId) return;
+    this.router.navigate(['/sales/invoices', invoiceId]);
   }
 
   onBack(): void {

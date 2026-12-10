@@ -17,6 +17,8 @@ import { MovementsPdfApiService } from '@features/inventory/warehouses/reporting
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
 import { InvoicePdfApiService } from '@features/sales/invoices/invoices/reporting/services/api/invoice-pdf-api.service';
 import { QuotePdfApiService } from '@features/sales/quotes/reporting/services/api/quote-pdf-api.service';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
 
 describe('ProductsFormPageComponent', () => {
   let component: ProductsFormPageComponent;
@@ -74,6 +76,8 @@ describe('ProductsFormPageComponent', () => {
       update: vi.fn().mockReturnValue(updateValue),
       toggleActive: vi.fn().mockReturnValue(of(mockProduct)),
       delete: vi.fn().mockReturnValue(of(undefined)),
+      getStock: vi.fn().mockReturnValue(of([])),
+      updateMinimumStocks: vi.fn(),
       products: signal([]),
       simpleProducts: signal([]),
       currentProduct: signal(null),
@@ -117,6 +121,7 @@ describe('ProductsFormPageComponent', () => {
           provide: CategoryApplicationService,
           useValue: { loadAll: vi.fn().mockReturnValue(of(undefined)), categories: signal([]) },
         },
+        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
         MessageService,
         ...pdfMocks,
       ],
@@ -196,6 +201,7 @@ describe('ProductsFormPageComponent', () => {
   it('should clear submitTooltip when form is valid', () => {
     component.form.get('name')?.setValue('Valid Name');
     component.form.get('categoryId')?.setValue('cat-001');
+    component.form.get('baseUnit')?.setValue('UNIT');
     expect(component.submitTooltip()).toBe('');
   });
 
@@ -215,14 +221,35 @@ describe('ProductsFormPageComponent', () => {
   it('should call create on submit with valid form in create mode', () => {
     component.form.get('name')?.setValue('New Product');
     component.form.get('categoryId')?.setValue('cat-001');
+    component.form.get('baseUnit')?.setValue('UNIT');
     component.onSubmit();
     expect(mockService.create).toHaveBeenCalled();
+  });
+
+  it('should send lot fields instead of presentations on submit', () => {
+    component.form.get('name')?.setValue('New Product');
+    component.form.get('categoryId')?.setValue('cat-001');
+    component.form.get('baseUnit')?.setValue('UNIT');
+    component.form.get('lotType')?.setValue('BOX');
+    component.form.get('unitsPerLot')?.setValue(12);
+    component.onSubmit();
+    expect(mockService.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sellByLot: true,
+        lotType: 'BOX',
+        unitsPerLot: 12,
+      }),
+    );
+    expect(mockService.create).not.toHaveBeenCalledWith(
+      expect.objectContaining({ presentations: expect.anything() }),
+    );
   });
 
   it('should navigate to /products detail on create success', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     component.form.get('name')?.setValue('New Product');
     component.form.get('categoryId')?.setValue('cat-001');
+    component.form.get('baseUnit')?.setValue('UNIT');
     component.onSubmit();
     expect(navigateSpy).toHaveBeenCalledWith(['/catalog/products', 'prod-001']);
   });
@@ -231,6 +258,7 @@ describe('ProductsFormPageComponent', () => {
     const addSpy = vi.spyOn(messageService, 'add');
     component.form.get('name')?.setValue('New Product');
     component.form.get('categoryId')?.setValue('cat-001');
+    component.form.get('baseUnit')?.setValue('UNIT');
     component.onSubmit();
     expect(addSpy).toHaveBeenCalledWith({
       severity: 'success',
@@ -252,6 +280,7 @@ describe('ProductsFormPageComponent', () => {
     const addSpy = vi.spyOn(messageService, 'add');
     component.form.get('name')?.setValue('New Product');
     component.form.get('categoryId')?.setValue('cat-001');
+    component.form.get('baseUnit')?.setValue('UNIT');
     component.onSubmit();
     expect(addSpy).toHaveBeenCalledWith({
       severity: 'error',
@@ -359,6 +388,50 @@ describe('ProductsFormPageComponent', () => {
     expect(component.isComposite()).toBe(true);
   });
 
+  it('should restore warehouse stock rows from pending tab', () => {
+    const minimumStocks = [
+      { warehouseId: 'wh-1', minimumStock: 22, quantity: 8 },
+      { warehouseId: 'wh-2', minimumStock: 0, quantity: 0 },
+    ];
+
+    component.restoreFormData({
+      code: '',
+      name: 'Restored Product',
+      categoryId: 'cat-002',
+      description: '',
+      active: true,
+      composite: false,
+      purchasePrice: null,
+      photo: null,
+      components: [],
+      productPrices: [],
+      minimumStocks,
+    });
+
+    expect(component.pendingMinimums()).toEqual(minimumStocks);
+    expect(component.form.get('minimumStocks')?.value).toEqual(minimumStocks);
+  });
+
+  it('should restore price values and profit margin from pending tab', () => {
+    component.restoreFormData({
+      code: '',
+      name: 'Restored Product',
+      categoryId: 'cat-002',
+      description: '',
+      active: true,
+      composite: false,
+      purchasePrice: null,
+      photo: null,
+      components: [],
+      productPrices: [{ priceTypeId: 'pt-001', price: 120, profitMargin: 25 }],
+      minimumStocks: [],
+    });
+
+    expect(component.pricesArray.value).toEqual([
+      { priceTypeId: 'pt-001', price: 120, profitMargin: 25 },
+    ]);
+  });
+
   it('should load entity and populate form in edit mode', () => {
     (TestBed as TestBedStatic).resetTestingModule();
     configureTestBed('prod-001');
@@ -462,7 +535,12 @@ describe('ProductsFormPageComponent', () => {
   it('keeps the created product id after uploading its photo', () => {
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     const photo = new File(['image'], 'product.png', { type: 'image/png' });
-    component.form.patchValue({ name: 'New Product', categoryId: 'cat-001', photo });
+    component.form.patchValue({
+      name: 'New Product',
+      categoryId: 'cat-001',
+      baseUnit: 'UNIT',
+      photo,
+    });
     component.onSubmit();
     expect(mockPhotoService.uploadPhoto).toHaveBeenCalledWith('prod-001', photo);
     expect(navigate).toHaveBeenCalledWith(['/catalog/products', 'prod-001']);

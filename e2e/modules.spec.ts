@@ -24,8 +24,6 @@ const appRoutes = [
   { path: '/sales/credit-notes' },
   { path: '/sales/debit-notes' },
   { path: '/sales/returns' },
-  { path: '/finance/treasury/cash-register' },
-  { path: '/finance/treasury/cash-register/history' },
   { path: '/finance/treasury/receivables' },
 ] as const;
 
@@ -107,11 +105,6 @@ async function fulfillApi(route: Route): Promise<void> {
 
   if (path.includes('/dashboard/')) {
     await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
-    return;
-  }
-
-  if (path.endsWith('/cash-register/active')) {
-    await route.fulfill({ status: 200, contentType: 'application/json', body: 'null' });
     return;
   }
 

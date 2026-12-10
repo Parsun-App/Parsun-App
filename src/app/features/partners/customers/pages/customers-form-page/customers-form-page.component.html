@@ -42,15 +42,15 @@
                 </div>
               } @else {
                 @if (warehouseOptions().length > 0) {
-                  <p-select
-                    [options]="warehouseOptions() | translateOptions: true"
-                    [ngModel]="selectedWarehouseId()"
-                    (ngModelChange)="onSelectWarehouse($event)"
+                  <app-lookup-multi-select
+                    route="/inventory/warehouses"
+                    title="partners.customers.selectAWarehouseToAdd"
+                    [options]="warehouseOptions()"
+                    [ngModel]="warehouseAccessIds()"
+                    (ngModelChange)="onSelectWarehouses($event)"
                     [ngModelOptions]="{ standalone: true }"
                     optionLabel="label"
                     optionValue="value"
-                    [placeholder]="'partners.customers.selectAWarehouseToAdd' | translate"
-                    class="w-full"
                   />
                 }
 

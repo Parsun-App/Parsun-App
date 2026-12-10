@@ -26,6 +26,5 @@ export const RECEIVABLE_LIST_NAVIGATION: ListNavigationDefinition = {
       queryParams: { tab: 'pending' },
     })),
     listAction('Editar cuenta por cobrar', 'UPDATE', 'pencil', BusinessModule.FINANCE_RECEIVABLES),
-    listAction('Eliminar cuenta por cobrar', 'DELETE', 'trash', BusinessModule.FINANCE_RECEIVABLES),
   ],
 };

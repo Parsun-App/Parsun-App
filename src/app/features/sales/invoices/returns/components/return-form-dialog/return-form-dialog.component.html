@@ -1,6 +1,5 @@
-<p-dialog
+<app-modal
   [header]="('finance.billing.returns.createReturnLabel' | translate) + invoice().invoiceNumber"
-  [modal]="true"
   [visible]="visible()"
   [style]="{ width: 'min(90vw, 960px)' }"
   [draggable]="false"
@@ -132,7 +131,7 @@
     }
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex gap-2 justify-end">
       <app-cancel-button icon="" (cancelled)="onCancel()" />
       <app-submit-button
@@ -143,4 +142,4 @@
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

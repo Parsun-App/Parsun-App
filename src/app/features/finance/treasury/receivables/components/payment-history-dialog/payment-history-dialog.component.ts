@@ -15,7 +15,7 @@ import {
   ReceivableTone,
   receivableAmountClass,
 } from '@features/finance/treasury/receivables/components/receivables-presentation';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 
@@ -35,7 +35,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     TranslatePipe,
     LocalizedDatePipe,
     LocalizedCurrencyPipe,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     TableModule,
     PaginatorModule,
@@ -54,7 +54,7 @@ export class PaymentHistoryDialogComponent {
   readonly close = output<void>();
 
   protected payments = signal<PendingPayment[]>([]);
-  protected loading = signal(false);
+  protected loading = signal(true);
 
   protected totalAmount = computed(() => this.payments().reduce((sum, p) => sum + p.amount, 0));
 

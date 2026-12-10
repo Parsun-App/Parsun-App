@@ -1,0 +1,86 @@
+<app-modal
+  [visible]="visible()"
+  [closable]="true"
+  [style]="{ width: '32rem' }"
+  (visibleChange)="onVisibleChange($event)"
+>
+  <ng-template #modalHeader>
+    <div class="flex items-center gap-3">
+      <div
+        class="flex items-center justify-center w-9 h-9 rounded-full bg-primary-100 dark:bg-primary-950 shrink-0"
+      >
+        <i class="pi pi-users text-primary text-lg"></i>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-base font-semibold text-surface-900 dark:text-surface-0">
+          {{ 'finance.billing.invoices.bulkPaymentTypeDialogTitle' | translate }}
+        </span>
+        <span class="text-xs text-surface-500 dark:text-surface-400">
+          {{ 'finance.billing.invoices.bulkPaymentTypeDialogSubtitle' | translate }}
+        </span>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-col gap-3 pt-1">
+    @if (showResetWarning()) {
+      <div
+        class="rounded-lg border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-900 px-3 py-2"
+      >
+        <div class="flex items-start gap-2">
+          <i class="pi pi-exclamation-triangle text-surface-500 dark:text-surface-400 mt-0.5"></i>
+          <span class="text-xs text-surface-600 dark:text-surface-300 leading-relaxed">
+            {{ 'finance.billing.invoices.changePaymentTypeResetWarning' | translate }}
+          </span>
+        </div>
+      </div>
+    }
+    @for (option of options; track option.value) {
+      <button
+        type="button"
+        class="w-full text-left rounded-xl border px-4 py-3 transition-colors"
+        [class.border-primary]="selected() === option.value"
+        [class.bg-primary-50]="selected() === option.value"
+        [class.dark:bg-primary-950]="selected() === option.value"
+        [class.border-surface-200]="selected() !== option.value"
+        [class.dark:border-surface-700]="selected() !== option.value"
+        [class.hover:border-surface-400]="selected() !== option.value"
+        (click)="select(option.value)"
+      >
+        <div class="flex items-start gap-3">
+          <i [class]="'mt-0.5 text-lg ' + option.icon"></i>
+          <div class="min-w-0 flex-1">
+            <span class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
+              {{ option.titleKey | translate }}
+            </span>
+            <span class="block text-xs text-surface-500 dark:text-surface-400 mt-1 leading-relaxed">
+              {{ option.descriptionKey | translate }}
+            </span>
+          </div>
+          @if (selected() === option.value) {
+            <i class="pi pi-check-circle text-primary mt-0.5"></i>
+          }
+        </div>
+      </button>
+    }
+  </div>
+
+  <ng-template #modalFooter>
+    <div class="flex gap-2 justify-end pt-1">
+      <p-button
+        type="button"
+        [label]="'shared.cancel' | translate"
+        severity="secondary"
+        [text]="true"
+        (onClick)="cancel()"
+      />
+      <p-button
+        type="button"
+        [label]="'finance.billing.invoices.bulkPaymentTypeContinue' | translate"
+        icon="pi pi-arrow-right"
+        [disabled]="!selected()"
+        (onClick)="confirm()"
+      />
+    </div>
+  </ng-template>
+</app-modal>

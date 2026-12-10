@@ -4,16 +4,18 @@ import type { MovementsPdfFilters } from '@features/inventory/warehouses/reporti
 describe('MovementsPdfFilters interface', () => {
   it('should have all optional properties', () => {
     const filters: MovementsPdfFilters = {
-      warehouseId: 'wh-001',
+      warehouseIds: ['wh-001'],
       productId: 'prod-001',
-      movementType: 'IN',
+      categoryIds: ['cat-001'],
+      movementTypes: ['ENTRY', 'EXIT'],
       from: '2025-01-01',
       to: '2025-01-31',
     };
 
-    expect(filters.warehouseId).toBe('wh-001');
+    expect(filters.warehouseIds).toEqual(['wh-001']);
     expect(filters.productId).toBe('prod-001');
-    expect(filters.movementType).toBe('IN');
+    expect(filters.categoryIds).toEqual(['cat-001']);
+    expect(filters.movementTypes).toEqual(['ENTRY', 'EXIT']);
     expect(filters.from).toBe('2025-01-01');
     expect(filters.to).toBe('2025-01-31');
   });
@@ -27,6 +29,6 @@ describe('MovementsPdfFilters interface', () => {
     const filters: MovementsPdfFilters = { from: '2025-01-01', to: '2025-12-31' };
     expect(filters.from).toBe('2025-01-01');
     expect(filters.to).toBe('2025-12-31');
-    expect(filters.warehouseId).toBeUndefined();
+    expect(filters.warehouseIds).toBeUndefined();
   });
 });

@@ -109,7 +109,9 @@ export class AuditApiService {
     if (filters.entityType) params = params.set('entityType', filters.entityType);
     if (filters.entityId) params = params.set('entityId', filters.entityId);
     if (filters.module) params = params.set('module', filters.module);
-    if (filters.actorId) params = params.set('actorId', filters.actorId);
+    for (const actorId of filters.actorIds ?? []) {
+      params = params.append('actorId', actorId);
+    }
     if (filters.from) params = params.set('from', filters.from);
     if (filters.to) params = params.set('to', filters.to);
     for (const action of filters.action ?? []) {

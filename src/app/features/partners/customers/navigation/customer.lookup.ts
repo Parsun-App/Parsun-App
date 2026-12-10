@@ -1,14 +1,21 @@
 import { map } from 'rxjs';
-import { LookupDefinition } from '@core/layouts/models/lookup-definition.model';
-import { LookupFilterSources } from '@core/layouts/models/lookup-definition.model';
+import {
+  LookupColumn,
+  LookupDefinition,
+  LookupFilterSources,
+} from '@core/layouts/models/lookup-definition.model';
 import { CustomerApiService } from '@features/partners/customers/services/api/customer-api.service';
-import { CustomerType } from '@features/partners/customers/models/enums/customer-type.enum';
+import {
+  CUSTOMER_TYPES,
+  CustomerType,
+} from '@features/partners/customers/models/enums/customer-type.enum';
 import {
   getMunicipalitiesForState,
   VENEZUELA_STATE_NAMES,
 } from '@features/partners/customers/data/venezuela-geo.data';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
+  arrayLookupFilter,
   booleanLookupFilter,
   lookupDescription,
   lookupOption,
@@ -16,32 +23,47 @@ import {
   textLookupFilter,
 } from '@shared/utils/navigation-lookup';
 
-const CUSTOMER_TYPE_OPTIONS = [
-  lookupOption('navigation.options.allTypes', ''),
-  lookupOption('navigation.options.customerIndividual', CustomerType.INDIVIDUAL),
-  lookupOption('navigation.options.customerBusiness', CustomerType.BUSINESS),
-  lookupOption('navigation.options.customerGovernment', CustomerType.GOVERNMENT),
-  lookupOption('navigation.options.customerOther', CustomerType.NON_PROFIT),
+const CUSTOMER_TYPE_OPTIONS = CUSTOMER_TYPES.map((type) => lookupOption(type.label, type.value));
+
+const CUSTOMER_TYPE_KEYS: Record<CustomerType, string> = {
+  [CustomerType.INDIVIDUAL]: 'navigation.options.customerIndividual',
+  [CustomerType.BUSINESS]: 'navigation.options.customerBusiness',
+  [CustomerType.GOVERNMENT]: 'navigation.options.customerGovernment',
+  [CustomerType.NON_PROFIT]: 'navigation.options.customerOther',
+};
+
+const ACTIVE_OPTIONS = [lookupOption('Activos', 'true'), lookupOption('Inactivos', 'false')];
+
+const STATE_OPTIONS = VENEZUELA_STATE_NAMES.map((state) => lookupOption(state, state));
+
+const CUSTOMER_COLUMNS: readonly LookupColumn[] = [
+  {
+    key: 'code',
+    label: 'finance.treasury.paymentmethods.code',
+    width: '6rem',
+    mono: true,
+    muted: true,
+  },
+  { key: 'legalName', label: 'partners.suppliers.legalName', emphasis: true },
+  { key: 'rif', label: 'shared.rif', width: '9rem', mono: true, muted: true },
+  { key: 'type', label: 'shared.type', width: '8rem', translate: true },
 ];
 
-const stateOptions = () => [
-  lookupOption('navigation.options.allStates', ''),
-  ...VENEZUELA_STATE_NAMES.map((state) => lookupOption(state, state)),
-];
+const selectedStates = (sources: LookupFilterSources): string[] => {
+  const value = sources.values['states'];
+  return Array.isArray(value) ? value : [];
+};
 
 const municipalityOptions = (sources: LookupFilterSources) => {
-  const state = sources.values['state'];
-  if (!state) return [lookupOption('navigation.options.allMunicipalities', '')];
-  return [
-    lookupOption('navigation.options.allMunicipalities', ''),
-    ...getMunicipalitiesForState(state).map((municipality) =>
-      lookupOption(municipality, municipality),
-    ),
-  ];
+  const states = selectedStates(sources);
+  if (states.length === 0) return [];
+  const municipalities = new Set(states.flatMap((state) => getMunicipalitiesForState(state)));
+  return [...municipalities].map((municipality) => lookupOption(municipality, municipality));
 };
 
 export const CUSTOMER_LOOKUP: LookupDefinition = {
   route: '/partners/customers',
+  columns: CUSTOMER_COLUMNS,
   load: (injector, query) => {
     const action = documentListAction(query.label);
     return injector
@@ -51,11 +73,13 @@ export const CUSTOMER_LOOKUP: LookupDefinition = {
         action: action === 'DELETE' ? 'DELETE' : undefined,
         page: query.page,
         size: query.size,
-        type: textLookupFilter(query.filters['type']),
+        types: arrayLookupFilter(query.filters['types']),
+        paymentType: textLookupFilter(query.filters['paymentType']),
         active: booleanLookupFilter(query.filters['active']),
-        portalAccess: booleanLookupFilter(query.filters['portalAccess']),
-        state: textLookupFilter(query.filters['state']),
-        municipality: textLookupFilter(query.filters['municipality']),
+        states: arrayLookupFilter(query.filters['states']),
+        municipalities: arrayLookupFilter(query.filters['municipalities']),
+        orderBy: 'legalName',
+        orderDir: 'asc',
       })
       .pipe(
         map((response) =>
@@ -63,47 +87,45 @@ export const CUSTOMER_LOOKUP: LookupDefinition = {
             id: item.id,
             label: item.legalName,
             description: lookupDescription(`#${item.code}`, item.rif),
+            data: item,
+            cells: {
+              code: `#${item.code}`,
+              legalName: item.legalName,
+              rif: item.rif,
+              type: CUSTOMER_TYPE_KEYS[item.type] ?? item.type,
+            },
           })),
         ),
       );
   },
   filters: (sources: LookupFilterSources) => [
     {
-      key: 'type',
+      key: 'types',
       label: 'navigation.filters.type',
+      kind: 'multiselect',
       options: CUSTOMER_TYPE_OPTIONS,
-      defaultValue: '',
+      defaultValue: [],
     },
     {
       key: 'active',
       label: 'navigation.filters.active',
-      options: [
-        lookupOption('navigation.options.active', 'true'),
-        lookupOption('navigation.options.inactive', 'false'),
-      ],
+      options: ACTIVE_OPTIONS,
       defaultValue: 'true',
     },
     {
-      key: 'portalAccess',
-      label: 'navigation.filters.portalAccess',
-      options: [
-        lookupOption('navigation.options.all', ''),
-        lookupOption('navigation.options.portalEnabled', 'true'),
-        lookupOption('navigation.options.portalDisabled', 'false'),
-      ],
-      defaultValue: '',
-    },
-    {
-      key: 'state',
+      key: 'states',
       label: 'navigation.filters.state',
-      options: stateOptions(),
-      defaultValue: '',
+      kind: 'multiselect',
+      options: STATE_OPTIONS,
+      defaultValue: [],
+      resetKeys: ['municipalities'],
     },
     {
-      key: 'municipality',
+      key: 'municipalities',
       label: 'navigation.filters.municipality',
+      kind: 'multiselect',
       options: municipalityOptions(sources),
-      defaultValue: '',
+      defaultValue: [],
     },
   ],
   recordRoutes: {

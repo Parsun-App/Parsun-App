@@ -9,14 +9,14 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { Popover, PopoverModule } from 'primeng/popover';
-import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { ShortcutDirective } from '@core/shortcuts/shortcut.directive';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 
 export type ListFilterFieldType = 'select' | 'text' | 'number' | 'date';
 
@@ -47,10 +47,10 @@ export interface ListFilterChange {
   imports: [
     FormsModule,
     ButtonModule,
-    DatePickerModule,
+    DateInputComponent,
     InputTextModule,
     PopoverModule,
-    SelectModule,
+    SelectComponent,
     TooltipModule,
     TranslateOptionsPipe,
     TranslatePipe,
@@ -69,12 +69,15 @@ export class ListFilterComponent {
   readonly titleKey = input('shared.filters');
   readonly clearLabelKey = input('finance.billing.creditnotes.clear');
   readonly clearAsIcon = input(false);
+  readonly applyLabelKey = input('shared.applyFilters');
+  readonly showApply = input(true);
   readonly testId = input<string | null>(null);
   readonly buttonClass = input('');
   readonly dateFormat = input('dd/mm/yy');
 
   readonly filterChange = output<ListFilterChange>();
   readonly cleared = output<void>();
+  readonly apply = output<void>();
 
   private readonly filterPopover = viewChild<Popover>('filterPopover');
 
@@ -85,6 +88,11 @@ export class ListFilterComponent {
 
   close(): void {
     this.filterPopover()?.hide();
+  }
+
+  onApply(): void {
+    this.apply.emit();
+    this.close();
   }
 
   readonly hasActiveFilters = computed(() => this.activeCount() > 0);

@@ -17,7 +17,7 @@ const destinations: Destination[] = [
   { path: '/partners/suppliers', modules: [BusinessModule.CONTACTS_SUPPLIERS] },
   { path: '/sales/invoices', modules: [BusinessModule.SALES_INVOICES_INVOICES] },
   { path: '/sales/credit-notes', modules: [BusinessModule.SALES_INVOICES_CREDIT_NOTES] },
-  { path: '/finance/treasury/cash-register', modules: [BusinessModule.FINANCE_CASH_REGISTER] },
+  { path: '/finance/treasury/receivables', modules: [BusinessModule.FINANCE_RECEIVABLES] },
 
   { path: '/platform/roles', modules: [BusinessModule.ROLES] },
   { path: '/platform/departments', modules: [BusinessModule.DEPARTMENTS] },

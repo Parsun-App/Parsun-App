@@ -20,15 +20,19 @@
                   [placeholder]="'platform.auth.department.searchByNameOrDescription' | translate"
                   (search)="onSearch($event)"
                 />
-                <app-list-filter [activeCount]="filterActive() ? 1 : 0" (cleared)="onFilter('')">
+                <app-list-filter
+                  [activeCount]="filterActive() ? 1 : 0"
+                  (cleared)="onFilter('')"
+                  (apply)="applyActiveFilter()"
+                >
                   <div class="flex flex-col gap-1">
                     <label class="text-xs font-medium text-surface-500">{{
                       'finance.billing.invoices.status' | translate
                     }}</label
                     ><p-select
                       [options]="activeOptions | translateOptions"
-                      [ngModel]="filterActive()"
-                      (onChange)="onFilter($event.value)"
+                      [ngModel]="draftFilterActive()"
+                      (onChange)="draftFilterActive.set($event.value)"
                       optionLabel="label"
                       optionValue="value"
                       [placeholder]="'finance.treasury.paymentmethods.all' | translate"

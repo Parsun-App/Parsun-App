@@ -20,8 +20,8 @@ describe('StockOverviewApiService', () => {
     service
       .getOverview({
         groupBy: 'WAREHOUSE',
-        warehouseId: 'wh-2',
-        categoryId: 'cat-1',
+        warehouseIds: ['wh-2'],
+        categoryIds: ['cat-1'],
         search: ' M-01 ',
         page: 2,
         size: 25,

@@ -1,11 +1,13 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-select-input',
-  imports: [TranslatePipe, ReactiveFormsModule, SelectModule],
+  imports: [TranslatePipe, ReactiveFormsModule, SelectModule, NgOptimizedImage],
   templateUrl: './select-input.component.html',
 })
 export class SelectInputComponent {

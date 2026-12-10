@@ -1,5 +1,13 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, input, inject, signal, ChangeDetectionStrategy, effect } from '@angular/core';
+import {
+  Component,
+  input,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+  effect,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ReactiveFormsModule,
@@ -23,8 +31,10 @@ export class ProductPricesSectionComponent {
   private readonly priceTypeService = inject(PriceTypeApplicationService);
 
   readonly form = input.required<FormGroup>();
-  readonly collapsed = signal(false);
   readonly priceTypes = this.priceTypeService.priceTypes;
+  private readonly priceTypeNames = computed(
+    () => new Map(this.priceTypes().map((priceType) => [priceType.id, priceType.name])),
+  );
   readonly pricesControls = signal<AbstractControl[]>([]);
 
   constructor() {
@@ -49,15 +59,11 @@ export class ProductPricesSectionComponent {
   getPriceTypeName(index: number): string {
     const control = this.pricesControls()[index] as FormGroup;
     const priceTypeId = control.get('priceTypeId')?.value as string;
-    return this.priceTypes().find((pt) => pt.id === priceTypeId)?.name ?? '';
+    return this.priceTypeNames().get(priceTypeId) ?? '';
   }
 
   getPriceControl(index: number): FormControl {
     return (this.pricesControls()[index] as FormGroup).get('price') as FormControl;
-  }
-
-  toggleCollapsed(): void {
-    this.collapsed.update((v) => !v);
   }
 
   getProfitMarginControl(index: number): FormControl {

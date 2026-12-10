@@ -22,7 +22,8 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { PopoverModule } from 'primeng/popover';
-import { SelectModule } from 'primeng/select';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService, MessageService, SortEvent } from 'primeng/api';
 import { AuthService } from '@features/platform/auth/services/application/auth-application.service';
@@ -90,7 +91,8 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     InputIconModule,
     ConfirmDialogModule,
     PopoverModule,
-    SelectModule,
+    MultiSelectComponent,
+    SelectComponent,
     LoadingSpinnerComponent,
     EmptyStateComponent,
     SearchFieldComponent,
@@ -121,30 +123,35 @@ export class CustomersListPageComponent implements OnInit {
   orderBy = signal('legalName');
   orderDir = signal<'asc' | 'desc'>('asc');
 
-  filterType = signal<string>('');
+  filterTypes = signal<string[]>([]);
   filterActive = signal<string>('true');
   filterPortalAccess = signal<string>('');
-  filterState = signal<string>('');
-  filterMunicipality = signal<string>('');
+  filterStates = signal<string[]>([]);
+  filterMunicipalities = signal<string[]>([]);
 
   activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterType()) count++;
+    if (this.filterTypes().length > 0) count++;
     if (this.filterActive() !== 'true') count++;
     if (this.filterPortalAccess()) count++;
-    if (this.filterState()) count++;
-    if (this.filterMunicipality()) count++;
+    if (this.filterStates().length > 0) count++;
+    if (this.filterMunicipalities().length > 0) count++;
     return count;
   });
 
   municipalityOptions = computed(() => {
-    return this.filterState() ? getMunicipalitiesForState(this.filterState()) : [];
+    const states = this.filterStates();
+    const municipalities = new Set(states.flatMap((state) => getMunicipalitiesForState(state)));
+    return [...municipalities].map((municipality) => ({
+      label: municipality,
+      value: municipality,
+    }));
   });
 
-  customerTypeOptions = [
-    { label: 'Todos los tipos', value: '' },
-    ...CUSTOMER_TYPES.map((t) => ({ label: t.label, value: t.value })),
-  ];
+  customerTypeOptions = CUSTOMER_TYPES.map((type) => ({
+    label: type.label,
+    value: type.value,
+  }));
 
   activeOptions = [
     { label: 'Activos', value: 'true' },
@@ -157,7 +164,7 @@ export class CustomersListPageComponent implements OnInit {
     { label: 'navigation.options.portalDisabled', value: 'false' },
   ];
 
-  stateOptions = VENEZUELA_STATE_NAMES;
+  stateOptions = VENEZUELA_STATE_NAMES.map((state) => ({ label: state, value: state }));
 
   showInitialLoading = computed(() => this.loading() && (this.customers()?.length ?? 0) === 0);
   isEmptyDatabase = computed(
@@ -185,10 +192,10 @@ export class CustomersListPageComponent implements OnInit {
     rows: () => this.rows(),
     search: (term) => {
       this.filterActive.set('');
-      this.filterType.set('');
       this.filterPortalAccess.set('');
-      this.filterState.set('');
-      this.filterMunicipality.set('');
+      this.filterTypes.set([]);
+      this.filterStates.set([]);
+      this.filterMunicipalities.set([]);
       this.onSearch(term);
     },
     paginate: (event) => this.onPageChange(event),
@@ -229,48 +236,41 @@ export class CustomersListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
-  onTypeFilterChange(value: string | null): void {
-    const normalized = value ?? '';
-    if (normalized === this.filterType()) return;
-    this.filterType.set(normalized);
-    this.applyFilters();
+  onTypeFilterChange(value: string[] | null): void {
+    const normalized = value ?? [];
+    if (normalized.join(',') === this.filterTypes().join(',')) return;
+    this.filterTypes.set(normalized);
+  }
+
+  onPortalAccessFilterChange(value: string | null): void {
+    this.filterPortalAccess.set(value ?? '');
   }
 
   onActiveFilterChange(value: string | null): void {
     const normalized = value ?? '';
     if (normalized === this.filterActive()) return;
     this.filterActive.set(normalized);
-    this.applyFilters();
   }
 
-  onPortalAccessFilterChange(value: string | null): void {
-    const normalized = value ?? '';
-    if (normalized === this.filterPortalAccess()) return;
-    this.filterPortalAccess.set(normalized);
-    this.applyFilters();
+  onStateFilterChange(value: string[] | null): void {
+    const normalized = value ?? [];
+    if (normalized.join(',') === this.filterStates().join(',')) return;
+    this.filterStates.set(normalized);
+    this.filterMunicipalities.set([]);
   }
 
-  onStateFilterChange(value: string | null): void {
-    const normalized = value ?? '';
-    if (normalized === this.filterState()) return;
-    this.filterState.set(normalized);
-    this.filterMunicipality.set('');
-    this.applyFilters();
-  }
-
-  onMunicipalityFilterChange(value: string | null): void {
-    const normalized = value ?? '';
-    if (normalized === this.filterMunicipality()) return;
-    this.filterMunicipality.set(normalized);
-    this.applyFilters();
+  onMunicipalityFilterChange(value: string[] | null): void {
+    const normalized = value ?? [];
+    if (normalized.join(',') === this.filterMunicipalities().join(',')) return;
+    this.filterMunicipalities.set(normalized);
   }
 
   clearFilters(): void {
-    this.filterType.set('');
+    this.filterTypes.set([]);
     this.filterActive.set('true');
     this.filterPortalAccess.set('');
-    this.filterState.set('');
-    this.filterMunicipality.set('');
+    this.filterStates.set([]);
+    this.filterMunicipalities.set([]);
     this.first.set(0);
     this.loadWithFilters();
   }
@@ -283,11 +283,12 @@ export class CustomersListPageComponent implements OnInit {
       orderDir: this.orderDir(),
     };
     if (this.searchTerm()) filters.search = this.searchTerm();
-    if (this.filterType()) filters.type = this.filterType();
+    if (this.filterTypes().length > 0) filters.types = this.filterTypes();
     if (this.filterActive()) filters.active = this.filterActive() === 'true';
     if (this.filterPortalAccess()) filters.portalAccess = this.filterPortalAccess() === 'true';
-    if (this.filterState()) filters.state = this.filterState();
-    if (this.filterMunicipality()) filters.municipality = this.filterMunicipality();
+    if (this.filterStates().length > 0) filters.states = this.filterStates();
+    if (this.filterMunicipalities().length > 0)
+      filters.municipalities = this.filterMunicipalities();
     this.service.loadAll(filters).subscribe();
   }
 

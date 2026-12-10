@@ -1,5 +1,5 @@
 import { map } from 'rxjs';
-import { LookupDefinition } from '@core/layouts/models/lookup-definition.model';
+import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import { CategoryApiService } from '@features/catalog/categories/services/api/category-api.service';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
@@ -8,8 +8,17 @@ import {
   pageLookupResult,
 } from '@shared/utils/navigation-lookup';
 
+const ACTIVE_OPTIONS = [lookupOption('Activos', 'true'), lookupOption('Inactivos', 'false')];
+
+const CATEGORY_COLUMNS: readonly LookupColumn[] = [
+  { key: 'name', label: 'finance.treasury.paymentmethods.name', emphasis: true },
+  { key: 'description', label: 'finance.treasury.paymentmethods.description', muted: true },
+  { key: 'active', label: 'finance.billing.invoices.status', width: '7rem' },
+];
+
 export const CATEGORY_LOOKUP: LookupDefinition = {
   route: '/catalog/categories',
+  columns: CATEGORY_COLUMNS,
   load: (injector, query) => {
     const action = documentListAction(query.label);
     return injector
@@ -20,6 +29,8 @@ export const CATEGORY_LOOKUP: LookupDefinition = {
         page: query.page,
         size: query.size,
         active: booleanLookupFilter(query.filters['active']),
+        orderBy: 'name',
+        orderDir: 'asc',
       })
       .pipe(
         map((response) =>
@@ -27,6 +38,11 @@ export const CATEGORY_LOOKUP: LookupDefinition = {
             id: item.id,
             label: item.name,
             description: item.description ?? '',
+            cells: {
+              name: item.name,
+              description: item.description ?? '',
+              active: item.active ? 'Activo' : 'Inactivo',
+            },
           })),
         ),
       );
@@ -34,11 +50,8 @@ export const CATEGORY_LOOKUP: LookupDefinition = {
   filters: () => [
     {
       key: 'active',
-      label: 'navigation.filters.active',
-      options: [
-        lookupOption('navigation.options.active', 'true'),
-        lookupOption('navigation.options.inactive', 'false'),
-      ],
+      label: 'finance.billing.invoices.status',
+      options: ACTIVE_OPTIONS,
       defaultValue: 'true',
     },
   ],

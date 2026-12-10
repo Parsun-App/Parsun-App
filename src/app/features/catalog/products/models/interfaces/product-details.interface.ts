@@ -1,4 +1,5 @@
 import { ProductPriceItem } from '@features/catalog/products/models/interfaces/product-price-item.interface';
+import { LotType } from '@core/units/lot.models';
 
 export interface ProductComponentItem {
   id: string;
@@ -15,6 +16,10 @@ export interface ProductDetails {
   categoryId: string;
   categoryName: string;
   composite: boolean;
+  baseUnit?: string;
+  sellByLot?: boolean;
+  lotType?: LotType | null;
+  unitsPerLot?: number | null;
   photo: string | null;
   purchasePrice?: number;
   description?: string;

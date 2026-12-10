@@ -78,32 +78,32 @@ describe('OrderPdfApiService', () => {
     });
 
     it('should GET with status filter', () => {
-      service.downloadOrdersReportPdf({ status: 'DRAFT' }).subscribe();
+      service.downloadOrdersReportPdf({ statuses: ['DRAFT'] }).subscribe();
 
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/orders/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.get('status')).toBe('DRAFT');
+      expect(req.request.params.getAll('status')).toEqual(['DRAFT']);
       req.flush(mockBlob);
     });
 
     it('should GET with productId filter', () => {
-      service.downloadOrdersReportPdf({ productId: 'prod-001' }).subscribe();
+      service.downloadOrdersReportPdf({ productIds: ['prod-001'] }).subscribe();
 
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/orders/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.get('productId')).toBe('prod-001');
+      expect(req.request.params.getAll('productId')).toEqual(['prod-001']);
       req.flush(mockBlob);
     });
 
     it('should GET with categoryId filter', () => {
-      service.downloadOrdersReportPdf({ categoryId: 'cat-001' }).subscribe();
+      service.downloadOrdersReportPdf({ categoryIds: ['cat-001'] }).subscribe();
 
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/orders/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.get('categoryId')).toBe('cat-001');
+      expect(req.request.params.getAll('categoryId')).toEqual(['cat-001']);
       req.flush(mockBlob);
     });
 
@@ -123,9 +123,9 @@ describe('OrderPdfApiService', () => {
           dateFrom: '2025-01-01',
           dateTo: '2025-12-31',
           customerId: 'c1',
-          status: 'CONFIRMED',
-          productId: 'prod-001',
-          categoryId: 'cat-001',
+          statuses: ['CONFIRMED'],
+          productIds: ['prod-001'],
+          categoryIds: ['cat-001'],
           mode: 'SIMPLE',
         })
         .subscribe();
@@ -137,8 +137,8 @@ describe('OrderPdfApiService', () => {
       expect(req.request.params.get('dateTo')).toBe('2025-12-31');
       expect(req.request.params.get('customerId')).toBe('c1');
       expect(req.request.params.get('status')).toBe('CONFIRMED');
-      expect(req.request.params.get('productId')).toBe('prod-001');
-      expect(req.request.params.get('categoryId')).toBe('cat-001');
+      expect(req.request.params.getAll('productId')).toEqual(['prod-001']);
+      expect(req.request.params.getAll('categoryId')).toEqual(['cat-001']);
       expect(req.request.params.get('mode')).toBe('SIMPLE');
       req.flush(mockBlob);
     });

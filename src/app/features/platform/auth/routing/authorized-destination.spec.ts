@@ -39,10 +39,10 @@ describe('authorizedDestination', () => {
   it('selects treasury rather than billing when opening the treasury root', () => {
     expect(
       authorizedDestination(
-        auth([BusinessModule.SALES_INVOICES_INVOICES, BusinessModule.FINANCE_CASH_REGISTER]),
+        auth([BusinessModule.SALES_INVOICES_INVOICES, BusinessModule.FINANCE_RECEIVABLES]),
         'finance/treasury',
       ),
-    ).toBe('/finance/treasury/cash-register');
+    ).toBe('/finance/treasury/receivables');
   });
 
   it('requires the inventory permission before offering consolidated inventory reporting', () => {

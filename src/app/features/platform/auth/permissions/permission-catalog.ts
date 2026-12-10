@@ -9,8 +9,6 @@ import { INVOICE_PERMISSIONS } from '@features/sales/invoices/invoices/permissio
 import { RETURN_PERMISSIONS } from '@features/sales/invoices/returns/permissions';
 import { CREDIT_NOTE_PERMISSIONS } from '@features/sales/invoices/credit-notes/permissions';
 import { DEBIT_NOTE_PERMISSIONS } from '@features/sales/invoices/debit-notes/permissions';
-import { CASH_REGISTER_PERMISSIONS } from '@features/finance/treasury/cash-register/permissions';
-import { EXPENSE_PERMISSIONS } from '@features/finance/treasury/expenses/permissions';
 import { RECEIVABLE_PERMISSIONS } from '@features/finance/treasury/receivables/permissions';
 import { PAYABLE_PERMISSIONS } from '@features/finance/treasury/payables/permissions';
 import { PAYMENT_METHOD_PERMISSIONS } from '@features/finance/treasury/payment-methods/permissions';
@@ -101,8 +99,6 @@ export const PERMISSION_CATALOG = [
       {
         sectionKey: 'navigation.labels.treasury',
         modules: [
-          { moduleKey: 'navigation.labels.cashRegister', permissions: CASH_REGISTER_PERMISSIONS },
-          { moduleKey: 'navigation.labels.expenses', permissions: EXPENSE_PERMISSIONS },
           {
             moduleKey: 'navigation.labels.accountsReceivable',
             permissions: RECEIVABLE_PERMISSIONS,

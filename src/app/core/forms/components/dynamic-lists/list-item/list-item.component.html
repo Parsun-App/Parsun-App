@@ -12,7 +12,8 @@
       [placeholder]="placeholder() | translate"
       [type]="inputType()"
       class="flex-1 min-w-0"
-      [ngClass]="{ 'ng-invalid ng-dirty': control().invalid && control().touched }"
+      [class.ng-invalid]="control().invalid && control().touched"
+      [class.ng-dirty]="control().invalid && control().touched"
     />
 
     <p-button

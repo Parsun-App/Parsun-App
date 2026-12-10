@@ -6,7 +6,7 @@ export interface AuditFilters {
   entityId?: string;
   module?: string;
   action?: AuditAction[];
-  actorId?: string;
+  actorIds?: string[];
   from?: string;
   to?: string;
   page: number;

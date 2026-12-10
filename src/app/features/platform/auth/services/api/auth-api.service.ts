@@ -24,6 +24,7 @@ const AUTH_API_ROUTES = {
   LOGOUT: '/auth/logout',
   CHANGE_USERNAME: '/auth/change-username',
   CHANGE_PASSWORD: '/auth/change-password',
+  VERIFY_PASSWORD: '/auth/verify-password',
   CHANGE_COMMISSION_DEDUCTION: '/auth/change-commission-deduction',
 } as const;
 
@@ -68,6 +69,12 @@ export class AuthApiService {
   changePassword(request: ChangePasswordRequest): Observable<void> {
     return this.http.patch<void>(`${this.baseUrl}${AUTH_API_ROUTES.CHANGE_PASSWORD}`, {
       password: request.newPassword,
+    });
+  }
+
+  verifyPassword(password: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}${AUTH_API_ROUTES.VERIFY_PASSWORD}`, {
+      password,
     });
   }
 

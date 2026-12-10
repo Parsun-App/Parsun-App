@@ -19,14 +19,22 @@ import {
   PayCustomerDebtRequest,
   PayPartialDebtRequest,
 } from '@features/finance/treasury/receivables/models/interfaces/payment-request.interface';
-import { CreditStatusResponse } from '@features/finance/treasury/receivables/models/interfaces/credit-status.interface';
+import {
+  CreditStatusResponse,
+  CreditStatusSummary,
+} from '@features/finance/treasury/receivables/models/interfaces/credit-status.interface';
 
 export interface ReceivablesSearchParams {
   page?: number;
   size?: number;
   search?: string;
   sort?: string;
-  status?: string;
+  statuses?: string[];
+  paymentType?: string;
+  dueStatus?: string;
+  returnStatus?: string;
+  dateFrom?: string;
+  dateTo?: string;
   invoiceId?: string;
   action?: 'PAY_ALL' | 'PAY_PARTIAL' | 'REFUND';
 }
@@ -167,6 +175,14 @@ export class ReceivablesApiService {
     );
   }
 
+  getCreditSummary(customerId: string): Observable<CreditStatusSummary> {
+    const params = new HttpParams().set('fields', 'summary');
+    return this.http.get<CreditStatusSummary>(
+      `${environment.apiUrl}/customers/${customerId}/credit`,
+      { params },
+    );
+  }
+
   private buildParams(params?: ReceivablesSearchParams): HttpParams {
     let httpParams = new HttpParams();
     if (!params) return httpParams;
@@ -174,7 +190,14 @@ export class ReceivablesApiService {
     if (params.size !== undefined) httpParams = httpParams.set('size', params.size.toString());
     if (params.search) httpParams = httpParams.set('search', params.search);
     if (params.sort) httpParams = httpParams.set('sort', params.sort);
-    if (params.status) httpParams = httpParams.set('status', params.status);
+    for (const status of params.statuses ?? []) {
+      httpParams = httpParams.append('status', status);
+    }
+    if (params.paymentType) httpParams = httpParams.set('paymentType', params.paymentType);
+    if (params.dueStatus) httpParams = httpParams.set('dueStatus', params.dueStatus);
+    if (params.returnStatus) httpParams = httpParams.set('returnStatus', params.returnStatus);
+    if (params.dateFrom) httpParams = httpParams.set('dateFrom', params.dateFrom);
+    if (params.dateTo) httpParams = httpParams.set('dateTo', params.dateTo);
     if (params.invoiceId) httpParams = httpParams.set('invoiceId', params.invoiceId);
     return httpParams;
   }

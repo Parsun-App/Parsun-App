@@ -4,12 +4,23 @@ import { purchaseStatusVariant } from '@features/procurement/purchases/models/pu
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { provideTranslatedConfirmation } from '@core/i18n/translated-feedback.service';
 import { DetailActionsMenuComponent } from '@shared/components/details/detail-actions-menu/detail-actions-menu.component';
 
 import { DetailsCardHeaderComponent } from '@shared/components/details/details-card-header/details-card-header.component';
@@ -24,6 +35,13 @@ import { PurchaseApplicationService } from '@features/procurement/purchases/serv
 import {
   PurchaseStatus,
   getPurchaseStatusLabel,
+  isPurchaseCancellable,
+  isPurchaseConfirmable,
+  isPurchaseEditable,
+  isPurchaseFabricable,
+  isPurchaseReceivable,
+  isPurchaseReturnable,
+  isPurchaseSendable,
 } from '@features/procurement/purchases/models/enums/purchase-status.enum';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -33,7 +51,12 @@ import { CancelDialogService } from '@shared/services/cancel-dialog.service';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
 import { PdfViewerService } from '@core/pdf-viewer';
 import { PURCHASE_SUCCESS_MESSAGES } from '@features/procurement/purchases/messages/success-messages';
-import { ConfirmPurchaseDialogComponent } from '@features/procurement/purchases/components/confirm-purchase-dialog/confirm-purchase-dialog.component';
+import {
+  ConfirmPurchaseDialogComponent,
+  PurchaseConfirmationRequest,
+} from '@features/procurement/purchases/components/confirm-purchase-dialog/confirm-purchase-dialog.component';
+import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchase-returns/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
+import { PurchaseReturnApiService } from '@features/procurement/purchase-returns/services/api/purchase-return-api.service';
 @Component({
   selector: 'app-purchase-detail-page',
   standalone: true,
@@ -57,7 +80,10 @@ import { ConfirmPurchaseDialogComponent } from '@features/procurement/purchases/
     PageHeaderComponent,
     TextBadgeComponent,
     ConfirmPurchaseDialogComponent,
+    PurchaseReturnFormDialogComponent,
+    ConfirmDialogModule,
   ],
+  providers: [provideTranslatedConfirmation()],
   templateUrl: './purchase-detail-page.component.html',
 })
 export class PurchaseDetailPageComponent implements OnInit {
@@ -66,20 +92,34 @@ export class PurchaseDetailPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly purchaseService = inject(PurchaseApplicationService);
   private readonly messageService = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
   private readonly cancellation = inject(CancelDialogService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly pdfViewerService = inject(PdfViewerService);
+  private readonly returnApi = inject(PurchaseReturnApiService);
 
   readonly purchase = this.purchaseService.currentPurchase;
   readonly loading = this.purchaseService.loading;
+  private readonly returnedByLine = signal<Record<string, number>>({});
 
   readonly PurchaseStatus = PurchaseStatus;
   readonly confirmDialogVisible = signal(false);
+  readonly returnDialogVisible = signal(false);
+
+  readonly canEdit = computed(() => this.isStatus(isPurchaseEditable));
+  readonly canFabricate = computed(() => this.isStatus(isPurchaseFabricable));
+  readonly canSend = computed(() => this.isStatus(isPurchaseSendable));
+  readonly canReceive = computed(() => this.isStatus(isPurchaseReceivable));
+  readonly canConfirm = computed(() => this.isStatus(isPurchaseConfirmable));
+  readonly canCancel = computed(() => this.isStatus(isPurchaseCancellable));
+  readonly canReturn = computed(() => this.isStatus(isPurchaseReturnable));
+  readonly canDelete = computed(() => this.isStatus(isPurchaseEditable));
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.purchaseService.loadById(id).subscribe({
+        next: () => this.loadReturnedQuantities(id),
         error: () => {
           this.messageService.add({
             severity: 'error',
@@ -91,6 +131,32 @@ export class PurchaseDetailPageComponent implements OnInit {
         },
       });
     }
+  }
+
+  returnedQuantityFor(lineId: string): number {
+    return this.returnedByLine()[lineId] ?? 0;
+  }
+
+  private loadReturnedQuantities(purchaseId: string): void {
+    this.returnApi
+      .getAll({ purchaseId, page: 0, size: 100 })
+      .pipe(
+        switchMap((response) =>
+          response.content.length
+            ? forkJoin(response.content.map((item) => this.returnApi.getById(item.id)))
+            : of([]),
+        ),
+        catchError(() => of([])),
+      )
+      .subscribe((details) => {
+        const totals: Record<string, number> = {};
+        for (const detail of details) {
+          for (const line of detail.lines) {
+            totals[line.purchaseLineId] = (totals[line.purchaseLineId] ?? 0) + line.quantity;
+          }
+        }
+        this.returnedByLine.set(totals);
+      });
   }
 
   onBack(): void {
@@ -124,12 +190,107 @@ export class PurchaseDetailPageComponent implements OnInit {
     this.confirmDialogVisible.set(true);
   }
 
-  onConfirmDialogConfirmed(purchaseId: string): void {
+  onFabricate(): void {
+    const purchase = this.purchase();
+    if (!purchase) return;
+    this.confirmTransition(
+      '¿Fabricar esta compra?',
+      'La compra pasará al estado En fabricación.',
+      'Sí, fabricar',
+      () => this.runTransition(this.purchaseService.fabricate(purchase.id), 'en fabricación'),
+    );
+  }
+
+  onSend(): void {
+    const purchase = this.purchase();
+    if (!purchase) return;
+    this.confirmTransition(
+      '¿Enviar esta compra?',
+      'La compra pasará al estado Enviado por proveedor.',
+      'Sí, enviar',
+      () => this.runTransition(this.purchaseService.send(purchase.id), 'enviada'),
+    );
+  }
+
+  onReceive(): void {
+    const purchase = this.purchase();
+    if (!purchase) return;
+    this.confirmTransition(
+      '¿Recibir esta compra?',
+      'La compra pasará al estado Recibiendo.',
+      'Sí, recibir',
+      () => this.runTransition(this.purchaseService.receive(purchase.id), 'recibida'),
+    );
+  }
+
+  private confirmTransition(
+    header: string,
+    message: string,
+    acceptLabel: string,
+    action: () => void,
+  ): void {
+    this.confirmationService.confirm({
+      header,
+      message,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel,
+      rejectLabel: 'Cancelar',
+      accept: action,
+    });
+  }
+
+  onReturn(): void {
+    if (this.purchase()) this.returnDialogVisible.set(true);
+  }
+
+  onReturnDialogConfirmed(): void {
+    this.returnDialogVisible.set(false);
+    const purchase = this.purchase();
+    if (!purchase) return;
+    this.purchaseService
+      .loadById(purchase.id)
+      .subscribe({ next: () => this.loadReturnedQuantities(purchase.id) });
+  }
+
+  onReturnDialogDismissed(): void {
+    this.returnDialogVisible.set(false);
+  }
+
+  private runTransition(
+    operation: ReturnType<PurchaseApplicationService['fabricate']>,
+    action: string,
+  ): void {
+    operation.subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Éxito',
+          detail: `Compra ${action} exitosamente`,
+          life: 3000,
+        });
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo actualizar la compra. Por favor, intente nuevamente.',
+          life: 5000,
+        });
+      },
+    });
+  }
+
+  private isStatus(predicate: (status: PurchaseStatus) => boolean): boolean {
+    const status = this.purchase()?.status;
+    return status ? predicate(status) : false;
+  }
+
+  onConfirmDialogConfirmed(request: PurchaseConfirmationRequest): void {
     this.confirmDialogVisible.set(false);
-    this.purchaseService.confirm(purchaseId).subscribe({
+    this.purchaseService.confirm(request.id, request.confirmationPassword).subscribe({
       next: () => {
         this.messageService.add(PURCHASE_SUCCESS_MESSAGES.confirmed);
-        this.purchaseService.loadById(purchaseId).subscribe();
+        this.purchaseService.loadById(request.id).subscribe();
       },
       error: () => {
         this.messageService.add({

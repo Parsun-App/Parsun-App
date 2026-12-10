@@ -160,5 +160,7 @@
   "inventory.warehouses.messages.entriesRecordedSuccessfully": "Entradas registradas exitosamente",
   "inventory.warehouses.messages.exitsRecordedSuccessfully": "Salidas registradas exitosamente",
   "inventory.warehouses.messages.warehouseActivatedSuccessfully": "Almacén activado exitosamente",
-  "inventory.warehouses.messages.warehouseDeactivatedSuccessfully": "Almacén desactivado exitosamente"
+  "inventory.warehouses.messages.warehouseDeactivatedSuccessfully": "Almacén desactivado exitosamente",
+  "inventory.warehouses.viewExcel": "Ver Excel",
+  "inventory.warehouses.stock": "Stock"
 }

@@ -19,7 +19,6 @@ const aliases = [
   ['returns', 'sales/returns'],
   ['credit-notes', 'sales/credit-notes'],
   ['debit-notes', 'sales/debit-notes'],
-  ['cash-register', 'finance/treasury/cash-register'],
   ['receivables', 'finance/treasury/receivables'],
   ['payables', 'finance/treasury/payables'],
   ['payment-methods', 'finance/treasury/payment-methods'],
@@ -88,12 +87,6 @@ describe('Legacy ERP route redirects', () => {
   });
 
   it.each([
-    [
-      '/cash-register/history?closed=true#sessions',
-      '/finance/treasury/cash-register/history?closed=true#sessions',
-      'finance/treasury/cash-register',
-    ],
-
     [
       '/auth/login?returnUrl=%2Fquotes#login',
       '/platform/auth/login?returnUrl=%2Fquotes#login',

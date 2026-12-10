@@ -2,68 +2,40 @@
   titleKey="finance.treasury.receivables.accountsReceivablePdf"
   width="500px"
   [visible]="visible()"
+  [loading]="loading()"
   (visibleChange)="onHide()"
-  (show)="loadCustomers()"
 >
-  <div class="flex flex-col gap-4">
-    <div class="grid grid-cols-2 gap-4">
-      <div class="flex flex-col gap-2">
-        <label for="dateFrom" class="text-sm font-medium">{{
-          'finance.billing.invoices.from' | translate
-        }}</label>
-        <p-datepicker
-          id="dateFrom"
-          [(ngModel)]="dateFrom"
-          [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
-          [placeholder]="'finance.billing.invoices.startDate' | translate"
-          styleClass="w-full"
-          appendTo="body"
-        />
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <label for="dateTo" class="text-sm font-medium">{{
-          'finance.billing.invoices.to' | translate
-        }}</label>
-        <p-datepicker
-          id="dateTo"
-          [(ngModel)]="dateTo"
-          [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
-          [placeholder]="'finance.billing.invoices.endDate' | translate"
-          styleClass="w-full"
-          appendTo="body"
-        />
-      </div>
+  @if (loading()) {
+    <div class="flex justify-center py-10">
+      <app-loading-spinner />
     </div>
-
-    <div class="flex flex-col gap-2">
-      <label for="customer" class="text-sm font-medium">{{ 'shared.customer' | translate }}</label>
-      <p-select
-        id="customer"
-        [options]="customerOptions() | translateOptions: true"
+  } @else {
+    <div class="flex flex-col gap-4">
+      <app-select
+        inputId="customer"
+        label="shared.customer"
+        [options]="customerOptions()"
         [(ngModel)]="customerId"
         optionLabel="label"
         optionValue="value"
-        [placeholder]="'finance.treasury.cashregister.allCustomers' | translate"
+        placeholder="finance.treasury.cashregister.allCustomers"
         [filter]="true"
-        [filterPlaceholder]="'partners.customers.searchCustomers' | translate"
-        styleClass="w-full"
-        appendTo="body"
+        filterPlaceholder="partners.customers.searchCustomers"
       />
-    </div>
 
-    <div class="flex items-center gap-2">
-      <p-checkbox
-        id="overdueOnly"
-        [(ngModel)]="overdueOnly"
-        [binary]="true"
-        inputId="overdueOnly"
-      />
-      <label for="overdueOnly" class="text-sm font-medium cursor-pointer">
-        {{ 'finance.treasury.receivables.overdueOnly' | translate }}
-      </label>
+      <div class="flex items-center gap-2">
+        <p-checkbox
+          id="overdueOnly"
+          [(ngModel)]="overdueOnly"
+          [binary]="true"
+          inputId="overdueOnly"
+        />
+        <label for="overdueOnly" class="text-sm font-medium cursor-pointer">
+          {{ 'finance.treasury.receivables.overdueOnly' | translate }}
+        </label>
+      </div>
     </div>
-  </div>
+  }
 
   <ng-container reportFooter>
     <div class="flex justify-end gap-2">

@@ -57,7 +57,16 @@ export class PayablesApplicationService {
 
     return this.api.getGlobalSummary().pipe(
       tap({
-        next: (summary) => this.globalSummary.set(summary),
+        next: (summary) =>
+          this.globalSummary.set({
+            ...summary,
+            overdueDebt: summary.overdueDebt ?? 0,
+            overduePurchasesCount: summary.overduePurchasesCount ?? 0,
+            overdueSuppliersCount: summary.overdueSuppliersCount ?? 0,
+            currentDebt: summary.currentDebt ?? 0,
+            currentPurchasesCount: summary.currentPurchasesCount ?? 0,
+            currentSuppliersCount: summary.currentSuppliersCount ?? 0,
+          }),
         error: () => {
           this.error.set(PAYABLES_ERROR_MESSAGES.LOAD_GLOBAL_SUMMARY_FAILED);
           this.notifyError(PAYABLES_ERROR_MESSAGES.LOAD_GLOBAL_SUMMARY_FAILED);

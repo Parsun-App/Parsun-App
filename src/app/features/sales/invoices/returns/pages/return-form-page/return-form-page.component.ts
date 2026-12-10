@@ -22,9 +22,8 @@ import { FormContainerComponent } from '@core/forms/components/cards/form-contai
 import { FormHeaderComponent } from '@core/forms/components/headers/form-header/form-header.component';
 
 import { FormActionsComponent } from '@core/forms/components/headers/form-actions/form-actions.component';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
-import { InvoicePickerDialogComponent } from '@shared/ui/invoice-picker-dialog/invoice-picker-dialog.component';
 import { ReturnApplicationService } from '@features/sales/invoices/returns/services/application/return-application.service';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
 import { WarehouseApiService } from '@features/inventory/warehouses/services/api/warehouse-api.service';
 import { SingleWarehouseResolverService } from '@features/inventory/warehouses/services/application/single-warehouse-resolver.service';
@@ -34,7 +33,9 @@ import {
   RETURN_TYPE_LABELS,
 } from '@features/sales/invoices/returns/models/enums/return-type.enum';
 import { ReturnCreate } from '@features/sales/invoices/returns/models/interfaces/return.interface';
-import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
+import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces/invoice-list.interface';
 import {
   InvoiceDetails,
@@ -50,6 +51,7 @@ interface ReturnLineFormData {
   warehouseId: string;
   unitPrice: number;
   warehouseAllocations: { warehouseId: string; allocated: number }[];
+  baseUnit?: string;
 }
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -73,8 +75,6 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
-    CustomerPickerDialogComponent,
-    InvoicePickerDialogComponent,
     ReturnLinesTableComponent,
   ],
   templateUrl: './return-form-page.component.html',
@@ -82,25 +82,23 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
 })
 export class ReturnFormPageComponent implements OnInit {
   private readonly navigationHistory = inject(NavigationHistoryService);
+  private readonly selection = inject(RecordSelectionService);
   readonly ReturnType = ReturnType;
 
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(ReturnApplicationService);
   private readonly invoiceApi = inject(InvoiceApiService);
+  private readonly productApi = inject(ProductApiService);
   private readonly warehouseApi = inject(WarehouseApiService);
   private readonly singleWarehouseResolver = inject(SingleWarehouseResolverService);
   private readonly messageService = inject(MessageService);
 
   readonly isSubmitting = signal<boolean>(false);
 
-  readonly showCustomerPicker = signal(false);
-  readonly selectedCustomer = signal<CustomerList | null>(null);
-  readonly selectedCustomerLabel = signal<{ alias: string; legalName: string } | null>(null);
-
-  readonly showInvoicePicker = signal(false);
   readonly selectedInvoice = signal<InvoiceDetails | null>(null);
   readonly singleWarehouse = signal<SingleWarehouseContext | null>(null);
+  private readonly productUnits = signal<Record<string, string>>({});
 
   readonly returnType = signal<ReturnType>(ReturnType.MANUAL);
   readonly returnTypeOptions = Object.values(ReturnType).map((t) => ({
@@ -118,7 +116,8 @@ export class ReturnFormPageComponent implements OnInit {
   readonly totalAmount = computed(() =>
     this.returnLines().reduce((sum, l) => sum + l.quantity * l.unitPrice, 0),
   );
-  readonly hasInvalidLines = computed(() => this.returnLines().some((l) => l.quantity <= 0));
+  readonly hasInvalidLines = computed(() => this.returnLines().some((l) => l.quantity < 0));
+  readonly hasReturnableLines = computed(() => this.returnLines().some((l) => l.quantity > 0));
 
   readonly form = this.fb.group({
     invoiceId: ['', [Validators.required]],
@@ -143,62 +142,70 @@ export class ReturnFormPageComponent implements OnInit {
     });
   }
 
-  openCustomerPicker(): void {
-    this.showCustomerPicker.set(true);
-  }
-
-  onCustomerSelected(customer: CustomerList): void {
-    this.selectedCustomer.set(customer);
-    this.selectedCustomerLabel.set({ alias: customer.alias, legalName: customer.legalName });
-    this.form.patchValue({ customerId: customer.id });
-    this.showCustomerPicker.set(false);
-
-    this.selectedInvoice.set(null);
-    this.form.patchValue({ invoiceId: '' });
-    this.returnLines.set([]);
-    this.resolveSingleWarehouse(customer.id);
-  }
-
-  onCustomerPickerCancelled(): void {
-    this.showCustomerPicker.set(false);
-  }
-
   openInvoicePicker(): void {
-    if (!this.selectedCustomer()) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Advertencia',
-        detail: 'Debes seleccionar un cliente primero.',
-        life: 3000,
-      });
-      return;
-    }
-    this.showInvoicePicker.set(true);
-  }
-
-  onInvoiceSelected(invoice: InvoiceList): void {
-    this.showInvoicePicker.set(false);
-    this.form.patchValue({ invoiceId: invoice.id });
-    if (!this.selectedCustomer()) {
-      this.selectedCustomer.set({
-        id: invoice.customerId,
-        alias: invoice.customerName,
-        legalName: '',
-      } as CustomerList);
-      this.selectedCustomerLabel.set({ alias: invoice.customerName, legalName: '' });
-      this.form.patchValue({ customerId: invoice.customerId });
-    }
-    this.invoiceApi.getById(invoice.id).subscribe({
-      next: (inv) => {
-        this.selectedInvoice.set(inv);
-        this.resolveSingleWarehouse(inv.customerId);
-        this.resetLines();
+    this.selection.open('/sales/invoices', {
+      title: 'shared.invoice',
+      onConfirm: (items) => {
+        const invoice = items[0]?.data as InvoiceList | undefined;
+        if (invoice) this.onInvoiceSelected(invoice);
       },
     });
   }
 
-  onInvoicePickerCancelled(): void {
-    this.showInvoicePicker.set(false);
+  onInvoiceSelected(invoice: InvoiceList): void {
+    this.form.patchValue({ invoiceId: invoice.id, customerId: invoice.customerId });
+    this.invoiceApi.getById(invoice.id).subscribe({
+      next: (inv) => {
+        this.selectedInvoice.set(inv);
+        this.resolveSingleWarehouse(inv.customerId);
+        this.loadProductUnits(inv.lines);
+      },
+    });
+  }
+
+  private loadProductUnits(lines: InvoiceLineDetail[]): void {
+    const baseUnits = new Map<string, string>();
+    for (const line of lines) {
+      if (line.baseUnit) baseUnits.set(line.productId, line.baseUnit);
+    }
+
+    const missing = [...new Set(lines.map((line) => line.productId))].filter(
+      (id) => !baseUnits.has(id) && !this.productUnits()[id],
+    );
+
+    if (missing.length === 0) {
+      this.applyUnits(baseUnits);
+      return;
+    }
+
+    forkJoin(
+      missing.map((id) =>
+        this.productApi.getById(id).pipe(
+          map((product) => ({ id, baseUnit: product.baseUnit })),
+          catchError(() => of(null)),
+        ),
+      ),
+    ).subscribe((products) => {
+      for (const product of products) {
+        if (product?.baseUnit) baseUnits.set(product.id, product.baseUnit);
+      }
+      this.applyUnits(baseUnits);
+    });
+  }
+
+  private applyUnits(units: Map<string, string>): void {
+    this.productUnits.update((current) => {
+      const next = { ...current };
+      for (const [id, unit] of units) {
+        next[id] = unit;
+      }
+      return next;
+    });
+    this.resetLines();
+  }
+
+  private baseUnitFor(line: InvoiceLineDetail): string | undefined {
+    return line.baseUnit ?? this.productUnits()[line.productId];
   }
 
   onAutoWarehouseSelected(warehouseId: string): void {
@@ -221,6 +228,7 @@ export class ReturnFormPageComponent implements OnInit {
             warehouseId,
             unitPrice: l.unitPrice,
             warehouseAllocations: [{ warehouseId, allocated: remaining }],
+            baseUnit: this.baseUnitFor(l),
           };
         }),
     );
@@ -238,7 +246,7 @@ export class ReturnFormPageComponent implements OnInit {
       return;
     }
 
-    const lines = this.returnLines();
+    const lines = this.returnLines().filter((line) => line.quantity > 0);
     if (lines.length === 0) {
       this.messageService.add({
         severity: 'warn',
@@ -263,7 +271,7 @@ export class ReturnFormPageComponent implements OnInit {
       this.messageService.add({
         severity: 'warn',
         summary: 'Advertencia',
-        detail: 'Todas las líneas deben tener cantidad mayor a 0.',
+        detail: 'Las cantidades a devolver no pueden ser negativas.',
         life: 5000,
       });
       return;
@@ -347,6 +355,7 @@ export class ReturnFormPageComponent implements OnInit {
             warehouseId: '',
             unitPrice: l.unitPrice,
             warehouseAllocations: [],
+            baseUnit: this.baseUnitFor(l),
           };
         }),
     );

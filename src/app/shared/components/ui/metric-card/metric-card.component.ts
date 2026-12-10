@@ -9,7 +9,7 @@ export type MetricTone = 'default' | 'positive' | 'negative';
   imports: [TranslatePipe],
   templateUrl: './metric-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: 'block min-w-0' },
 })
 export class MetricCardComponent {
   readonly labelKey = input.required<string>();
@@ -20,7 +20,7 @@ export class MetricCardComponent {
 
   readonly metricClass = computed(() =>
     [
-      'dashboard-metric dashboard-widget rounded-[1.75rem] border border-surface-200',
+      'dashboard-metric dashboard-widget h-full rounded-[1.75rem] border border-surface-200',
       'dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-5 sm:p-6',
       this.primary() ? 'dashboard-metric-primary' : '',
     ]
@@ -29,6 +29,7 @@ export class MetricCardComponent {
   );
 
   readonly valueClass = computed(
-    () => 'dashboard-metric-value text-3xl font-bold tracking-tight mt-7',
+    () =>
+      'dashboard-metric-value mt-7 text-[clamp(1.25rem,1.6vw,1.75rem)] font-bold tracking-tight tabular-nums',
   );
 }

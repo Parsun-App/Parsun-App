@@ -1,13 +1,18 @@
 <div [class]="panelClass()">
   @if (title()) {
     <div class="px-4 sm:px-6 py-5 border-b border-surface-200 dark:border-surface-700">
-      <div class="flex items-center gap-2">
-        @if (icon()) {
-          <i [class]="'pi ' + icon() + ' text-xl text-surface-600 dark:text-surface-400'"></i>
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          @if (icon()) {
+            <i [class]="'pi ' + icon() + ' text-xl text-surface-600 dark:text-surface-400'"></i>
+          }
+          <h3 class="text-lg font-bold text-surface-900 dark:text-surface-0">
+            {{ title() | translate }}
+          </h3>
+        </div>
+        @if (headerActions(); as actions) {
+          <ng-container [ngTemplateOutlet]="actions" />
         }
-        <h3 class="text-lg font-bold text-surface-900 dark:text-surface-0">
-          {{ title() | translate }}
-        </h3>
       </div>
     </div>
   }

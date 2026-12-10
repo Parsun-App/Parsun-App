@@ -1,5 +1,14 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, ViewChild, inject, OnInit, OnDestroy, signal, computed } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewChild,
+  inject,
+  OnInit,
+  OnDestroy,
+  signal,
+  computed,
+} from '@angular/core';
 import { AuthService } from '@features/platform/auth/services/application/auth-application.service';
 import { moduleForUrl } from '@features/platform/auth/authorization/models/permission-context';
 import { Router } from '@angular/router';
@@ -10,10 +19,14 @@ import { TooltipModule } from 'primeng/tooltip';
 import { PendingTabsService } from '@core/pending-tabs/pending-tabs.service';
 import { PendingTab } from '@core/pending-tabs/models';
 import { MODULE_LABELS } from '@core/pending-tabs/constants';
-import { alignPopoverToFixedTrigger } from '@shared/utils/popover-position.helper';
+import {
+  alignPopoverArrowToTrigger,
+  alignPopoverToFixedTrigger,
+} from '@shared/utils/popover-position.helper';
 import { interval, Subscription } from 'rxjs';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-pending-tabs-dropdown',
   standalone: true,
   imports: [TranslatePipe, CommonModule, ButtonModule, Popover, TooltipModule],
@@ -75,6 +88,7 @@ export class PendingTabsDropdownComponent implements OnInit, OnDestroy {
 
   onMenuShow(): void {
     alignPopoverToFixedTrigger(this.tabsMenu);
+    alignPopoverArrowToTrigger(this.tabsMenu);
   }
 
   goToTab(tab: PendingTab): void {

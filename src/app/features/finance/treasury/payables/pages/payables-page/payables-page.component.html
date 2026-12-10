@@ -8,13 +8,53 @@
     />
 
     @if (service.globalSummary(); as summary) {
-      <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <app-metric-card
           labelKey="finance.treasury.payables.totalDebt"
           icon="pi pi-dollar"
           [primary]="true"
         >
           {{ summary.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+        </app-metric-card>
+        <app-metric-card
+          labelKey="finance.treasury.payables.overdueDebt"
+          icon="pi pi-exclamation-triangle"
+          tone="negative"
+        >
+          <div class="flex items-end justify-between gap-2">
+            <span class="whitespace-nowrap">
+              {{ summary.overdueDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+            </span>
+            <span
+              class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-red-700 dark:bg-red-900/30 dark:text-red-400"
+              [title]="
+                summary.overduePurchasesCount +
+                ' ' +
+                ('finance.treasury.payables.overduePurchases' | translate)
+              "
+            >
+              <i class="pi pi-shopping-cart text-[10px]"></i>
+              {{ summary.overduePurchasesCount }}
+            </span>
+          </div>
+        </app-metric-card>
+        <app-metric-card labelKey="finance.treasury.payables.currentDebt" icon="pi pi-check-circle">
+          <div class="flex items-end justify-between gap-2">
+            <span class="whitespace-nowrap">
+              {{ summary.currentDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+            </span>
+            <span
+              class="inline-flex items-center gap-1 rounded-full bg-surface-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-surface-700 dark:bg-surface-800 dark:text-surface-200"
+              [title]="
+                summary.currentPurchasesCount +
+                ' ' +
+                ('finance.treasury.payables.currentPurchases' | translate)
+              "
+            >
+              <i class="pi pi-shopping-cart text-[10px]"></i>
+              {{ summary.currentPurchasesCount }}
+            </span>
+          </div>
         </app-metric-card>
         <app-metric-card
           labelKey="finance.treasury.payables.outstandingPurchases"
@@ -27,12 +67,8 @@
         </app-metric-card>
       </div>
     } @else if (service.loading()) {
-      <div class="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-        @for (_ of [1, 2, 3]; track _) {
-          <app-panel-card padding="p-6">
-            <app-metric-skeleton />
-          </app-panel-card>
-        }
+      <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div class="col-span-full flex justify-center py-8"><app-loading-spinner /></div>
       </div>
     }
 
@@ -90,9 +126,7 @@
 
           @if (showInitialLoading()) {
             <div class="space-y-4">
-              @for (_ of [1, 2, 3, 4, 5]; track _) {
-                <app-list-row-skeleton />
-              }
+              <div class="flex justify-center py-8"><app-loading-spinner /></div>
             </div>
           } @else if (isEmpty()) {
             <div class="py-16 text-center">

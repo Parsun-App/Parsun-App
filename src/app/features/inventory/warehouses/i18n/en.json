@@ -160,5 +160,7 @@
   "inventory.warehouses.messages.entriesRecordedSuccessfully": "Entries recorded successfully",
   "inventory.warehouses.messages.exitsRecordedSuccessfully": "Exits recorded successfully",
   "inventory.warehouses.messages.warehouseActivatedSuccessfully": "Warehouse activated successfully",
-  "inventory.warehouses.messages.warehouseDeactivatedSuccessfully": "Warehouse deactivated successfully"
+  "inventory.warehouses.messages.warehouseDeactivatedSuccessfully": "Warehouse deactivated successfully",
+  "inventory.warehouses.viewExcel": "View Excel",
+  "inventory.warehouses.stock": "Stock"
 }

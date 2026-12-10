@@ -23,40 +23,37 @@ describe('InvoiceLineDetail interface', () => {
           warehouseId: 'wh-001',
           warehouseCode: 'WH1',
           warehouseName: 'Almacén Central',
-          available: 50,
-          allocated: 5,
-        },
-      ],
-      warehouseStocks: [
-        {
-          warehouseId: 'wh-001',
-          warehouseCode: 'WH1',
-          warehouseName: 'Almacén Central',
           quantity: 50,
           reserved: 10,
           available: 40,
+          allocated: 5,
         },
       ],
     };
 
     expect(line.id).toBe('line-001');
     expect(line.warehouseAllocations).toHaveLength(1);
-    expect(line.warehouseStocks).toHaveLength(1);
+    expect(line.warehouseAllocations[0].available).toBe(40);
   });
 
-  it('should allow optional warehouseStocks', () => {
+  it('should allow optional unit and lot data', () => {
     const line: InvoiceLineDetail = {
       id: 'line-002',
       productId: 'p2',
       productName: 'Product B',
       productCode: 'PRD-B',
+      baseUnit: 'UNIT',
+      sellByLot: true,
+      lotType: 'BOX',
+      unitsPerLot: 5,
       quantity: 1,
       unitPrice: 50,
       lineTotal: 50,
       warehouseAllocations: [],
     };
 
-    expect(line.warehouseStocks).toBeUndefined();
+    expect(line.baseUnit).toBe('UNIT');
+    expect(line.sellByLot).toBe(true);
   });
 });
 

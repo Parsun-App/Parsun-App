@@ -435,6 +435,8 @@
   "platform.auth.permissionActionReportStock": "Reporte de stock",
   "platform.auth.permissionActionReportMovements": "Reporte de movimientos",
   "platform.auth.permissionActionReportInvoices": "Reporte de facturas",
+  "platform.auth.permissionActionReportSales": "Reporte de ventas",
+  "platform.auth.permissionActionReportTopProducts": "Productos más vendidos",
   "platform.auth.permissionActionReportCashRegister": "Reporte de caja",
   "platform.auth.permissionActionReportReceivables": "Reporte de cuentas por cobrar",
   "platform.auth.permissionActionCashHistory": "Historial de caja",
@@ -455,6 +457,8 @@
   "platform.auth.reportStock": "Permite consultar stock",
   "platform.auth.reportMovements": "Permite consultar movimientos",
   "platform.auth.reportInvoices": "Permite consultar reportes de facturas",
+  "platform.auth.reportSales": "Permite consultar y exportar el reporte de ventas",
+  "platform.auth.reportTopProducts": "Permite consultar y exportar el reporte de productos más vendidos",
   "platform.auth.reportCashRegister": "Permite consultar reportes de caja",
   "platform.auth.reportReceivables": "Permite consultar reportes de cuentas por cobrar",
   "platform.auth.cashHistory": "Permite consultar historial de caja",
@@ -508,6 +512,10 @@
   "platform.auth.permissions.sales_invoices_invoices.create.description": "Registrar nuevas facturas",
   "platform.auth.permissions.sales_invoices_invoices.report_pdf": "Reporte de Facturas PDF",
   "platform.auth.permissions.sales_invoices_invoices.report_pdf.description": "Generar el reporte de facturas en PDF",
+  "platform.auth.permissions.sales_invoices_invoices.report_sales": "Ventas por cliente",
+  "platform.auth.permissions.sales_invoices_invoices.report_sales.description": "Generar el reporte de ventas por cliente en PDF y Excel",
+  "platform.auth.permissions.sales_invoices_invoices.report_top_products": "Productos más vendidos",
+  "platform.auth.permissions.sales_invoices_invoices.report_top_products.description": "Generar el reporte de productos más vendidos en PDF y Excel",
   "platform.auth.permissions.sales_invoices_invoices.download_pdf": "Descargar PDF de factura",
   "platform.auth.permissions.sales_invoices_invoices.download_pdf.description": "Descargar el PDF de una factura",
   "platform.auth.permissions.sales_invoices_invoices.confirm": "Confirmar factura",
@@ -596,5 +604,8 @@
   "platform.auth.financePayables": "Cuentas por pagar",
   "platform.auth.permissionActionReportPayables": "Reporte de cuentas por pagar",
   "platform.auth.reportPayables": "Permite consultar reportes de cuentas por pagar",
-  "platform.auth.financeExpenses": "Gastos"
+  "platform.auth.financeExpenses": "Gastos",
+  "auth.profile.default.modal.size": "Tamaño de modales",
+  "auth.profile.modal.size.large": "Grande",
+  "auth.profile.modal.size.small": "Pequeño"
 }

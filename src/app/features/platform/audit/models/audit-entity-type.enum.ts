@@ -10,8 +10,6 @@ export type AuditEntityType =
   | 'PAYMENT'
   | 'PAYMENT_ALLOCATION'
   | 'RECEIVABLE'
-  | 'CASH_REGISTER'
-  | 'CASH_MOVEMENT'
   | 'PRODUCT'
   | 'CATEGORY'
   | 'PRICE_TYPE'
@@ -36,8 +34,6 @@ export const AUDIT_ENTITY_TYPES: readonly AuditEntityType[] = [
   'PAYMENT',
   'PAYMENT_ALLOCATION',
   'RECEIVABLE',
-  'CASH_REGISTER',
-  'CASH_MOVEMENT',
   'PRODUCT',
   'CATEGORY',
   'PRICE_TYPE',

@@ -47,8 +47,8 @@
             <p-select
               class="col-start-1 row-start-1 w-full"
               [options]="parentOptions()"
-              [ngModel]="parentFilter()"
-              (onChange)="parentFilter.set($event.value); childFilter.set('')"
+              [ngModel]="draftParentFilter()"
+              (onChange)="draftParentFilter.set($event.value); draftChildFilter.set('')"
               optionLabel="label"
               optionValue="value"
               [placeholder]="'platform.auth.role.parentModule' | translate"
@@ -65,8 +65,8 @@
             <p-select
               class="col-start-1 row-start-1 w-full"
               [options]="childOptions()"
-              [ngModel]="childFilter()"
-              (onChange)="childFilter.set($event.value)"
+              [ngModel]="draftChildFilter()"
+              (onChange)="draftChildFilter.set($event.value)"
               optionLabel="label"
               optionValue="value"
               [placeholder]="'platform.auth.role.childModule' | translate"
@@ -89,11 +89,12 @@
             [shortcut]="null"
             [clearLabelKey]="'platform.auth.role.clearFilters'"
             (cleared)="clearFilters()"
+            (apply)="applyFilters()"
           >
             <p-select
               [options]="parentOptions()"
-              [ngModel]="parentFilter()"
-              (onChange)="parentFilter.set($event.value); childFilter.set('')"
+              [ngModel]="draftParentFilter()"
+              (onChange)="draftParentFilter.set($event.value); draftChildFilter.set('')"
               optionLabel="label"
               optionValue="value"
               [placeholder]="'platform.auth.role.parentModule' | translate"
@@ -101,8 +102,8 @@
             />
             <p-select
               [options]="childOptions()"
-              [ngModel]="childFilter()"
-              (onChange)="childFilter.set($event.value)"
+              [ngModel]="draftChildFilter()"
+              (onChange)="draftChildFilter.set($event.value)"
               optionLabel="label"
               optionValue="value"
               [placeholder]="'platform.auth.role.childModule' | translate"

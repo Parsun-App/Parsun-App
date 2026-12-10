@@ -12,7 +12,7 @@ import { PagedResponse } from '@shared/models/interfaces/paged-response.interfac
 export interface UserFilters {
   action?: DocumentListAction;
   search?: string;
-  role?: string;
+  roleIds?: string[];
   active?: boolean;
   page?: number;
   size?: number;
@@ -29,7 +29,9 @@ export class UserApiService {
     let params = new HttpParams();
     if (filters?.action) params = params.set('action', filters.action);
     if (filters?.search) params = params.set('search', filters.search);
-    if (filters?.role) params = params.set('roleId', filters.role);
+    for (const roleId of filters?.roleIds ?? []) {
+      params = params.append('roleId', roleId);
+    }
     if (filters?.active !== undefined) params = params.set('active', String(filters.active));
     if (filters?.page !== undefined) params = params.set('page', String(filters.page));
     if (filters?.size !== undefined) params = params.set('size', String(filters.size));

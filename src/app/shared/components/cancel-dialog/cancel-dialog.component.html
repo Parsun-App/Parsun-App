@@ -1,13 +1,12 @@
-<p-dialog
+<app-modal
   [visible]="cancellation.request() !== null"
-  [modal]="true"
   [closable]="!cancellation.loading()"
   [draggable]="false"
   [resizable]="false"
   [style]="{ width: '28rem' }"
   (onHide)="close()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #modalHeader>
     <div class="flex items-center gap-3">
       <div
         class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-950"
@@ -58,7 +57,7 @@
     </div>
   }
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex justify-end gap-2 pt-1">
       <app-cancel-button
         labelKey="finance.billing.creditnotes.back"
@@ -76,4 +75,4 @@
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

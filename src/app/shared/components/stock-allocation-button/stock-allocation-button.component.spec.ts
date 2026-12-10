@@ -23,6 +23,7 @@ const entries: WarehouseStockEntry[] = [
     [productLabel]="productLabel"
     [showStockDetails]="showStockDetails"
     [unlimited]="unlimited"
+    [stockMultiplier]="stockMultiplier"
     [singleWarehouse]="singleWarehouse"
     (saved)="onSaved($event)"
   />`,
@@ -33,6 +34,7 @@ class HostComponent {
   productLabel: string | null = 'P001 — Product One';
   showStockDetails = true;
   unlimited = false;
+  stockMultiplier = 1;
   singleWarehouse: SingleWarehouseContext | null = null;
   onSaved = vi.fn();
 }
@@ -109,6 +111,20 @@ describe('StockAllocationButtonComponent', () => {
 
     expect(host.onSaved).toHaveBeenCalledWith([
       expect.objectContaining({ warehouseId: 'wh1', allocated: 25 }),
+    ]);
+  });
+
+  it('should divide the available stock by the stock multiplier', () => {
+    host.singleWarehouse = { id: 'wh1', code: 'WH1', name: 'Warehouse 1' };
+    host.stockMultiplier = 3;
+    fixture.detectChanges();
+
+    expect(button.singleMax()).toBe(8.3333);
+
+    button.onInlineChange(999);
+
+    expect(host.onSaved).toHaveBeenCalledWith([
+      expect.objectContaining({ warehouseId: 'wh1', allocated: 8.3333 }),
     ]);
   });
 });

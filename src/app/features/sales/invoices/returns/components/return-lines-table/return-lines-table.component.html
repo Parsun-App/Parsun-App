@@ -56,7 +56,10 @@
                   [buildEntries]="allocationEntriesFor(idx)"
                   [productLabel]="line.productName"
                   [showStockDetails]="true"
+                  [distributeTotal]="true"
+                  [allowZero]="true"
                   [singleWarehouse]="singleWarehouse()"
+                  [allowsDecimals]="allowsDecimalsFor(idx)"
                   [emptyMessageKey]="'finance.billing.returns.noStockAvailableInWarehouses'"
                   (saved)="onAllocationSaved(idx, $event)"
                 />

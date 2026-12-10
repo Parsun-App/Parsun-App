@@ -2,7 +2,7 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { TextareaModule } from 'primeng/textarea';
 import { CancelDialogService } from '@shared/services/cancel-dialog.service';
 
@@ -13,7 +13,7 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
   imports: [
     CancelButtonComponent,
     TranslatePipe,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     ReactiveFormsModule,
     TextareaModule,

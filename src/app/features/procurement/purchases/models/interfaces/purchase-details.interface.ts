@@ -1,4 +1,6 @@
+import { LotType } from '@core/units/lot.models';
 import { PurchaseStatus } from '@features/procurement/purchases/models/enums/purchase-status.enum';
+import { PurchasePaymentType } from '@features/procurement/purchases/models/interfaces/purchase-list.interface';
 
 export interface PurchaseAllocationDetail {
   warehouseId: string;
@@ -24,6 +26,11 @@ export interface PurchaseLineDetail {
   quantity: number;
   unitCost: number;
   subtotal: number;
+  baseUnit?: string;
+  sellByLot?: boolean;
+  lotType?: LotType | null;
+  unitsPerLot?: number | null;
+  baseQuantity?: number;
   allocations: PurchaseAllocationDetail[];
   stockItems: PurchaseStockItemDetail[];
 }
@@ -37,14 +44,17 @@ export interface PurchaseDetails {
   createdBy: string;
   createdByName: string;
   status: PurchaseStatus;
-  paymentType?: 'CASH' | 'CREDIT';
+  paymentType?: PurchasePaymentType;
   issueDate?: string;
   dueDate?: string;
+  notes: string | null;
+  subtotal: number;
   returnedTotal?: number;
   totalPaid?: number;
   balance?: number;
-  notes: string | null;
-  subtotal: number;
+  confirmedAt?: string | null;
+  cancelledAt?: string | null;
+  cancelledReason?: string | null;
   lines: PurchaseLineDetail[];
   createdAt: string;
   updatedAt: string;

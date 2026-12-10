@@ -19,7 +19,11 @@
               [placeholder]="'shared.searchPaymentMethods' | translate"
               (search)="onSearch($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               <app-filter-field labelKey="finance.billing.invoices.status">
                 <p-select
                   [options]="activeFilterOptions | translateOptions"

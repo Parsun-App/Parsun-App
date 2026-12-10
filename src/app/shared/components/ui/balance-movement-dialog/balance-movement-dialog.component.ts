@@ -14,7 +14,7 @@ import {
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
@@ -39,7 +39,7 @@ export interface BalanceMovementSubmit {
     LocalizedCurrencyPipe,
     ReactiveFormsModule,
     ButtonModule,
-    DialogModule,
+    ModalComponent,
     InputNumberModule,
     InputTextModule,
     SelectModule,

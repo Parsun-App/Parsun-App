@@ -6,6 +6,7 @@ import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
 import { CommercialCatalogPdfModalComponent } from '@features/catalog/products/reporting/components/commercial-catalog-pdf-modal/commercial-catalog-pdf-modal.component';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
+import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 
 @Component({
   template: `<app-commercial-catalog-pdf-modal
@@ -35,16 +36,25 @@ function createMockPriceTypeService() {
   };
 }
 
+function createMockWarehouseService() {
+  return {
+    simpleWarehouses: vi.fn(() => []),
+    loadSimpleWarehouses: vi.fn(() => ({ subscribe: vi.fn() })),
+  };
+}
+
 describe('CommercialCatalogPdfModalComponent', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
   let component: CommercialCatalogPdfModalComponent;
   let mockCategoryService: ReturnType<typeof createMockCategoryService>;
   let mockPriceTypeService: ReturnType<typeof createMockPriceTypeService>;
+  let mockWarehouseService: ReturnType<typeof createMockWarehouseService>;
 
   beforeEach(() => {
     mockCategoryService = createMockCategoryService();
     mockPriceTypeService = createMockPriceTypeService();
+    mockWarehouseService = createMockWarehouseService();
 
     TestBed.configureTestingModule({
       imports: [HostComponent],
@@ -54,6 +64,7 @@ describe('CommercialCatalogPdfModalComponent', () => {
         { provide: AuthorizationService, useValue: { can: () => true } },
         { provide: CategoryApplicationService, useValue: mockCategoryService },
         { provide: PriceTypeApplicationService, useValue: mockPriceTypeService },
+        { provide: WarehouseApplicationService, useValue: mockWarehouseService },
       ],
     });
 
@@ -77,8 +88,8 @@ describe('CommercialCatalogPdfModalComponent', () => {
     expect(component.search()).toBe('');
   });
 
-  it('should have default categoryId signal as null', () => {
-    expect(component.categoryId()).toBeNull();
+  it('should have default categoryIds signal as empty', () => {
+    expect(component.categoryIds()).toEqual([]);
   });
 
   it('should have default priceTypeId signal as null', () => {
@@ -93,7 +104,7 @@ describe('CommercialCatalogPdfModalComponent', () => {
 
   it('should emit onGeneratePdf with filters on generatePdf', () => {
     component.search.set('test');
-    component.categoryId.set('cat-1');
+    component.categoryIds.set(['cat-1']);
     component.priceTypeId.set('pt-1');
     component.active.set(false);
 
@@ -101,7 +112,9 @@ describe('CommercialCatalogPdfModalComponent', () => {
 
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
       search: 'test',
-      categoryId: 'cat-1',
+      categoryIds: ['cat-1'],
+      warehouseIds: undefined,
+      showStock: true,
       priceTypeId: 'pt-1',
       active: false,
     });
@@ -111,7 +124,9 @@ describe('CommercialCatalogPdfModalComponent', () => {
     component.generatePdf();
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
       search: undefined,
-      categoryId: undefined,
+      categoryIds: undefined,
+      warehouseIds: undefined,
+      showStock: true,
       priceTypeId: undefined,
       active: true,
     });

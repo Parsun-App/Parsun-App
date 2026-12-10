@@ -39,6 +39,28 @@ export class ProductApplicationService {
     );
   }
 
+  loadLowStock(filters?: ProductFilters): Observable<PagedResponse<ProductList>> {
+    this.loading.set(true);
+    this.error.set(null);
+    return this.api.getAll({ ...filters, lowStock: true }).pipe(
+      tap({
+        next: (res) => {
+          this.products.set(res.content ?? []);
+          this.totalElements.set(res.totalElements ?? 0);
+        },
+        error: (err: Error) => this.error.set(err.message),
+      }),
+      finalize(() => this.loading.set(false)),
+    );
+  }
+
+  updateMinimumStocks(
+    productId: string,
+    items: { warehouseId: string; minimumStock: number }[],
+  ): Observable<void> {
+    return this.api.updateMinimumStocks(productId, items);
+  }
+
   loadSimpleProducts(): Observable<ProductList[]> {
     return this.api
       .getAllSimple()

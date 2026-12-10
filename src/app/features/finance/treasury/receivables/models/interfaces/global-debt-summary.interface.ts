@@ -3,6 +3,12 @@ export interface GlobalDebtSummary {
   totalCustomersWithDebt: number;
   totalInvoicesWithDebt: number;
   totalPendingValidationAmount: number;
-  debtByStatus: Record<string, number>;
+  totalCustomerBalance: number;
+  overdueDebt: number;
+  overdueInvoicesCount: number;
+  overdueCustomersCount: number;
+  currentDebt: number;
+  currentInvoicesCount: number;
+  currentCustomersCount: number;
   calculatedAt: string;
 }

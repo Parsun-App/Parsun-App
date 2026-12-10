@@ -1,7 +1,6 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
   [header]="titleKey() | translate"
-  [modal]="true"
   [style]="{ width: '90vw', maxWidth: '550px' }"
   [dismissableMask]="false"
   [closable]="!loading()"
@@ -86,7 +85,7 @@
     </div>
   </form>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex flex-col justify-end gap-2 sm:flex-row">
       <app-cancel-button
         [outlined]="false"
@@ -107,4 +106,4 @@
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

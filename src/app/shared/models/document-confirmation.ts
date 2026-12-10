@@ -16,6 +16,7 @@ export interface DocumentConfirmationInventoryRow {
   quantity: number;
   available: number;
   availableAfter?: number;
+  minimumStock?: number;
   sufficient: boolean;
 }
 

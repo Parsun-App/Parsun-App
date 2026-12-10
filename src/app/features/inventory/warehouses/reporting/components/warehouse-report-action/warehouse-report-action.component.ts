@@ -37,11 +37,9 @@ export class WarehouseReportActionComponent {
   }
 
   stockExcel(filters: StockPdfFilters): void {
-    this.stockExcelApi
-      .getExcel(filters)
-      .subscribe({
-        next: (blob) => FileDownloadHelper.downloadFromBlob(blob, 'stock-almacenes.xlsx'),
-      });
+    this.stockExcelApi.getExcel(filters).subscribe({
+      next: (blob) => FileDownloadHelper.downloadFromBlob(blob, 'stock-almacenes.xlsx'),
+    });
   }
 
   movementsPdf(filters: MovementsPdfFilters): void {

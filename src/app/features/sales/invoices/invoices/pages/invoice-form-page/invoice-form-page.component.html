@@ -35,22 +35,32 @@
                 [outlined]="true"
                 (onClick)="toggleBulkMode()"
               />
-              @if (selectedCustomerId() && !bulkMode()) {
+              @if (!bulkMode()) {
                 <p-button
                   type="button"
-                  [label]="'finance.billing.invoices.loadOrdersAndQuotes' | translate"
-                  icon="pi pi-download"
+                  [label]="'finance.billing.invoices.loadOrders' | translate"
+                  icon="pi pi-shopping-cart"
                   severity="secondary"
                   [outlined]="true"
-                  (onClick)="openSourcePicker()"
+                  [disabled]="!selectedCustomerId()"
+                  (onClick)="openOrdersPicker()"
+                />
+                <p-button
+                  type="button"
+                  [label]="'finance.billing.invoices.loadQuotes' | translate"
+                  icon="pi pi-file-edit"
+                  severity="secondary"
+                  [outlined]="true"
+                  [disabled]="!selectedCustomerId()"
+                  (onClick)="openQuotesPicker()"
                 />
               }
             </div>
           }
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div
-            class="col-span-full lg:col-span-2 rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
+            class="col-span-full rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
           >
             <label
               class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2"
@@ -84,6 +94,32 @@
                             <span class="text-xs text-surface-400 mt-1">{{
                               'finance.billing.invoices.calculatingDueDate' | translate
                             }}</span>
+                          }
+                          @if (creditInfoForCustomer(customer.id); as info) {
+                            <div
+                              class="flex flex-wrap gap-3 mt-2 px-3 py-2 rounded-lg bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-xs"
+                            >
+                              <span class="text-surface-600 dark:text-surface-400"
+                                >{{ 'finance.billing.invoices.limit2' | translate }}
+                                <strong class="text-surface-900 dark:text-surface-0">{{
+                                  info.creditLimit | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                                }}</strong></span
+                              >
+                              <span class="text-surface-600 dark:text-surface-400"
+                                >{{ 'finance.billing.invoices.creditBalance2' | translate }}
+                                <strong class="text-green-600">{{
+                                  info.customerBalance
+                                    | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                                }}</strong></span
+                              >
+                              <span class="text-surface-600 dark:text-surface-400"
+                                >{{ 'finance.billing.invoices.availableCredit' | translate }}
+                                <strong class="text-surface-900 dark:text-surface-0">{{
+                                  info.availableCredit
+                                    | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                                }}</strong></span
+                              >
+                            </div>
                           }
                         }
                         @if (creditWarningForCustomer(customer.id); as warning) {
@@ -172,6 +208,20 @@
                   <span class="text-xs text-surface-500 dark:text-surface-400 truncate">{{
                     customer.legalName
                   }}</span>
+                  @if (isCreditPayment()) {
+                    @if (dueDate(); as currentDueDate) {
+                      <span class="text-xs text-surface-500 dark:text-surface-400 mt-1">
+                        {{ 'finance.billing.invoices.due' | translate }}
+                        <strong class="text-surface-700 dark:text-surface-200">{{
+                          currentDueDate | localizedDate: 'dd/MM/yyyy'
+                        }}</strong>
+                      </span>
+                    } @else if (selectedCustomer()) {
+                      <span class="text-xs text-surface-400 mt-1">{{
+                        'finance.billing.invoices.calculatingDueDate' | translate
+                      }}</span>
+                    }
+                  }
                 </div>
                 @if (!isEditMode()) {
                   <button
@@ -183,7 +233,7 @@
                   </button>
                 }
               </div>
-              @if (creditInfo(); as info) {
+              @if (isCreditPayment() && creditInfo(); as info) {
                 <div
                   class="flex flex-wrap gap-3 mt-2 px-3 py-2 rounded-lg bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 text-xs"
                 >
@@ -222,33 +272,63 @@
           </div>
 
           <div
-            class="col-span-full lg:col-span-1 rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
+            class="col-span-full md:col-span-1 rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
+          >
+            <label
+              class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2"
+              >{{ 'finance.billing.invoices.paymentType2' | translate }}</label
+            >
+            @if (bulkMode()) {
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <strong class="text-sm text-surface-900 dark:text-surface-0">{{
+                  bulkPaymentTypeLabel()
+                }}</strong>
+                @if (!bulkCreationStarted()) {
+                  <button
+                    type="button"
+                    class="text-xs text-surface-500 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-0 underline transition-colors"
+                    (click)="openBulkPaymentTypeDialog()"
+                  >
+                    {{ 'finance.billing.invoices.changePaymentType' | translate }}
+                  </button>
+                }
+              </div>
+              <p class="text-xs text-surface-500 dark:text-surface-400 mt-2">
+                {{ bulkPaymentTypeHint() | translate }}
+              </p>
+            } @else if (hasCreditEnabled()) {
+              <p-select
+                formControlName="paymentType"
+                [options]="paymentTypeOptions() | translateOptions"
+                optionLabel="label"
+                optionValue="value"
+                styleClass="w-full"
+              />
+            } @else {
+              <input
+                pInputText
+                value="Contado"
+                readonly
+                class="w-full text-sm bg-surface-100 dark:bg-surface-800"
+              />
+            }
+          </div>
+
+          <div
+            class="col-span-full md:col-span-1 rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
           >
             <label
               for="issueDate"
               class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2"
               >{{ 'finance.billing.invoices.issueDate2' | translate }}</label
             >
-            <p-datepicker
+            <app-date-input
               inputId="issueDate"
               formControlName="issueDate"
               [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
-              [showIcon]="true"
-              styleClass="w-full"
             />
             @if (isCreditPayment() && !bulkMode()) {
-              @if (dueDate(); as calculatedDueDate) {
-                <div
-                  class="mt-3 flex items-center justify-between gap-3 rounded-lg bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 px-3 py-2"
-                >
-                  <span class="text-sm text-surface-600 dark:text-surface-400">{{
-                    'finance.billing.invoices.dueDate2' | translate
-                  }}</span>
-                  <strong class="text-sm text-surface-900 dark:text-surface-0">{{
-                    calculatedDueDate | localizedDate: 'dd/MM/yyyy'
-                  }}</strong>
-                </div>
-              } @else if (selectedCustomer()) {
+              @if (!dueDate() && selectedCustomer()) {
                 <p class="text-xs text-surface-500 mt-1">
                   {{
                     'finance.billing.invoices.calculatingTheDueDateUsingTheCustomerSCreditTerms'
@@ -286,31 +366,6 @@
               class="w-full"
               [placeholder]="'finance.billing.invoices.additionalNotesOrInstructions' | translate"
             ></textarea>
-          </div>
-
-          <div
-            class="col-span-full rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
-          >
-            <label
-              class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2"
-              >{{ 'finance.billing.invoices.paymentType2' | translate }}</label
-            >
-            @if (hasCreditEnabled()) {
-              <p-select
-                formControlName="paymentType"
-                [options]="paymentTypeOptions() | translateOptions"
-                optionLabel="label"
-                optionValue="value"
-                styleClass="w-full"
-              />
-            } @else {
-              <input
-                pInputText
-                value="Contado"
-                readonly
-                class="w-full text-sm bg-surface-100 dark:bg-surface-800"
-              />
-            }
           </div>
 
           @if (!bulkMode() && creditWarningMessage(); as warning) {
@@ -363,10 +418,42 @@
           }
         </div>
       </div>
+      @if (hasBulkStockShortage()) {
+        <div
+          class="mx-4 md:mx-6 mt-4 rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-4 py-3"
+        >
+          <div class="flex items-start gap-2">
+            <i
+              class="pi pi-exclamation-triangle text-red-600 dark:text-red-400 mt-0.5 shrink-0"
+            ></i>
+            <div class="min-w-0">
+              <span class="block text-sm font-semibold text-red-700 dark:text-red-300">
+                {{
+                  'finance.billing.invoices.bulkStockShortageTitle'
+                    | translate
+                      : {
+                          count: selectedCustomers().length,
+                        }
+                }}
+              </span>
+              @for (entry of bulkStockIssues(); track entry.item.productId) {
+                <p class="text-xs text-red-600 dark:text-red-400 mt-1">
+                  {{ entry.item.productCode }} — {{ entry.item.productName }}:
+                  {{ 'sales.orders.availablePrefix' | translate }}
+                  {{ entry.issue.available | localizedNumber: '1.0-3' }} ·
+                  {{ 'shared.stockRequiredTotal' | translate }}
+                  {{ entry.issue.required | localizedNumber: '1.0-3' }}
+                </p>
+              }
+            </div>
+          </div>
+        </div>
+      }
       <div class="border-t border-surface-200 dark:border-surface-800">
-        <app-order-items-table
+        <app-lines-items-table
           context="invoice"
           [items]="items()"
+          [addProductDisabled]="!selectedCustomerId() && selectedCustomerIds().length === 0"
           [customerId]="selectedCustomerId()"
           [customerIds]="selectedCustomerIds()"
           [stockMultiplier]="bulkMode() ? selectedCustomers().length : 1"
@@ -384,30 +471,19 @@
         "
         [cancelLabel]="'shared.cancel' | translate"
         [loading]="isSubmitting()"
-        [disabled]="form.invalid || items().length === 0"
+        [disabled]="form.invalid || items().length === 0 || hasBulkStockShortage()"
         [hasExternalChanges]="hasExternalChanges()"
         [tooltipMessage]="submitTooltip()"
         (cancel)="cancel()"
       />
     </app-panel-card>
   </form>
+
+  <app-bulk-payment-type-dialog
+    [(visible)]="bulkPaymentTypeDialogVisible"
+    [showResetWarning]="showBulkPaymentTypeResetWarning()"
+    (confirmed)="onBulkPaymentTypeSelected($event)"
+  />
+
+  <p-confirmDialog styleClass="max-w-md" />
 </app-form-container>
-
-<app-customer-picker-dialog
-  [visible]="pickerVisible()"
-  [multiple]="bulkMode()"
-  [initialSelected]="selectedCustomers()"
-  [hasExistingItems]="items().length > 0"
-  (customerSelected)="onCustomerSelected($event)"
-  (customersSelected)="onCustomersSelected($event)"
-  (cancelled)="onPickerCancelled()"
-/>
-
-<app-invoice-source-picker-dialog
-  [visible]="sourcePickerVisible()"
-  [customerId]="selectedCustomerId()"
-  [loadedOrderIds]="sourceOrderIds()"
-  [loadedQuoteIds]="sourceQuoteIds()"
-  (sourceSelected)="onSourcesSelected($event)"
-  (cancelled)="onSourcePickerCancelled()"
-/>

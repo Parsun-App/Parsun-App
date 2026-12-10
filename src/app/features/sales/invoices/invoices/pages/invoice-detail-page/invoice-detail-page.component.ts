@@ -22,6 +22,7 @@ import {
 
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
+import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
 import { MessageService } from 'primeng/api';
 import { DetailActionsMenuComponent } from '@shared/components/details/detail-actions-menu/detail-actions-menu.component';
@@ -44,11 +45,9 @@ import { DeleteDialogService } from '@shared/services/delete-dialog.service';
 import { PdfViewerService } from '@core/pdf-viewer';
 import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces/invoice-list.interface';
 import { InvoiceApplicationService } from '@features/sales/invoices/invoices/services/application/invoice-application.service';
-import { INVOICE_SUCCESS_MESSAGES } from '@features/sales/invoices/invoices/messages/success-messages';
-import {
-  INVOICE_ERROR_MESSAGES,
-  invoiceErrorDetail,
-} from '@features/sales/invoices/invoices/messages/error-messages';
+import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
+import { LinkedDocument } from '@shared/models/interfaces/linked-document.interface';
+import { catchError, of } from 'rxjs';
 import {
   InvoiceStatus,
   getInvoiceStatusLabel,
@@ -73,6 +72,7 @@ import { BackButtonComponent } from '@shared/components/ui/back-button/back-butt
     LocalizedNumberPipe,
     PermissionDirective,
     ButtonModule,
+    PaginatorModule,
     TableModule,
     DetailActionsMenuComponent,
     DetailsCardHeaderComponent,
@@ -93,6 +93,7 @@ export class InvoiceDetailPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly invoiceService = inject(InvoiceApplicationService);
+  private readonly invoiceApi = inject(InvoiceApiService);
   private readonly messageService = inject(MessageService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly pdfViewerService = inject(PdfViewerService);
@@ -119,7 +120,12 @@ export class InvoiceDetailPageComponent implements OnInit {
     if (id) {
       this.invoiceService.loadById(id).subscribe({
         error: () => {
-          this.messageService.add(INVOICE_ERROR_MESSAGES.load);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Error al cargar la factura. Es posible que no exista.',
+            life: 5000,
+          });
           this.router.navigate(['/sales/invoices']);
         },
       });
@@ -146,13 +152,20 @@ export class InvoiceDetailPageComponent implements OnInit {
     this.invoiceService.confirm(invoice.id, data).subscribe({
       next: () => {
         this.confirmDialogVisible.set(false);
-        this.messageService.add(INVOICE_SUCCESS_MESSAGES.confirmed);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Éxito',
+          detail: 'Factura confirmada exitosamente',
+          life: 3000,
+        });
         this.invoiceService.loadById(invoice.id).subscribe();
       },
-      error: (err: unknown) => {
+      error: (err: { error?: { message?: string } }) => {
         this.messageService.add({
-          ...INVOICE_ERROR_MESSAGES.confirm,
-          detail: invoiceErrorDetail(err, INVOICE_ERROR_MESSAGES.confirm.detail),
+          severity: 'error',
+          summary: 'Error',
+          detail: err?.error?.message || 'Error al confirmar.',
+          life: 5000,
         });
       },
     });
@@ -170,13 +183,20 @@ export class InvoiceDetailPageComponent implements OnInit {
     this.cancelDialogVisible.set(false);
     this.invoiceService.cancel(event.invoiceId, event.reason).subscribe({
       next: () => {
-        this.messageService.add(INVOICE_SUCCESS_MESSAGES.cancelled);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Éxito',
+          detail: 'Factura cancelada exitosamente',
+          life: 3000,
+        });
         this.invoiceService.loadById(event.invoiceId).subscribe();
       },
-      error: (err: unknown) => {
+      error: () => {
         this.messageService.add({
-          ...INVOICE_ERROR_MESSAGES.cancel,
-          detail: invoiceErrorDetail(err, INVOICE_ERROR_MESSAGES.cancel.detail),
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Error al cancelar la factura. Por favor, intente nuevamente.',
+          life: 5000,
         });
       },
     });
@@ -192,6 +212,91 @@ export class InvoiceDetailPageComponent implements OnInit {
     this.deletion.open('invoices', invoice.id, invoice.invoiceNumber, () =>
       this.router.navigate(['/sales/invoices']),
     );
+  }
+
+  readonly linkedPageSize = 5;
+  readonly linkedOrdersExpanded = signal(false);
+  readonly linkedQuotesExpanded = signal(false);
+  readonly linkedOrdersPage = signal(0);
+  readonly linkedQuotesPage = signal(0);
+  readonly linkedOrders = signal<LinkedDocument[]>([]);
+  readonly linkedQuotes = signal<LinkedDocument[]>([]);
+  readonly linkedOrdersTotal = signal(0);
+  readonly linkedQuotesTotal = signal(0);
+  readonly linkedOrdersLoading = signal(false);
+  readonly linkedQuotesLoading = signal(false);
+
+  toggleLinkedOrders(): void {
+    const expanded = !this.linkedOrdersExpanded();
+    this.linkedOrdersExpanded.set(expanded);
+    if (expanded && this.linkedOrders().length === 0) this.loadLinkedOrders(0);
+  }
+
+  toggleLinkedQuotes(): void {
+    const expanded = !this.linkedQuotesExpanded();
+    this.linkedQuotesExpanded.set(expanded);
+    if (expanded && this.linkedQuotes().length === 0) this.loadLinkedQuotes(0);
+  }
+
+  onLinkedOrdersPage(event: PaginatorState): void {
+    this.loadLinkedOrders(Math.floor((event.first ?? 0) / (event.rows ?? this.linkedPageSize)));
+  }
+
+  onLinkedQuotesPage(event: PaginatorState): void {
+    this.loadLinkedQuotes(Math.floor((event.first ?? 0) / (event.rows ?? this.linkedPageSize)));
+  }
+
+  private loadLinkedOrders(page: number): void {
+    const id = this.invoice()?.id;
+    if (!id) return;
+    this.linkedOrdersPage.set(page);
+    this.linkedOrdersLoading.set(true);
+    this.invoiceApi
+      .getLinkedOrders(id, page, this.linkedPageSize)
+      .pipe(catchError(() => of(this.emptyLinkedPage(page))))
+      .subscribe((response) => {
+        this.linkedOrders.set(response.content ?? []);
+        this.linkedOrdersTotal.set(response.totalElements ?? 0);
+        this.linkedOrdersLoading.set(false);
+      });
+  }
+
+  private loadLinkedQuotes(page: number): void {
+    const id = this.invoice()?.id;
+    if (!id) return;
+    this.linkedQuotesPage.set(page);
+    this.linkedQuotesLoading.set(true);
+    this.invoiceApi
+      .getLinkedQuotes(id, page, this.linkedPageSize)
+      .pipe(catchError(() => of(this.emptyLinkedPage(page))))
+      .subscribe((response) => {
+        this.linkedQuotes.set(response.content ?? []);
+        this.linkedQuotesTotal.set(response.totalElements ?? 0);
+        this.linkedQuotesLoading.set(false);
+      });
+  }
+
+  private emptyLinkedPage(page: number) {
+    return {
+      content: [] as LinkedDocument[],
+      totalElements: 0,
+      totalPages: 0,
+      size: this.linkedPageSize,
+      number: page,
+      first: true,
+      last: true,
+      empty: true,
+    };
+  }
+
+  goToOrder(orderId: string | null | undefined): void {
+    if (!orderId) return;
+    this.router.navigate(['/sales/orders', orderId]);
+  }
+
+  goToQuote(quoteId: string | null | undefined): void {
+    if (!quoteId) return;
+    this.router.navigate(['/sales/quotes', quoteId]);
   }
 
   onBack(): void {
@@ -211,13 +316,20 @@ export class InvoiceDetailPageComponent implements OnInit {
     this.duplicateDialogVisible.set(false);
     this.invoiceService.duplicate(event.invoiceId, event.customerId).subscribe({
       next: () => {
-        this.messageService.add(INVOICE_SUCCESS_MESSAGES.duplicated);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Éxito',
+          detail: 'Factura duplicada exitosamente',
+          life: 3000,
+        });
         this.router.navigate(['/sales/invoices']);
       },
-      error: (err: unknown) => {
+      error: () => {
         this.messageService.add({
-          ...INVOICE_ERROR_MESSAGES.duplicate,
-          detail: invoiceErrorDetail(err, INVOICE_ERROR_MESSAGES.duplicate.detail),
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Error al duplicar la factura. Por favor, intente nuevamente.',
+          life: 5000,
         });
       },
     });

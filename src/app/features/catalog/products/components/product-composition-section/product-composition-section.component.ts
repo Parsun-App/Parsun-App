@@ -7,6 +7,7 @@ import {
   input,
   output,
   computed,
+  effect,
   OnInit,
   inject,
   ChangeDetectionStrategy,
@@ -16,14 +17,20 @@ import { ReactiveFormsModule, FormArray, FormGroup, FormControl } from '@angular
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
-import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
 import { EmptyStateComponent } from '@shared/components/ui/empty-state/empty-state.component';
+import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { CompanySettingsService } from '@core/company/company-settings.service';
+import { quantityInputFor } from '@core/units/quantity-input';
 
 interface ProductOption {
   id: string;
   label: string;
+  unitLabel: string;
+  unitCode: string;
+  allowsDecimals: boolean;
 }
 
 @Component({
@@ -37,9 +44,9 @@ interface ProductOption {
     ButtonModule,
     InputNumberModule,
     SelectModule,
-    TableModule,
     TooltipModule,
     EmptyStateComponent,
+    TranslateOptionsPipe,
   ],
   templateUrl: './product-composition-section.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +54,10 @@ interface ProductOption {
 export class ProductCompositionSectionComponent implements OnInit {
   readonly i18nLanguage = i18nInject(I18nLanguageService);
   private readonly productService = inject(ProductApplicationService);
+  private readonly units = inject(CompanyUnitsService);
+  private readonly settings = inject(CompanySettingsService);
+
+  readonly lotEnabled = computed(() => this.settings.sellByLotEnabled());
 
   readonly componentsArray = input.required<FormArray>();
   readonly currentProductId = input<string | null>(null);
@@ -58,11 +69,81 @@ export class ProductCompositionSectionComponent implements OnInit {
     this.productService
       .simpleProducts()
       .filter((p) => p.id !== this.currentProductId())
-      .map((p) => ({ id: p.id, label: p.name })),
+      .map((p) => ({
+        id: p.id,
+        label: p.name,
+        unitLabel: this.units.displayLabel(p.baseUnit ?? 'UNIT'),
+        unitCode: p.baseUnit ?? 'UNIT',
+        allowsDecimals: this.units.allowsDecimals(p.baseUnit),
+      })),
   );
 
   ngOnInit(): void {
     this.productService.loadSimpleProducts().subscribe();
+    if (!this.units.units()) {
+      this.units.load().subscribe({ error: () => undefined });
+    }
+  }
+
+  selectedOption(index: number): ProductOption | null {
+    const productId = this.getControl(index, 'componentProductId').value;
+    return this.productOptions().find((option) => option.id === productId) ?? null;
+  }
+
+  isUnitProduct(index: number): boolean {
+    return this.selectedOption(index)?.unitCode === 'UNIT';
+  }
+
+  onProductChange(index: number): void {
+    const saleMode = this.getControl(index, 'saleMode');
+    if (this.isUnitProduct(index)) {
+      saleMode.enable({ emitEvent: false });
+    } else {
+      saleMode.setValue('UNIT', { emitEvent: false });
+      saleMode.disable({ emitEvent: false });
+    }
+  }
+
+  readonly saleModeOptions = computed(() =>
+    this.lotEnabled()
+      ? [
+          { value: 'UNIT', label: 'catalog.products.byUnit' },
+          { value: 'LOT', label: 'catalog.products.byLot' },
+        ]
+      : [{ value: 'UNIT', label: 'catalog.products.byUnit' }],
+  );
+
+  private readonly syncSaleModes = effect(() => {
+    const options = this.productOptions();
+    const array = this.componentsArray();
+    if (!options.length) return;
+    array.controls.forEach((control) => {
+      const saleMode = control.get('saleMode');
+      if (!saleMode) return;
+      const productId = control.get('componentProductId')?.value;
+      const isUnit = options.find((option) => option.id === productId)?.unitCode === 'UNIT';
+      if (!this.lotEnabled()) {
+        saleMode.setValue('UNIT', { emitEvent: false });
+        saleMode.disable({ emitEvent: false });
+      } else if (isUnit) {
+        saleMode.enable({ emitEvent: false });
+      } else {
+        saleMode.setValue('UNIT', { emitEvent: false });
+        saleMode.disable({ emitEvent: false });
+      }
+    });
+  });
+
+  quantityMin(index: number): number {
+    return quantityInputFor(this.selectedOption(index)?.allowsDecimals).min;
+  }
+
+  quantityStep(index: number): number {
+    return quantityInputFor(this.selectedOption(index)?.allowsDecimals).step;
+  }
+
+  quantityMaxFractionDigits(index: number): number {
+    return quantityInputFor(this.selectedOption(index)?.allowsDecimals).maxFractionDigits;
   }
 
   getAvailableProductOptions(currentIndex: number): ProductOption[] {

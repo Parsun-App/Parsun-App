@@ -1,0 +1,190 @@
+<div class="min-h-screen">
+  <div class="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <app-page-header
+      [hero]="true"
+      kicker="finance.billing.creditnotes.parsunManagement"
+      title="procurement.purchaseReturns.title"
+      subtitle="procurement.purchaseReturns.subtitle"
+    />
+
+    <app-list-container>
+      <div class="px-4 sm:px-6 py-4">
+        <div
+          class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center justify-between"
+        >
+          <div class="flex gap-2 items-center w-full sm:w-auto">
+            <app-search-field
+              class="flex-1 sm:flex-none sm:min-w-[280px]"
+              [value]="searchTerm()"
+              [placeholder]="'procurement.purchaseReturns.search' | translate"
+              (search)="onSearch($event)"
+            />
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
+              <app-filter-field labelKey="shared.dateFrom">
+                <app-date-input
+                  [ngModel]="dateFrom()"
+                  (ngModelChange)="onDateFromChange($event)"
+                  [showClear]="true"
+                  [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
+                />
+              </app-filter-field>
+              <app-filter-field labelKey="shared.dateTo">
+                <app-date-input
+                  [ngModel]="dateTo()"
+                  (ngModelChange)="onDateToChange($event)"
+                  [showClear]="true"
+                  [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
+                />
+              </app-filter-field>
+              <app-filter-field labelKey="shared.type">
+                <app-multi-select
+                  [options]="returnTypeOptions | translateOptions"
+                  [ngModel]="returnTypes()"
+                  (ngModelChange)="onReturnTypesChange($event)"
+                  optionLabel="label"
+                  optionValue="value"
+                  [maxSelectedLabels]="2"
+                />
+              </app-filter-field>
+            </app-list-filter>
+          </div>
+          <app-submit-button
+            labelKey="procurement.purchaseReturns.newReturn"
+            shortcut="new"
+            (action)="onCreate()"
+          />
+        </div>
+      </div>
+    </app-list-container>
+
+    <div class="h-4"></div>
+
+    @if (showInitialLoading()) {
+      <app-panel-card>
+        <app-loading-spinner [message]="'procurement.purchaseReturns.loading' | translate" />
+      </app-panel-card>
+    } @else if (isEmptyDatabase()) {
+      <app-panel-card>
+        <app-empty-state
+          icon="pi-undo"
+          [title]="'procurement.purchaseReturns.emptyTitle' | translate"
+          [message]="'procurement.purchaseReturns.emptyMessage' | translate"
+        />
+      </app-panel-card>
+    } @else {
+      <app-list-container class="mt-4">
+        <div class="relative">
+          @if (loading()) {
+            <div
+              class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl"
+            >
+              <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
+            </div>
+          }
+          @if (hasFilteredResults()) {
+            <app-empty-state
+              icon="pi-search"
+              [title]="'finance.billing.creditnotes.noResultsFound' | translate"
+              [message]="'procurement.purchaseReturns.noResults' | translate"
+            />
+          } @else {
+            <div class="overflow-x-auto rounded-t-2xl">
+              <p-table
+                [value]="returns()"
+                styleClass="p-datatable-striped"
+                [tableStyle]="{ 'min-width': '900px' }"
+              >
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th class="w-36">
+                      <div class="font-semibold">
+                        {{ 'analytics.dashboard.number' | translate }}
+                      </div>
+                    </th>
+                    <th class="w-40">
+                      <div class="font-semibold">
+                        {{ 'procurement.purchases.purchaseNumber' | translate }}
+                      </div>
+                    </th>
+                    <th class="w-auto">
+                      <div class="font-semibold">
+                        {{ 'procurement.purchases.supplier2' | translate }}
+                      </div>
+                    </th>
+                    <th class="w-32">
+                      <div class="font-semibold">{{ 'shared.type' | translate }}</div>
+                    </th>
+                    <th class="w-32 text-right">
+                      <div class="font-semibold">{{ 'shared.total' | translate }}</div>
+                    </th>
+                    <th class="w-32">
+                      <div class="font-semibold">
+                        {{ 'finance.billing.invoices.date' | translate }}
+                      </div>
+                    </th>
+                    <th class="w-28 text-center">
+                      <div class="font-semibold">{{ 'shared.actions' | translate }}</div>
+                    </th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-item>
+                  <tr>
+                    <td>
+                      <span class="whitespace-nowrap text-sm font-mono">{{
+                        item.returnNumber
+                      }}</span>
+                    </td>
+                    <td>
+                      <span class="whitespace-nowrap text-sm font-mono text-surface-500"
+                        >#{{ item.purchaseNumber }}</span
+                      >
+                    </td>
+                    <td>
+                      <div class="font-medium">{{ item.supplierName }}</div>
+                    </td>
+                    <td>
+                      <app-text-badge
+                        [label]="getReturnTypeLabel(item.returnType) | translate"
+                        variant="label"
+                      />
+                    </td>
+                    <td class="text-right">
+                      <span class="whitespace-nowrap text-sm font-medium">{{
+                        item.total | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                      }}</span>
+                    </td>
+                    <td>
+                      <span class="whitespace-nowrap text-sm text-surface-500">
+                        {{ item.createdAt | localizedDate: 'dd/MM/yyyy' }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="flex justify-center">
+                        <app-list-action-buttons [actions]="actionsFor(item)" />
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+            <div class="px-4 sm:px-6 py-3">
+              <app-paginator
+                [first]="first()"
+                [rows]="rows()"
+                [totalRecords]="totalElements()"
+                [rowsPerPageOptions]="[10, 25, 50, 100]"
+                [showCurrentPageReport]="true"
+                [currentPageReportTemplate]="'procurement.purchaseReturns.pageReport' | translate"
+                (pageChange)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? 10 })"
+              />
+            </div>
+          }
+        </div>
+      </app-list-container>
+    }
+  </div>
+</div>

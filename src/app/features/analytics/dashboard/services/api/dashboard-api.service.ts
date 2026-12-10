@@ -6,6 +6,7 @@ export interface DashboardSummary {
   monthlySales: number;
   monthlyExpenses: number;
   monthlyProfit: number;
+  monthlyCollected: number;
   pendingOrders: number;
   pendingInvoices: number;
   overdueInvoices: number;
@@ -48,6 +49,15 @@ export interface InvoiceDue {
   amount: number;
 }
 
+export interface PurchaseDue {
+  purchaseId: string;
+  purchaseNumber: string;
+  supplierId: string;
+  supplierName: string;
+  dueDate: string;
+  amount: number;
+}
+
 export type DashboardPeriod = 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
 
 @Injectable({ providedIn: 'root' })
@@ -85,6 +95,12 @@ export class DashboardApiService {
 
   getInvoiceDueSchedule(scope: 'ALL' | 'UPCOMING' | 'OVERDUE' = 'ALL'): Observable<InvoiceDue[]> {
     return this.http.get<InvoiceDue[]>(`${this.baseUrl}/invoice-due-schedule`, {
+      params: { scope },
+    });
+  }
+
+  getPurchaseDueSchedule(scope: 'ALL' | 'UPCOMING' | 'OVERDUE' = 'ALL'): Observable<PurchaseDue[]> {
+    return this.http.get<PurchaseDue[]>(`${this.baseUrl}/purchase-due-schedule`, {
       params: { scope },
     });
   }

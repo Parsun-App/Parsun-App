@@ -1,15 +1,13 @@
 import { LanguageService } from '@core/i18n/language.service';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { StatusVariant } from '@shared/models/status-variant';
 import {
   invoiceStatusVariant,
   returnStatusVariant,
 } from '@features/sales/invoices/invoices/models/invoice-status.presentation';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
-import {
-  LocalizedCurrencyPipe,
-  LocalizedDatePipe,
-  LocalizedNumberPipe,
-} from '@core/i18n/localized-format.pipe';
+import { provideTranslatedConfirmation } from '@core/i18n/translated-feedback.service';
+import { LocalizedCurrencyPipe, LocalizedDatePipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -30,14 +28,14 @@ import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { PaginatorModule } from 'primeng/paginator';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { TooltipModule } from 'primeng/tooltip';
 import { PopoverModule } from 'primeng/popover';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { DatePickerModule } from 'primeng/datepicker';
-import { MessageService, SortEvent } from 'primeng/api';
+import { ConfirmationService, MessageService, SortEvent } from 'primeng/api';
 
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '@shared/components/ui/empty-state/empty-state.component';
@@ -90,11 +88,13 @@ import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submi
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-invoice-list-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateInputComponent,
     PaginatorComponent,
     FilterFieldComponent,
     PageHeaderComponent,
@@ -105,20 +105,19 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     TranslatePipe,
     LocalizedDatePipe,
     LocalizedCurrencyPipe,
-    LocalizedNumberPipe,
     CommonModule,
     FormsModule,
     ButtonModule,
     TableModule,
     InputTextModule,
     SelectModule,
+    MultiSelectComponent,
     PaginatorModule,
     IconFieldModule,
     InputIconModule,
     TooltipModule,
     PopoverModule,
     ConfirmDialogModule,
-    DatePickerModule,
     LoadingSpinnerComponent,
     EmptyStateComponent,
     SearchFieldComponent,
@@ -134,6 +133,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
 export class InvoiceListPageComponent implements OnInit {
   private readonly deletion = inject(DeleteDialogService);
   readonly locale = inject(LanguageService).locale;
+  protected readonly viewport = inject(ViewportService);
 
   private readonly invoiceService = inject(InvoiceApplicationService);
   private readonly router = inject(Router);
@@ -147,8 +147,8 @@ export class InvoiceListPageComponent implements OnInit {
   readonly searchTerm = signal('');
   readonly first = signal(0);
   readonly rows = signal(10);
-  readonly selectedStatus = signal('');
-  readonly selectedReturnStatus = signal('');
+  readonly selectedStatuses = signal<string[]>([]);
+  readonly selectedReturnStatuses = signal<string[]>([]);
   readonly selectedDueStatus = signal('');
   readonly filterPaymentType = signal('');
   readonly filterDateFrom = signal<Date | null>(null);
@@ -160,10 +160,7 @@ export class InvoiceListPageComponent implements OnInit {
     InvoiceStatus.PARTIALLY_PAID,
   ];
 
-  readonly filterStatus = computed(() => {
-    const s = this.selectedStatus();
-    return s === 'ALL' ? Object.values(InvoiceStatus) : s ? [s] : [];
-  });
+  readonly filterStatus = computed(() => this.selectedStatuses());
 
   readonly cancelDialogVisible = signal(false);
   readonly invoiceToCancel = signal<InvoiceList | null>(null);
@@ -178,11 +175,10 @@ export class InvoiceListPageComponent implements OnInit {
   readonly orderBy = signal('createdAt');
   readonly orderDir = signal<'asc' | 'desc'>('desc');
 
-  readonly statusOptions = [
-    { label: 'Todas las facturas', value: 'ALL' },
-    { label: 'Facturas activas', value: '' },
-    ...Object.values(InvoiceStatus).map((s) => ({ label: INVOICE_STATUS_LABELS[s], value: s })),
-  ];
+  readonly statusOptions = Object.values(InvoiceStatus).map((s) => ({
+    label: INVOICE_STATUS_LABELS[s],
+    value: s,
+  }));
 
   readonly paymentTypeOptions = [
     { label: 'Todos los tipos', value: '' },
@@ -190,7 +186,6 @@ export class InvoiceListPageComponent implements OnInit {
   ];
 
   readonly returnStatusOptions = [
-    { label: 'Todas', value: '' },
     { label: 'Sin devolución', value: 'NONE' },
     { label: 'Parcialmente Devuelta', value: 'PARTIAL' },
     { label: 'Totalmente Devuelta', value: 'FULL' },
@@ -207,7 +202,7 @@ export class InvoiceListPageComponent implements OnInit {
     const statuses = this.filterStatus();
     if (statuses.length > 0) count++;
     if (this.filterPaymentType()) count++;
-    if (this.selectedReturnStatus()) count++;
+    if (this.selectedReturnStatuses().length > 0) count++;
     if (this.selectedDueStatus()) count++;
     if (this.filterDateFrom()) count++;
     if (this.filterDateTo()) count++;
@@ -258,12 +253,11 @@ export class InvoiceListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
-  onStatusFilterChange(value: string | null): void {
-    const normalized = value ?? '';
-    if (normalized === this.selectedStatus()) return;
-    this.selectedStatus.set(normalized);
+  onStatusFilterChange(value: string[] | null): void {
+    const normalized = value ?? [];
+    if (normalized.join(',') === this.selectedStatuses().join(',')) return;
+    this.selectedStatuses.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onPaymentTypeFilterChange(value: string | null): void {
@@ -271,15 +265,13 @@ export class InvoiceListPageComponent implements OnInit {
     if (normalized === this.filterPaymentType()) return;
     this.filterPaymentType.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
-  onReturnStatusFilterChange(value: string | null): void {
-    const normalized = value ?? '';
-    if (normalized === this.selectedReturnStatus()) return;
-    this.selectedReturnStatus.set(normalized);
+  onReturnStatusFilterChange(value: string[] | null): void {
+    const normalized = value ?? [];
+    if (normalized.join(',') === this.selectedReturnStatuses().join(',')) return;
+    this.selectedReturnStatuses.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDueStatusFilterChange(value: string | null): void {
@@ -287,19 +279,16 @@ export class InvoiceListPageComponent implements OnInit {
     if (normalized === this.selectedDueStatus()) return;
     this.selectedDueStatus.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateFromChange(value: Date | null): void {
     this.filterDateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.filterDateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onPageChange(event: { first: number; rows: number }): void {
@@ -318,9 +307,14 @@ export class InvoiceListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
+  }
+
   clearFilters(): void {
-    this.selectedStatus.set('');
-    this.selectedReturnStatus.set('');
+    this.selectedStatuses.set([]);
+    this.selectedReturnStatuses.set([]);
     this.selectedDueStatus.set('');
     this.filterPaymentType.set('');
     this.filterDateFrom.set(null);
@@ -510,7 +504,8 @@ export class InvoiceListPageComponent implements OnInit {
     const filters: InvoiceFilters = {};
     if (this.searchTerm()) filters.search = this.searchTerm();
     if (this.filterStatus().length > 0) filters.statuses = this.filterStatus();
-    if (this.selectedReturnStatus()) filters.returnStatus = [this.selectedReturnStatus()];
+    if (this.selectedReturnStatuses().length > 0)
+      filters.returnStatus = this.selectedReturnStatuses();
     if (this.selectedDueStatus())
       filters.dueStatus = this.selectedDueStatus() as 'OVERDUE' | 'CURRENT';
     if (this.filterPaymentType()) filters.paymentType = this.filterPaymentType();

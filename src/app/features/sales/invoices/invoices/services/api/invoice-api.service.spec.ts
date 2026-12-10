@@ -77,18 +77,10 @@ describe('InvoiceApiService', () => {
             warehouseId: 'wh-001',
             warehouseCode: 'WH1',
             warehouseName: 'Central',
-            available: 50,
-            allocated: 5,
-          },
-        ],
-        warehouseStocks: [
-          {
-            warehouseId: 'wh-001',
-            warehouseCode: 'WH1',
-            warehouseName: 'Central',
             quantity: 50,
             reserved: 10,
             available: 40,
+            allocated: 5,
           },
         ],
       },
@@ -247,7 +239,7 @@ describe('InvoiceApiService', () => {
       service.getById('inv-001').subscribe((result) => {
         expect(result.id).toBe('inv-001');
         expect(result.lines).toHaveLength(1);
-        expect(result.lines[0].warehouseStocks).toHaveLength(1);
+        expect(result.lines[0].warehouseAllocations).toHaveLength(1);
         expect(result.creditApplied).toBe(0);
         expect(result.debitApplied).toBe(0);
         expect(result.total).toBe(500);
@@ -303,6 +295,47 @@ describe('InvoiceApiService', () => {
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual(createData);
       req.flush(mockDetails);
+    });
+  });
+
+  describe('createBulk()', () => {
+    it('should POST /api/invoices/bulk and return the created invoices', () => {
+      const bulkData = {
+        customerIds: ['c1', 'c2'],
+        paymentType: PaymentType.CASH,
+        issueDate: '2026-12-04',
+        notes: 'Batch',
+        lines: [
+          {
+            productId: 'p1',
+            quantity: 5,
+            unitPrice: 100,
+            warehouseAllocations: [{ warehouseId: 'wh-001', allocated: 5 }],
+          },
+        ],
+      };
+      const bulkResponse = {
+        invoices: [
+          {
+            id: 'inv-001',
+            invoiceNumber: 'INV-001',
+            customerId: 'c1',
+            customerName: 'Customer 1',
+            paymentType: PaymentType.CASH,
+            issueDate: '2026-12-04',
+            dueDate: '2026-12-04',
+          },
+        ],
+      };
+
+      service.createBulk(bulkData).subscribe((result) => {
+        expect(result).toEqual(bulkResponse);
+      });
+
+      const req = httpMock.expectOne('/api/invoices/bulk');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(bulkData);
+      req.flush(bulkResponse);
     });
   });
 

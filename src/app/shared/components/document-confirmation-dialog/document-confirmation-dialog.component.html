@@ -1,12 +1,13 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
-  [modal]="true"
+  [loading]="loading()"
   [closable]="false"
   [style]="{ width: '56rem', maxWidth: '95vw', maxHeight: '90vh' }"
   [breakpoints]="{ '768px': '96vw' }"
   styleClass="document-confirmation-dialog"
+  (visibleChange)="$event === false && cancelled.emit()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #modalHeader>
     <div class="flex min-w-0 items-center gap-3">
       <div
         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-100 dark:bg-surface-800"
@@ -91,6 +92,9 @@
                     {{ 'finance.billing.invoices.availableStock' | translate }}
                   </th>
                   <th class="px-3 py-2 text-right">
+                    {{ 'catalog.products.minimumStock' | translate }}
+                  </th>
+                  <th class="px-3 py-2 text-right">
                     {{ 'shared.availableAfterwards' | translate }}
                   </th>
                 </tr>
@@ -110,6 +114,21 @@
                     </td>
                     <td class="px-3 py-2 text-right">
                       {{ row.available | localizedNumber: '1.0-3' }}
+                    </td>
+                    <td class="px-3 py-2 text-right font-mono">
+                      @if (row.minimumStock !== undefined) {
+                        {{ row.minimumStock | localizedNumber: '1.0-3' }}
+                        @if (
+                          row.availableAfter !== undefined && row.availableAfter <= row.minimumStock
+                        ) {
+                          <i
+                            class="pi pi-exclamation-triangle ml-1 text-xs text-amber-500"
+                            title="Stock en mínimo"
+                          ></i>
+                        }
+                      } @else {
+                        —
+                      }
                     </td>
                     <td class="px-3 py-2 text-right">
                       @if (row.availableAfter !== undefined) {
@@ -142,7 +161,7 @@
     </div>
   }
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div
       class="flex w-full items-center justify-end gap-2 border-t border-surface-200 pt-4 dark:border-surface-700"
     >
@@ -175,4 +194,4 @@
       }
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

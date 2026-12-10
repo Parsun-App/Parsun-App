@@ -15,6 +15,8 @@ export * from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component
 export * from '@shared/components/ui/empty-state/empty-state.component';
 export * from '@shared/components/ui/image-viewer-dialog/image-viewer-dialog.component';
 export * from '@shared/components/ui/loading-spinner/loading-spinner.component';
+export * from '@shared/components/ui/modal-loading-overlay/modal-loading-overlay.component';
+export * from '@shared/components/ui/modal/modal.component';
 export * from '@shared/components/ui/page-header/page-header.component';
 export * from '@shared/components/ui/search-field/search-field.component';
 export * from '@shared/components/ui/status-badge/status-badge.component';
@@ -24,3 +26,4 @@ export * from '@shared/components/ui/skeletons/card-skeleton.component';
 export * from '@shared/components/ui/skeletons/metric-skeleton.component';
 export * from '@shared/components/ui/skeletons/list-row-skeleton.component';
 export * from '@shared/components/ui/module-icon/module-icon.component';
+export * from '@shared/components/ui/selection';

@@ -1,8 +1,7 @@
-<p-dialog
+<app-modal
   [header]="'platform.auth.user.changeEmailAddress' | translate"
   [visible]="visible()"
   (visibleChange)="visibleChange.emit($event)"
-  [modal]="true"
   [closable]="true"
   [draggable]="false"
   styleClass="w-full max-w-md"
@@ -28,7 +27,7 @@
     />
   </form>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex justify-end gap-3">
       <app-cancel-button icon="" [disabled]="loading()" (cancelled)="onCancel()" />
       <app-submit-button
@@ -39,4 +38,4 @@
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

@@ -1,6 +1,7 @@
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,18 +12,16 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
-import { DatePickerModule } from 'primeng/datepicker';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { PopoverModule } from 'primeng/popover';
-import { SelectModule } from 'primeng/select';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { TooltipModule } from 'primeng/tooltip';
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
@@ -44,7 +43,7 @@ import { catchError, distinctUntilChanged, forkJoin, map, of, Subscription } fro
 interface BalanceTransactionFilters {
   dateFrom: Date | null;
   dateTo: Date | null;
-  type: string | null;
+  types: string[];
   number: string;
   reference: string;
   amount: number | null;
@@ -53,7 +52,7 @@ interface BalanceTransactionFilters {
 const EMPTY_FILTERS: BalanceTransactionFilters = {
   dateFrom: null,
   dateTo: null,
-  type: null,
+  types: [],
   number: '',
   reference: '',
   amount: null,
@@ -62,25 +61,25 @@ const EMPTY_FILTERS: BalanceTransactionFilters = {
 import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { BackButtonComponent } from '@shared/components/ui/back-button/back-button.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-customer-balance-page',
   standalone: true,
   imports: [
+    DateInputComponent,
     BackButtonComponent,
     PanelCardComponent,
     ListFilterComponent,
     TranslateOptionsPipe,
     TranslatePipe,
-    CustomerPickerDialogComponent,
     CommonModule,
     FormsModule,
     PageHeaderComponent,
     ButtonModule,
-    DatePickerModule,
     InputNumberModule,
     InputTextModule,
     PopoverModule,
-    SelectModule,
+    MultiSelectComponent,
     TooltipModule,
     BalanceSummaryCardComponent,
     BalanceTransactionsTableComponent,
@@ -90,11 +89,11 @@ import { BackButtonComponent } from '@shared/components/ui/back-button/back-butt
 })
 export class CustomerBalancePageComponent implements OnInit {
   private readonly navigationHistory = inject(NavigationHistoryService);
+  private readonly selection = inject(RecordSelectionService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private customerRequests = new Subscription();
   private readonly customerId = signal<string | null>(null);
-  readonly customerPickerVisible = signal(false);
   private readonly router = inject(Router);
   private readonly balanceApi = inject(CustomerBalanceApiService);
   private readonly customerApi = inject(CustomerApiService);
@@ -115,7 +114,7 @@ export class CustomerBalancePageComponent implements OnInit {
   readonly pageSize = signal(10);
   readonly filterDateFrom = signal<Date | null>(null);
   readonly filterDateTo = signal<Date | null>(null);
-  readonly filterType = signal<string | null>(null);
+  readonly filterTypes = signal<string[]>([]);
   readonly filterNumber = signal('');
   readonly filterReference = signal('');
   readonly filterAmount = signal<number | null>(null);
@@ -131,14 +130,14 @@ export class CustomerBalancePageComponent implements OnInit {
   ];
   readonly activeFilterCount = computed(() => {
     const filters = this.appliedFilters();
-    return [
-      filters.dateFrom,
-      filters.dateTo,
-      filters.type,
-      filters.number,
-      filters.reference,
-      filters.amount,
-    ].filter((value) => value !== null && value !== '').length;
+    let count = 0;
+    if (filters.dateFrom) count++;
+    if (filters.dateTo) count++;
+    if (filters.types.length > 0) count++;
+    if (filters.number) count++;
+    if (filters.reference) count++;
+    if (filters.amount !== null) count++;
+    return count;
   });
   private readonly filteredTransactions = computed(() => {
     const filters = this.appliedFilters();
@@ -151,7 +150,7 @@ export class CustomerBalancePageComponent implements OnInit {
       const transactionDate = new Date(transaction.createdAt).getTime();
       const matchesDateFrom = dateFrom === null || transactionDate >= dateFrom;
       const matchesDateTo = dateTo === null || transactionDate <= dateTo;
-      const matchesType = !filters.type || transaction.type === filters.type;
+      const matchesType = filters.types.length === 0 || filters.types.includes(transaction.type);
       const matchesNumber =
         !number || (transaction.number ?? '').toLocaleLowerCase().includes(number);
       const matchesReference =
@@ -203,8 +202,17 @@ export class CustomerBalancePageComponent implements OnInit {
       });
   }
 
+  openCustomerPicker(): void {
+    this.selection.open('/partners/customers', {
+      title: 'shared.customer',
+      onConfirm: (items) => {
+        const customer = items[0]?.data as CustomerList | undefined;
+        if (customer) this.onCustomerSelected(customer);
+      },
+    });
+  }
+
   onCustomerSelected(customer: CustomerList): void {
-    this.customerPickerVisible.set(false);
     void this.router.navigate(['/partners/customers', customer.id, 'balance']);
   }
 
@@ -398,7 +406,7 @@ export class CustomerBalancePageComponent implements OnInit {
     this.appliedFilters.set({
       dateFrom: this.filterDateFrom(),
       dateTo: this.filterDateTo(),
-      type: this.filterType(),
+      types: this.filterTypes(),
       number: this.filterNumber(),
       reference: this.filterReference(),
       amount: this.filterAmount(),
@@ -409,7 +417,7 @@ export class CustomerBalancePageComponent implements OnInit {
   clearFilters(): void {
     this.filterDateFrom.set(null);
     this.filterDateTo.set(null);
-    this.filterType.set(null);
+    this.filterTypes.set([]);
     this.filterNumber.set('');
     this.filterReference.set('');
     this.filterAmount.set(null);

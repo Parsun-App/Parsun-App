@@ -11,6 +11,7 @@ import { provideDeleteHandler as departments } from '@features/platform/auth/dep
 import { provideDeleteHandler as quotes } from '@features/sales/quotes/actions/delete.provider';
 import { provideDeleteHandler as orders } from '@features/sales/orders/actions/delete.provider';
 import { provideDeleteHandler as purchases } from '@features/procurement/purchases/actions/delete.provider';
+import { provideDeleteHandler as purchaseReturns } from '@features/procurement/purchase-returns/actions/delete.provider';
 import { provideDeleteHandler as invoices } from '@features/sales/invoices/invoices/actions/delete.provider';
 import { provideDeleteHandler as returns } from '@features/sales/invoices/returns/actions/delete.provider';
 import { provideDeleteHandler as creditNotes } from '@features/sales/invoices/credit-notes/actions/delete.provider';
@@ -30,6 +31,7 @@ export const DELETE_HANDLER_PROVIDERS: Provider[] = [
   quotes(),
   orders(),
   purchases(),
+  purchaseReturns(),
   invoices(),
   returns(),
   creditNotes(),
