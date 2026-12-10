@@ -247,5 +247,19 @@
   "shared.qtyPerInvoice": "Cant. por factura",
   "shared.totalPerInvoice": "Total por factura",
   "shared.totalForInvoices": "Total para {{count}} facturas",
-  "shared.bulkLinesHint": "Cada producto se agrega a {{count}} facturas. La cantidad indicada es por factura y el stock requerido se multiplica por {{count}}."
+  "shared.bulkLinesHint": "Cada producto se agrega a {{count}} facturas. La cantidad indicada es por factura y el stock requerido se multiplica por {{count}}.",
+  "sales.stockAssignment.title": "Asignación de stock",
+  "sales.stockAssignment.subtitle": "Asigna el stock por almacén para cada línea",
+  "sales.stockAssignment.instruction": "Distribuye la cantidad solicitada entre los almacenes disponibles",
+  "sales.stockAssignment.requested": "Solicitado",
+  "sales.stockAssignment.assigned": "Asignado",
+  "sales.stockAssignment.available": "Disponible",
+  "sales.stockAssignment.noStock": "No hay stock disponible en ningún almacén",
+  "sales.stockAssignment.quantityMismatch": "La cantidad asignada no coincide con la solicitada",
+  "sales.stockAssignment.overStock": "La cantidad asignada excede el stock disponible",
+  "sales.stockAssignment.saveSuccess": "Stock asignado correctamente",
+  "sales.stockAssignment.saveError": "No se pudo asignar el stock. Intente nuevamente.",
+  "sales.stockAssignment.loadError": "No se pudo cargar la información del documento",
+  "sales.stockAssignment.onlyCustomerDraft": "Solo se puede asignar stock a documentos en borrador del cliente",
+  "sales.stockAssignment.statusLabel": "Estado de asignación de stock"
 }

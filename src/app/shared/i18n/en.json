@@ -247,5 +247,19 @@
   "shared.qtyPerInvoice": "Qty per invoice",
   "shared.totalPerInvoice": "Total per invoice",
   "shared.totalForInvoices": "Total for {{count}} invoices",
-  "shared.bulkLinesHint": "Each product is added to {{count}} invoices. The quantity shown is per invoice and the required stock is multiplied by {{count}}."
+  "shared.bulkLinesHint": "Each product is added to {{count}} invoices. The quantity shown is per invoice and the required stock is multiplied by {{count}}.",
+  "sales.stockAssignment.title": "Stock assignment",
+  "sales.stockAssignment.subtitle": "Assign stock per warehouse for each line",
+  "sales.stockAssignment.instruction": "Distribute the requested quantity across the available warehouses",
+  "sales.stockAssignment.requested": "Requested",
+  "sales.stockAssignment.assigned": "Assigned",
+  "sales.stockAssignment.available": "Available",
+  "sales.stockAssignment.noStock": "No stock available in any warehouse",
+  "sales.stockAssignment.quantityMismatch": "The assigned quantity does not match the requested quantity",
+  "sales.stockAssignment.overStock": "The assigned quantity exceeds the available stock",
+  "sales.stockAssignment.saveSuccess": "Stock assigned successfully",
+  "sales.stockAssignment.saveError": "Could not assign stock. Please try again.",
+  "sales.stockAssignment.loadError": "Could not load the document information",
+  "sales.stockAssignment.onlyCustomerDraft": "Stock can only be assigned to customer draft documents",
+  "sales.stockAssignment.statusLabel": "Stock assignment status"
 }
