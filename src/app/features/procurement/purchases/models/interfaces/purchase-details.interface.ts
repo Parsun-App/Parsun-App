@@ -31,6 +31,7 @@ export interface PurchaseLineDetail {
   lotType?: LotType | null;
   unitsPerLot?: number | null;
   baseQuantity?: number;
+  returnedQuantity?: number;
   allocations: PurchaseAllocationDetail[];
   stockItems: PurchaseStockItemDetail[];
 }
