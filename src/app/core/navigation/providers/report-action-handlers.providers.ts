@@ -87,6 +87,17 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     provide: REPORT_ACTION_HANDLERS,
     multi: true,
     useValue: {
+      key: 'purchaseInventory',
+      load: () =>
+        import(
+          '@features/procurement/purchases/reporting/components/purchase-inventory-report-action/purchase-inventory-report-action.component'
+        ).then((module) => module.PurchaseInventoryReportActionComponent),
+    },
+  },
+  {
+    provide: REPORT_ACTION_HANDLERS,
+    multi: true,
+    useValue: {
       key: 'invoices',
       load: () =>
         import(

@@ -1,0 +1,77 @@
+<app-modal
+  [header]="('finance.billing.returns.createReturnLabel' | translate) + purchase().purchaseNumber"
+  [visible]="visible()"
+  [style]="{ width: 'min(90vw, 960px)' }"
+  [draggable]="false"
+  [resizable]="false"
+  (onShow)="onVisibleChange(true)"
+  (onHide)="onVisibleChange(false)"
+>
+  <div class="flex flex-col gap-4 py-2">
+    <div
+      class="rounded-xl p-3 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
+    >
+      <p class="text-sm text-surface-600 dark:text-surface-400">
+        <span class="font-semibold text-surface-800 dark:text-surface-200">
+          {{ 'procurement.purchases.supplier2' | translate }}
+        </span>
+        {{ purchase().supplierName }} — {{ purchase().supplierRif }}
+      </p>
+    </div>
+
+    <div
+      class="rounded-xl p-3 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
+    >
+      <label class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2">
+        {{ 'finance.billing.returns.returnTypeLabel' | translate }}
+      </label>
+      <p-select
+        [options]="returnTypeOptions | translateOptions"
+        [ngModel]="selectedReturnType()"
+        (ngModelChange)="selectedReturnType.set($event)"
+        optionLabel="label"
+        optionValue="value"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div
+      class="rounded-xl p-3 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
+    >
+      <label class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2">
+        {{ 'finance.billing.debitnotes.reason' | translate }}
+      </label>
+      <textarea
+        pTextarea
+        [ngModel]="reason()"
+        (ngModelChange)="reason.set($event)"
+        rows="3"
+        class="w-full"
+        [placeholder]="'finance.billing.returns.reasonForReturn2' | translate"
+      ></textarea>
+    </div>
+
+    @if (loadingLines()) {
+      <div class="flex justify-center py-10">
+        <app-loading-spinner />
+      </div>
+    } @else {
+      <app-purchase-return-lines-table
+        [returnLines]="returnLines()"
+        (returnLinesChange)="onLinesChange($event)"
+      />
+    }
+  </div>
+
+  <ng-template #modalFooter>
+    <div class="flex gap-2 justify-end">
+      <app-cancel-button icon="" (cancelled)="onCancel()" />
+      <app-submit-button
+        labelKey="finance.billing.returns.saveReturn"
+        [loading]="isSubmitting()"
+        [disabled]="!canSubmit()"
+        (action)="submit()"
+      />
+    </div>
+  </ng-template>
+</app-modal>

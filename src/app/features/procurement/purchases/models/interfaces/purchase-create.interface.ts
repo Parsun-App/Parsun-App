@@ -1,3 +1,5 @@
+import { PurchasePaymentType } from '@features/procurement/purchases/models/interfaces/purchase-list.interface';
+
 export interface PurchaseLineAllocationCreate {
   warehouseId: string;
   quantity: number;
@@ -13,7 +15,7 @@ export interface PurchaseLineCreate {
 
 export interface PurchaseCreate {
   supplierId: string;
-  paymentType?: 'CASH' | 'CREDIT';
+  paymentType?: PurchasePaymentType;
   issueDate?: string;
   dueDate?: string;
   notes: string | null;

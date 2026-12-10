@@ -185,6 +185,13 @@ export const routes: Routes = [
             loadChildren: () =>
               import('@features/procurement/purchases/routing').then((m) => m.PURCHASE_ROUTES),
           },
+          {
+            path: 'purchase-returns',
+            loadChildren: () =>
+              import('@features/procurement/purchase-returns/routing').then(
+                (m) => m.PURCHASE_RETURN_ROUTES,
+              ),
+          },
         ],
       },
       {

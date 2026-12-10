@@ -15,6 +15,7 @@ const ROUTE_MODULES: ReadonlyArray<readonly [string, BusinessModule]> = [
   ['/partners/customers', BusinessModule.CONTACTS_CUSTOMERS],
   ['/partners/suppliers', BusinessModule.CONTACTS_SUPPLIERS],
   ['/procurement/purchases', BusinessModule.PURCHASES],
+  ['/procurement/purchase-returns', BusinessModule.PURCHASES],
   ['/sales/invoices', BusinessModule.SALES_INVOICES_INVOICES],
   ['/sales/returns', BusinessModule.SALES_INVOICES_RETURNS],
   ['/sales/credit-notes', BusinessModule.SALES_INVOICES_CREDIT_NOTES],

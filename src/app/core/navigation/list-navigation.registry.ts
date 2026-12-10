@@ -2,6 +2,7 @@ import { ListNavigationDefinition } from '@core/layouts/config/list-navigation.t
 import { QUOTE_LIST_NAVIGATION } from '@features/sales/quotes/navigation/quote.list-navigation';
 import { ORDER_LIST_NAVIGATION } from '@features/sales/orders/navigation/order.list-navigation';
 import { PURCHASE_LIST_NAVIGATION } from '@features/procurement/purchases/navigation/purchase.list-navigation';
+import { PURCHASE_RETURN_LIST_NAVIGATION } from '@features/procurement/purchase-returns/navigation/purchase-return.list-navigation';
 import { PRODUCT_LIST_NAVIGATION } from '@features/catalog/products/navigation/product.list-navigation';
 import { CATEGORY_LIST_NAVIGATION } from '@features/catalog/categories/navigation/category.list-navigation';
 import { PRICE_TYPE_LIST_NAVIGATION } from '@features/catalog/price-types/navigation/price-type.list-navigation';
@@ -23,6 +24,7 @@ export const LIST_NAVIGATION_DEFINITIONS: ListNavigationDefinition[] = [
   QUOTE_LIST_NAVIGATION,
   ORDER_LIST_NAVIGATION,
   PURCHASE_LIST_NAVIGATION,
+  PURCHASE_RETURN_LIST_NAVIGATION,
   PRODUCT_LIST_NAVIGATION,
   CATEGORY_LIST_NAVIGATION,
   PRICE_TYPE_LIST_NAVIGATION,

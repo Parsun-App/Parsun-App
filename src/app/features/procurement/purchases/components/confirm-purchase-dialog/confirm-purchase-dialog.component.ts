@@ -12,7 +12,10 @@ import { PurchaseApiService } from '@features/procurement/purchases/services/api
 import { PurchaseDetails } from '@features/procurement/purchases/models/interfaces/purchase-details.interface';
 import { DocumentConfirmationDialogComponent } from '@shared/components/document-confirmation-dialog/document-confirmation-dialog.component';
 import { DocumentConfirmationModel } from '@shared/models/document-confirmation';
-import { PurchaseStatus } from '@features/procurement/purchases/models/enums/purchase-status.enum';
+import { InputTextModule } from 'primeng/inputtext';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { isPurchaseConfirmable } from '@features/procurement/purchases/models/enums/purchase-status.enum';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import { PayablesApiService } from '@features/finance/treasury/payables/services/api/payables-api.service';
 import { SupplierDebtSummary } from '@features/finance/treasury/payables/models/interfaces/supplier-debt-summary.interface';
@@ -20,12 +23,17 @@ import { ProductApplicationService } from '@features/catalog/products/services/a
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
+export interface PurchaseConfirmationRequest {
+  id: string;
+  confirmationPassword?: string;
+}
+
 const QUANTITY_TOLERANCE = 0.000001;
 @Component({
   selector: 'app-confirm-purchase-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DocumentConfirmationDialogComponent],
+  imports: [DocumentConfirmationDialogComponent, InputTextModule, FormsModule, TranslatePipe],
   templateUrl: './confirm-purchase-dialog.component.html',
 })
 export class ConfirmPurchaseDialogComponent implements OnChanges {
@@ -36,13 +44,14 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
 
   readonly purchaseId = input<string | null>(null);
   readonly visible = input<boolean>(false);
-  readonly confirmed = output<string>();
+  readonly confirmed = output<PurchaseConfirmationRequest>();
   readonly cancelled = output<void>();
 
   readonly details = signal<PurchaseDetails | null>(null);
   readonly loading = signal(false);
   readonly confirming = signal(false);
   readonly error = signal<string | null>(null);
+  readonly confirmationPassword = signal('');
   readonly supplierCredit = signal<SupplierDebtSummary | null>(null);
   readonly minimums = signal<Map<string, number>>(new Map());
 
@@ -77,11 +86,14 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
       )
     );
   });
+  readonly passwordRequired = computed(() => this.creditExceeded());
   readonly canConfirm = computed(
     () =>
       this.details()?.id === this.purchaseId() &&
-      this.details()?.status === PurchaseStatus.DRAFT &&
+      !!this.details() &&
+      isPurchaseConfirmable(this.details()!.status) &&
       this.previewComplete() &&
+      (!this.passwordRequired() || this.confirmationPassword().trim().length > 0) &&
       !this.loading() &&
       !this.error() &&
       !this.confirming(),
@@ -223,7 +235,8 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
     if (!id || !this.canConfirm()) return;
 
     this.confirming.set(true);
-    this.confirmed.emit(id);
+    const password = this.confirmationPassword().trim();
+    this.confirmed.emit(password ? { id, confirmationPassword: password } : { id });
   }
 
   onCancel(): void {
@@ -241,6 +254,7 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
     this.loading.set(false);
     this.confirming.set(false);
     this.error.set(null);
+    this.confirmationPassword.set('');
   }
 
   availableStock(line: PurchaseDetails['lines'][number], warehouseId: string): number {

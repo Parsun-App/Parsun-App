@@ -7,4 +7,27 @@
   [canAccept]="canConfirm()"
   (accepted)="onConfirm()"
   (cancelled)="onCancel()"
-/>
+>
+  @if (passwordRequired()) {
+    <div confirmation-extra class="flex flex-col gap-2">
+      <label for="confirmationPassword" class="text-sm font-semibold text-surface-700">
+        {{ 'procurement.purchases.confirmationPassword' | translate }}
+      </label>
+      <input
+        id="confirmationPassword"
+        pInputText
+        type="password"
+        class="w-full"
+        autocomplete="current-password"
+        [ngModel]="confirmationPassword()"
+        (ngModelChange)="confirmationPassword.set($event)"
+        [placeholder]="'procurement.purchases.enterYourPasswordToConfirm' | translate"
+      />
+      <small class="text-xs text-surface-500">
+        {{
+          'procurement.purchases.thisPurchaseExceedsTheAvailableCreditPasswordRequired' | translate
+        }}
+      </small>
+    </div>
+  }
+</app-document-confirmation-dialog>

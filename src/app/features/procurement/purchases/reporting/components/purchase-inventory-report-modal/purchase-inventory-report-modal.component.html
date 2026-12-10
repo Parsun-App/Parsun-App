@@ -1,0 +1,75 @@
+<app-report-pdf-modal
+  titleKey="procurement.purchases.inventoryReport"
+  width="500px"
+  [visible]="visible()"
+  [loading]="loading()"
+  (visibleChange)="onHide()"
+>
+  @if (loading()) {
+    <div class="flex justify-center py-10">
+      <app-loading-spinner />
+    </div>
+  } @else {
+    <div class="flex flex-col gap-4 pt-2">
+      <app-lookup-multi-select
+        route="/inventory/warehouses"
+        title="inventory.warehouses.warehouse"
+        label="inventory.warehouses.warehouse"
+        icon="pi pi-warehouse"
+        [options]="warehouseOptions()"
+        [ngModel]="warehouseIds()"
+        (ngModelChange)="warehouseIds.set($event)"
+        optionLabel="label"
+        optionValue="value"
+      />
+
+      <app-lookup-multi-select
+        route="/catalog/categories"
+        title="finance.billing.invoices.category"
+        label="finance.billing.invoices.category"
+        icon="pi pi-tags"
+        [options]="categoryOptions()"
+        [ngModel]="categoryIds()"
+        (ngModelChange)="categoryIds.set($event)"
+        optionLabel="label"
+        optionValue="value"
+      />
+
+      <div class="flex flex-col gap-1.5">
+        <label for="search" class="parsun-selection-label">
+          {{ 'procurement.purchases.searchProduct' | translate }}
+        </label>
+        <input
+          id="search"
+          pInputText
+          class="w-full"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+          [placeholder]="'procurement.purchases.searchProduct' | translate"
+        />
+      </div>
+    </div>
+  }
+
+  <ng-container reportFooter>
+    <div class="flex gap-2 justify-end">
+      <p-button
+        [appPermissionModule]="'PURCHASES'"
+        [appPermission]="'EXPORT'"
+        [label]="'inventory.warehouses.viewExcel' | translate"
+        icon="pi pi-file-excel"
+        (onClick)="generateExcel()"
+        severity="success"
+        styleClass="p-button-outlined"
+      />
+      <p-button
+        [appPermissionModule]="'PURCHASES'"
+        [appPermission]="'EXPORT'"
+        [label]="'inventory.warehouses.viewPdf' | translate"
+        icon="pi pi-file-pdf"
+        (onClick)="generatePdf()"
+        severity="primary"
+      />
+    </div>
+  </ng-container>
+</app-report-pdf-modal>

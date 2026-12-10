@@ -55,6 +55,14 @@ import { SupplierBalanceTransactionResponse } from '@features/partners/suppliers
 import { PayablesApplicationService } from '@features/finance/treasury/payables/services/application/payables-application.service';
 import { PayablesSearchParams } from '@features/finance/treasury/payables/services/api/payables-api.service';
 import { SupplierPurchaseDebt } from '@features/finance/treasury/payables/models/interfaces/supplier-purchase-debt.interface';
+import { PurchaseApiService } from '@features/procurement/purchases/services/api/purchase-api.service';
+import { PurchaseDetails } from '@features/procurement/purchases/models/interfaces/purchase-details.interface';
+import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchase-returns/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
+import {
+  isPurchaseReturnable,
+  PurchaseStatus,
+} from '@features/procurement/purchases/models/enums/purchase-status.enum';
+import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { listAction } from '@shared/components/list/list-action-builders';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
@@ -104,6 +112,7 @@ interface StatusFilterOption {
     FormsModule,
     ReactiveFormsModule,
     BalanceMovementDialogComponent,
+    PurchaseReturnFormDialogComponent,
   ],
   templateUrl: './supplier-debt-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -115,6 +124,7 @@ export class SupplierDebtDialogComponent {
   private readonly messages = inject(MessageService);
   private readonly paymentMethodApi = inject(PaymentMethodApiService);
   private readonly balanceApi = inject(SupplierBalanceApiService);
+  private readonly purchaseApi = inject(PurchaseApiService);
   protected readonly service = inject(PayablesApplicationService);
 
   readonly visible = input.required<boolean>();
@@ -144,6 +154,9 @@ export class SupplierDebtDialogComponent {
 
   protected readonly showAdvanceDialog = signal(false);
   protected readonly showRefundDialog = signal(false);
+  protected readonly showReturnDialog = signal(false);
+  protected readonly returnPurchase = signal<PurchaseDetails | null>(null);
+  protected readonly loadingReturn = signal(false);
   protected readonly creatingAdvance = signal(false);
   protected readonly creatingRefund = signal(false);
   protected readonly paymentMethods = signal<{ label: string; value: string }[]>([]);
@@ -287,12 +300,51 @@ export class SupplierDebtDialogComponent {
         this.onViewPurchasePaymentHistory(purchase),
       ),
     ];
+    if (isPurchaseReturnable(purchase.status as PurchaseStatus)) {
+      actions.push(
+        listAction('Devolución', 'CREATE', 'undo', () => this.onPurchaseReturn(purchase), {
+          module: BusinessModule.PURCHASES,
+          disabled: this.loadingReturn(),
+        }),
+      );
+    }
     if (purchase.balance > 0) {
       actions.push(
         listAction('Registrar pago', 'EXECUTE', 'dollar', () => this.onPayPurchase(purchase)),
       );
     }
     return actions;
+  }
+
+  protected onPurchaseReturn(purchase: SupplierPurchaseDebt): void {
+    this.loadingReturn.set(true);
+    this.purchaseApi.getById(purchase.purchaseId).subscribe({
+      next: (details) => {
+        this.loadingReturn.set(false);
+        this.returnPurchase.set(details);
+        this.showReturnDialog.set(true);
+      },
+      error: () => {
+        this.loadingReturn.set(false);
+        this.messages.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo cargar la compra para registrar la devolución.',
+          life: 5000,
+        });
+      },
+    });
+  }
+
+  protected onReturnDialogConfirmed(): void {
+    this.showReturnDialog.set(false);
+    this.returnPurchase.set(null);
+    this.refreshVisibleDetails();
+  }
+
+  protected onReturnDialogDismissed(): void {
+    this.showReturnDialog.set(false);
+    this.returnPurchase.set(null);
   }
 
   protected onPayPurchase(purchase: SupplierPurchaseDebt): void {

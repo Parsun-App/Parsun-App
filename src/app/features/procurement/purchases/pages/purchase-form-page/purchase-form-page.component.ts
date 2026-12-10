@@ -261,10 +261,13 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
           name: purchase.supplierName,
           rif: purchase.supplierRif,
         });
-        this.form.patchValue({ supplierId: purchase.supplierId });
-        this.form.controls.paymentType.disable();
-        this.form.controls.issueDate.disable();
-        this.form.controls.dueDate.disable();
+        this.form.patchValue({
+          supplierId: purchase.supplierId,
+          paymentType: purchase.paymentType ?? 'CASH',
+          issueDate: purchase.issueDate ? new Date(purchase.issueDate) : new Date(),
+          dueDate: purchase.dueDate ? new Date(purchase.dueDate) : new Date(),
+        });
+        this.paymentType.set(purchase.paymentType ?? 'CASH');
         this.loadSupplierCredit(purchase.supplierId);
         this.selectedSupplier.set({ id: purchase.supplierId } as SupplierList);
         const loadedItems: PurchaseLineFormData[] = purchase.lines.map((line) => {
@@ -368,6 +371,9 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
       this.purchaseService
         .update(this.purchaseId()!, {
           notes: formValue.notes ?? null,
+          paymentType: this.paymentType(),
+          issueDate: this.formatDate(formValue.issueDate),
+          dueDate: this.formatDate(formValue.dueDate),
           lines: this.items().map((i) => ({
             productId: i.productId,
             sellByLot: i.sellByLot ?? false,
@@ -402,6 +408,9 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
       this.purchaseService
         .create({
           supplierId: formValue.supplierId ?? '',
+          paymentType: this.paymentType(),
+          issueDate: this.formatDate(formValue.issueDate),
+          dueDate: this.formatDate(formValue.dueDate),
           notes: formValue.notes ?? null,
           lines: this.items().map((i) => ({
             productId: i.productId,

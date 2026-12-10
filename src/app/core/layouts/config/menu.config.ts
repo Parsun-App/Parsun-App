@@ -22,6 +22,7 @@ export interface MenuCallbacks {
   openAccountsReceivablePdfModal: () => void;
   openAccountsPayablePdfModal: () => void;
   openPurchasesPdfModal: () => void;
+  openPurchaseInventoryReportModal: () => void;
 }
 
 const INVOICE_FOLDER_ROUTES = [
@@ -96,6 +97,7 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           'Reporte de presupuestos': 'REPORT_QUOTES',
           'Reporte de pedidos': 'REPORT_ORDERS',
           'Reporte de compras': 'REPORT_PURCHASES',
+          'Reporte de inventario de compras': 'REPORT_PURCHASES',
           'Reporte de productos': 'REPORT_PRODUCTS',
           'Reporte de catálogo comercial': 'REPORT_COMMERCIAL_CATALOG',
           'Reporte de stock': 'REPORT_STOCK',
@@ -187,6 +189,18 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
               callbacks.openPurchasesPdfModal,
               BusinessModule.PURCHASES,
             ),
+            report(
+              'Reporte de inventario de compras',
+              'pi pi-chart-bar',
+              callbacks.openPurchaseInventoryReportModal,
+              BusinessModule.PURCHASES,
+            ),
+          ),
+          page(
+            'Devoluciones de compra',
+            'pi pi-undo',
+            '/procurement/purchase-returns',
+            BusinessModule.PURCHASES,
           ),
         ]),
         group('Catálogo', 'pi pi-list', [

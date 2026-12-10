@@ -1,0 +1,130 @@
+<app-form-container>
+  <app-form-header
+    [title]="'procurement.purchaseReturns.newReturn' | translate"
+    [subtitle]="'procurement.purchaseReturns.formSubtitle' | translate"
+  />
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <app-panel-card>
+      <div class="p-4 md:p-6">
+        <h3
+          class="mb-4 flex items-center gap-2 text-base font-medium text-surface-800 dark:text-surface-200"
+        >
+          <i class="pi pi-info-circle text-surface-500"></i>
+          {{ 'procurement.purchaseReturns.information' | translate }}
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div
+            class="col-span-full rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
+          >
+            <label class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2">
+              {{ 'procurement.purchaseReturns.purchase' | translate }}
+              <span class="text-red-500">*</span>
+            </label>
+            @if (selectedPurchase(); as purchase) {
+              <div
+                class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700"
+              >
+                <div class="flex flex-col min-w-0">
+                  <span class="text-sm font-medium text-surface-900 dark:text-surface-0 truncate">
+                    #{{ purchase.purchaseNumber }} · {{ purchase.supplierName }}
+                  </span>
+                  <span class="text-xs text-surface-500 dark:text-surface-400 truncate">
+                    {{ purchase.supplierRif }}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  class="shrink-0 text-xs text-surface-500 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-0 underline transition-colors"
+                  (click)="openPurchasePicker()"
+                >
+                  {{ 'finance.billing.creditnotes.change' | translate }}
+                </button>
+              </div>
+            } @else {
+              <app-picker-trigger
+                labelKey="procurement.purchaseReturns.selectPurchase"
+                (open)="openPurchasePicker()"
+              />
+            }
+            @if (form.get('purchaseId')?.invalid && form.get('purchaseId')?.touched) {
+              <small class="mt-1.5 flex items-center gap-1 text-xs text-red-500">
+                <i class="pi pi-exclamation-circle text-xs"></i>
+                {{ 'procurement.purchaseReturns.purchaseRequired' | translate }}
+              </small>
+            }
+          </div>
+
+          <div
+            class="rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
+          >
+            <label class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2">
+              {{ 'procurement.purchaseReturns.returnType' | translate }}
+            </label>
+            <p-select
+              formControlName="returnType"
+              [options]="returnTypeOptions | translateOptions"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full"
+            />
+          </div>
+
+          <div
+            class="rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
+          >
+            <label class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2">
+              {{ 'shared.total' | translate }}
+            </label>
+            <span class="text-lg font-semibold text-surface-900 dark:text-surface-0">
+              {{ total() | localizedNumber: '1.2-2' }}
+            </span>
+          </div>
+
+          <div
+            class="col-span-full rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
+          >
+            <label class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2">
+              {{ 'shared.reason' | translate }} <span class="text-red-500">*</span>
+            </label>
+            <textarea
+              pTextarea
+              formControlName="reason"
+              rows="3"
+              class="w-full"
+              [placeholder]="'procurement.purchaseReturns.reasonPlaceholder' | translate"
+            ></textarea>
+            @if (form.get('reason')?.invalid && form.get('reason')?.touched) {
+              <small class="mt-1.5 flex items-center gap-1 text-xs text-red-500">
+                <i class="pi pi-exclamation-circle text-xs"></i>
+                {{ 'shared.aReasonIsRequired' | translate }}
+              </small>
+            }
+          </div>
+        </div>
+
+        @if (selectedPurchase() && lines().length > 0) {
+          <div class="mt-6">
+            <app-purchase-return-lines-table
+              [returnLines]="lines()"
+              (returnLinesChange)="lines.set($event)"
+            />
+          </div>
+        }
+
+        <p class="mt-4 text-xs text-surface-500">
+          <i class="pi pi-info-circle mr-1"></i>
+          {{ 'procurement.purchaseReturns.rulesNotice' | translate }}
+        </p>
+      </div>
+
+      <app-form-actions
+        [submitLabel]="'procurement.purchaseReturns.createAction' | translate"
+        [cancelLabel]="'shared.cancel' | translate"
+        [loading]="isSubmitting()"
+        [disabled]="form.invalid || !hasQuantity()"
+        (cancel)="cancel()"
+      />
+    </app-panel-card>
+  </form>
+</app-form-container>

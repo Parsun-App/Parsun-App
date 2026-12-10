@@ -82,123 +82,203 @@
       </app-panel-card>
     } @else {
       @if (!viewport.isMobile()) {
-      <app-list-container class="mt-4 hidden md:block">
-        <div class="relative">
+        <app-list-container class="mt-4 hidden md:block">
+          <div class="relative">
+            @if (loading()) {
+              <div
+                class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl"
+              >
+                <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
+              </div>
+            }
+            @if (hasFilteredResults()) {
+              <app-empty-state
+                icon="pi-search"
+                [title]="'finance.billing.creditnotes.noResultsFound' | translate"
+                [message]="
+                  'procurement.purchases.noPurchasesMatchYourSearchTryOtherTermsOrCreateANewPurchase'
+                    | translate
+                "
+              />
+            } @else {
+              <div class="overflow-x-auto rounded-t-2xl">
+                <p-table
+                  [value]="purchases()"
+                  styleClass="p-datatable-striped"
+                  [customSort]="true"
+                  [tableStyle]="{ 'min-width': '960px' }"
+                  (sortFunction)="onSort($event)"
+                >
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th pSortableColumn="purchaseNumber" class="w-32">
+                        <div class="font-semibold whitespace-nowrap">
+                          {{ 'analytics.dashboard.number' | translate }}
+                          <p-sortIcon field="purchaseNumber" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="supplierName" class="w-auto">
+                        <div class="font-semibold whitespace-nowrap">
+                          {{ 'procurement.purchases.supplier2' | translate }}
+                          <p-sortIcon field="supplierName" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="paymentType" class="w-36">
+                        <div class="font-semibold whitespace-nowrap">
+                          {{ 'procurement.purchases.paymentType' | translate }}
+                          <p-sortIcon field="paymentType" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="status" class="w-32">
+                        <div class="font-semibold whitespace-nowrap">
+                          {{ 'finance.billing.invoices.status' | translate }}
+                          <p-sortIcon field="status" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="subtotal" class="w-32 text-right">
+                        <div class="font-semibold whitespace-nowrap">
+                          {{ 'shared.total' | translate }} <p-sortIcon field="subtotal" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="createdAt" class="w-32 hidden lg:table-cell">
+                        <div class="font-semibold whitespace-nowrap">
+                          {{ 'finance.billing.invoices.date' | translate }}
+                          <p-sortIcon field="createdAt" />
+                        </div>
+                      </th>
+                      <th class="w-28 text-center">
+                        <div class="font-semibold whitespace-nowrap">
+                          {{ 'shared.actions' | translate }}
+                        </div>
+                      </th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-purchase>
+                    <tr class="transition-colors duration-150">
+                      <td>
+                        <span class="whitespace-nowrap text-sm font-mono text-surface-500"
+                          >#{{ purchase.purchaseNumber }}</span
+                        >
+                      </td>
+                      <td>
+                        <div class="font-medium">{{ purchase.supplierName }}</div>
+                      </td>
+                      <td>
+                        @if (purchase.paymentType) {
+                          <app-text-badge
+                            [label]="getPaymentTypeLabel(purchase.paymentType) | translate"
+                            variant="label"
+                          />
+                        } @else {
+                          <span class="text-sm text-surface-400">-</span>
+                        }
+                      </td>
+                      <td>
+                        <app-text-badge
+                          [label]="getStatusLabel(purchase.status) | translate"
+                          [variant]="getStatusVariant(purchase.status)"
+                        />
+                      </td>
+                      <td class="text-right">
+                        <span class="whitespace-nowrap text-sm font-medium">{{
+                          purchase.subtotal | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                        }}</span>
+                      </td>
+                      <td class="hidden lg:table-cell">
+                        <div class="whitespace-nowrap text-sm text-surface-500">
+                          {{ purchase.createdAt | localizedDate: 'dd/MM/yyyy' }}
+                        </div>
+                      </td>
+                      <td>
+                        <div class="flex justify-center">
+                          <app-list-action-buttons [actions]="actionsFor(purchase)" />
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+              <div class="px-4 sm:px-6 py-3">
+                <app-paginator
+                  [first]="first()"
+                  [rows]="rows()"
+                  [totalRecords]="totalElements()"
+                  [rowsPerPageOptions]="[10, 25, 50, 100]"
+                  [showCurrentPageReport]="true"
+                  [currentPageReportTemplate]="
+                    'procurement.purchases.showingFirstToLastOfTotalrecordsPurchases' | translate
+                  "
+                  (pageChange)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? 10 })"
+                />
+              </div>
+            }
+          </div>
+        </app-list-container>
+      }
+
+      @if (viewport.isMobile()) {
+        <div class="md:hidden mt-6 relative">
           @if (loading()) {
             <div
-              class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl"
+              class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl min-h-[200px]"
             >
               <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
             </div>
           }
           @if (hasFilteredResults()) {
-            <app-empty-state
-              icon="pi-search"
-              [title]="'finance.billing.creditnotes.noResultsFound' | translate"
-              [message]="
-                'procurement.purchases.noPurchasesMatchYourSearchTryOtherTermsOrCreateANewPurchase'
-                  | translate
-              "
-            />
+            <app-panel-card>
+              <app-empty-state
+                icon="pi-search"
+                [title]="'finance.billing.creditnotes.noResultsFound' | translate"
+                [message]="
+                  'procurement.purchases.noPurchasesMatchYourSearchTryOtherTermsOrCreateANewPurchase'
+                    | translate
+                "
+              />
+            </app-panel-card>
           } @else {
-            <div class="overflow-x-auto rounded-t-2xl">
-              <p-table
-                [value]="purchases()"
-                styleClass="p-datatable-striped"
-                [customSort]="true"
-                [tableStyle]="{ 'min-width': '960px' }"
-                (sortFunction)="onSort($event)"
-              >
-                <ng-template pTemplate="header">
-                  <tr>
-                    <th pSortableColumn="purchaseNumber" class="w-32">
-                      <div class="font-semibold whitespace-nowrap">
-                        {{ 'analytics.dashboard.number' | translate }}
-                        <p-sortIcon field="purchaseNumber" />
+            <div class="flex flex-col gap-4">
+              @for (purchase of purchases(); track purchase.id) {
+                <app-panel-card padding="p-5">
+                  <div class="flex justify-between items-start mb-3">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xs font-mono text-surface-400"
+                          >#{{ purchase.purchaseNumber }}</span
+                        >
                       </div>
-                    </th>
-                    <th pSortableColumn="supplierName" class="w-auto">
-                      <div class="font-semibold whitespace-nowrap">
-                        {{ 'procurement.purchases.supplier2' | translate }}
-                        <p-sortIcon field="supplierName" />
-                      </div>
-                    </th>
-                    <th pSortableColumn="paymentType" class="w-36">
-                      <div class="font-semibold whitespace-nowrap">
-                        {{ 'procurement.purchases.paymentType' | translate }}
-                        <p-sortIcon field="paymentType" />
-                      </div>
-                    </th>
-                    <th pSortableColumn="status" class="w-32">
-                      <div class="font-semibold whitespace-nowrap">
-                        {{ 'finance.billing.invoices.status' | translate }}
-                        <p-sortIcon field="status" />
-                      </div>
-                    </th>
-                    <th pSortableColumn="subtotal" class="w-32 text-right">
-                      <div class="font-semibold whitespace-nowrap">
-                        {{ 'shared.total' | translate }} <p-sortIcon field="subtotal" />
-                      </div>
-                    </th>
-                    <th pSortableColumn="createdAt" class="w-32 hidden lg:table-cell">
-                      <div class="font-semibold whitespace-nowrap">
-                        {{ 'finance.billing.invoices.date' | translate }}
-                        <p-sortIcon field="createdAt" />
-                      </div>
-                    </th>
-                    <th class="w-28 text-center">
-                      <div class="font-semibold whitespace-nowrap">
-                        {{ 'shared.actions' | translate }}
-                      </div>
-                    </th>
-                  </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-purchase>
-                  <tr class="transition-colors duration-150">
-                    <td>
-                      <span class="whitespace-nowrap text-sm font-mono text-surface-500"
-                        >#{{ purchase.purchaseNumber }}</span
-                      >
-                    </td>
-                    <td>
-                      <div class="font-medium">{{ purchase.supplierName }}</div>
-                    </td>
-                    <td>
-                      @if (purchase.paymentType) {
+                      <h3 class="font-bold text-base text-surface-900 dark:text-surface-0 mb-1">
+                        {{ purchase.supplierName }}
+                      </h3>
+                      <p class="text-sm font-medium mb-2">
+                        {{ purchase.subtotal | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                      </p>
+                      <div class="flex flex-wrap gap-2">
                         <app-text-badge
-                          [label]="getPaymentTypeLabel(purchase.paymentType) | translate"
-                          variant="label"
+                          [label]="getStatusLabel(purchase.status) | translate"
+                          [variant]="getStatusVariant(purchase.status)"
                         />
-                      } @else {
-                        <span class="text-sm text-surface-400">-</span>
-                      }
-                    </td>
-                    <td>
-                      <app-text-badge
-                        [label]="getStatusLabel(purchase.status) | translate"
-                        [variant]="getStatusVariant(purchase.status)"
-                      />
-                    </td>
-                    <td class="text-right">
-                      <span class="whitespace-nowrap text-sm font-medium">{{
-                        purchase.subtotal | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                      }}</span>
-                    </td>
-                    <td class="hidden lg:table-cell">
-                      <div class="whitespace-nowrap text-sm text-surface-500">
-                        {{ purchase.createdAt | localizedDate: 'dd/MM/yyyy' }}
+                        @if (purchase.paymentType) {
+                          <app-text-badge
+                            [label]="getPaymentTypeLabel(purchase.paymentType) | translate"
+                            variant="label"
+                          />
+                        }
                       </div>
-                    </td>
-                    <td>
-                      <div class="flex justify-center">
-                        <app-list-action-buttons [actions]="actionsFor(purchase)" />
-                      </div>
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
+                    </div>
+                    <div class="text-xs text-surface-400 ml-2">
+                      {{ purchase.createdAt | localizedDate: 'dd/MM/yyyy' }}
+                    </div>
+                  </div>
+                  <div
+                    class="flex gap-1 justify-end pt-3 border-t border-surface-200 dark:border-surface-700"
+                  >
+                    <app-list-action-buttons [actions]="actionsFor(purchase)" />
+                  </div>
+                </app-panel-card>
+              }
             </div>
-            <div class="px-4 sm:px-6 py-3">
+            <div class="px-4 py-3 mt-2">
               <app-paginator
                 [first]="first()"
                 [rows]="rows()"
@@ -213,95 +293,26 @@
             </div>
           }
         </div>
-      </app-list-container>
-      }
-
-      @if (viewport.isMobile()) {
-      <div class="md:hidden mt-6 relative">
-        @if (loading()) {
-          <div
-            class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl min-h-[200px]"
-          >
-            <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
-          </div>
-        }
-        @if (hasFilteredResults()) {
-          <app-panel-card>
-            <app-empty-state
-              icon="pi-search"
-              [title]="'finance.billing.creditnotes.noResultsFound' | translate"
-              [message]="
-                'procurement.purchases.noPurchasesMatchYourSearchTryOtherTermsOrCreateANewPurchase'
-                  | translate
-              "
-            />
-          </app-panel-card>
-        } @else {
-          <div class="flex flex-col gap-4">
-            @for (purchase of purchases(); track purchase.id) {
-              <app-panel-card padding="p-5">
-                <div class="flex justify-between items-start mb-3">
-                  <div class="flex-1">
-                    <div class="flex items-center gap-2 mb-1">
-                      <span class="text-xs font-mono text-surface-400"
-                        >#{{ purchase.purchaseNumber }}</span
-                      >
-                    </div>
-                    <h3 class="font-bold text-base text-surface-900 dark:text-surface-0 mb-1">
-                      {{ purchase.supplierName }}
-                    </h3>
-                    <p class="text-sm font-medium mb-2">
-                      {{ purchase.subtotal | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                    </p>
-                    <div class="flex flex-wrap gap-2">
-                      <app-text-badge
-                        [label]="getStatusLabel(purchase.status) | translate"
-                        [variant]="getStatusVariant(purchase.status)"
-                      />
-                      @if (purchase.paymentType) {
-                        <app-text-badge
-                          [label]="getPaymentTypeLabel(purchase.paymentType) | translate"
-                          variant="label"
-                        />
-                      }
-                    </div>
-                  </div>
-                  <div class="text-xs text-surface-400 ml-2">
-                    {{ purchase.createdAt | localizedDate: 'dd/MM/yyyy' }}
-                  </div>
-                </div>
-                <div
-                  class="flex gap-1 justify-end pt-3 border-t border-surface-200 dark:border-surface-700"
-                >
-                  <app-list-action-buttons [actions]="actionsFor(purchase)" />
-                </div>
-              </app-panel-card>
-            }
-          </div>
-          <div class="px-4 py-3 mt-2">
-            <app-paginator
-              [first]="first()"
-              [rows]="rows()"
-              [totalRecords]="totalElements()"
-              [rowsPerPageOptions]="[10, 25, 50, 100]"
-              [showCurrentPageReport]="true"
-              [currentPageReportTemplate]="
-                'procurement.purchases.showingFirstToLastOfTotalrecordsPurchases' | translate
-              "
-              (pageChange)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? 10 })"
-            />
-          </div>
-        }
-      </div>
       }
     }
   </div>
 </div>
 @if (confirmDialogVisible()) {
-<app-confirm-purchase-dialog
-  [visible]="confirmDialogVisible()"
-  [purchaseId]="purchaseToConfirm()?.id ?? null"
-  (confirmed)="onConfirmDialogConfirmed($event)"
-  (cancelled)="onConfirmDialogDismissed()"
-/>
+  <app-confirm-purchase-dialog
+    [visible]="confirmDialogVisible()"
+    [purchaseId]="purchaseToConfirm()?.id ?? null"
+    (confirmed)="onConfirmDialogConfirmed($event)"
+    (cancelled)="onConfirmDialogDismissed()"
+  />
 }
+
+@if (returnPurchase(); as purchase) {
+  <app-purchase-return-form-dialog
+    [visible]="returnDialogVisible()"
+    [purchase]="purchase"
+    (confirmed)="onReturnDialogConfirmed()"
+    (cancelled)="onReturnDialogDismissed()"
+  />
+}
+
+<p-confirmDialog styleClass="max-w-md" />

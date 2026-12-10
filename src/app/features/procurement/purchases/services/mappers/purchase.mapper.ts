@@ -22,11 +22,14 @@ export class PurchaseMapper {
     return {
       id: details.id,
       purchaseNumber: details.purchaseNumber,
+      supplierId: details.supplierId,
       supplierName: details.supplierName,
-      supplierRif: details.supplierRif,
       status: details.status,
       paymentType: details.paymentType ?? null,
+      issueDate: details.issueDate,
+      dueDate: details.dueDate,
       subtotal: details.subtotal,
+      lineCount: details.lines.length,
       createdAt: details.createdAt,
     };
   }

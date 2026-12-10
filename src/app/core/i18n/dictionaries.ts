@@ -60,6 +60,8 @@ import esNotifications from '@features/platform/notifications/i18n/es.json';
 import enNotifications from '@features/platform/notifications/i18n/en.json';
 import esPurchases from '@features/procurement/purchases/i18n/es.json';
 import enPurchases from '@features/procurement/purchases/i18n/en.json';
+import esPurchaseReturns from '@features/procurement/purchase-returns/i18n/es.json';
+import enPurchaseReturns from '@features/procurement/purchase-returns/i18n/en.json';
 import esPurchaseMessages from '@features/procurement/purchases/messages/i18n/es.json';
 import enPurchaseMessages from '@features/procurement/purchases/messages/i18n/en.json';
 import esOrders from '@features/sales/orders/i18n/es.json';
@@ -111,6 +113,7 @@ export const spanish: Readonly<Record<string, string>> = {
   ...esCompany,
   ...esNotifications,
   ...esPurchases,
+  ...esPurchaseReturns,
   ...esPurchaseMessages,
   ...esOrders,
   ...esOrderMessages,
@@ -154,6 +157,7 @@ export const english: Readonly<Record<string, string>> = {
   ...enCompany,
   ...enNotifications,
   ...enPurchases,
+  ...enPurchaseReturns,
   ...enPurchaseMessages,
   ...enOrders,
   ...enOrderMessages,

@@ -3,6 +3,7 @@ import { LOOKUP_DEFINITIONS } from '@shared/services/lookup-definition.token';
 import { QUOTE_LOOKUP } from '@features/sales/quotes/navigation/quote.lookup';
 import { ORDER_LOOKUP } from '@features/sales/orders/navigation/order.lookup';
 import { PURCHASE_LOOKUP } from '@features/procurement/purchases/navigation/purchase.lookup';
+import { PURCHASE_RETURN_LOOKUP } from '@features/procurement/purchase-returns/navigation/purchase-return.lookup';
 import { INVOICE_LOOKUP } from '@features/sales/invoices/invoices/navigation/invoice.lookup';
 import { RETURN_LOOKUP } from '@features/sales/invoices/returns/navigation/return.lookup';
 import { CREDIT_NOTE_LOOKUP } from '@features/sales/invoices/credit-notes/navigation/credit-note.lookup';
@@ -24,6 +25,7 @@ const DEFINITIONS = [
   QUOTE_LOOKUP,
   ORDER_LOOKUP,
   PURCHASE_LOOKUP,
+  PURCHASE_RETURN_LOOKUP,
   INVOICE_LOOKUP,
   RETURN_LOOKUP,
   CREDIT_NOTE_LOOKUP,

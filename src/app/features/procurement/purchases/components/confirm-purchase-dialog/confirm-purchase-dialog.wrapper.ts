@@ -2,7 +2,10 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { MessageService } from 'primeng/api';
 import { ActionDialogService } from '@shared/services/action-dialog.service';
 import { PurchaseApplicationService } from '@features/procurement/purchases/services/application/purchase-application.service';
-import { ConfirmPurchaseDialogComponent } from '@features/procurement/purchases/components/confirm-purchase-dialog/confirm-purchase-dialog.component';
+import {
+  ConfirmPurchaseDialogComponent,
+  PurchaseConfirmationRequest,
+} from '@features/procurement/purchases/components/confirm-purchase-dialog/confirm-purchase-dialog.component';
 
 @Component({
   selector: 'app-confirm-purchase-dialog-wrapper',
@@ -17,8 +20,8 @@ export class ConfirmPurchaseDialogWrapperComponent {
   private readonly purchases = inject(PurchaseApplicationService);
   private readonly messages = inject(MessageService);
 
-  confirm(purchaseId: string): void {
-    this.purchases.confirm(purchaseId).subscribe({
+  confirm(request: PurchaseConfirmationRequest): void {
+    this.purchases.confirm(request.id, request.confirmationPassword).subscribe({
       next: () => {
         this.messages.add({
           severity: 'success',

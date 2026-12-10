@@ -48,6 +48,7 @@ function callbacks(): MenuCallbacks {
     openAccountsReceivablePdfModal: vi.fn(),
     openAccountsPayablePdfModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
+    openPurchaseInventoryReportModal: vi.fn(),
     openCompanyAuditHistory: vi.fn(),
   };
 }

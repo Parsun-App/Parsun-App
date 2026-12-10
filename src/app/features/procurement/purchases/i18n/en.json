@@ -111,5 +111,18 @@
   "procurement.purchases.currentDebt": "Current debt",
   "procurement.purchases.confirmingWillExceedTheSupplierCreditLimitReviewTheDetailsBeforeContinuing": "Confirming will exceed the supplier credit limit. Review the details before continuing.",
   "procurement.purchases.thePurchaseWillBeCreatedAsADraftYouMustEnterYourPasswordToConfirmIt": "The purchase will be created as a draft. You will need to enter your password to confirm it if it exceeds the available credit.",
-  "procurement.purchases.editPurchaseWithNumber": "Edit Purchase ${number}"
+  "procurement.purchases.editPurchaseWithNumber": "Edit Purchase ${number}",
+  "procurement.purchases.fabricate": "Fabricate",
+  "procurement.purchases.send": "Send",
+  "procurement.purchases.receive": "Receive",
+  "procurement.purchases.registerReturn": "Register return",
+  "procurement.purchases.returnedTotal": "Returned total",
+  "procurement.purchases.confirmedAt": "Confirmed at",
+  "procurement.purchases.cancelledAt": "Cancelled at",
+  "procurement.purchases.confirmationPassword": "Confirmation password",
+  "procurement.purchases.enterYourPasswordToConfirm": "Enter your password to confirm",
+  "procurement.purchases.thisPurchaseExceedsTheAvailableCreditPasswordRequired": "This purchase exceeds the available credit. Enter your password to confirm it.",
+  "procurement.purchases.inventoryReport": "Inventory report",
+  "procurement.purchases.searchProduct": "Search product",
+  "procurement.purchases.generateExcel": "Generate Excel"
 }

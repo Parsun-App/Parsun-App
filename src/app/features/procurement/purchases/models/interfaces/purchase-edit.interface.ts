@@ -1,3 +1,5 @@
+import { PurchasePaymentType } from '@features/procurement/purchases/models/interfaces/purchase-list.interface';
+
 export interface PurchaseLineAllocationEdit {
   warehouseId: string;
   quantity: number;
@@ -16,5 +18,8 @@ export interface PurchaseLineEdit {
 
 export interface PurchaseEdit {
   notes: string | null;
+  paymentType?: PurchasePaymentType;
+  issueDate?: string;
+  dueDate?: string;
   lines: PurchaseLineEdit[];
 }

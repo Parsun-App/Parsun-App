@@ -38,7 +38,7 @@
                   (onClick)="actionsMenu.hide(); onDownloadPdf()"
                   styleClass="w-full justify-start text-left text-sm"
                 />
-                @if (currentPurchase.status === PurchaseStatus.DRAFT) {
+                @if (canEdit()) {
                   <p-button
                     [appPermission]="'UPDATE'"
                     [label]="'finance.billing.invoices.edit' | translate"
@@ -47,6 +47,38 @@
                     (onClick)="actionsMenu.hide(); onEdit()"
                     styleClass="w-full justify-start text-left text-sm"
                   />
+                }
+                @if (canFabricate()) {
+                  <p-button
+                    [appPermission]="'UPDATE'"
+                    [label]="'procurement.purchases.fabricate' | translate"
+                    icon="pi pi-cog"
+                    [link]="true"
+                    (onClick)="actionsMenu.hide(); onFabricate()"
+                    styleClass="w-full justify-start text-left text-sm"
+                  />
+                }
+                @if (canSend()) {
+                  <p-button
+                    [appPermission]="'UPDATE'"
+                    [label]="'procurement.purchases.send' | translate"
+                    icon="pi pi-send"
+                    [link]="true"
+                    (onClick)="actionsMenu.hide(); onSend()"
+                    styleClass="w-full justify-start text-left text-sm"
+                  />
+                }
+                @if (canReceive()) {
+                  <p-button
+                    [appPermission]="'UPDATE'"
+                    [label]="'procurement.purchases.receive' | translate"
+                    icon="pi pi-inbox"
+                    [link]="true"
+                    (onClick)="actionsMenu.hide(); onReceive()"
+                    styleClass="w-full justify-start text-left text-sm"
+                  />
+                }
+                @if (canConfirm()) {
                   <p-button
                     [appPermission]="'CONFIRM'"
                     [label]="'procurement.purchases.confirmPurchase2' | translate"
@@ -56,10 +88,17 @@
                     styleClass="w-full justify-start text-left text-sm"
                   />
                 }
-                @if (
-                  currentPurchase.status === PurchaseStatus.DRAFT ||
-                  currentPurchase.status === PurchaseStatus.CONFIRMED
-                ) {
+                @if (canReturn()) {
+                  <p-button
+                    [appPermission]="'CREATE'"
+                    [label]="'procurement.purchases.registerReturn' | translate"
+                    icon="pi pi-undo"
+                    [link]="true"
+                    (onClick)="actionsMenu.hide(); onReturn()"
+                    styleClass="w-full justify-start text-left text-sm"
+                  />
+                }
+                @if (canCancel()) {
                   <p-button
                     [appPermission]="'CANCEL'"
                     [appRequiredPermissions]="['INVENTORY_WAREHOUSES:RECORD_EXIT']"
@@ -71,7 +110,7 @@
                     styleClass="w-full justify-start text-left text-sm"
                   />
                 }
-                @if (currentPurchase.status === PurchaseStatus.DRAFT) {
+                @if (canDelete()) {
                   <p-button
                     [appPermission]="'DELETE'"
                     [label]="'finance.billing.creditnotes.delete' | translate"
@@ -153,6 +192,29 @@
                 [value]="(currentPurchase.balance ?? 0 | localizedNumber: '1.2-2') || ''"
                 type="currency"
               />
+              <app-details-info-field
+                [label]="'procurement.purchases.returnedTotal' | translate"
+                [value]="(currentPurchase.returnedTotal ?? 0 | localizedNumber: '1.2-2') || ''"
+                type="currency"
+              />
+              @if (currentPurchase.confirmedAt) {
+                <app-details-info-field
+                  [label]="'procurement.purchases.confirmedAt' | translate"
+                  [value]="(currentPurchase.confirmedAt | localizedDate: 'dd/MM/yyyy HH:mm') || ''"
+                />
+              }
+              @if (currentPurchase.cancelledAt) {
+                <app-details-info-field
+                  [label]="'procurement.purchases.cancelledAt' | translate"
+                  [value]="(currentPurchase.cancelledAt | localizedDate: 'dd/MM/yyyy HH:mm') || ''"
+                />
+              }
+              @if (currentPurchase.cancelledReason) {
+                <app-details-info-field
+                  [label]="'procurement.purchases.cancellationReason' | translate"
+                  [value]="currentPurchase.cancelledReason"
+                />
+              }
               <app-details-info-field
                 [label]="'finance.billing.creditnotes.createdOn' | translate"
                 [value]="(currentPurchase.createdAt | localizedDate: 'dd/MM/yyyy HH:mm') || ''"
@@ -284,3 +346,14 @@
   (confirmed)="onConfirmDialogConfirmed($event)"
   (cancelled)="onConfirmDialogDismissed()"
 />
+
+@if (purchase(); as currentPurchase) {
+  <app-purchase-return-form-dialog
+    [visible]="returnDialogVisible()"
+    [purchase]="currentPurchase"
+    (confirmed)="onReturnDialogConfirmed()"
+    (cancelled)="onReturnDialogDismissed()"
+  />
+}
+
+<p-confirmDialog styleClass="max-w-md" />

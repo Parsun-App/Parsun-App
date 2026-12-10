@@ -1,7 +1,7 @@
 import { DocumentListAction } from '@shared/models/document-list-action';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, catchError, forkJoin, map, of, shareReplay } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { PurchaseList } from '@features/procurement/purchases/models/interfaces/purchase-list.interface';
 import { PurchaseDetails } from '@features/procurement/purchases/models/interfaces/purchase-details.interface';
 import { PurchaseCreate } from '@features/procurement/purchases/models/interfaces/purchase-create.interface';
@@ -10,13 +10,14 @@ import { PurchaseProduct } from '@features/procurement/purchases/models/interfac
 import { PurchaseWarehouse } from '@features/procurement/purchases/models/interfaces/purchase-warehouse.interface';
 import { PurchaseStatus } from '@features/procurement/purchases/models/enums/purchase-status.enum';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
-import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
-import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
 import { LotType } from '@core/units/lot.models';
 
 export interface CancelPurchaseRequest {
   reason: string;
-  notes?: string;
+}
+
+export interface ConfirmPurchaseRequest {
+  confirmationPassword?: string;
 }
 
 export interface PurchaseFilters {
@@ -28,6 +29,7 @@ export interface PurchaseFilters {
   dateTo?: string;
   supplierId?: string;
   productId?: string;
+  categoryId?: string;
   orderBy?: string;
   orderDir?: 'asc' | 'desc';
   page?: number;
@@ -52,11 +54,14 @@ interface PageResponse<T> {
 interface PurchaseListApiResponse {
   id: string;
   purchaseNumber: string;
+  supplierId: string;
   supplierName: string;
-  supplierRif: string;
   status: string;
   paymentType?: string | null;
+  issueDate?: string;
+  dueDate?: string;
   subtotal: number;
+  lineCount?: number;
   createdAt: string;
 }
 
@@ -69,8 +74,17 @@ interface PurchaseDetailApiResponse {
   createdBy: string;
   createdByName: string;
   status: string;
+  paymentType?: string | null;
+  issueDate?: string;
+  dueDate?: string;
   notes: string | null;
   subtotal: number;
+  returnedTotal?: number;
+  totalPaid?: number;
+  balance?: number;
+  confirmedAt?: string | null;
+  cancelledAt?: string | null;
+  cancelledReason?: string | null;
   createdAt: string;
   updatedAt: string;
   lines: {
@@ -104,8 +118,6 @@ interface PurchaseDetailApiResponse {
 
 @Injectable({ providedIn: 'root' })
 export class PurchaseApiService {
-  private readonly productApi = inject(ProductApiService);
-  private catalogCache$?: Observable<Map<string, ProductList>>;
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api/purchases';
 
@@ -113,14 +125,16 @@ export class PurchaseApiService {
     let params = new HttpParams();
     if (filters?.action) params = params.set('action', filters.action);
     if (filters?.search) params = params.set('search', filters.search);
-    if (filters?.status) params = params.set('status', filters.status);
-    if (filters?.statuses?.length) {
+    if (filters?.status) {
+      params = params.set('status', filters.status);
+    } else if (filters?.statuses?.length) {
       filters.statuses.forEach((status) => (params = params.append('status', status)));
     }
     if (filters?.dateFrom) params = params.set('fromDate', filters.dateFrom);
     if (filters?.dateTo) params = params.set('toDate', filters.dateTo);
     if (filters?.supplierId) params = params.set('supplierId', filters.supplierId);
     if (filters?.productId) params = params.set('productId', filters.productId);
+    if (filters?.categoryId) params = params.set('categoryId', filters.categoryId);
     if (filters?.orderBy) params = params.set('orderBy', filters.orderBy);
     if (filters?.orderDir) params = params.set('orderDir', filters.orderDir);
     params = params.set('page', String(filters?.page ?? 0));
@@ -137,20 +151,22 @@ export class PurchaseApiService {
     return {
       id: r.id,
       purchaseNumber: r.purchaseNumber,
+      supplierId: r.supplierId,
       supplierName: r.supplierName,
-      supplierRif: r.supplierRif,
       status: r.status as PurchaseStatus,
-      paymentType: r.paymentType ?? null,
+      paymentType: this.toPaymentType(r.paymentType),
+      issueDate: r.issueDate,
+      dueDate: r.dueDate,
       subtotal: r.subtotal,
+      lineCount: r.lineCount,
       createdAt: r.createdAt,
     };
   }
 
   getById(id: string): Observable<PurchaseDetails> {
-    return forkJoin([
-      this.http.get<PurchaseDetailApiResponse>(`${this.baseUrl}/${id}`),
-      this.productCatalog(),
-    ]).pipe(map(([response, catalog]) => this.toPurchaseDetails(response, catalog)));
+    return this.http
+      .get<PurchaseDetailApiResponse>(`${this.baseUrl}/${id}`)
+      .pipe(map((response) => this.toPurchaseDetails(response)));
   }
 
   create(data: PurchaseCreate): Observable<PurchaseDetails> {
@@ -169,9 +185,31 @@ export class PurchaseApiService {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 
-  confirm(id: string): Observable<PurchaseDetails> {
+  fabricate(id: string): Observable<PurchaseDetails> {
     return this.http
-      .put<PurchaseDetailApiResponse>(`${this.baseUrl}/${id}/confirm`, {})
+      .put<PurchaseDetailApiResponse>(`${this.baseUrl}/${id}/fabricate`, {})
+      .pipe(map((r) => this.toPurchaseDetails(r)));
+  }
+
+  send(id: string): Observable<PurchaseDetails> {
+    return this.http
+      .put<PurchaseDetailApiResponse>(`${this.baseUrl}/${id}/send`, {})
+      .pipe(map((r) => this.toPurchaseDetails(r)));
+  }
+
+  receive(id: string): Observable<PurchaseDetails> {
+    return this.http
+      .put<PurchaseDetailApiResponse>(`${this.baseUrl}/${id}/receive`, {})
+      .pipe(map((r) => this.toPurchaseDetails(r)));
+  }
+
+  confirm(id: string, confirmationPassword?: string): Observable<PurchaseDetails> {
+    const body: ConfirmPurchaseRequest =
+      confirmationPassword && confirmationPassword.trim()
+        ? { confirmationPassword: confirmationPassword.trim() }
+        : {};
+    return this.http
+      .put<PurchaseDetailApiResponse>(`${this.baseUrl}/${id}/confirm`, body)
       .pipe(map((r) => this.toPurchaseDetails(r)));
   }
 
@@ -191,48 +229,18 @@ export class PurchaseApiService {
       params = params.set('composite', String(filters.composite));
     if (filters.page !== undefined) params = params.set('page', String(filters.page));
     if (filters.size !== undefined) params = params.set('size', String(filters.size));
-    return forkJoin([
-      this.http.get<PageResponse<PurchaseProduct>>(`${this.baseUrl}/products`, { params }),
-      this.productCatalog(),
-    ]).pipe(
-      map(([response, catalog]) => ({
-        ...response,
-        content: response.content.map((product) => this.withCatalogUnits(product, catalog)),
-      })),
-    );
+    return this.http.get<PageResponse<PurchaseProduct>>(`${this.baseUrl}/products`, { params });
   }
 
   getWarehousesForPurchase(): Observable<PurchaseWarehouse[]> {
     return this.http.get<PurchaseWarehouse[]>(`${this.baseUrl}/warehouses`);
   }
 
-  private productCatalog(): Observable<Map<string, ProductList>> {
-    if (!this.catalogCache$) {
-      this.catalogCache$ = this.productApi.getAllSimple().pipe(
-        map((products) => new Map(products.map((product) => [product.id, product]))),
-        catchError(() => of(new Map<string, ProductList>())),
-        shareReplay(1),
-      );
-    }
-    return this.catalogCache$;
+  private toPaymentType(value?: string | null): PurchaseList['paymentType'] {
+    return value === 'CASH' || value === 'CREDIT' ? value : null;
   }
 
-  private withCatalogUnits(product: PurchaseProduct, catalog: Map<string, ProductList>): PurchaseProduct {
-    const listed = catalog.get(product.id);
-    if (!listed) return product;
-    return {
-      ...product,
-      baseUnit: product.baseUnit ?? listed.baseUnit,
-      sellByLot: product.sellByLot ?? listed.sellByLot,
-      lotType: product.lotType ?? listed.lotType,
-      unitsPerLot: product.unitsPerLot ?? listed.unitsPerLot,
-    };
-  }
-
-  private toPurchaseDetails(
-    r: PurchaseDetailApiResponse,
-    catalog: Map<string, ProductList> = new Map(),
-  ): PurchaseDetails {
+  private toPurchaseDetails(r: PurchaseDetailApiResponse): PurchaseDetails {
     return {
       id: r.id,
       purchaseNumber: r.purchaseNumber,
@@ -242,8 +250,17 @@ export class PurchaseApiService {
       createdBy: r.createdBy,
       createdByName: r.createdByName,
       status: r.status as PurchaseStatus,
+      paymentType: this.toPaymentType(r.paymentType) ?? undefined,
+      issueDate: r.issueDate,
+      dueDate: r.dueDate,
       notes: r.notes,
       subtotal: r.subtotal,
+      returnedTotal: r.returnedTotal ?? 0,
+      totalPaid: r.totalPaid ?? 0,
+      balance: r.balance ?? 0,
+      confirmedAt: r.confirmedAt ?? null,
+      cancelledAt: r.cancelledAt ?? null,
+      cancelledReason: r.cancelledReason ?? null,
       lines: r.lines.map((l) => ({
         id: l.id,
         productId: l.productId,
@@ -252,7 +269,6 @@ export class PurchaseApiService {
         quantity: l.quantity,
         unitCost: l.unitCost,
         subtotal: l.subtotal,
-        baseUnit: catalog.get(l.productId)?.baseUnit,
         sellByLot: l.sellByLot,
         lotType: (l.lotType as LotType | null) ?? null,
         unitsPerLot: l.unitsPerLot ?? null,

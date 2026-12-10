@@ -233,6 +233,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
       openSalesReportModal: () => this.reportActions.open('sales'),
       openTopProductsReportModal: () => this.reportActions.open('topProducts'),
       openPurchasesPdfModal: () => this.reportActions.open('purchases'),
+      openPurchaseInventoryReportModal: () => this.reportActions.open('purchaseInventory'),
       openAccountsReceivablePdfModal: () => this.reportActions.open('accountsReceivable'),
       openAccountsPayablePdfModal: () => this.reportActions.open('accountsPayable'),
     };

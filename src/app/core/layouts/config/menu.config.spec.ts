@@ -23,6 +23,7 @@ function createCallbacks(): MenuCallbacks {
     openAccountsReceivablePdfModal: vi.fn(),
     openAccountsPayablePdfModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
+    openPurchaseInventoryReportModal: vi.fn(),
     openCompanyAuditHistory: vi.fn(),
   };
 }
@@ -170,6 +171,7 @@ describe('ERP navigation', () => {
         '/catalog/price-types',
         '/partners/suppliers',
         '/procurement/purchases',
+        '/procurement/purchase-returns',
         '/catalog/products',
         '/catalog/categories',
         '/inventory/warehouses',
@@ -267,7 +269,7 @@ describe('ERP navigation', () => {
     const actions = flatten(buildMenuItems(callbacks)).filter((item) =>
       Object.values(reports).some((callback) => callback === item.command),
     );
-    expect(actions).toHaveLength(11);
+    expect(actions).toHaveLength(12);
     actions.forEach((item) => item.command?.());
     Object.values(reports).forEach((callback) => expect(callback).toHaveBeenCalledOnce());
   });

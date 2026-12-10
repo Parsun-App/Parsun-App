@@ -2,6 +2,7 @@ import { map } from 'rxjs';
 import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import { PurchaseApiService } from '@features/procurement/purchases/services/api/purchase-api.service';
 import {
+  PURCHASE_DEFAULT_FILTER_STATUSES,
   PURCHASE_STATUS_LABELS,
   PurchaseStatus,
 } from '@features/procurement/purchases/models/enums/purchase-status.enum';
@@ -55,6 +56,7 @@ export const PURCHASE_LOOKUP: LookupDefinition = {
             id: item.id,
             label: item.purchaseNumber,
             description: lookupDescription(item.supplierName, lookupStatusKey(item.status)),
+            data: item,
             cells: {
               number: item.purchaseNumber,
               supplier: item.supplierName,
@@ -71,7 +73,7 @@ export const PURCHASE_LOOKUP: LookupDefinition = {
       label: 'navigation.filters.status',
       kind: 'multiselect',
       options: PURCHASE_STATUS_OPTIONS,
-      defaultValue: [PurchaseStatus.DRAFT],
+      defaultValue: [...PURCHASE_DEFAULT_FILTER_STATUSES],
     },
     {
       key: 'dateFrom',
