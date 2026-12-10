@@ -49,7 +49,7 @@ export class TopProductsReportModalComponent {
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
   readonly categoryIds = signal<string[]>([]);
-  readonly limit = signal<number | null>(null);
+  readonly limit = signal<number | null>(10);
 
   readonly dateFormat = computed(() => (this.locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'));
 
