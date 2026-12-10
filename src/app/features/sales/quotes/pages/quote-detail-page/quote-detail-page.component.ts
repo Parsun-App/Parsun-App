@@ -223,6 +223,27 @@ export class QuoteDetailPageComponent implements OnInit {
     );
   }
 
+  readonly linkedOrderExpanded = signal(false);
+  readonly linkedInvoiceExpanded = signal(false);
+
+  toggleLinkedOrder(): void {
+    this.linkedOrderExpanded.update((expanded) => !expanded);
+  }
+
+  toggleLinkedInvoice(): void {
+    this.linkedInvoiceExpanded.update((expanded) => !expanded);
+  }
+
+  goToOrder(orderId: string | null | undefined): void {
+    if (!orderId) return;
+    this.router.navigate(['/sales/orders', orderId]);
+  }
+
+  goToInvoice(invoiceId: string | null | undefined): void {
+    if (!invoiceId) return;
+    this.router.navigate(['/sales/invoices', invoiceId]);
+  }
+
   onBack(): void {
     this.navigationHistory.back(['/sales/quotes']);
   }

@@ -70,7 +70,8 @@ export const ParsunPreset = definePreset(Aura, {
   components: {
     button: { root: { borderRadius: '999px', paddingX: '1.25rem', paddingY: '0.7rem' } },
     inputtext: { root: { borderRadius: '12px', paddingX: '1rem', paddingY: '0.8rem' } },
-    select: { root: { borderRadius: '12px' } },
+    select: { root: { borderRadius: '14px' } },
+    multiselect: { root: { borderRadius: '14px' } },
     dialog: { root: { borderRadius: '28px' } },
     popover: { root: { borderRadius: '20px' } },
     datatable: { headerCell: { padding: '1rem' }, bodyCell: { padding: '1rem' } },

@@ -6,4 +6,5 @@ export interface WarehouseStockEntry {
   reserved: number;
   available: number;
   allocated: number;
+  allowsDecimals?: boolean;
 }

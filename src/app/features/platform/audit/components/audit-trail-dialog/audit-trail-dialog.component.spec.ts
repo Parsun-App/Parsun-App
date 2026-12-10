@@ -29,6 +29,7 @@ describe('AuditTrailDialogComponent', () => {
     filterOptions: ReturnType<typeof signal>;
     filters: ReturnType<typeof signal<AuditFilters>>;
     loading: ReturnType<typeof signal>;
+    initialLoading: ReturnType<typeof signal>;
     error: ReturnType<typeof signal>;
     totalElements: ReturnType<typeof signal<number>>;
     page: ReturnType<typeof signal<number>>;
@@ -56,6 +57,7 @@ describe('AuditTrailDialogComponent', () => {
       }),
       filters: signal<AuditFilters>({ entityType: 'INVOICE', page: 0, size: 20 }),
       loading: signal(false),
+      initialLoading: signal(false),
       error: signal<string | null>(null),
       totalElements: signal(0),
       page: signal(0),
@@ -101,25 +103,31 @@ describe('AuditTrailDialogComponent', () => {
 
   it('applies action and actor filters', () => {
     component.onActionsChange(['CANCEL']);
-    expect(trail.applyFilters).toHaveBeenCalledWith({ action: ['CANCEL'] });
+    expect(component.selectedActions()).toEqual(['CANCEL']);
 
-    component.onActorChange('user-1');
-    expect(trail.applyFilters).toHaveBeenCalledWith({ actorId: 'user-1' });
+    component.onActorsChange(['user-1']);
+    component.applyFilters();
+    expect(trail.applyFilters).toHaveBeenCalledWith(
+      expect.objectContaining({ action: ['CANCEL'], actorIds: ['user-1'] }),
+    );
 
     component.onActionsChange([]);
-    expect(trail.applyFilters).toHaveBeenLastCalledWith({ action: undefined });
+    component.applyFilters();
+    expect(trail.applyFilters).toHaveBeenLastCalledWith(
+      expect.objectContaining({ action: undefined, actorIds: ['user-1'] }),
+    );
   });
 
   it('clears local filters and delegates to the trail service', () => {
     component.selectedActions.set(['CANCEL']);
-    component.selectedActorId.set('user-1');
+    component.selectedActorIds.set(['user-1']);
     component.fromDate.set(new Date('2025-01-01'));
     component.toDate.set(new Date('2025-01-31'));
 
     component.clearFilters();
 
     expect(component.selectedActions()).toEqual([]);
-    expect(component.selectedActorId()).toBeNull();
+    expect(component.selectedActorIds()).toEqual([]);
     expect(component.fromDate()).toBeNull();
     expect(component.toDate()).toBeNull();
     expect(trail.clearFilters).toHaveBeenCalled();

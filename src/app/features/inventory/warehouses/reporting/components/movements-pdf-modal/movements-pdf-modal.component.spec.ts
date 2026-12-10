@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
 import { MovementsPdfModalComponent } from '@features/inventory/warehouses/reporting/components/movements-pdf-modal/movements-pdf-modal.component';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
+import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 
 @Component({
   template: `<app-movements-pdf-modal
@@ -27,14 +28,23 @@ function createMockWarehouseService() {
   };
 }
 
+function createMockCategoryService() {
+  return {
+    categories: vi.fn(() => []),
+    loadAll: vi.fn(() => ({ subscribe: vi.fn() })),
+  };
+}
+
 describe('MovementsPdfModalComponent', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
   let component: MovementsPdfModalComponent;
   let mockWarehouseService: ReturnType<typeof createMockWarehouseService>;
+  let mockCategoryService: ReturnType<typeof createMockCategoryService>;
 
   beforeEach(() => {
     mockWarehouseService = createMockWarehouseService();
+    mockCategoryService = createMockCategoryService();
 
     TestBed.configureTestingModule({
       imports: [HostComponent],
@@ -43,6 +53,7 @@ describe('MovementsPdfModalComponent', () => {
         provideRouter([]),
         { provide: AuthorizationService, useValue: { can: () => true } },
         { provide: WarehouseApplicationService, useValue: mockWarehouseService },
+        { provide: CategoryApplicationService, useValue: mockCategoryService },
       ],
     });
 
@@ -62,12 +73,12 @@ describe('MovementsPdfModalComponent', () => {
     expect(component.visible()).toBe(false);
   });
 
-  it('should have default warehouseId signal as null', () => {
-    expect(component.warehouseId()).toBeNull();
+  it('should have default warehouseIds signal as empty', () => {
+    expect(component.warehouseIds()).toEqual([]);
   });
 
-  it('should have default movementType signal as null', () => {
-    expect(component.movementType()).toBeNull();
+  it('should have default movementTypes signal as empty', () => {
+    expect(component.movementTypes()).toEqual([]);
   });
 
   it('should have default from signal as null', () => {
@@ -80,7 +91,7 @@ describe('MovementsPdfModalComponent', () => {
 
   it('should have movementTypeOptions with all types', () => {
     const values = component.movementTypeOptions.map((o) => o.value);
-    expect(values).toContain(null);
+    expect(values).not.toContain(null);
     expect(values).toContain('ENTRY');
     expect(values).toContain('EXIT');
     expect(values).toContain('ADJUSTMENT');
@@ -106,10 +117,9 @@ describe('MovementsPdfModalComponent', () => {
     const localComponent = fixture.debugElement.children[0].componentInstance;
 
     const options = localComponent.warehouseOptions();
-    expect(options).toHaveLength(3);
-    expect(options[0].label).toBe('Todos los almacenes');
-    expect(options[1].label).toBe('Main (FL)');
-    expect(options[2].label).toBe('Secondary (TX)');
+    expect(options).toHaveLength(2);
+    expect(options[0].label).toBe('Main (FL)');
+    expect(options[1].label).toBe('Secondary (TX)');
   });
 });
 
@@ -118,14 +128,19 @@ describe('MovementsPdfModalComponent - visible', () => {
   let fixture: ComponentFixture<HostComponent>;
   let component: MovementsPdfModalComponent;
   let mockWarehouseService: ReturnType<typeof createMockWarehouseService>;
+  let mockCategoryService: ReturnType<typeof createMockCategoryService>;
 
   beforeEach(() => {
     mockWarehouseService = createMockWarehouseService();
+    mockCategoryService = createMockCategoryService();
 
     TestBed.configureTestingModule({
       imports: [HostComponent],
       schemas: [NO_ERRORS_SCHEMA],
-      providers: [{ provide: WarehouseApplicationService, useValue: mockWarehouseService }],
+      providers: [
+        { provide: WarehouseApplicationService, useValue: mockWarehouseService },
+        { provide: CategoryApplicationService, useValue: mockCategoryService },
+      ],
     });
 
     TestBed.compileComponents();
@@ -142,16 +157,17 @@ describe('MovementsPdfModalComponent - visible', () => {
   });
 
   it('should emit onGeneratePdf with filter values on generatePdf', () => {
-    component.warehouseId.set('wh-1');
-    component.movementType.set('ENTRY');
+    component.warehouseIds.set(['wh-1']);
+    component.movementTypes.set(['ENTRY', 'EXIT']);
     component.from.set(new Date(2025, 0, 1));
     component.to.set(new Date(2025, 11, 31));
 
     component.generatePdf();
 
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
-      warehouseId: 'wh-1',
-      movementType: 'ENTRY',
+      warehouseIds: ['wh-1'],
+      categoryIds: undefined,
+      movementTypes: ['ENTRY', 'EXIT'],
       from: '2025-01-01',
       to: '2025-12-31',
     });
@@ -160,8 +176,9 @@ describe('MovementsPdfModalComponent - visible', () => {
   it('should emit undefined for null/empty signals on generatePdf', () => {
     component.generatePdf();
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
-      warehouseId: undefined,
-      movementType: undefined,
+      warehouseIds: undefined,
+      categoryIds: undefined,
+      movementTypes: undefined,
       from: undefined,
       to: undefined,
     });
@@ -180,8 +197,7 @@ describe('MovementsPdfModalComponent - visible', () => {
     const localComponent = fixture.debugElement.children[0].componentInstance;
 
     const options = localComponent.warehouseOptions();
-    expect(options).toHaveLength(2);
-    expect(options[0].label).toBe('Todos los almacenes');
-    expect(options[1].label).toBe('Main (FL)');
+    expect(options).toHaveLength(1);
+    expect(options[0].label).toBe('Main (FL)');
   });
 });

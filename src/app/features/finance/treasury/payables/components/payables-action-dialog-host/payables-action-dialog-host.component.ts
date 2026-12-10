@@ -94,7 +94,16 @@ export class PayablesActionDialogHostComponent {
         case 'refund':
         case 'advance': {
           this.debtVisible.set(false);
-          this.debtDialog()?.openBalanceAction(request.action);
+          this.service
+            .loadSupplierDebt(request.supplierId)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+              if (version !== this.requestVersion) return;
+              this.debtDialog()?.openBalanceAction(
+                request.action as 'refund' | 'advance',
+                this.service.currentSupplier()?.supplierBalance ?? 0,
+              );
+            });
           return;
         }
       }

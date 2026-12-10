@@ -7,18 +7,18 @@ describe('InvoicesPdfFilters interface', () => {
       dateFrom: '2025-01-01',
       dateTo: '2025-01-31',
       customerId: 'c1',
-      status: 'DRAFT',
-      productId: 'prod-001',
-      categoryId: 'cat-001',
+      statuses: ['DRAFT'],
+      productIds: ['prod-001'],
+      categoryIds: ['cat-001'],
       mode: 'DETAILED',
     };
 
     expect(filters.dateFrom).toBe('2025-01-01');
     expect(filters.dateTo).toBe('2025-01-31');
     expect(filters.customerId).toBe('c1');
-    expect(filters.status).toBe('DRAFT');
-    expect(filters.productId).toBe('prod-001');
-    expect(filters.categoryId).toBe('cat-001');
+    expect(filters.statuses).toEqual(['DRAFT']);
+    expect(filters.productIds).toEqual(['prod-001']);
+    expect(filters.categoryIds).toEqual(['cat-001']);
     expect(filters.mode).toBe('DETAILED');
   });
 
@@ -33,9 +33,9 @@ describe('InvoicesPdfFilters interface', () => {
   });
 
   it('should allow partial properties', () => {
-    const filters: InvoicesPdfFilters = { dateFrom: '2025-01-01', status: 'PAID' };
+    const filters: InvoicesPdfFilters = { dateFrom: '2025-01-01', statuses: ['PAID'] };
     expect(filters.dateFrom).toBe('2025-01-01');
-    expect(filters.status).toBe('PAID');
+    expect(filters.statuses).toEqual(['PAID']);
     expect(filters.customerId).toBeUndefined();
   });
 });

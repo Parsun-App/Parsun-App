@@ -103,52 +103,46 @@ export class PurchaseApplicationService {
     );
   }
 
-  confirm(id: string): Observable<void> {
-    this.loading.set(true);
-    this.error.set(null);
-
-    return new Observable((observer) => {
-      this.api.confirm(id).subscribe({
-        next: () => {
-          this.purchases.update((current) => current.filter((o) => o.id !== id));
-          if (this.currentPurchase()?.id === id) {
-            this.currentPurchase.set(null);
-          }
-          this.loading.set(false);
-          observer.next();
-          observer.complete();
-        },
-        error: (err: Error) => {
-          this.error.set(err.message);
-          this.loading.set(false);
-          observer.error(err);
-        },
-      });
-    });
+  confirm(id: string, confirmationPassword?: string): Observable<PurchaseDetails> {
+    return this.executeTransition(this.api.confirm(id, confirmationPassword));
   }
 
-  cancel(id: string, request: CancelPurchaseRequest): Observable<void> {
+  fabricate(id: string): Observable<PurchaseDetails> {
+    return this.executeTransition(this.api.fabricate(id));
+  }
+
+  send(id: string): Observable<PurchaseDetails> {
+    return this.executeTransition(this.api.send(id));
+  }
+
+  receive(id: string): Observable<PurchaseDetails> {
+    return this.executeTransition(this.api.receive(id));
+  }
+
+  cancel(id: string, request: CancelPurchaseRequest): Observable<PurchaseDetails> {
+    return this.executeTransition(this.api.cancel(id, request));
+  }
+
+  private executeTransition(operation: Observable<PurchaseDetails>): Observable<PurchaseDetails> {
     this.loading.set(true);
     this.error.set(null);
 
-    return new Observable((observer) => {
-      this.api.cancel(id, request).subscribe({
-        next: () => {
-          this.purchases.update((current) => current.filter((o) => o.id !== id));
-          if (this.currentPurchase()?.id === id) {
-            this.currentPurchase.set(null);
+    return operation.pipe(
+      tap({
+        next: (purchase) => {
+          const listItem = PurchaseMapper.toList(purchase);
+          const exists = this.purchases().some((item) => item.id === purchase.id);
+          this.purchases.update((current) =>
+            exists ? current.map((item) => (item.id === purchase.id ? listItem : item)) : current,
+          );
+          if (this.currentPurchase()?.id === purchase.id) {
+            this.currentPurchase.set(purchase);
           }
-          this.loading.set(false);
-          observer.next();
-          observer.complete();
         },
-        error: (err: Error) => {
-          this.error.set(err.message);
-          this.loading.set(false);
-          observer.error(err);
-        },
-      });
-    });
+        error: (err: Error) => this.error.set(err.message),
+      }),
+      finalize(() => this.loading.set(false)),
+    );
   }
 
   getProductsForPurchase(filters: {

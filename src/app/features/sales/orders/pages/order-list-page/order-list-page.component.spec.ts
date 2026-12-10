@@ -160,7 +160,7 @@ describe('OrderListPageComponent', () => {
     expect(component.searchTerm()).toBe('');
     expect(component.first()).toBe(0);
     expect(component.rows()).toBe(10);
-    expect(component.filterStatus()).toBe('DRAFTS');
+    expect(component.filterStatuses()).toEqual(['DRAFT']);
     expect(component.orderBy()).toBe('createdAt');
     expect(component.orderDir()).toBe('desc');
   });
@@ -191,13 +191,13 @@ describe('OrderListPageComponent', () => {
       expect(component.hasFilteredResults()).toBe(true);
     });
 
-    it('should not count the default DRAFTS status as an active filter', () => {
-      component.filterStatus.set('DRAFTS');
+    it('should not count the default DRAFT status as an active filter', () => {
+      component.filterStatuses.set(['DRAFT']);
       expect(component.activeFilterCount()).toBe(0);
     });
 
     it('should compute zero active filter count when no filters', () => {
-      component.filterStatus.set('');
+      component.filterStatuses.set([]);
       expect(component.activeFilterCount()).toBe(0);
     });
   });
@@ -263,29 +263,29 @@ describe('OrderListPageComponent', () => {
 
     it('should clear filters', () => {
       fixture.detectChanges();
-      component.filterStatus.set('CONFIRMED');
+      component.filterStatuses.set(['CONFIRMED']);
       component.clearFilters();
-      expect(component.filterStatus()).toBe('DRAFTS');
+      expect(component.filterStatuses()).toEqual(['DRAFT']);
       expect(component.first()).toBe(0);
     });
 
     it('should update status filter', () => {
       fixture.detectChanges();
-      component.onStatusFilterChange('DRAFT');
-      expect(component.filterStatus()).toBe('DRAFT');
+      component.onStatusFilterChange(['DRAFT']);
+      expect(component.filterStatuses()).toEqual(['DRAFT']);
     });
 
     it('should not reload if same status', () => {
       fixture.detectChanges();
       const callCount = (mockService.loadAll as ReturnType<typeof vi.fn>).mock.calls.length;
-      component.onStatusFilterChange('DRAFTS');
+      component.onStatusFilterChange(['DRAFT']);
       expect((mockService.loadAll as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callCount);
     });
 
-    it('should normalize null status to ALL', () => {
+    it('should normalize null status to all statuses', () => {
       fixture.detectChanges();
       component.onStatusFilterChange(null);
-      expect(component.filterStatus()).toBe('DRAFTS');
+      expect(component.filterStatuses()).toEqual([]);
     });
   });
 
@@ -377,11 +377,11 @@ describe('OrderListPageComponent', () => {
   });
 
   describe('status options', () => {
-    it('should have status options including drafts', () => {
+    it('should have status options including "Todos"', () => {
       fixture.detectChanges();
       expect(component.statusOptions.length).toBeGreaterThan(0);
-      expect(component.statusOptions[0].label).toBe('Borradores');
-      expect(component.statusOptions[0].value).toBe('DRAFTS');
+      expect(component.statusOptions[0].label).toBe('Borrador');
+      expect(component.statusOptions[0].value).toBe('DRAFT');
     });
   });
 });

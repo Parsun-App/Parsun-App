@@ -1,0 +1,44 @@
+@if (showLoadingOverlay()) {
+  <app-modal-loading-overlay />
+}
+
+<p-dialog
+  #dialog
+  [visible]="dialogVisible()"
+  [modal]="true"
+  [style]="style()"
+  [styleClass]="styleClass()"
+  [contentStyle]="contentStyle()"
+  [contentStyleClass]="contentStyleClass()"
+  [breakpoints]="breakpoints()"
+  [dismissableMask]="dismissableMask()"
+  [closable]="true"
+  [closeOnEscape]="closeOnEscape()"
+  [maximizable]="maximizable()"
+  [draggable]="draggable()"
+  [resizable]="resizable()"
+  [appendTo]="appendTo()"
+  [showHeader]="showHeader()"
+  [closeAriaLabel]="closeAriaLabel()"
+  [maskStyleClass]="maskStyleClass()"
+  [focusOnShow]="focusOnShow()"
+  (visibleChange)="onVisibleChange($event)"
+  (onShow)="onDialogShow()"
+  (onHide)="onDialogHide()"
+>
+  <ng-template pTemplate="header">
+    @if (headerTemplate(); as headerTpl) {
+      <ng-container [ngTemplateOutlet]="headerTpl" />
+    } @else {
+      {{ header() }}
+    }
+  </ng-template>
+
+  <ng-content />
+
+  @if (footerTemplate(); as footerTpl) {
+    <ng-template pTemplate="footer">
+      <ng-container [ngTemplateOutlet]="footerTpl" />
+    </ng-template>
+  }
+</p-dialog>

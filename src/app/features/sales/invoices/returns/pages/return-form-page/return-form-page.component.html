@@ -18,48 +18,6 @@
             class="col-span-1 md:col-span-2 lg:col-span-3 rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
           >
             <label class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2">
-              {{ 'shared.customer' | translate }} <span class="text-red-500">*</span>
-            </label>
-            @if (selectedCustomerLabel(); as customer) {
-              <div
-                class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700"
-              >
-                <div class="flex flex-col min-w-0">
-                  <span class="text-sm font-medium text-surface-900 dark:text-surface-0 truncate">{{
-                    customer.alias
-                  }}</span>
-                  <span class="text-xs text-surface-500 dark:text-surface-400 truncate">{{
-                    customer.legalName
-                  }}</span>
-                </div>
-                <button
-                  type="button"
-                  class="shrink-0 text-xs text-surface-500 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-0 underline transition-colors"
-                  (click)="openCustomerPicker()"
-                >
-                  {{ 'finance.billing.creditnotes.change' | translate }}
-                </button>
-              </div>
-            } @else {
-              <app-picker-trigger
-                labelKey="finance.billing.creditnotes.searchAndSelectACustomer"
-                (open)="openCustomerPicker()"
-              />
-            }
-            <div class="min-h-[20px] mt-1.5">
-              @if (form.get('customerId')?.invalid && form.get('customerId')?.touched) {
-                <small class="flex items-center gap-1 text-red-500 text-xs">
-                  <i class="pi pi-exclamation-circle text-xs"></i>
-                  {{ 'finance.billing.creditnotes.aCustomerIsRequired' | translate }}
-                </small>
-              }
-            </div>
-          </div>
-
-          <div
-            class="col-span-1 md:col-span-2 lg:col-span-3 rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"
-          >
-            <label class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2">
               {{ 'finance.billing.creditnotes.associatedInvoice' | translate }}
               <span class="text-red-500">*</span>
             </label>
@@ -241,22 +199,9 @@
         [submitLabel]="'finance.billing.returns.createReturnAction' | translate"
         [cancelLabel]="'shared.cancel' | translate"
         [loading]="isSubmitting()"
-        [disabled]="form.invalid || hasInvalidLines()"
+        [disabled]="form.invalid || hasInvalidLines() || !hasReturnableLines()"
         (cancel)="cancel()"
       />
     </app-panel-card>
   </form>
 </app-form-container>
-
-<app-customer-picker-dialog
-  [visible]="showCustomerPicker()"
-  (customerSelected)="onCustomerSelected($event)"
-  (cancelled)="onCustomerPickerCancelled()"
-/>
-
-<app-invoice-picker-dialog
-  [visible]="showInvoicePicker()"
-  [customerId]="selectedCustomer()?.id ?? ''"
-  (invoiceSelected)="onInvoiceSelected($event)"
-  (cancelled)="onInvoicePickerCancelled()"
-/>

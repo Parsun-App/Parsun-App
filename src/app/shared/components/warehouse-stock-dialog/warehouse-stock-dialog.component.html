@@ -1,13 +1,12 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
-  [modal]="true"
   [closable]="true"
   appendTo="body"
   [style]="{ width: '34rem', maxHeight: '90vh' }"
   [breakpoints]="{ '640px': '95vw' }"
   (onHide)="close()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #modalHeader>
     <app-dialog-header icon="pi pi-warehouse" [title]="titleKey()" [subtitle]="subtitleKey()" />
   </ng-template>
 
@@ -17,6 +16,28 @@
         class="rounded-lg bg-surface-100 dark:bg-surface-800 px-4 py-2.5 text-sm font-medium text-surface-900 dark:text-surface-0 truncate"
       >
         {{ label }}
+      </div>
+    }
+
+    @if (canChooseLot()) {
+      <div
+        class="flex items-center justify-between gap-3 rounded-lg border border-surface-200 dark:border-surface-700 px-4 py-2.5"
+      >
+        <span class="text-sm font-medium text-surface-600 dark:text-surface-300">
+          {{ lotModeLabel() }}
+        </span>
+        <p-select
+          [ngModel]="lotMode()"
+          (ngModelChange)="onLotChange($event)"
+          [options]="[
+            { value: false, label: 'Unidad' },
+            { value: true, label: lotLabel() },
+          ]"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-40"
+          size="small"
+        />
       </div>
     }
 
@@ -36,48 +57,99 @@
               entry.warehouseName
             }}</span>
             @if (showStockDetails()) {
+              <div
+                class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-surface-500 dark:text-surface-400"
+              >
+                <span>
+                  {{ 'shared.availableStock' | translate }}:
+                  @if (lotMode()) {
+                    <strong class="font-mono text-surface-700 dark:text-surface-200">
+                      {{ availableLotsFor(entry) | localizedNumber: '1.0-0' }} {{ lotLabel() }}
+                    </strong>
+                  } @else {
+                    <strong class="font-mono text-surface-700 dark:text-surface-200">{{
+                      availableFor(entry, i) | localizedNumber: '1.0-3'
+                    }}</strong>
+                  }
+                </span>
+                <span>
+                  {{ 'shared.reservedStock' | translate }}:
+                  @if (lotMode()) {
+                    <strong class="font-mono text-surface-700 dark:text-surface-200">
+                      {{ reservedLotsFor(entry) | localizedNumber: '1.0-0' }} {{ lotLabel() }}
+                    </strong>
+                  } @else {
+                    <strong class="font-mono text-surface-700 dark:text-surface-200">{{
+                      entry.reserved | localizedNumber: '1.0-3'
+                    }}</strong>
+                  }
+                </span>
+              </div>
+            }
+            @if (allocationMultiplier() > 1) {
               <span class="text-xs text-surface-500 dark:text-surface-400">
-                {{ 'sales.orders.availablePrefix' | translate }}
-                {{ entry.available | localizedNumber: '1.0-3' }}
-                @if (entry.reserved > 0) {
-                  <span class="text-amber-500 dark:text-amber-400 ml-1"
-                    >{{ 'sales.orders.reserved' | translate }}
-                    {{ entry.reserved | localizedNumber: '1.0-3' }}</span
-                  >
-                }
+                {{ 'shared.requiredStock' | translate }}:
+                <strong class="font-mono text-surface-700 dark:text-surface-200">{{
+                  requiredFor(entry) | localizedNumber: '1.0-3'
+                }}</strong>
               </span>
             }
           </div>
-          <p-inputNumber
-            [locale]="locale()"
-            [ngModel]="entry.allocated"
-            (ngModelChange)="updateAllocation(i, $event ?? 0)"
-            [min]="0"
-            [max]="unlimited() ? 999999 : entry.available"
-            [maxFractionDigits]="3"
-            [showButtons]="true"
-            buttonLayout="horizontal"
-            incrementButtonIcon="pi pi-plus"
-            decrementButtonIcon="pi pi-minus"
-            inputStyleClass="w-24 text-right text-sm font-mono"
-          />
+          <div class="flex shrink-0 items-center gap-2">
+            <p-inputNumber
+              [locale]="locale()"
+              [ngModel]="entry.allocated"
+              (ngModelChange)="updateAllocation(i, $event ?? 0)"
+              [min]="minFor(entry)"
+              [max]="maxFor(entry, i)"
+              [step]="stepFor(entry)"
+              [maxFractionDigits]="maxFractionDigits(entry)"
+              [showButtons]="true"
+              buttonLayout="horizontal"
+              incrementButtonIcon="pi pi-plus"
+              decrementButtonIcon="pi pi-minus"
+              inputStyleClass="w-28 text-right text-sm font-mono"
+            />
+            @if (allocationMultiplier() > 1) {
+              <span
+                class="whitespace-nowrap text-xs font-semibold text-primary"
+                [attr.title]="
+                  'shared.totalForInvoices' | translate: { count: allocationMultiplier() }
+                "
+              >
+                × {{ allocationMultiplier() }}
+              </span>
+            }
+          </div>
         </div>
       }
 
       <div
-        class="flex items-center justify-between rounded-lg bg-surface-100 dark:bg-surface-800 px-4 py-2.5 text-sm"
+        class="flex flex-col gap-1 rounded-lg bg-surface-100 dark:bg-surface-800 px-4 py-2.5 text-sm"
       >
-        <span class="font-medium text-surface-600 dark:text-surface-300">{{
-          'shared.total' | translate
-        }}</span>
-        <strong class="font-mono text-surface-900 dark:text-surface-0">
-          {{ total() | localizedNumber: '1.0-3' }}
-        </strong>
+        <div class="flex items-center justify-between">
+          <span class="font-medium text-surface-600 dark:text-surface-300">{{
+            'shared.total' | translate
+          }}</span>
+          <strong class="font-mono text-surface-900 dark:text-surface-0">
+            {{ total() | localizedNumber: '1.0-3' }}
+          </strong>
+        </div>
+        @if (allocationMultiplier() > 1) {
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-surface-600 dark:text-surface-300">{{
+              'shared.stockRequiredTotal' | translate
+            }}</span>
+            <strong class="font-mono text-surface-900 dark:text-surface-0">
+              {{ totalRequired() | localizedNumber: '1.0-3' }}
+            </strong>
+          </div>
+        }
       </div>
     }
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex justify-end gap-2">
       <p-button
         type="button"
@@ -96,4 +168,4 @@
       }
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

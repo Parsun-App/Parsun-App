@@ -19,24 +19,24 @@
               [placeholder]="'finance.billing.creditnotes.searchCreditNote' | translate"
               (search)="onSearch($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               <div class="flex flex-col gap-3">
                 <app-filter-field labelKey="finance.billing.creditnotes.startDate">
-                  <p-datePicker
+                  <app-date-input
                     [ngModel]="dateFrom()"
-                    (onSelect)="onDateFromChange($event)"
+                    (ngModelChange)="onDateFromChange($event)"
                     [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
-                    [showIcon]="true"
-                    styleClass="w-full"
                   />
                 </app-filter-field>
                 <app-filter-field labelKey="finance.billing.creditnotes.endDate">
-                  <p-datePicker
+                  <app-date-input
                     [ngModel]="dateTo()"
-                    (onSelect)="onDateToChange($event)"
+                    (ngModelChange)="onDateToChange($event)"
                     [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
-                    [showIcon]="true"
-                    styleClass="w-full"
                   />
                 </app-filter-field>
               </div>

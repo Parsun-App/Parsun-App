@@ -16,6 +16,8 @@
   <p-table
     [value]="payments()"
     styleClass="p-datatable-striped"
+    [paginator]="payments().length > 10"
+    [rows]="10"
     [tableStyle]="{ 'min-width': '100%' }"
   >
     <ng-template pTemplate="header">
@@ -34,7 +36,7 @@
         <td>
           <span class="font-mono text-sm">{{ payment.paymentNumber }}</span>
         </td>
-        <td>{{ formatCustomer(payment) }}</td>
+        <td>{{ payment.customerName || payment.createdByName || 'Automático' }}</td>
         <td>
           <span class="font-mono font-semibold">{{
             payment.amount | localizedCurrency: 'USD' : 'symbol'

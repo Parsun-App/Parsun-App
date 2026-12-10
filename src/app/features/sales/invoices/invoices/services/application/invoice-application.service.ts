@@ -8,7 +8,11 @@ import {
 import { InvoiceMapper } from '@features/sales/invoices/invoices/services/mappers/invoice.mapper';
 import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces/invoice-list.interface';
 import { InvoiceDetails } from '@features/sales/invoices/invoices/models/interfaces/invoice-details.interface';
-import { InvoiceCreate } from '@features/sales/invoices/invoices/models/interfaces/invoice-create.interface';
+import {
+  InvoiceBulkCreate,
+  InvoiceBulkResponse,
+  InvoiceCreate,
+} from '@features/sales/invoices/invoices/models/interfaces/invoice-create.interface';
 import { InvoiceUpdate } from '@features/sales/invoices/invoices/models/interfaces/invoice-edit.interface';
 
 @Injectable({ providedIn: 'root' })
@@ -60,6 +64,18 @@ export class InvoiceApplicationService {
           const listItem = InvoiceMapper.toList(invoice);
           this.invoices.update((current) => [listItem, ...current]);
         },
+        error: (err: Error) => this.error.set(err.message),
+      }),
+      finalize(() => this.loading.set(false)),
+    );
+  }
+
+  createBulk(data: InvoiceBulkCreate): Observable<InvoiceBulkResponse> {
+    this.loading.set(true);
+    this.error.set(null);
+
+    return this.api.createBulk(data).pipe(
+      tap({
         error: (err: Error) => this.error.set(err.message),
       }),
       finalize(() => this.loading.set(false)),

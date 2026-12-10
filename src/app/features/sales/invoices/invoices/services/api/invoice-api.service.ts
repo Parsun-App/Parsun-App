@@ -7,11 +7,16 @@ import {
   InvoiceDetails,
   NoteInfo,
 } from '@features/sales/invoices/invoices/models/interfaces/invoice-details.interface';
-import { InvoiceCreate } from '@features/sales/invoices/invoices/models/interfaces/invoice-create.interface';
+import {
+  InvoiceBulkCreate,
+  InvoiceBulkResponse,
+  InvoiceCreate,
+} from '@features/sales/invoices/invoices/models/interfaces/invoice-create.interface';
 import { InvoiceUpdate } from '@features/sales/invoices/invoices/models/interfaces/invoice-edit.interface';
 import { InvoiceStatus } from '@features/sales/invoices/invoices/models/enums/invoice-status.enum';
 import { PaymentType } from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
+import { LinkedDocument } from '@shared/models/interfaces/linked-document.interface';
 
 export interface InvoiceFilters {
   action?: DocumentListAction;
@@ -93,26 +98,29 @@ interface InvoiceDetailApiResponse {
     quantity: number;
     unitPrice: number;
     lineTotal: number;
+    baseUnit?: string;
+    sellByLot?: boolean;
+    lotType?: string | null;
+    unitsPerLot?: number | null;
+    baseQuantity?: number;
     warehouseAllocations: {
       id: string;
-      warehouseId: string;
-      warehouseCode: string;
-      warehouseName: string;
-      available: number;
-      allocated: number;
-    }[];
-    warehouseStocks?: {
       warehouseId: string;
       warehouseCode: string;
       warehouseName: string;
       quantity: number;
       reserved: number;
       available: number;
+      allocated: number;
     }[];
     returnedQuantity: number;
   }[];
   returnedTotal: number;
   returnStatus: string | null;
+  hasLinkedOrders?: boolean;
+  hasLinkedQuotes?: boolean;
+  linkedOrders?: { id: string; number: string }[];
+  linkedQuotes?: { id: string; number: string }[];
   returns: {
     id: string;
     returnNumber: string;
@@ -206,6 +214,10 @@ export class InvoiceApiService {
       .pipe(map((r) => this.toInvoiceDetails(r)));
   }
 
+  createBulk(data: InvoiceBulkCreate): Observable<InvoiceBulkResponse> {
+    return this.http.post<InvoiceBulkResponse>(`${this.baseUrl}/bulk`, data);
+  }
+
   update(id: string, data: InvoiceUpdate): Observable<InvoiceDetails> {
     return this.http
       .put<InvoiceDetailApiResponse>(`${this.baseUrl}/${id}`, data)
@@ -234,6 +246,26 @@ export class InvoiceApiService {
     return this.http
       .put<InvoiceDetailApiResponse>(`${this.baseUrl}/${id}/confirm`, data ?? {})
       .pipe(map((r) => this.toInvoiceDetails(r)));
+  }
+
+  getLinkedOrders(id: string, page = 0, size = 5): Observable<PagedResponse<LinkedDocument>> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size))
+      .set('sort', 'createdAt,desc');
+    return this.http.get<PagedResponse<LinkedDocument>>(`${this.baseUrl}/${id}/linked-orders`, {
+      params,
+    });
+  }
+
+  getLinkedQuotes(id: string, page = 0, size = 5): Observable<PagedResponse<LinkedDocument>> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size))
+      .set('sort', 'createdAt,desc');
+    return this.http.get<PagedResponse<LinkedDocument>>(`${this.baseUrl}/${id}/linked-quotes`, {
+      params,
+    });
   }
 
   duplicate(id: string, customerId?: string): Observable<InvoiceDetails> {
@@ -284,26 +316,35 @@ export class InvoiceApiService {
         quantity: l.quantity,
         unitPrice: l.unitPrice,
         lineTotal: l.lineTotal,
+        baseUnit: l.baseUnit,
+        sellByLot: l.sellByLot,
+        lotType: l.lotType ?? null,
+        unitsPerLot: l.unitsPerLot ?? null,
+        baseQuantity: l.baseQuantity,
         warehouseAllocations: l.warehouseAllocations.map((a) => ({
           id: a.id,
           warehouseId: a.warehouseId,
           warehouseCode: a.warehouseCode,
           warehouseName: a.warehouseName,
+          quantity: a.quantity,
+          reserved: a.reserved,
           available: a.available,
           allocated: a.allocated,
-        })),
-        warehouseStocks: (l.warehouseStocks ?? []).map((s) => ({
-          warehouseId: s.warehouseId,
-          warehouseCode: s.warehouseCode,
-          warehouseName: s.warehouseName,
-          quantity: s.quantity,
-          reserved: s.reserved,
-          available: s.available,
         })),
         returnedQuantity: l.returnedQuantity ?? 0,
       })),
       returnedTotal: r.returnedTotal ?? 0,
       returnStatus: r.returnStatus as 'PARTIAL' | 'FULL' | null,
+      hasLinkedOrders: r.hasLinkedOrders ?? false,
+      hasLinkedQuotes: r.hasLinkedQuotes ?? false,
+      linkedOrders: (r.linkedOrders ?? []).map((document) => ({
+        id: document.id,
+        number: document.number,
+      })),
+      linkedQuotes: (r.linkedQuotes ?? []).map((document) => ({
+        id: document.id,
+        number: document.number,
+      })),
       returns: (r.returns ?? []).map((ret) => ({
         id: ret.id,
         returnNumber: ret.returnNumber,

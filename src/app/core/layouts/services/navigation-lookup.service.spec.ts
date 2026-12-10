@@ -20,7 +20,6 @@ import { NAVIGATION_ACTION_HANDLER_PROVIDERS } from '@core/navigation/providers/
 import { DIRECT_NAVIGATION_ACTION_HANDLER_PROVIDERS } from '@core/navigation/providers/direct-navigation-action-handlers.providers';
 import { ReceivablesActionDialogService } from '@core/layouts/services/receivables-action-dialog.service';
 import { WarehouseActionDialogService } from '@core/layouts/services/warehouse-action-dialog.service';
-import { CashRegisterActionDialogService } from '@core/layouts/services/cash-register-action-dialog.service';
 import { NavigationLookupService } from '@core/layouts/services/navigation-lookup.service';
 
 @Component({ selector: 'app-test-report', standalone: true, template: '' })
@@ -46,7 +45,6 @@ describe('NavigationLookupService', () => {
   let deletion: DeleteDialogService;
   let receivables: ReceivablesActionDialogService;
   let warehouses: WarehouseActionDialogService;
-  let cashRegister: CashRegisterActionDialogService;
 
   beforeEach(() => {
     TestBed.resetTestingModule();
@@ -116,7 +114,6 @@ describe('NavigationLookupService', () => {
     deletion = TestBed.inject(DeleteDialogService);
     receivables = TestBed.inject(ReceivablesActionDialogService);
     warehouses = TestBed.inject(WarehouseActionDialogService);
-    cashRegister = TestBed.inject(CashRegisterActionDialogService);
   });
 
   it('opens a lookup session from the module definition', () => {
@@ -181,11 +178,5 @@ describe('NavigationLookupService', () => {
       warehouseName: 'Central',
       operation: 'entry',
     });
-  });
-
-  it('runs direct actions without opening a lookup', () => {
-    lookup.open('/finance/treasury/cash-register', 'Abrir caja');
-    expect(navigation.session()).toBeNull();
-    expect(cashRegister.request()).toEqual({ action: 'open' });
   });
 });

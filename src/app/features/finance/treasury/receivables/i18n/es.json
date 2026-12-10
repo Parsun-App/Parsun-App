@@ -190,5 +190,10 @@
   "finance.treasury.receivables.messages.unableToLoadMerchantPayments": "Error al cargar los pagos del comercio",
   "finance.treasury.receivables.messages.unableToLoadAllPayments": "Error al cargar todos los pagos",
   "finance.treasury.receivables.messages.paymentApprovedSuccessfully": "Pago aprobado exitosamente",
-  "finance.treasury.receivables.messages.paymentRejectedSuccessfully": "Pago rechazado exitosamente"
+  "finance.treasury.receivables.messages.paymentRejectedSuccessfully": "Pago rechazado exitosamente",
+  "finance.treasury.receivables.overdueDebt": "Vencidas",
+  "finance.treasury.receivables.currentDebt": "No vencidas",
+  "finance.treasury.receivables.overdueInvoices": "Facturas vencidas",
+  "finance.treasury.receivables.currentInvoices": "Facturas no vencidas",
+  "finance.treasury.receivables.invoiceList": "Listado de facturas"
 }

@@ -43,12 +43,13 @@
   "finance.treasury.payables.notSpecified": "No especificado",
   "finance.treasury.payables.debtSummary": "Resumen de Deuda",
   "finance.treasury.payables.purchases": "Compras",
+  "finance.treasury.payables.purchaseList": "Listado de compras",
   "finance.treasury.payables.filterByStatus": "Filtrar por estado",
   "finance.treasury.payables.paid2": "Pagado",
   "finance.treasury.payables.balance": "Saldo",
   "finance.treasury.payables.totalPaid": "Pagado",
   "finance.treasury.payables.noPurchases": "No hay compras con saldo pendiente",
-  "finance.treasury.payables.paymentType": "Tipo",
+  "finance.treasury.payables.paymentType": "Tipo de Pago",
   "finance.treasury.payables.cash": "Contado",
   "finance.treasury.payables.credit": "Crédito",
   "finance.treasury.payables.openSupplierActions": "Abrir acciones del proveedor",
@@ -136,5 +137,9 @@
   "finance.treasury.payables.refundRecorded": "Reintegro realizado",
   "finance.treasury.payables.refundRecordedDetail": "Se reintegraron $${amount.toFixed(2)} del saldo a favor",
   "finance.treasury.payables.advanceFailed": "No se pudo registrar el anticipo",
-  "finance.treasury.payables.refundFailed": "No se pudo realizar el reintegro"
+  "finance.treasury.payables.refundFailed": "No se pudo realizar el reintegro",
+  "finance.treasury.payables.overdueDebt": "Vencidas",
+  "finance.treasury.payables.currentDebt": "No vencidas",
+  "finance.treasury.payables.overduePurchases": "Compras vencidas",
+  "finance.treasury.payables.currentPurchases": "Compras no vencidas"
 }

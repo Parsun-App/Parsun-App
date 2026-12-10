@@ -1,4 +1,5 @@
 import { DocumentListAction } from '@shared/models/document-list-action';
+import { LotType } from '@core/units/lot.models';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
@@ -8,6 +9,7 @@ import { QuoteCreate } from '@features/sales/quotes/models/interfaces/quote-crea
 import { QuoteEdit } from '@features/sales/quotes/models/interfaces/quote-edit.interface';
 import { QuoteProduct } from '@features/sales/quotes/models/interfaces/quote-product.interface';
 import { QuoteWarehouse } from '@features/sales/quotes/models/interfaces/quote-warehouse.interface';
+import { QuoteLineDetail } from '@features/sales/quotes/models/interfaces/quote-details.interface';
 import { QuoteStatus } from '@features/sales/quotes/models/enums/quote-status.enum';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
 
@@ -36,6 +38,7 @@ export interface QuoteFilters {
   action?: DocumentListAction;
   search?: string;
   status?: string;
+  statuses?: string[];
   dateFrom?: string;
   dateTo?: string;
   customerId?: string;
@@ -43,6 +46,7 @@ export interface QuoteFilters {
   categoryId?: string;
   orderBy?: string;
   orderDir?: 'asc' | 'desc';
+  includeLines?: boolean;
   page?: number;
   size?: number;
 }
@@ -52,6 +56,33 @@ interface PageResponse<T> {
   totalElements: number;
   totalPages: number;
   number: number;
+}
+
+interface QuoteLineApiResponse {
+  id: string;
+  productId: string;
+  productName: string;
+  productCode: string;
+  quantity: number;
+  unitPrice: number;
+  subtotal?: number;
+  lineTotal?: number;
+  sellByLot?: boolean;
+  lotType?: string | null;
+  unitsPerLot?: number | null;
+  baseUnit?: string;
+  baseQuantity?: number;
+  allocations: {
+    warehouseId: string;
+    warehouseName: string;
+    warehouseCode?: string;
+    allocatedQuantity: number;
+  }[];
+  warehouseStocks?: {
+    warehouseId: string;
+    warehouseName: string;
+    available: number;
+  }[];
 }
 
 interface QuoteListApiResponse {
@@ -65,7 +96,7 @@ interface QuoteListApiResponse {
   createdBy: string | null;
   createdByName: string | null;
   createdAt: string;
-  stockAssigned: boolean;
+  lines?: QuoteLineApiResponse[];
 }
 
 interface QuoteDetailApiResponse {
@@ -79,28 +110,15 @@ interface QuoteDetailApiResponse {
   status: string;
   notes: string | null;
   subtotal: number;
+  orderId: string | null;
+  orderNumber: string | null;
+  invoiceId: string | null;
+  invoiceNumber: string | null;
+  hasLinkedOrder?: boolean;
+  hasLinkedInvoice?: boolean;
   createdAt: string;
   updatedAt: string;
-  lines: {
-    id: string;
-    productId: string;
-    productName: string;
-    productCode: string;
-    quantity: number;
-    unitPrice: number;
-    subtotal: number;
-    allocations: {
-      warehouseId: string;
-      warehouseName: string;
-      warehouseCode?: string;
-      allocatedQuantity: number;
-    }[];
-    warehouseStocks?: {
-      warehouseId: string;
-      warehouseName: string;
-      available: number;
-    }[];
-  }[];
+  lines: QuoteLineApiResponse[];
 }
 
 interface QuoteConvertedToOrderResponse {
@@ -127,6 +145,9 @@ export class QuoteApiService {
     if (filters?.action) params = params.set('action', filters.action);
     if (filters?.search) params = params.set('search', filters.search);
     if (filters?.status) params = params.set('status', filters.status);
+    if (filters?.statuses?.length) {
+      filters.statuses.forEach((status) => (params = params.append('status', status)));
+    }
     if (filters?.dateFrom) params = params.set('dateFrom', filters.dateFrom);
     if (filters?.dateTo) params = params.set('dateTo', filters.dateTo);
     if (filters?.customerId) params = params.set('customerId', filters.customerId);
@@ -134,6 +155,9 @@ export class QuoteApiService {
     if (filters?.categoryId) params = params.set('categoryId', filters.categoryId);
     if (filters?.orderBy) params = params.set('orderBy', filters.orderBy);
     if (filters?.orderDir) params = params.set('orderDir', filters.orderDir);
+    if (filters?.includeLines !== undefined) {
+      params = params.set('includeLines', String(filters.includeLines));
+    }
     params = params.set('page', String(filters?.page ?? 0));
     params = params.set('size', String(filters?.size ?? 10));
     return this.http.get<PagedResponse<QuoteListApiResponse>>(this.baseUrl, { params }).pipe(
@@ -156,7 +180,7 @@ export class QuoteApiService {
       createdBy: r.createdBy ?? null,
       createdByName: r.createdByName ?? null,
       createdAt: r.createdAt,
-      stockAssigned: r.stockAssigned ?? false,
+      lines: r.lines?.map((line) => this.toQuoteLineDetail(line)),
     };
   }
 
@@ -164,6 +188,12 @@ export class QuoteApiService {
     return this.http
       .get<QuoteDetailApiResponse>(`${this.baseUrl}/${id}`)
       .pipe(map((r) => this.toQuoteDetails(r)));
+  }
+
+  getLines(id: string): Observable<QuoteLineDetail[]> {
+    return this.http
+      .get<QuoteLineApiResponse[]>(`${this.baseUrl}/${id}/lines`)
+      .pipe(map((lines) => lines.map((line) => this.toQuoteLineDetail(line))));
   }
 
   create(data: QuoteCreate): Observable<QuoteDetails> {
@@ -231,28 +261,43 @@ export class QuoteApiService {
       status: r.status as QuoteStatus,
       notes: r.notes,
       subtotal: r.subtotal,
-      lines: r.lines.map((l) => ({
-        id: l.id,
-        productId: l.productId,
-        productName: l.productName,
-        productCode: l.productCode,
-        quantity: l.quantity,
-        unitPrice: l.unitPrice,
-        subtotal: l.subtotal,
-        allocations: (l.allocations ?? []).map((a) => ({
-          warehouseId: a.warehouseId,
-          warehouseName: a.warehouseName,
-          warehouseCode: a.warehouseCode ?? '',
-          allocatedQuantity: a.allocatedQuantity,
-        })),
-        warehouseStocks: l.warehouseStocks?.map((ws) => ({
-          warehouseId: ws.warehouseId,
-          warehouseName: ws.warehouseName,
-          available: ws.available,
-        })),
-      })),
+      orderId: r.orderId ?? null,
+      orderNumber: r.orderNumber ?? null,
+      invoiceId: r.invoiceId ?? null,
+      invoiceNumber: r.invoiceNumber ?? null,
+      hasLinkedOrder: r.hasLinkedOrder ?? false,
+      hasLinkedInvoice: r.hasLinkedInvoice ?? false,
+      lines: r.lines.map((line) => this.toQuoteLineDetail(line)),
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
+    };
+  }
+
+  private toQuoteLineDetail(l: QuoteLineApiResponse): QuoteLineDetail {
+    return {
+      id: l.id,
+      productId: l.productId,
+      productName: l.productName,
+      productCode: l.productCode,
+      quantity: l.quantity,
+      unitPrice: l.unitPrice,
+      subtotal: l.subtotal ?? l.lineTotal ?? Number(l.quantity) * Number(l.unitPrice),
+      sellByLot: l.sellByLot,
+      lotType: (l.lotType as LotType | null | undefined) ?? null,
+      unitsPerLot: l.unitsPerLot ?? null,
+      baseUnit: l.baseUnit,
+      baseQuantity: l.baseQuantity,
+      allocations: (l.allocations ?? []).map((a) => ({
+        warehouseId: a.warehouseId,
+        warehouseName: a.warehouseName,
+        warehouseCode: a.warehouseCode ?? '',
+        allocatedQuantity: a.allocatedQuantity,
+      })),
+      warehouseStocks: l.warehouseStocks?.map((ws) => ({
+        warehouseId: ws.warehouseId,
+        warehouseName: ws.warehouseName,
+        available: ws.available,
+      })),
     };
   }
 }

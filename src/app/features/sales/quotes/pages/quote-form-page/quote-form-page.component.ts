@@ -15,7 +15,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
-import { DatePickerModule } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { FormContainerComponent } from '@core/forms/components/cards/form-container/form-container.component';
 import { FormHeaderComponent } from '@core/forms/components/headers/form-header/form-header.component';
@@ -25,13 +24,18 @@ import { QuoteStatus } from '@features/sales/quotes/models/enums/quote-status.en
 import { PendingTabsService } from '@core/pending-tabs';
 import { PENDING_TABS_CONFIG } from '@core/pending-tabs/constants';
 import { QuoteApplicationService } from '@features/sales/quotes/services/application/quote-application.service';
-import { OrderItemsTableComponent } from '@features/sales/orders/components/order-items-table/order-items-table.component';
+import { LinesItemsTableComponent } from '@shared/components/lines-items-table/lines-items-table.component';
+import {
+  LineItemFormData,
+  isSalesLineItem,
+} from '@shared/components/lines-items-table/lines-items-table.models';
 import { SingleWarehouseResolverService } from '@features/inventory/warehouses/services/application/single-warehouse-resolver.service';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
 import { QuoteFormData } from '@features/sales/quotes/models/interfaces/quote-form-data.interface';
 import { OrderItemFormData } from '@features/sales/orders/models/interfaces/order-form-data.interface';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
+import { quoteDetailsToForm } from '@features/sales/shared/sales-line.mapper';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import { QUOTE_SUCCESS_MESSAGES } from '@features/sales/quotes/messages/success-messages';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -46,12 +50,10 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     ReactiveFormsModule,
     ButtonModule,
     TextareaModule,
-    DatePickerModule,
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
-    OrderItemsTableComponent,
-    CustomerPickerDialogComponent,
+    LinesItemsTableComponent,
   ],
   templateUrl: './quote-form-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +68,7 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
   private readonly singleWarehouseResolver = inject(SingleWarehouseResolverService);
   private readonly messageService = inject(MessageService);
   private readonly pendingTabsService = inject(PendingTabsService);
+  private readonly selection = inject(RecordSelectionService);
 
   private autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
   private isSubmitted = false;
@@ -78,7 +81,6 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
   readonly isCustomerDraft = signal<boolean>(false);
   readonly selectedCustomer = signal<CustomerList | null>(null);
   readonly selectedCustomerLabel = signal<{ name: string; rif: string } | null>(null);
-  readonly pickerVisible = signal<boolean>(false);
 
   readonly selectedCustomerId = computed(() => this.selectedCustomer()?.id ?? null);
   readonly singleWarehouse = signal<SingleWarehouseContext | null>(null);
@@ -201,50 +203,25 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
         this.form.patchValue({ customerId: quote.customerId });
         this.selectedCustomer.set({ id: quote.customerId } as CustomerList);
         this.resolveSingleWarehouse(quote.customerId);
-        this.items.set(
-          quote.lines.map((line) => {
-            return {
-              productId: line.productId,
-              productCode: line.productCode,
-              productName: line.productName,
-              quantity: line.quantity,
-              unitPrice: line.unitPrice,
-              stock: (line.warehouseStocks ?? []).map((stock) => ({
-                warehouseId: stock.warehouseId,
-                warehouseCode: '',
-                warehouseName: stock.warehouseName,
-                quantity: stock.available,
-                reserved: 0,
-                available: stock.available,
-              })),
-              warehouseAllocations: line.allocations.map((a) => {
-                const stockInfo = line.warehouseStocks?.find(
-                  (ws) => ws.warehouseId === a.warehouseId,
-                );
-                return {
-                  warehouseId: a.warehouseId,
-                  warehouseCode: a.warehouseCode ?? '',
-                  warehouseName: a.warehouseName,
-                  available: stockInfo?.available ?? 0,
-                  allocated: a.allocatedQuantity,
-                };
-              }),
-            };
-          }),
-        );
+        this.items.set(quoteDetailsToForm(quote));
       },
     });
   }
 
   openPicker(): void {
-    this.pickerVisible.set(true);
+    this.selection.open('/partners/customers', {
+      title: 'shared.customer',
+      onConfirm: (items) => {
+        const customer = items[0]?.data as CustomerList | undefined;
+        if (customer) this.onCustomerSelected(customer);
+      },
+    });
   }
 
   onCustomerSelected(customer: CustomerList): void {
     this.selectedCustomer.set(customer);
     this.selectedCustomerLabel.set({ name: customer.alias, rif: customer.legalName });
     this.form.patchValue({ customerId: customer.id });
-    this.pickerVisible.set(false);
     this.resolveSingleWarehouse(customer.id);
     this.scheduleAutoSave();
   }
@@ -256,14 +233,8 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  onPickerCancelled(): void {
-    this.pickerVisible.set(false);
-  }
-
-  onItemsChange(updated: OrderItemFormData[]): void {
-    this.items.set(updated);
-    this.form.markAsDirty();
-    this.form.controls.itemsRevision.setValue((this.form.controls.itemsRevision.value ?? 0) + 1);
+  onItemsChange(updated: LineItemFormData[]): void {
+    this.items.set(updated.filter(isSalesLineItem));
     this.updateSubmitTooltip();
     this.scheduleAutoSave();
   }
@@ -294,6 +265,7 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
           notes: formValue.notes ?? null,
           lines: this.items().map((i) => ({
             productId: i.productId,
+            sellByLot: i.sellByLot ?? false,
             quantity: i.quantity,
             unitPrice: i.unitPrice,
             warehouseAllocations: i.warehouseAllocations
@@ -328,6 +300,7 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
           notes: formValue.notes ?? null,
           lines: this.items().map((i) => ({
             productId: i.productId,
+            sellByLot: i.sellByLot ?? false,
             quantity: i.quantity,
             unitPrice: i.unitPrice,
             warehouseAllocations: i.warehouseAllocations

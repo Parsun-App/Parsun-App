@@ -24,7 +24,6 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { TooltipModule } from 'primeng/tooltip';
 import { PaginatorModule } from 'primeng/paginator';
-import { SkeletonModule } from 'primeng/skeleton';
 import { PdfViewerService, PdfViewerConfig } from '@core/pdf-viewer';
 import { ReceivablesApplicationService } from '@features/finance/treasury/receivables/services/application/receivables-application.service';
 import { ReceivablesSearchParams } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
@@ -38,21 +37,19 @@ import { PaymentSubmitEvent } from '@features/finance/treasury/receivables/compo
 import { PayPartialDebtRequest } from '@features/finance/treasury/receivables/models/interfaces/payment-request.interface';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
+import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { listAction } from '@shared/components/list/list-action-builders';
 import { MetricCardComponent } from '@shared/components/ui/metric-card/metric-card.component';
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
-import { MetricSkeletonComponent } from '@shared/components/ui/skeletons/metric-skeleton.component';
-import { ListRowSkeletonComponent } from '@shared/components/ui/skeletons/list-row-skeleton.component';
 @Component({
   selector: 'app-receivables-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    MetricSkeletonComponent,
-    ListRowSkeletonComponent,
+    LoadingSpinnerComponent,
     PaginatorComponent,
     PageHeaderComponent,
     MetricCardComponent,
@@ -69,7 +66,6 @@ import { ListRowSkeletonComponent } from '@shared/components/ui/skeletons/list-r
     InputIconModule,
     TooltipModule,
     PaginatorModule,
-    SkeletonModule,
     CustomerDebtDialogComponent,
     PaymentFormDialogComponent,
     PaymentHistoryDialogComponent,
@@ -90,6 +86,7 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
   readonly rows = signal(10);
   readonly sortField = signal<string>('');
   readonly sortOrder = signal<number>(0);
+  readonly todayDate = new Date().toISOString().slice(0, 10);
 
   readonly customerDebtVisible = signal(false);
   readonly selectedCustomer = signal<CustomerDebtList | null>(null);
@@ -193,6 +190,10 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
 
   private readonly debtDialog = viewChild.required(CustomerDebtDialogComponent);
 
+  isOverdue(customer: CustomerDebtList): boolean {
+    return !!customer.oldestInvoiceDate && customer.oldestInvoiceDate < this.todayDate;
+  }
+
   customerActions(customer: CustomerDebtList): ListAction[] {
     return [
       listAction('Ver deuda', 'READ', 'eye', () => this.onViewCustomerDebt(customer)),
@@ -237,20 +238,15 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
     mode: 'all' | 'partial' | 'validation',
   ): void {
     this.selectedCustomer.set(customer);
-    this.service
-      .loadCustomerDebt(customer.customerId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        if (mode === 'all') this.onCustomerDebtPayAll();
-        else if (mode === 'partial') this.onCustomerDebtPayPartial();
-        else this.onCustomerDebtPayWithValidation();
-      });
+    if (mode === 'all') this.onCustomerDebtPayAll();
+    else if (mode === 'partial') this.onCustomerDebtPayPartial();
+    else this.onCustomerDebtPayWithValidation();
   }
 
   private openBalanceAction(customer: CustomerDebtList, action: 'refund' | 'advance'): void {
     this.selectedCustomer.set(customer);
     this.customerDebtVisible.set(false);
-    this.debtDialog().openBalanceAction(action, customer.customerId);
+    this.debtDialog().openBalanceAction(action, customer.customerBalance);
   }
 
   onViewCustomerDebt(customer: CustomerDebtList): void {
@@ -275,30 +271,27 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
   onCustomerDebtPayAll(): void {
     const customer = this.selectedCustomer();
     if (!customer) return;
-    const summary = this.service.currentCustomer();
     this.paymentFormMode.set('all');
     this.paymentCustomerName.set(customer.customerName);
-    this.paymentTotalDebt.set(summary?.totalDebt ?? 0);
+    this.paymentTotalDebt.set(customer.totalDebt);
     this.paymentFormVisible.set(true);
   }
 
   onCustomerDebtPayPartial(): void {
     const customer = this.selectedCustomer();
     if (!customer) return;
-    const summary = this.service.currentCustomer();
     this.paymentFormMode.set('partial');
     this.paymentCustomerName.set(customer.customerName);
-    this.paymentTotalDebt.set(summary?.totalDebt ?? 0);
+    this.paymentTotalDebt.set(customer.totalDebt);
     this.paymentFormVisible.set(true);
   }
 
   onCustomerDebtPayWithValidation(): void {
     const customer = this.selectedCustomer();
     if (!customer) return;
-    const summary = this.service.currentCustomer();
     this.paymentFormMode.set('validation');
     this.paymentCustomerName.set(customer.customerName);
-    this.paymentTotalDebt.set(summary?.totalDebt ?? 0);
+    this.paymentTotalDebt.set(customer.totalDebt);
     this.paymentFormVisible.set(true);
   }
 
@@ -327,7 +320,6 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
             this.onClosePaymentFormDialog();
             this.service.customerDebtChange.next();
             this.debtDialog().refreshVisibleDetails();
-            this.loadCustomers();
           },
         });
     } else if (this.paymentFormMode() === 'all') {
@@ -342,7 +334,6 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
             this.onClosePaymentFormDialog();
             this.service.customerDebtChange.next();
             this.debtDialog().refreshVisibleDetails();
-            this.loadCustomers();
           },
         });
     } else if (this.paymentFormMode() === 'partial') {
@@ -357,7 +348,6 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
             this.onClosePaymentFormDialog();
             this.service.customerDebtChange.next();
             this.debtDialog().refreshVisibleDetails();
-            this.loadCustomers();
           },
         });
     } else if (this.paymentFormMode() === 'validation') {
@@ -370,7 +360,7 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
         .subscribe({
           next: () => {
             this.onClosePaymentFormDialog();
-            this.loadCustomers();
+            this.debtDialog().refreshVisibleDetails();
           },
         });
     }

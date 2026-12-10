@@ -17,6 +17,9 @@ import { MovementsPdfApiService } from '@features/inventory/warehouses/reporting
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
 import { InvoicePdfApiService } from '@features/sales/invoices/invoices/reporting/services/api/invoice-pdf-api.service';
 import { QuotePdfApiService } from '@features/sales/quotes/reporting/services/api/quote-pdf-api.service';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
+import { StockOverviewApiService } from '@features/inventory/warehouses/services/api/stock-overview-api.service';
 
 describe('ProductsDetailsPageComponent', () => {
   let component: ProductsDetailsPageComponent;
@@ -107,6 +110,8 @@ describe('ProductsDetailsPageComponent', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => id } } } },
         { provide: ProductApplicationService, useValue: mockService },
         { provide: ProductPhotoService, useValue: mockPhotoService },
+        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
+        { provide: StockOverviewApiService, useValue: { getOverview: () => of(null) } },
         MessageService,
         ...pdfMocks,
       ],
@@ -153,6 +158,18 @@ describe('ProductsDetailsPageComponent', () => {
   it('should calculate totalStock as 0 when stock is empty', () => {
     component.stockByWarehouse.set([]);
     expect(component.totalStock()).toBe(0);
+  });
+
+  it('should read lot fields directly from the product', () => {
+    component.product.set({ ...mockProduct, sellByLot: true, lotType: 'BOX', unitsPerLot: 12 });
+    expect(component.lotType()).toBe('Caja');
+    expect(component.unitsPerLot()).toBe('12 Unidad (u)');
+  });
+
+  it('should show empty lot values when the product has no lot', () => {
+    component.product.set({ ...mockProduct, sellByLot: false, lotType: null, unitsPerLot: null });
+    expect(component.lotType()).toBe('—');
+    expect(component.unitsPerLot()).toBe('—');
   });
 
   it('should load product on init', () => {

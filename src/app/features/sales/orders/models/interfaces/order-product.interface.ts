@@ -1,3 +1,5 @@
+import { LotType } from '@core/units/lot.models';
+
 export interface OrderProductStockItem {
   warehouseId: string;
   warehouseCode: string;
@@ -14,6 +16,10 @@ export interface OrderProduct {
   categoryId: string;
   categoryName: string;
   composite: boolean;
+  baseUnit?: string;
+  sellByLot?: boolean;
+  lotType?: LotType | null;
+  unitsPerLot?: number | null;
   active: boolean;
   photo: string | null;
   customerPrice: number;

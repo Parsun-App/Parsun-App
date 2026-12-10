@@ -1,8 +1,7 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
   (visibleChange)="$event === false && onCancel()"
   [header]="'finance.billing.invoices.confirmInvoice' | translate"
-  [modal]="true"
   [style]="{ width: '90vw', maxWidth: '520px' }"
   [contentStyle]="{ overflow: 'visible', padding: '0' }"
   [closable]="false"
@@ -218,44 +217,75 @@
     </div>
   } @else {
     <div class="p-5 space-y-5">
-      <div
-        class="flex items-start gap-3 p-4 bg-surface-100 dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-xl"
-      >
-        <i class="pi pi-exclamation-triangle text-red-500 text-lg mt-0.5"></i>
-        <div>
-          <div class="font-semibold text-surface-900 dark:text-surface-0 text-sm">
-            {{ 'finance.billing.invoices.creditLimitExceeded' | translate }}
+      @if (requiresPassword()) {
+        <div
+          class="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl"
+        >
+          <i class="pi pi-exclamation-triangle text-red-500 text-lg mt-0.5"></i>
+          <div>
+            <div class="font-semibold text-surface-900 dark:text-surface-0 text-sm">
+              {{ 'finance.billing.invoices.creditLimitExceeded' | translate }}
+            </div>
+            <p class="text-surface-600 dark:text-surface-300 text-sm mt-1">
+              {{
+                'finance.billing.invoices.theInvoiceExceedsTheAvailableCreditEnterYourPasswordToConfirm'
+                  | translate
+              }}
+            </p>
           </div>
-          <p class="text-surface-600 dark:text-surface-300 text-sm mt-1">
-            {{
-              'finance.billing.invoices.theInvoiceExceedsTheAvailableCreditEnterYourPasswordToConfirm'
-                | translate
-            }}
-          </p>
         </div>
-      </div>
+      } @else if (hasOverdueWarning()) {
+        <div
+          class="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl"
+        >
+          <i class="pi pi-exclamation-triangle text-amber-500 text-lg mt-0.5"></i>
+          <div>
+            <div class="font-semibold text-surface-900 dark:text-surface-0 text-sm">
+              {{ 'finance.billing.invoices.theCustomerHasOverdueInvoices' | translate }}
+            </div>
+            <p class="text-surface-600 dark:text-surface-300 text-sm mt-1">
+              {{ 'finance.billing.invoices.creditAvailableToConfirm' | translate }}
+            </p>
+          </div>
+        </div>
+      } @else if (creditStatus(); as credit) {
+        <div
+          class="flex items-start gap-3 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl"
+        >
+          <i class="pi pi-check-circle text-green-600 text-lg mt-0.5"></i>
+          <div>
+            <div class="font-semibold text-surface-900 dark:text-surface-0 text-sm">
+              {{ 'finance.billing.invoices.creditAvailableToConfirm' | translate }}
+            </div>
+            <p class="text-surface-600 dark:text-surface-300 text-sm mt-1">
+              {{ 'finance.billing.invoices.availableCredit' | translate }}
+              {{ credit.availableCredit | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+            </p>
+          </div>
+        </div>
+      }
       @if (creditStatus(); as credit) {
         <div
-          class="grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl border border-surface-200 bg-surface-50 p-4 text-sm dark:border-surface-700 dark:bg-surface-900/50 sm:grid-cols-4"
+          class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-surface-200 bg-surface-50 p-4 text-sm dark:border-surface-700 dark:bg-surface-900/50"
         >
-          <div>
-            <span class="block text-xs text-surface-500">{{
+          <div class="min-w-0">
+            <span class="block text-xs text-surface-500 whitespace-nowrap">{{
               'finance.treasury.receivables.creditLimit' | translate
             }}</span>
             <span class="font-mono font-semibold text-surface-900 dark:text-surface-0">
               {{ credit.creditLimit | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
             </span>
           </div>
-          <div>
-            <span class="block text-xs text-surface-500">{{
+          <div class="min-w-0">
+            <span class="block text-xs text-surface-500 whitespace-nowrap">{{
               'finance.billing.invoices.pendingBalance' | translate
             }}</span>
             <span class="font-mono font-semibold text-surface-900 dark:text-surface-0">
               {{ credit.pendingBalance | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
             </span>
           </div>
-          <div>
-            <span class="block text-xs text-surface-500">{{
+          <div class="min-w-0">
+            <span class="block text-xs text-surface-500 whitespace-nowrap">{{
               'finance.treasury.receivables.availableCredit' | translate
             }}</span>
             <span
@@ -268,38 +298,36 @@
               {{ credit.availableCredit | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
             </span>
           </div>
-          <div>
-            <span class="block text-xs text-surface-500">{{
+          <div class="min-w-0">
+            <span class="block text-xs text-surface-500 whitespace-nowrap">{{
               'finance.billing.invoices.overdueInvoices' | translate
             }}</span>
-            <span
-              class="font-semibold"
-              [class.text-red-600]="credit.hasOverdue"
-              [class.dark:text-red-400]="credit.hasOverdue"
-            >
+            <span class="font-semibold text-surface-900 dark:text-surface-0">
               {{ credit.overdueInvoices.length }}
             </span>
           </div>
         </div>
       }
 
-      <div class="space-y-2">
-        <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">{{
-          'finance.billing.invoices.password' | translate
-        }}</label>
-        <p-password
-          [ngModel]="confirmationPassword()"
-          (ngModelChange)="confirmationPassword.set($event)"
-          [feedback]="false"
-          [toggleMask]="true"
-          fluid
-          inputStyleClass="w-full"
-          (keyup.enter)="submitConfirm()"
-        />
-      </div>
+      @if (requiresPassword()) {
+        <div class="space-y-2">
+          <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">{{
+            'finance.billing.invoices.password' | translate
+          }}</label>
+          <p-password
+            [ngModel]="confirmationPassword()"
+            (ngModelChange)="confirmationPassword.set($event)"
+            [feedback]="false"
+            [toggleMask]="true"
+            fluid
+            inputStyleClass="w-full"
+            (keyup.enter)="submitConfirm()"
+          />
+        </div>
+      }
     </div>
   }
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex items-center justify-end gap-2 px-5 py-4">
       <app-cancel-button (cancelled)="onCancel()" />
       <p-button
@@ -308,10 +336,16 @@
         [label]="'finance.billing.invoices.confirmInvoiceAction' | translate"
         icon="pi pi-check"
         (onClick)="submitConfirm()"
-        [loading]="submitting()"
+        [loading]="submitting() || verifyingPassword()"
         severity="contrast"
-        [disabled]="invoice()?.paymentType === 'CASH' && !allPaymentsValid()"
+        [disabled]="
+          (invoice()?.paymentType === 'CASH' && !allPaymentsValid()) ||
+          (invoice()?.paymentType === 'CREDIT' &&
+            (!creditReady() ||
+              (requiresPassword() && !confirmationPassword()) ||
+              verifyingPassword()))
+        "
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

@@ -66,10 +66,16 @@
                     [disabled]="!canEdit()"
                   />
                   <app-select-input
+                    [label]="'auth.profile.default.modal.size'"
+                    [control]="form.controls.modalSize"
+                    [options]="modalSizeOptions()"
+                    [disabled]="!canEdit()"
+                  />
+                  <app-select-input
                     [label]="'auth.profile.show.shortcuts.on.each.screen'"
                     [control]="form.controls.showShortcutHints"
                     [options]="shortcutHintOptions()"
-                    [disabled]="!canEdit() || !preferences.shortcutsEnabled()"
+                    [disabled]="!canEdit() || !form.controls.shortcutsEnabled.value"
                   />
                 </div>
                 <div
@@ -176,6 +182,10 @@
           <app-details-info-field
             [label]="'auth.profile.color.mode' | translate"
             [value]="colorLabel()"
+          />
+          <app-details-info-field
+            [label]="'auth.profile.default.modal.size' | translate"
+            [value]="modalSizeLabel()"
           />
           <app-details-info-field
             [label]="'auth.profile.keyboard.shortcuts' | translate"

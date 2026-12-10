@@ -39,7 +39,7 @@ describe('Payables action queries', () => {
   });
 
   it('loads supplier purchases with the status filter', () => {
-    service.getSupplierPurchases('supplier-1', { status: 'CONFIRMED', page: 1 }).subscribe();
+    service.getSupplierPurchases('supplier-1', { statuses: ['CONFIRMED'], page: 1 }).subscribe();
     const request = http.expectOne((item) =>
       item.url.endsWith('/payables/suppliers/supplier-1/purchases'),
     );

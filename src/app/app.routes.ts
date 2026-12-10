@@ -70,7 +70,6 @@ export const routes: Routes = [
   legacyRoute('returns', 'sales/returns'),
   legacyRoute('credit-notes', 'sales/credit-notes'),
   legacyRoute('debit-notes', 'sales/debit-notes'),
-  legacyRoute('cash-register', 'finance/treasury/cash-register'),
   legacyRoute('receivables', 'finance/treasury/receivables'),
   legacyRoute('payables', 'finance/treasury/payables'),
   legacyRoute('payment-methods', 'finance/treasury/payment-methods'),
@@ -186,6 +185,13 @@ export const routes: Routes = [
             loadChildren: () =>
               import('@features/procurement/purchases/routing').then((m) => m.PURCHASE_ROUTES),
           },
+          {
+            path: 'purchase-returns',
+            loadChildren: () =>
+              import('@features/procurement/purchase-returns/routing').then(
+                (m) => m.PURCHASE_RETURN_ROUTES,
+              ),
+          },
         ],
       },
       {
@@ -276,13 +282,6 @@ export const routes: Routes = [
                   ),
               },
               {
-                path: 'cash-register',
-                loadChildren: () =>
-                  import('@features/finance/treasury/cash-register/routing').then(
-                    (m) => m.CASH_REGISTER_ROUTES,
-                  ),
-              },
-              {
                 path: 'receivables',
                 loadChildren: () =>
                   import('@features/finance/treasury/receivables/routing').then(
@@ -294,13 +293,6 @@ export const routes: Routes = [
                 loadChildren: () =>
                   import('@features/finance/treasury/payables/routing').then(
                     (m) => m.PAYABLES_ROUTES,
-                  ),
-              },
-              {
-                path: 'expenses',
-                loadChildren: () =>
-                  import('@features/finance/treasury/expenses/routing').then(
-                    (m) => m.EXPENSES_ROUTES,
                   ),
               },
             ],

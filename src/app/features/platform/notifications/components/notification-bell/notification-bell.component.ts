@@ -21,7 +21,10 @@ import { NotificationWebSocketService } from '@features/platform/notifications/s
 import { NotificationDestinationResolver } from '@features/platform/notifications/services/navigation/notification-destination.resolver';
 import { NotificationPreferencesService } from '@features/platform/notifications/services/state/notification-preferences.service';
 import { LanguageService } from '@core/i18n/language.service';
-import { alignPopoverToFixedTrigger } from '@shared/utils/popover-position.helper';
+import {
+  alignPopoverArrowToTrigger,
+  alignPopoverToFixedTrigger,
+} from '@shared/utils/popover-position.helper';
 
 @Component({
   selector: 'app-notification-bell',
@@ -81,6 +84,7 @@ export class NotificationBellComponent implements OnDestroy {
 
   onPanelShow(): void {
     alignPopoverToFixedTrigger(this.panel);
+    alignPopoverArrowToTrigger(this.panel);
   }
 
   loadNotifications(): void {
@@ -119,8 +123,6 @@ export class NotificationBellComponent implements OnDestroy {
     RETURN: 'platform.notifications.actions.viewReturn',
     CREDIT_NOTE: 'platform.notifications.actions.viewCreditNote',
     DEBIT_NOTE: 'platform.notifications.actions.viewDebitNote',
-    CASH_REGISTER: 'platform.notifications.actions.viewCashRegister',
-    EXPENSE: 'platform.notifications.actions.viewExpense',
     RECEIVABLE: 'platform.notifications.actions.viewReceivable',
     PAYMENT: 'platform.notifications.actions.viewPayment',
     PAYMENT_METHOD: 'platform.notifications.actions.viewPaymentMethod',

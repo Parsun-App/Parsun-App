@@ -1,0 +1,97 @@
+<app-report-pdf-modal
+  titleKey="analytics.dashboard.salesByCustomerReport"
+  width="560px"
+  [visible]="visible()"
+  [loading]="false"
+  [focusOnShow]="false"
+  (visibleChange)="onHide()"
+>
+  <div class="flex flex-col gap-4 pt-2">
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label for="salesReportDateFrom" class="parsun-selection-label">
+          {{ 'analytics.dashboard.salesReportFrom' | translate }}
+        </label>
+        <app-date-input
+          inputId="salesReportDateFrom"
+          [(ngModel)]="dateFrom"
+          [dateFormat]="dateFormat()"
+          [placeholder]="'analytics.dashboard.salesReportStartDate' | translate"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="salesReportDateTo" class="parsun-selection-label">
+          {{ 'analytics.dashboard.salesReportTo' | translate }}
+        </label>
+        <app-date-input
+          inputId="salesReportDateTo"
+          [(ngModel)]="dateTo"
+          [dateFormat]="dateFormat()"
+          [placeholder]="'analytics.dashboard.salesReportEndDate' | translate"
+        />
+      </div>
+    </div>
+
+    <app-select
+      inputId="salesReportMode"
+      label="analytics.dashboard.salesReportMode"
+      [options]="modeOptions | translateOptions"
+      [(ngModel)]="mode"
+      optionLabel="label"
+      optionValue="value"
+    />
+
+    <div class="flex flex-col gap-2">
+      <span class="parsun-selection-label">
+        {{ 'analytics.dashboard.salesReportCustomers' | translate }}
+      </span>
+      <p-button
+        type="button"
+        [label]="'analytics.dashboard.salesReportSelectCustomers' | translate"
+        icon="pi pi-users"
+        severity="secondary"
+        [outlined]="true"
+        styleClass="w-full"
+        (onClick)="openCustomerPicker()"
+      />
+      @if (customers().length) {
+        <div class="flex flex-wrap gap-2">
+          @for (customer of customers(); track customer.id) {
+            <span
+              class="inline-flex items-center gap-2 rounded-full bg-surface-100 px-3 py-1 text-xs text-surface-700 dark:bg-surface-800 dark:text-surface-200"
+            >
+              {{ customer.label }}
+              <i
+                class="pi pi-times cursor-pointer text-[0.65rem]"
+                role="button"
+                [attr.aria-label]="'analytics.dashboard.salesReportRemove' | translate"
+                (click)="removeCustomer(customer.id)"
+              ></i>
+            </span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <ng-container reportFooter>
+    <p-button
+      [appPermissionModule]="'SALES_INVOICES_INVOICES'"
+      [appPermission]="'REPORT_SALES'"
+      [label]="'inventory.warehouses.viewExcel' | translate"
+      icon="pi pi-file-excel"
+      (onClick)="generateExcel()"
+      severity="success"
+      styleClass="p-button-outlined"
+    />
+    <p-button
+      [appPermissionModule]="'SALES_INVOICES_INVOICES'"
+      [appPermission]="'REPORT_SALES'"
+      [label]="'inventory.warehouses.viewPdf' | translate"
+      icon="pi pi-file-pdf"
+      (onClick)="generatePdf()"
+      severity="primary"
+    />
+  </ng-container>
+</app-report-pdf-modal>

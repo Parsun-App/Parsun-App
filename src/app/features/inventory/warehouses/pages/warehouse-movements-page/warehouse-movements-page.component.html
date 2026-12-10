@@ -21,61 +21,59 @@
               [activeCount]="activeFilterCount()"
               (cleared)="clearFilters()"
               [testId]="'movement-filters-trigger'"
+              (apply)="applyFilters()"
             >
               <div data-testid="movement-filters-panel" class="contents">
-                <div class="flex flex-col gap-1.5">
-                  <label for="movement-product" class="text-xs font-medium text-surface-500">
-                    {{ 'finance.billing.returns.product' | translate }}
-                  </label>
-                  <p-select
-                    inputId="movement-product"
-                    [options]="products()"
-                    optionLabel="name"
-                    optionValue="id"
-                    [ngModel]="productId()"
-                    (ngModelChange)="onProductChange($event)"
-                    [placeholder]="'inventory.warehouses.allProducts' | translate"
-                    [showClear]="true"
-                    [filter]="true"
-                    filterBy="name,code"
-                    styleClass="w-full"
-                  />
-                </div>
+                <app-lookup-multi-select
+                  inputId="movement-product"
+                  route="/catalog/products"
+                  title="finance.billing.returns.product"
+                  label="finance.billing.returns.product"
+                  icon="pi pi-box"
+                  [options]="products()"
+                  optionLabel="name"
+                  optionValue="id"
+                  [ngModel]="productIds()"
+                  (ngModelChange)="onProductChange($event)"
+                />
 
-                <div class="flex flex-col gap-1.5">
-                  <label for="movement-warehouse" class="text-xs font-medium text-surface-500">
-                    {{ 'inventory.warehouses.warehouse' | translate }}
-                  </label>
-                  <p-select
-                    inputId="movement-warehouse"
-                    [options]="warehouses()"
-                    optionLabel="name"
-                    optionValue="id"
-                    [ngModel]="warehouseId()"
-                    (ngModelChange)="onWarehouseChange($event)"
-                    [placeholder]="'inventory.warehouses.allWarehouses' | translate"
-                    [showClear]="true"
-                    [filter]="true"
-                    filterBy="name"
-                    styleClass="w-full"
-                  />
-                </div>
+                <app-lookup-multi-select
+                  inputId="movement-warehouse"
+                  route="/inventory/warehouses"
+                  title="inventory.warehouses.warehouse"
+                  label="inventory.warehouses.warehouse"
+                  icon="pi pi-warehouse"
+                  [options]="warehouses()"
+                  optionLabel="name"
+                  optionValue="id"
+                  [ngModel]="warehouseIds()"
+                  (ngModelChange)="onWarehouseChange($event)"
+                />
 
-                <div class="flex flex-col gap-1.5">
-                  <label for="movement-type" class="text-xs font-medium text-surface-500">
-                    {{ 'inventory.warehouses.movementType' | translate }}
-                  </label>
-                  <p-select
-                    inputId="movement-type"
-                    [options]="movementTypeOptions | translateOptions"
-                    optionLabel="label"
-                    optionValue="value"
-                    [ngModel]="movementType()"
-                    (ngModelChange)="onMovementTypeChange($event)"
-                    [placeholder]="'inventory.warehouses.allMovementTypes' | translate"
-                    styleClass="w-full"
-                  />
-                </div>
+                <app-lookup-multi-select
+                  inputId="movement-category"
+                  route="/catalog/categories"
+                  title="finance.billing.invoices.category"
+                  label="finance.billing.invoices.category"
+                  icon="pi pi-tags"
+                  [options]="categories()"
+                  optionLabel="name"
+                  optionValue="id"
+                  [ngModel]="categoryIds()"
+                  (ngModelChange)="onCategoryChange($event)"
+                />
+
+                <app-multi-select
+                  inputId="movement-type"
+                  label="inventory.warehouses.movementType"
+                  [options]="movementTypeOptions | translateOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  [ngModel]="movementTypes()"
+                  (ngModelChange)="onMovementTypeChange($event)"
+                  placeholder="inventory.warehouses.allMovementTypes"
+                  [maxSelectedLabels]="2"
+                />
 
                 <div
                   class="flex flex-col gap-2 border-t border-surface-200 pt-3 dark:border-surface-700"
@@ -83,17 +81,14 @@
                   <span class="text-sm font-semibold">{{
                     'inventory.warehouses.view' | translate
                   }}</span>
-                  <label for="movement-group-by" class="text-xs font-medium text-surface-500">
-                    {{ 'inventory.warehouses.groupBy' | translate }}
-                  </label>
-                  <p-select
+                  <app-select
                     inputId="movement-group-by"
+                    label="inventory.warehouses.groupBy"
                     [options]="groupOptions | translateOptions"
                     optionLabel="label"
                     optionValue="value"
                     [ngModel]="groupBy()"
                     (ngModelChange)="onGroupByChange($event)"
-                    styleClass="w-full"
                   />
                 </div>
               </div>
@@ -315,13 +310,13 @@
                             </td>
                           }
                           <td class="px-4 py-3 text-right font-mono">
-                            {{ item.quantity | localizedNumber: '1.0-3' }}
+                            {{ item.quantity | stockQuantity: unitOf(item) }}
                           </td>
                           <td class="px-4 py-3 text-right font-mono text-surface-500">
-                            {{ item.previousStock | localizedNumber: '1.0-3' }}
+                            {{ item.previousStock | stockQuantity: unitOf(item) }}
                           </td>
                           <td class="px-4 py-3 text-right font-mono text-surface-500">
-                            {{ item.newStock | localizedNumber: '1.0-3' }}
+                            {{ item.newStock | stockQuantity: unitOf(item) }}
                           </td>
                           <td class="px-4 py-3 whitespace-nowrap">
                             {{ item.createdAt | localizedDate: 'dd/MM/yyyy HH:mm' }}
@@ -359,7 +354,7 @@
                             {{ 'finance.billing.returns.quantity' | translate }}
                           </dt>
                           <dd class="mt-1 font-mono text-sm">
-                            {{ item.quantity | localizedNumber: '1.0-3' }}
+                            {{ item.quantity | stockQuantity: unitOf(item) }}
                           </dd>
                         </div>
                         <div>
@@ -367,7 +362,7 @@
                             {{ 'inventory.warehouses.previous' | translate }}
                           </dt>
                           <dd class="mt-1 font-mono text-sm">
-                            {{ item.previousStock | localizedNumber: '1.0-3' }}
+                            {{ item.previousStock | stockQuantity: unitOf(item) }}
                           </dd>
                         </div>
                         <div>
@@ -375,7 +370,7 @@
                             {{ 'inventory.warehouses.new' | translate }}
                           </dt>
                           <dd class="mt-1 font-mono text-sm">
-                            {{ item.newStock | localizedNumber: '1.0-3' }}
+                            {{ item.newStock | stockQuantity: unitOf(item) }}
                           </dd>
                         </div>
                       </dl>
@@ -413,6 +408,9 @@
                   <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide">
                     {{ 'inventory.warehouses.new' | translate }}
                   </th>
+                  <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide">
+                    {{ 'catalog.products.minimumStock' | translate }}
+                  </th>
                   <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide">
                     {{ 'finance.billing.invoices.date' | translate }}
                   </th>
@@ -448,13 +446,22 @@
                       }
                     </td>
                     <td class="px-4 py-3 text-right font-mono">
-                      {{ movement.quantity | localizedNumber: '1.0-3' }}
+                      {{ movement.quantity | stockQuantity: unitOf(movement) }}
                     </td>
                     <td class="px-4 py-3 text-right font-mono text-surface-500">
-                      {{ movement.previousStock | localizedNumber: '1.0-3' }}
+                      {{ movement.previousStock | stockQuantity: unitOf(movement) }}
                     </td>
                     <td class="px-4 py-3 text-right font-mono text-surface-500">
-                      {{ movement.newStock | localizedNumber: '1.0-3' }}
+                      {{ movement.newStock | stockQuantity: unitOf(movement) }}
+                      @if (isAtMinimum(movement)) {
+                        <i
+                          class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                          title="Stock en mínimo"
+                        ></i>
+                      }
+                    </td>
+                    <td class="px-4 py-3 text-right font-mono text-surface-500">
+                      {{ movement.minimumStock | stockQuantity: unitOf(movement) }}
                     </td>
                     <td class="px-4 py-3 whitespace-nowrap">
                       {{ movement.createdAt | localizedDate: 'dd/MM/yyyy HH:mm' }}
@@ -501,7 +508,7 @@
                       {{ 'finance.billing.returns.quantity' | translate }}
                     </dt>
                     <dd class="mt-1 font-mono text-sm">
-                      {{ movement.quantity | localizedNumber: '1.0-3' }}
+                      {{ movement.quantity | stockQuantity: unitOf(movement) }}
                     </dd>
                   </div>
                   <div>
@@ -509,7 +516,7 @@
                       {{ 'inventory.warehouses.previous' | translate }}
                     </dt>
                     <dd class="mt-1 font-mono text-sm">
-                      {{ movement.previousStock | localizedNumber: '1.0-3' }}
+                      {{ movement.previousStock | stockQuantity: unitOf(movement) }}
                     </dd>
                   </div>
                   <div>
@@ -517,7 +524,13 @@
                       {{ 'inventory.warehouses.new' | translate }}
                     </dt>
                     <dd class="mt-1 font-mono text-sm">
-                      {{ movement.newStock | localizedNumber: '1.0-3' }}
+                      {{ movement.newStock | stockQuantity: unitOf(movement) }}
+                      @if (isAtMinimum(movement)) {
+                        <i
+                          class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                          title="Stock en mínimo"
+                        ></i>
+                      }
                     </dd>
                   </div>
                 </dl>

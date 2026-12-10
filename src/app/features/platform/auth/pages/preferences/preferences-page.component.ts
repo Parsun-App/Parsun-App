@@ -23,6 +23,7 @@ import {
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import {
   ColorMode,
+  ModalSize,
   ThemeMode,
   UserPreferencesService,
 } from '@core/preferences/user-preferences.service';
@@ -56,6 +57,11 @@ interface ColorOption {
   value: ColorMode;
   labelKey: string;
   descriptionKey: string;
+}
+
+interface ModalSizeOption {
+  value: ModalSize;
+  labelKey: string;
 }
 
 @Component({
@@ -95,6 +101,7 @@ export class PreferencesPageComponent {
     themeMode: new FormControl<ThemeMode>('system', { nonNullable: true }),
     colorMode: new FormControl<ColorMode>('minimal', { nonNullable: true }),
     showShortcutHints: new FormControl<boolean>(true, { nonNullable: true }),
+    modalSize: new FormControl<ModalSize>('large', { nonNullable: true }),
     shortcutsEnabled: new FormControl<boolean>(false, { nonNullable: true }),
   });
   readonly activeTab = signal<string>('general');
@@ -136,6 +143,11 @@ export class PreferencesPageComponent {
     },
   ];
 
+  readonly modalSizes: readonly ModalSizeOption[] = [
+    { value: 'large', labelKey: 'auth.profile.modal.size.large' },
+    { value: 'small', labelKey: 'auth.profile.modal.size.small' },
+  ];
+
   readonly languageOptions = computed(() =>
     this.languages.map((language) => ({
       label: this.translations.t(language.labelKey),
@@ -152,6 +164,12 @@ export class PreferencesPageComponent {
     this.colors.map((color) => ({
       label: this.translations.t(color.labelKey),
       value: color.value,
+    })),
+  );
+  readonly modalSizeOptions = computed(() =>
+    this.modalSizes.map((size) => ({
+      label: this.translations.t(size.labelKey),
+      value: size.value,
     })),
   );
   readonly shortcutHintOptions = computed(() => [
@@ -182,6 +200,12 @@ export class PreferencesPageComponent {
   readonly shortcutHintsLabel = computed(() =>
     this.statusLabel(this.preferences.showShortcutHints()),
   );
+  readonly modalSizeLabel = computed(() =>
+    this.translations.t(
+      this.modalSizes.find((size) => size.value === this.preferences.modalSize())?.labelKey ??
+        this.modalSizes[0].labelKey,
+    ),
+  );
   readonly notificationsLabel = computed(() => this.statusLabel(this.notifications.enabled()));
   readonly enabledNotificationModules = computed(
     () => this.notifications.modules().filter((module) => module.enabled).length,
@@ -197,6 +221,7 @@ export class PreferencesPageComponent {
         themeMode: this.preferences.themeMode(),
         colorMode: this.preferences.colorMode(),
         showShortcutHints: this.preferences.showShortcutHints(),
+        modalSize: this.preferences.modalSize(),
         shortcutsEnabled: this.preferences.shortcutsEnabled(),
       };
       untracked(() => this.form.patchValue(values, { emitEvent: false }));

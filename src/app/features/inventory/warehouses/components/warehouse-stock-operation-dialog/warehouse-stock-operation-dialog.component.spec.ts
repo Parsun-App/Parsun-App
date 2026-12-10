@@ -1,6 +1,7 @@
 import { provideRouter } from '@angular/router';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +10,10 @@ import { ProductApplicationService } from '@features/catalog/products/services/a
 import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { StockOverviewApiService } from '@features/inventory/warehouses/services/api/stock-overview-api.service';
+import { ProductPickerItem } from '@shared/components/product-picker-dialog/product-picker.models';
+import { LookupItem } from '@core/layouts/models/lookup-definition.model';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
 
 describe('WarehouseStockOperationDialogComponent', () => {
   let fixture: ComponentFixture<WarehouseStockOperationDialogComponent>;
@@ -23,6 +28,11 @@ describe('WarehouseStockOperationDialogComponent', () => {
     addExit: vi.fn().mockReturnValue(of(undefined)),
   };
   const productService = {
+    simpleProducts: signal([
+      { id: 'p1', name: 'Motor', composite: false },
+      { id: 'p2', name: 'Kit eléctrico', composite: true },
+    ]),
+    loadSimpleProducts: vi.fn().mockReturnValue(of([])),
     getById: vi.fn().mockReturnValue(
       of({
         id: 'p2',
@@ -41,47 +51,15 @@ describe('WarehouseStockOperationDialogComponent', () => {
     ),
   };
   const productApi = {
-    getAll: vi.fn().mockReturnValue(
-      of({
-        content: [
-          {
-            id: 'p1',
-            code: 'MOT-1',
-            name: 'Motor',
-            categoryId: 'cat-1',
-            categoryName: 'Motores',
-            composite: false,
-            active: true,
-            purchasePrice: 25,
-            productPrices: [],
-            deletable: true,
-          },
-        ],
-        totalElements: 1,
-        totalPages: 1,
-        number: 0,
-      }),
-    ),
+    getAll: vi
+      .fn()
+      .mockReturnValue(of({ content: [], totalElements: 0, totalPages: 0, number: 0 })),
   };
   const stockOverviewApi = {
     getOverview: vi.fn().mockReturnValue(
       of({
         groupBy: 'NONE',
-        summary: {
-          productCount: 1,
-          warehouseCount: 1,
-          totalQuantity: 10,
-          reservedQuantity: 0,
-          availableQuantity: 10,
-        },
-        warehouses: [],
-        categories: [],
-        stock: {
-          content: [],
-          totalElements: 0,
-          totalPages: 0,
-          number: 0,
-        },
+        stock: { content: [], totalElements: 0, totalPages: 0, number: 0 },
         groups: null,
       }),
     ),
@@ -97,6 +75,7 @@ describe('WarehouseStockOperationDialogComponent', () => {
         { provide: ProductApplicationService, useValue: productService },
         { provide: ProductApiService, useValue: productApi },
         { provide: StockOverviewApiService, useValue: stockOverviewApi },
+        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
         MessageService,
       ],
     });
@@ -152,35 +131,40 @@ describe('WarehouseStockOperationDialogComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('6 × Motor');
   });
 
-  it('opens the product picker for a line', () => {
-    component.openProductPicker(0);
+  it('adds several selected products to separate lines', () => {
+    const selections: LookupItem[] = ['p1', 'p2'].map((id) => {
+      const product: ProductPickerItem = {
+        id,
+        code: id,
+        name: id,
+        categoryName: '',
+        active: true,
+        price: 10,
+        totalStock: 20,
+        stockItems: [],
+      };
+      return {
+        id,
+        label: id,
+        description: id,
+        data: product,
+      };
+    });
 
-    expect(component.pickerVisible()).toBe(true);
-    expect(component.pickerLineIndex()).toBe(0);
+    component.onProductsPicked(selections);
+
+    expect(component.lines.length).toBe(2);
+    expect(component.lines.at(0).get('productId')?.value).toBe('p1');
+    expect(component.lines.at(1).get('productId')?.value).toBe('p2');
   });
 
-  it('fills the line with the product selected in the picker', () => {
-    component.onProductsPicked([
-      {
-        product: {
-          id: 'p1',
-          code: 'MOT-1',
-          name: 'Motor',
-          categoryName: 'Motores',
-          active: true,
-          composite: false,
-          price: 25,
-          totalStock: 10,
-          stockItems: [],
-        },
-        quantity: 1,
-        unitPrice: 25,
-        allocations: [],
-      },
-    ]);
+  it('excludes products already used by other lines', () => {
+    component.lines.at(0).patchValue({ productId: 'p1' });
+    component.addLine().patchValue({ productId: 'p2' });
 
-    expect(component.lines.at(0).get('productId')?.value).toBe('p1');
-    expect(component.lines.at(0).get('unitPrice')?.value).toBe(25);
-    expect(component.productLabel('p1')).toBe('Motor');
+    component.openProductPicker(1);
+
+    expect(component.excludedProductIds().has('p1')).toBe(true);
+    expect(component.excludedProductIds().has('p2')).toBe(false);
   });
 });

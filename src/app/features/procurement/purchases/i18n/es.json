@@ -111,5 +111,19 @@
   "procurement.purchases.currentDebt": "Deuda actual",
   "procurement.purchases.confirmingWillExceedTheSupplierCreditLimitReviewTheDetailsBeforeContinuing": "Al confirmar se excederá el límite de crédito del proveedor. Revise los detalles antes de continuar.",
   "procurement.purchases.thePurchaseWillBeCreatedAsADraftYouMustEnterYourPasswordToConfirmIt": "La compra se creará como borrador. Deberás ingresar tu contraseña para confirmarla si excede el crédito disponible.",
-  "procurement.purchases.editPurchaseWithNumber": "Editar Compra ${number}"
+  "procurement.purchases.editPurchaseWithNumber": "Editar Compra ${number}",
+  "procurement.purchases.fabricate": "Fabricar",
+  "procurement.purchases.send": "Enviar",
+  "procurement.purchases.receive": "Recibir",
+  "procurement.purchases.registerReturn": "Devolución",
+  "procurement.purchases.returnedTotal": "Total devuelto",
+  "procurement.purchases.returnedQuantity": "Cantidad devuelta",
+  "procurement.purchases.confirmedAt": "Confirmado en",
+  "procurement.purchases.cancelledAt": "Cancelado en",
+  "procurement.purchases.confirmationPassword": "Contraseña de confirmación",
+  "procurement.purchases.enterYourPasswordToConfirm": "Ingrese su contraseña para confirmar",
+  "procurement.purchases.thisPurchaseExceedsTheAvailableCreditPasswordRequired": "Esta compra excede el crédito disponible. Ingrese su contraseña para confirmarla.",
+  "procurement.purchases.inventoryReport": "Reporte de inventario",
+  "procurement.purchases.searchProduct": "Buscar producto",
+  "procurement.purchases.generateExcel": "Generar Excel"
 }

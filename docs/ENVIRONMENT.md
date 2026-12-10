@@ -30,7 +30,7 @@ Requests go to the same origin and are forwarded by the Angular dev server.
 ```typescript
 export const environment = {
   production: true,
-  apiUrl: 'https://parsun-api-production.up.railway.app/api',
+  apiUrl: 'https://parsun-api-production-2c6f0b6b.up.railway.app/api',
 };
 ```
 

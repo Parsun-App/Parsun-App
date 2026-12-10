@@ -20,12 +20,23 @@
   <form [formGroup]="form" (ngSubmit)="submit()">
     <app-panel-card>
       <div class="p-4 md:p-6">
-        <h3
-          class="text-base font-medium mb-4 text-surface-800 dark:text-surface-200 flex items-center gap-2"
-        >
-          <i class="pi pi-info-circle text-surface-500"></i>
-          {{ 'sales.orders.orderInformation' | translate }}
-        </h3>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3
+            class="text-base font-medium text-surface-800 dark:text-surface-200 flex items-center gap-2"
+          >
+            <i class="pi pi-info-circle text-surface-500"></i>
+            {{ 'sales.orders.orderInformation' | translate }}
+          </h3>
+          <p-button
+            type="button"
+            [label]="'sales.orders.loadQuotes' | translate"
+            icon="pi pi-file-edit"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="!selectedCustomerId()"
+            (onClick)="openQuotesPicker()"
+          />
+        </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <div
@@ -94,8 +105,9 @@
       </div>
 
       <div class="border-t border-surface-200 dark:border-surface-800">
-        <app-order-items-table
+        <app-lines-items-table
           [items]="items()"
+          [addProductDisabled]="!selectedCustomerId()"
           [customerId]="selectedCustomerId()"
           [singleWarehouse]="singleWarehouse()"
           [readonly]="false"
@@ -116,9 +128,3 @@
     </app-panel-card>
   </form>
 </app-form-container>
-
-<app-customer-picker-dialog
-  [visible]="pickerVisible()"
-  (customerSelected)="onCustomerSelected($event)"
-  (cancelled)="onPickerCancelled()"
-/>

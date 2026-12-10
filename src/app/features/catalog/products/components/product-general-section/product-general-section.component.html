@@ -42,6 +42,44 @@
     [control]="asFormControl('composite')"
   />
 
+  @if (unitsEnabled() || lotEnabled()) {
+    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
+      @if (unitsEnabled()) {
+        <app-select-input
+          [label]="'catalog.products.baseUnit' | translate"
+          icon="pi-ruler"
+          [placeholder]="'catalog.products.selectUnit' | translate"
+          [errorMessage]="'catalog.products.labels.aUnitIsRequired' | translate"
+          [options]="unitOptions()"
+          [control]="asFormControl('baseUnit')"
+          [disabled]="mode() === 'edit'"
+        />
+      }
+
+      @if (lotEnabled()) {
+        <app-select-input
+          [label]="'catalog.products.lotType' | translate"
+          icon="pi-box"
+          [placeholder]="'catalog.products.lotTypePlaceholder' | translate"
+          [options]="lotTypeOptions | translateOptions"
+          [control]="asFormControl('lotType')"
+          [disabled]="!isUnit()"
+          [showClear]="true"
+        />
+
+        <app-number-input
+          [label]="'catalog.products.unitsPerLot' | translate"
+          icon="pi-box"
+          placeholder="0"
+          [min]="2"
+          [minFractionDigits]="0"
+          [maxFractionDigits]="0"
+          [control]="asFormControl('unitsPerLot')"
+        />
+      }
+    </div>
+  }
+
   <app-number-input
     [label]="'catalog.products.purchasePrice' | translate"
     icon="pi-dollar"
@@ -51,10 +89,6 @@
     [maxFractionDigits]="2"
     [control]="asFormControl('purchasePrice')"
   />
-
-  <div class="md:col-span-2">
-    <app-product-prices-section [form]="form()" />
-  </div>
 
   <div
     class="md:col-span-2 rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"

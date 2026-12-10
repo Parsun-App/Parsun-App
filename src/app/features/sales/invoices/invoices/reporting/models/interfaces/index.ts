@@ -2,8 +2,8 @@ export interface InvoicesPdfFilters {
   dateFrom?: string;
   dateTo?: string;
   customerId?: string;
-  status?: string;
-  productId?: string;
-  categoryId?: string;
+  statuses?: string[];
+  productIds?: string[];
+  categoryIds?: string[];
   mode?: 'SIMPLE' | 'DETAILED';
 }

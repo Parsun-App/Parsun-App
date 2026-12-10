@@ -17,7 +17,7 @@ describe('ConfirmPurchaseDialogComponent', () => {
     supplierRif: '',
     createdBy: 'u1',
     createdByName: 'User',
-    status: PurchaseStatus.DRAFT,
+    status: PurchaseStatus.RECEIVING,
     notes: null,
     subtotal: 10,
     createdAt: '',
@@ -120,7 +120,7 @@ describe('ConfirmPurchaseDialogComponent', () => {
     response.next(purchase);
     dialog.onConfirm();
     dialog.onConfirm();
-    expect(emit).toHaveBeenCalledExactlyOnceWith('p1');
+    expect(emit).toHaveBeenCalledExactlyOnceWith({ id: 'p1' });
   });
 
   it('ignores details received after the dialog is reset', () => {

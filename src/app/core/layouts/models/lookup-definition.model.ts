@@ -6,15 +6,25 @@ export interface LookupFilterOption {
   value: string;
 }
 
+export type LookupFilterKind = 'select' | 'multiselect' | 'date';
+
+export type LookupFilterValue = string | string[];
+
 export interface LookupFilterDefinition {
   key: string;
   label: string;
-  options: readonly LookupFilterOption[];
-  defaultValue: string;
+  kind?: LookupFilterKind;
+  options?: readonly LookupFilterOption[];
+  defaultValue: LookupFilterValue;
+  resetKeys?: readonly string[];
+  lookup?: {
+    route: string;
+    title?: string;
+  };
 }
 
 export interface LookupFilterValueMap {
-  readonly [key: string]: string;
+  readonly [key: string]: LookupFilterValue;
 }
 
 export interface LookupFilterSources {
@@ -30,13 +40,61 @@ export interface LookupQuery {
   search: string;
   page: number;
   size: number;
-  filters: Readonly<Record<string, string>>;
+  filters: Readonly<Record<string, LookupFilterValue>>;
+}
+
+export type LookupDetailValue = string | number;
+
+export interface LookupColumn {
+  key: string;
+  label: string;
+  width?: string;
+  format?: 'text' | 'date' | 'number' | 'currency';
+  translate?: boolean;
+  mono?: boolean;
+  muted?: boolean;
+  emphasis?: boolean;
+  alignRight?: boolean;
+  unit?: boolean;
+}
+
+export interface LookupStockControl {
+  mode: 'inline' | 'button';
+  labelKey: string;
+  value?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  maxFractionDigits?: number;
+  disabled?: boolean;
+  change?: (value: number) => void;
+  action?: () => void | Promise<void>;
+  actionLabelKey?: string;
+  sellByLot?: boolean;
+  lotLabel?: string;
+  lot?: {
+    sellByLot: boolean;
+    label: string;
+    change: (sellByLot: boolean) => void;
+  };
 }
 
 export interface LookupItem {
   id: string;
   label: string;
   description: string;
+  cells?: Readonly<Record<string, string>>;
+  details?: readonly Readonly<Record<string, LookupDetailValue>>[];
+  loadDetails?: () => Observable<readonly Readonly<Record<string, LookupDetailValue>>[]>;
+  disabled?: boolean;
+  stock?: LookupStockControl;
+  unit?: string;
+  lot?: {
+    sellByLot: boolean;
+    label: string;
+    change: (sellByLot: boolean) => void;
+  };
+  data?: unknown;
 }
 
 export interface LookupResult {
@@ -51,6 +109,7 @@ export interface LookupRecordRoutes {
 
 export interface LookupDefinition {
   route: string;
+  columns?: readonly LookupColumn[];
   load: (injector: Injector, query: LookupQuery) => Observable<LookupResult>;
   filters: (sources: LookupFilterSources) => readonly LookupFilterDefinition[];
   loadFilterSources?: (injector: Injector, sources: LookupFilterSources) => void;

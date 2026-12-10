@@ -11,8 +11,8 @@ export class CatalogExcelApiService {
   downloadExcel(filters: CatalogPdfFilters): Observable<Blob> {
     let params = new HttpParams();
     if (filters.search) params = params.set('search', filters.search);
-    if (filters.categoryId) params = params.set('categoryId', filters.categoryId);
-    if (filters.warehouseId) params = params.set('warehouseId', filters.warehouseId);
+    filters.categoryIds?.forEach((id) => (params = params.append('categoryId', id)));
+    filters.warehouseIds?.forEach((id) => (params = params.append('warehouseId', id)));
     if (filters.withStock !== undefined)
       params = params.set('withStock', String(filters.withStock));
     return this.http.get(this.baseUrl, { params, responseType: 'blob' });

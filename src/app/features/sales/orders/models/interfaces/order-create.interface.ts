@@ -5,6 +5,7 @@ export interface WarehouseAllocationCreate {
 
 export interface OrderItemCreate {
   productId: string;
+  sellByLot?: boolean;
   quantity: number;
   unitPrice: number;
   warehouseAllocations: WarehouseAllocationCreate[];
@@ -14,4 +15,5 @@ export interface OrderCreate {
   customerId: string;
   notes: string | null;
   lines: OrderItemCreate[];
+  quoteIds?: string[];
 }

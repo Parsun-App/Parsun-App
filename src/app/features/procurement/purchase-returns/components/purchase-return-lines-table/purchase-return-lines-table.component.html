@@ -1,0 +1,92 @@
+<div class="p-4 md:p-6">
+  <h3
+    class="text-base font-medium mb-4 text-surface-800 dark:text-surface-200 flex items-center gap-2"
+  >
+    <i class="pi pi-list text-surface-500"></i>
+    {{ 'finance.billing.returns.returnLines2' | translate }}
+  </h3>
+
+  <div class="overflow-x-auto">
+    <app-data-table>
+      <thead>
+        <tr class="border-b border-surface-200 dark:border-surface-700">
+          <th class="text-left py-2 font-semibold">
+            {{ 'finance.billing.returns.product' | translate }}
+          </th>
+          <th class="text-center py-2 font-semibold w-20">
+            {{ 'finance.billing.returns.inv' | translate }}
+          </th>
+          <th class="text-center py-2 font-semibold w-20">
+            {{ 'finance.billing.returns.ret' | translate }}
+          </th>
+          <th class="text-center py-2 font-semibold w-20">
+            {{ 'finance.billing.returns.pend' | translate }}
+          </th>
+          <th class="text-center py-2 font-semibold w-20">
+            {{ 'finance.billing.returns.toReturn' | translate }}
+          </th>
+          <th class="text-center py-2 font-semibold w-44">
+            {{ 'finance.billing.returns.stock' | translate }}
+          </th>
+          <th class="text-right py-2 font-semibold w-24">
+            {{ 'finance.billing.returns.unitPrice' | translate }}
+          </th>
+          <th class="text-right py-2 font-semibold w-24">{{ 'shared.total' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of returnLines(); track line.purchaseLineId) {
+          <tr class="border-b border-surface-100 dark:border-surface-800">
+            <td class="py-2">
+              <div class="font-medium">{{ line.productName }}</div>
+              <div class="text-xs text-surface-500">{{ line.productCode }}</div>
+            </td>
+            <td class="text-center py-2">
+              {{ line.purchasedQuantity | localizedNumber: '1.0-3' }}
+            </td>
+            <td class="text-center py-2">
+              {{ line.returnedQuantity | localizedNumber: '1.0-3' }}
+            </td>
+            <td class="text-center py-2">
+              {{ line.pendingQuantity | localizedNumber: '1.0-3' }}
+            </td>
+            <td class="text-center py-2 font-semibold">
+              {{ line.quantity | localizedNumber: '1.0-3' }}
+            </td>
+            <td class="text-center py-2">
+              <div class="flex justify-center">
+                @if (automatic()) {
+                  <span class="text-xs text-surface-500 dark:text-surface-400">
+                    {{ 'finance.billing.returns.automatic' | translate }}
+                  </span>
+                } @else {
+                  <app-stock-allocation-button
+                    [buildEntries]="allocationEntriesFor(line)"
+                    [productLabel]="line.productName"
+                    [showStockDetails]="true"
+                    [allowsDecimals]="allowsDecimalsFor(line)"
+                    [allowZero]="true"
+                    [emptyMessageKey]="'finance.billing.returns.noStockAvailableInWarehouses'"
+                    (saved)="onAllocationSaved(line, $event)"
+                  />
+                }
+              </div>
+            </td>
+            <td class="text-right py-2">{{ line.unitCost | localizedNumber: '1.2-2' }}</td>
+            <td class="text-right py-2 font-medium">
+              {{ line.quantity * line.unitCost | localizedNumber: '1.2-2' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr class="border-t border-surface-200 dark:border-surface-700">
+          <td colspan="7" class="text-right py-3 font-semibold">
+            {{ 'finance.billing.returns.total' | translate }}
+          </td>
+          <td class="text-right py-3 font-bold">{{ totalAmount() | localizedNumber: '1.2-2' }}</td>
+        </tr>
+      </tfoot>
+    </app-data-table>
+  </div>
+</div>

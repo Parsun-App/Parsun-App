@@ -1,0 +1,6 @@
+<app-top-products-report-modal
+  [visible]="true"
+  (visibleChange)="close()"
+  (onGeneratePdf)="generatePdf($event)"
+  (onGenerateExcel)="generateExcel($event)"
+/>

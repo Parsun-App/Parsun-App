@@ -43,12 +43,13 @@
   "finance.treasury.payables.notSpecified": "Not specified",
   "finance.treasury.payables.debtSummary": "Debt Summary",
   "finance.treasury.payables.purchases": "Purchases",
+  "finance.treasury.payables.purchaseList": "Purchase list",
   "finance.treasury.payables.filterByStatus": "Filter by status",
   "finance.treasury.payables.paid2": "Paid",
   "finance.treasury.payables.balance": "Balance",
   "finance.treasury.payables.totalPaid": "Paid",
   "finance.treasury.payables.noPurchases": "No purchases with outstanding balance",
-  "finance.treasury.payables.paymentType": "Type",
+  "finance.treasury.payables.paymentType": "Payment Type",
   "finance.treasury.payables.cash": "Cash",
   "finance.treasury.payables.credit": "Credit",
   "finance.treasury.payables.openSupplierActions": "Open supplier actions",
@@ -136,5 +137,9 @@
   "finance.treasury.payables.refundRecorded": "Refund completed",
   "finance.treasury.payables.refundRecordedDetail": "$${amount.toFixed(2)} was refunded from the credit balance",
   "finance.treasury.payables.advanceFailed": "Could not record the advance",
-  "finance.treasury.payables.refundFailed": "Could not complete the refund"
+  "finance.treasury.payables.refundFailed": "Could not complete the refund",
+  "finance.treasury.payables.overdueDebt": "Overdue",
+  "finance.treasury.payables.currentDebt": "Current",
+  "finance.treasury.payables.overduePurchases": "Overdue purchases",
+  "finance.treasury.payables.currentPurchases": "Current purchases"
 }

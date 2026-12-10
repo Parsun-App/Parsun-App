@@ -158,7 +158,7 @@ describe('QuoteListPageComponent', () => {
     expect(component.searchTerm()).toBe('');
     expect(component.first()).toBe(0);
     expect(component.rows()).toBe(10);
-    expect(component.filterStatus()).toBe('DRAFTS');
+    expect(component.filterStatuses()).toEqual(['DRAFT']);
     expect(component.orderBy()).toBe('createdAt');
     expect(component.orderDir()).toBe('desc');
   });
@@ -190,12 +190,12 @@ describe('QuoteListPageComponent', () => {
     });
 
     it('should compute active filter count when status is not DRAFT', () => {
-      component.filterStatus.set('CONVERTED_TO_ORDER');
+      component.filterStatuses.set(['CONVERTED_TO_ORDER']);
       expect(component.activeFilterCount()).toBe(1);
     });
 
-    it('should not count the default DRAFTS status as an active filter', () => {
-      component.filterStatus.set('DRAFTS');
+    it('should not count the default DRAFT status as an active filter', () => {
+      component.filterStatuses.set(['DRAFT']);
       expect(component.activeFilterCount()).toBe(0);
     });
   });
@@ -255,22 +255,23 @@ describe('QuoteListPageComponent', () => {
 
     it('should clear filters', () => {
       fixture.detectChanges();
-      component.filterStatus.set('CONVERTED_TO_ORDER');
+      component.filterStatuses.set(['CONVERTED_TO_ORDER']);
       component.clearFilters();
-      expect(component.filterStatus()).toBe('DRAFTS');
+      expect(component.filterStatuses()).toEqual(['DRAFT']);
       expect(component.first()).toBe(0);
     });
 
     it('should update status filter', () => {
       fixture.detectChanges();
-      component.onStatusFilterChange('CONVERTED_TO_ORDER');
-      expect(component.filterStatus()).toBe('CONVERTED_TO_ORDER');
+      component.onStatusFilterChange(['CONVERTED_TO_ORDER']);
+      expect(component.filterStatuses()).toEqual(['CONVERTED_TO_ORDER']);
     });
 
     it('should not reload if same status', () => {
       fixture.detectChanges();
+      component.onStatusFilterChange(['DRAFT']);
       const callCount = (mockService.loadAll as ReturnType<typeof vi.fn>).mock.calls.length;
-      component.onStatusFilterChange('DRAFTS');
+      component.onStatusFilterChange(['DRAFT']);
       expect((mockService.loadAll as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callCount);
     });
   });
@@ -443,11 +444,11 @@ describe('QuoteListPageComponent', () => {
   });
 
   describe('status options', () => {
-    it('should have status options including drafts', () => {
+    it('should have status options including DRAFT', () => {
       fixture.detectChanges();
       expect(component.statusOptions.length).toBeGreaterThan(0);
-      expect(component.statusOptions[0].label).toBe('Borradores');
-      expect(component.statusOptions[0].value).toBe('DRAFTS');
+      expect(component.statusOptions[0].label).toBe('Borrador');
+      expect(component.statusOptions[0].value).toBe('DRAFT');
     });
   });
 });

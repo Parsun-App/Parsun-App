@@ -20,6 +20,8 @@ Reporting is distributed across the features that own the underlying data. Each 
 | Stock report            | `inventory/warehouses/reporting`           | Stock                       |
 | Movements report        | `inventory/warehouses/reporting`           | Movimientos                 |
 | Invoices PDF            | `sales/invoices/reporting`                 | Reporte de Facturas PDF     |
+| Sales report PDF/Excel  | `analytics/dashboard/reporting`            | Reporte de ventas           |
+| Top products PDF/Excel  | `analytics/dashboard/reporting`            | Productos más vendidos      |
 | Cash-register reports   | `finance/treasury/cash-register/reporting` | Reportes de Caja            |
 | Accounts receivable PDF | `finance/treasury/receivables/reporting`   | Cuentas por Cobrar PDF      |
 | Payment reports         | `finance/treasury/payments/reporting`      | —                           |
@@ -43,7 +45,7 @@ src/app/features/<area>/<feature>/reporting/
 
 ## Rules
 
-- Every report is PDF-only unless the owner also exposes an Excel endpoint (stock and movements).
+- Every report is PDF-only unless the owner also exposes an Excel endpoint (stock, movements and sales).
 - Report actions are guarded by the owning module permission and an explicit report action code such as `REPORT_QUOTES`, `REPORT_ORDERS`, or `REPORT_STOCK`.
 - The API returns `application/pdf` (or spreadsheet content); the browser download is triggered from a blob URL.
 - Filters that scope data (customer, date range, warehouse) are sent to the API; the API remains the source of truth for authorization and totals.

@@ -1,45 +1,66 @@
 import { map } from 'rxjs';
-import { LookupDefinition } from '@core/layouts/models/lookup-definition.model';
-import { LookupFilterSources } from '@core/layouts/models/lookup-definition.model';
+import {
+  LookupColumn,
+  LookupDefinition,
+  LookupFilterSources,
+} from '@core/layouts/models/lookup-definition.model';
 import { SupplierApiService } from '@features/partners/suppliers/services/api/supplier-api.service';
-import { SupplierType } from '@features/partners/suppliers/models/enums/supplier-type.enum';
+import {
+  SUPPLIER_TYPES,
+  SupplierType,
+} from '@features/partners/suppliers/models/enums/supplier-type.enum';
 import {
   getMunicipalitiesForState,
   VENEZUELA_STATE_NAMES,
 } from '@features/partners/customers/data/venezuela-geo.data';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
+  arrayLookupFilter,
   booleanLookupFilter,
   lookupDescription,
   lookupOption,
   pageLookupResult,
-  textLookupFilter,
 } from '@shared/utils/navigation-lookup';
 
-const SUPPLIER_TYPE_OPTIONS = [
-  lookupOption('navigation.options.allTypes', ''),
-  lookupOption('navigation.options.supplierNatural', SupplierType.NATURAL),
-  lookupOption('navigation.options.supplierLegal', SupplierType.JURIDICO),
+const SUPPLIER_TYPE_OPTIONS = SUPPLIER_TYPES.map((type) => lookupOption(type.label, type.value));
+
+const SUPPLIER_TYPE_KEYS: Record<SupplierType, string> = {
+  [SupplierType.NATURAL]: 'navigation.options.supplierNatural',
+  [SupplierType.JURIDICO]: 'navigation.options.supplierLegal',
+};
+
+const ACTIVE_OPTIONS = [lookupOption('Activos', 'true'), lookupOption('Inactivos', 'false')];
+
+const STATE_OPTIONS = VENEZUELA_STATE_NAMES.map((state) => lookupOption(state, state));
+
+const SUPPLIER_COLUMNS: readonly LookupColumn[] = [
+  {
+    key: 'code',
+    label: 'finance.treasury.paymentmethods.code',
+    width: '6rem',
+    mono: true,
+    muted: true,
+  },
+  { key: 'legalName', label: 'partners.suppliers.legalName', emphasis: true },
+  { key: 'rif', label: 'shared.rif', width: '9rem', mono: true, muted: true },
+  { key: 'type', label: 'shared.type', width: '8rem', translate: true },
 ];
 
-const stateOptions = () => [
-  lookupOption('navigation.options.allStates', ''),
-  ...VENEZUELA_STATE_NAMES.map((state) => lookupOption(state, state)),
-];
+const selectedStates = (sources: LookupFilterSources): string[] => {
+  const value = sources.values['states'];
+  return Array.isArray(value) ? value : [];
+};
 
 const municipalityOptions = (sources: LookupFilterSources) => {
-  const state = sources.values['state'];
-  if (!state) return [lookupOption('navigation.options.allMunicipalities', '')];
-  return [
-    lookupOption('navigation.options.allMunicipalities', ''),
-    ...getMunicipalitiesForState(state).map((municipality) =>
-      lookupOption(municipality, municipality),
-    ),
-  ];
+  const states = selectedStates(sources);
+  if (states.length === 0) return [];
+  const municipalities = new Set(states.flatMap((state) => getMunicipalitiesForState(state)));
+  return [...municipalities].map((municipality) => lookupOption(municipality, municipality));
 };
 
 export const SUPPLIER_LOOKUP: LookupDefinition = {
   route: '/partners/suppliers',
+  columns: SUPPLIER_COLUMNS,
   load: (injector, query) => {
     const action = documentListAction(query.label);
     return injector
@@ -49,10 +70,12 @@ export const SUPPLIER_LOOKUP: LookupDefinition = {
         action: action === 'DELETE' ? 'DELETE' : undefined,
         page: query.page,
         size: query.size,
-        type: textLookupFilter(query.filters['type']),
+        types: arrayLookupFilter(query.filters['types']),
         active: booleanLookupFilter(query.filters['active']),
-        state: textLookupFilter(query.filters['state']),
-        municipality: textLookupFilter(query.filters['municipality']),
+        states: arrayLookupFilter(query.filters['states']),
+        municipalities: arrayLookupFilter(query.filters['municipalities']),
+        orderBy: 'legalName',
+        orderDir: 'asc',
       })
       .pipe(
         map((response) =>
@@ -60,37 +83,45 @@ export const SUPPLIER_LOOKUP: LookupDefinition = {
             id: item.id,
             label: item.legalName,
             description: lookupDescription(`#${item.code}`, item.rif),
+            data: item,
+            cells: {
+              code: `#${item.code}`,
+              legalName: item.legalName,
+              rif: item.rif,
+              type: SUPPLIER_TYPE_KEYS[item.type] ?? item.type,
+            },
           })),
         ),
       );
   },
   filters: (sources: LookupFilterSources) => [
     {
-      key: 'type',
+      key: 'types',
       label: 'navigation.filters.type',
+      kind: 'multiselect',
       options: SUPPLIER_TYPE_OPTIONS,
-      defaultValue: '',
+      defaultValue: [],
     },
     {
       key: 'active',
       label: 'navigation.filters.active',
-      options: [
-        lookupOption('navigation.options.active', 'true'),
-        lookupOption('navigation.options.inactive', 'false'),
-      ],
+      options: ACTIVE_OPTIONS,
       defaultValue: 'true',
     },
     {
-      key: 'state',
+      key: 'states',
       label: 'navigation.filters.state',
-      options: stateOptions(),
-      defaultValue: '',
+      kind: 'multiselect',
+      options: STATE_OPTIONS,
+      defaultValue: [],
+      resetKeys: ['municipalities'],
     },
     {
-      key: 'municipality',
+      key: 'municipalities',
       label: 'navigation.filters.municipality',
+      kind: 'multiselect',
       options: municipalityOptions(sources),
-      defaultValue: '',
+      defaultValue: [],
     },
   ],
   recordRoutes: {

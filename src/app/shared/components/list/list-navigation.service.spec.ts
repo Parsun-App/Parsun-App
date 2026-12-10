@@ -260,7 +260,7 @@ describe('List navigation actions', () => {
     expect(command).toHaveBeenCalledOnce();
   });
 
-  it('waits for asynchronous cash register state before opening its existing dialog', async () => {
+  it('waits for asynchronous state before running a global action', async () => {
     loading.set(true);
     TestBed.runInInjectionContext(() =>
       connectListNavigation({
@@ -274,11 +274,11 @@ describe('List navigation actions', () => {
         label: () => '',
         actions: () => [],
         globalActions: () => [
-          { label: 'Abrir caja', requiredAction: 'EXECUTE', icon: '', command },
+          { label: 'Iniciar proceso', requiredAction: 'EXECUTE', icon: '', command },
         ],
       }),
     );
-    params.next(convertToParamMap({ navAction: 'Abrir caja' }));
+    params.next(convertToParamMap({ navAction: 'Iniciar proceso' }));
     await Promise.resolve();
     TestBed.flushEffects();
     expect(command).not.toHaveBeenCalled();

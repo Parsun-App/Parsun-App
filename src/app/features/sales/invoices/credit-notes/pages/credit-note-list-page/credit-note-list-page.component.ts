@@ -24,7 +24,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { DatePickerModule } from 'primeng/datepicker';
 
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '@shared/components/ui/empty-state/empty-state.component';
@@ -48,11 +47,13 @@ import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submi
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-credit-note-list-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateInputComponent,
     PaginatorComponent,
     FilterFieldComponent,
     PageHeaderComponent,
@@ -72,7 +73,6 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     ConfirmDialogModule,
     PopoverModule,
     TooltipModule,
-    DatePickerModule,
     LoadingSpinnerComponent,
     EmptyStateComponent,
     SearchFieldComponent,
@@ -158,13 +158,11 @@ export class CreditNoteListPageComponent implements OnInit {
   onDateFromChange(value: Date | null): void {
     this.dateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.dateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onPageChange(event: { first: number; rows: number }): void {
@@ -204,6 +202,11 @@ export class CreditNoteListPageComponent implements OnInit {
     this.deletion.open('credit-notes', creditNote.id, creditNote.noteNumber, () =>
       this.loadWithFilters(),
     );
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
   }
 
   private loadWithFilters(): void {

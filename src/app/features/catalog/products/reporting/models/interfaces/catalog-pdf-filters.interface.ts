@@ -1,6 +1,7 @@
 export interface CatalogPdfFilters {
   search?: string;
-  categoryId?: string;
-  warehouseId?: string;
+  categoryIds?: string[];
+  warehouseIds?: string[];
   withStock?: boolean;
+  lowStock?: boolean;
 }

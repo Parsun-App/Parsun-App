@@ -104,16 +104,16 @@ describe('InvoicePdfModalComponent', () => {
     expect(component.dateTo()).toBeNull();
   });
 
-  it('should have default status signal as null', () => {
-    expect(component.status()).toBeNull();
+  it('should have default statuses as empty', () => {
+    expect(component.statuses()).toEqual([]);
   });
 
-  it('should have default productId signal as null', () => {
-    expect(component.productId()).toBeNull();
+  it('should have default productIds as empty', () => {
+    expect(component.productIds()).toEqual([]);
   });
 
-  it('should have default categoryId signal as null', () => {
-    expect(component.categoryId()).toBeNull();
+  it('should have default categoryIds as empty', () => {
+    expect(component.categoryIds()).toEqual([]);
   });
 
   it('should have default mode signal as SIMPLE', () => {
@@ -191,9 +191,9 @@ describe('InvoicePdfModalComponent - with data', () => {
   it('should emit onGeneratePdf with formatted dates on generatePdf', () => {
     component.dateFrom.set(new Date('2025-01-15'));
     component.dateTo.set(new Date('2025-12-31'));
-    component.status.set('PAID');
-    component.productId.set('prod-1');
-    component.categoryId.set('cat-1');
+    component.statuses.set(['PAID']);
+    component.productIds.set(['prod-1']);
+    component.categoryIds.set(['cat-1']);
     component.mode.set('DETAILED');
 
     component.generatePdf();
@@ -201,9 +201,9 @@ describe('InvoicePdfModalComponent - with data', () => {
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
       dateFrom: '2025-01-15',
       dateTo: '2025-12-31',
-      status: 'PAID',
-      productId: 'prod-1',
-      categoryId: 'cat-1',
+      statuses: ['PAID'],
+      productIds: ['prod-1'],
+      categoryIds: ['cat-1'],
       mode: 'DETAILED',
     });
   });
@@ -214,8 +214,8 @@ describe('InvoicePdfModalComponent - with data', () => {
       dateFrom: undefined,
       dateTo: undefined,
       status: undefined,
-      productId: undefined,
-      categoryId: undefined,
+      productIds: undefined,
+      categoryIds: undefined,
       mode: 'SIMPLE',
     });
   });

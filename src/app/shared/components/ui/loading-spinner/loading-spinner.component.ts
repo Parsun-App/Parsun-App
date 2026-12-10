@@ -6,4 +6,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   templateUrl: './loading-spinner.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoadingSpinnerComponent { readonly message = input(''); }
+export class LoadingSpinnerComponent {
+  readonly message = input('');
+}

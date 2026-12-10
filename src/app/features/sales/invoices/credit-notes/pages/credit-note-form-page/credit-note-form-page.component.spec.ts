@@ -9,6 +9,8 @@ import { CustomerApiService } from '@features/partners/customers/services/api/cu
 import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
 import { CreditNoteApplicationService } from '@features/sales/invoices/credit-notes/services/application/credit-note-application.service';
 import { CreditNoteFormPageComponent } from '@features/sales/invoices/credit-notes/pages/credit-note-form-page/credit-note-form-page.component';
+import { InvoiceStatus } from '@features/sales/invoices/invoices/models/enums/invoice-status.enum';
+import { PaymentType } from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
 
 describe('CreditNoteFormPageComponent', () => {
   let fixture: ComponentFixture<CreditNoteFormPageComponent>;
@@ -43,13 +45,40 @@ describe('CreditNoteFormPageComponent', () => {
     fixture.detectChanges();
   });
 
-  it('uses structured customer and invoice picker dialogs', () => {
-    expect(fixture.nativeElement.querySelector('app-customer-picker-dialog')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('app-invoice-picker-dialog')).not.toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Buscar y seleccionar cliente');
+  it('only asks for the invoice and derives the customer from it', () => {
+    expect(fixture.nativeElement.textContent).not.toContain('Buscar y seleccionar cliente');
     expect(fixture.nativeElement.textContent).toContain(
       'Buscar factura por número, cliente o fecha',
     );
+  });
+
+  it('fills the customer from the selected invoice', () => {
+    fixture.componentInstance.onInvoiceSelected({
+      id: 'inv-1',
+      invoiceNumber: 'FAC-001',
+      customerId: 'customer-1',
+      customerName: 'Cliente Uno',
+      status: InvoiceStatus.PAID,
+      statusLabel: 'Pagada',
+      paymentType: PaymentType.CREDIT,
+      subtotal: 10,
+      total: 10,
+      paidAmount: 0,
+      creditApplied: 0,
+      debitApplied: 0,
+      lineCount: 1,
+      orderId: null,
+      orderNumber: null,
+      createdAt: '2026-01-01',
+      returnStatus: null,
+    });
+
+    expect(fixture.componentInstance.form.getRawValue()).toMatchObject({
+      customerId: 'customer-1',
+      customerName: 'Cliente Uno',
+      invoiceId: 'inv-1',
+      invoiceNumber: 'FAC-001',
+    });
   });
 
   it('notifies which required fields are invalid when submitting an incomplete form', () => {

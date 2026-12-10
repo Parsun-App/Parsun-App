@@ -20,36 +20,41 @@
     [filterPlaceholder]="filterPlaceholder()"
     [disabled]="disabled()"
     [showClear]="showClear()"
-    styleClass="w-full"
+    styleClass="parsun-select w-full"
+    panelStyleClass="parsun-selection-panel parsun-select-panel"
   >
     <ng-template #item let-option>
       <div class="flex items-center gap-3">
         @if (optionImage() && option?.[optionImage()]) {
           <img
-            [src]="option[optionImage()]"
+            [ngSrc]="option[optionImage()]"
             width="24"
             height="18"
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             class="h-4.5 w-6 shrink-0 rounded-sm object-cover"
           />
         }
-        <span>{{ (option?.[optionLabel()] ?? option) | translate }}</span>
+        <span>{{ option?.[optionLabel()] ?? option | translate }}</span>
       </div>
     </ng-template>
     <ng-template #selectedItem let-option>
       <div class="flex items-center gap-3">
         @if (optionImage() && option?.[optionImage()]) {
           <img
-            [src]="option[optionImage()]"
+            [ngSrc]="option[optionImage()]"
             width="24"
             height="18"
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             class="h-4.5 w-6 shrink-0 rounded-sm object-cover"
           />
         }
-        <span>{{ (option?.[optionLabel()] ?? option) | translate }}</span>
+        <span>{{ option?.[optionLabel()] ?? option | translate }}</span>
       </div>
     </ng-template>
   </p-select>

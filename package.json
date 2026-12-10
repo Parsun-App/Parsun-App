@@ -5,6 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:stats": "ng build --configuration production --stats-json",
+    "perf:budget": "node scripts/check-bundle-size.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "bun run vitest",
     "test:run": "bun run vitest --run",

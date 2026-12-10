@@ -13,6 +13,7 @@ const preferences = {
   colorMode: signal('minimal'),
   shortcutsEnabled: signal(false),
   showShortcutHints: signal(true),
+  modalSize: signal('large'),
   loading: signal(false),
   saving: signal(false),
   ready: signal(true),
@@ -21,6 +22,7 @@ const preferences = {
   setColorMode: vi.fn(),
   setShortcutsEnabled: vi.fn(),
   setShowShortcutHints: vi.fn(),
+  setModalSize: vi.fn(),
   apply: vi.fn(),
   retry: vi.fn(),
 };
@@ -85,7 +87,7 @@ describe('personal settings', () => {
     fixture.detectChanges();
 
     expect(root.querySelectorAll('[role=tab]')).toHaveLength(2);
-    expect(root.querySelectorAll('app-select-input')).toHaveLength(4);
+    expect(root.querySelectorAll('app-select-input')).toHaveLength(5);
     expect(root.querySelector('p-toggleswitch')).not.toBeNull();
   });
 
@@ -116,6 +118,7 @@ describe('personal settings', () => {
       colorMode: 'informative',
       shortcutsEnabled: true,
       showShortcutHints: false,
+      modalSize: 'large',
     });
   });
 
@@ -154,7 +157,7 @@ describe('personal settings', () => {
     fixture.detectChanges();
 
     expect(findButton(root, 'Guardar cambios').disabled).toBe(true);
-    expect(root.querySelectorAll('app-select-input')).toHaveLength(4);
+    expect(root.querySelectorAll('app-select-input')).toHaveLength(5);
   });
 
   it('returns to the read-only summary from the form', () => {

@@ -1,7 +1,6 @@
-<p-dialog
+<app-modal
   [visible]="pdfService.visible()"
-  [modal]="true"
-  [maximizable]="false"
+  [loading]="pdfService.loading()"
   [draggable]="false"
   [resizable]="false"
   [closable]="true"
@@ -12,7 +11,7 @@
   (onHide)="onClose()"
   styleClass="pdf-viewer-dialog"
 >
-  <ng-template pTemplate="header">
+  <ng-template #modalHeader>
     <div class="flex items-center justify-between w-full gap-2" [class.pr-8]="!isMobile()">
       <span
         class="font-semibold text-surface-900 dark:text-surface-0 truncate"
@@ -45,16 +44,6 @@
             [pTooltip]="'finance.treasury.payments.download' | translate"
             tooltipPosition="bottom"
           />
-          <p-button
-            icon="pi pi-expand"
-            [rounded]="true"
-            [outlined]="true"
-            size="small"
-            [disabled]="pdfService.loading() || !!pdfService.error()"
-            (onClick)="onFullscreen()"
-            [pTooltip]="'core.pdfviewer.fullScreen' | translate"
-            tooltipPosition="bottom"
-          />
         } @else {
           <p-button
             icon="pi pi-download"
@@ -64,28 +53,13 @@
             [disabled]="pdfService.loading() || !!pdfService.error()"
             (onClick)="onDownload()"
           />
-          <p-button
-            icon="pi pi-expand"
-            [label]="'core.pdfviewer.fullScreen2' | translate"
-            [outlined]="true"
-            size="small"
-            [disabled]="pdfService.loading() || !!pdfService.error()"
-            (onClick)="onFullscreen()"
-          />
         }
       </div>
     </div>
   </ng-template>
 
   <div class="w-full h-full flex items-center justify-center bg-surface-100 dark:bg-surface-900">
-    @if (pdfService.loading()) {
-      <div class="flex flex-col items-center gap-4 p-4">
-        <p-progressSpinner strokeWidth="4" [style]="{ width: '50px', height: '50px' }" />
-        <span class="text-surface-600 dark:text-surface-400 text-center"
-          >{{ 'core.pdfviewer.loadingDocument' | translate }}</span
-        >
-      </div>
-    } @else if (pdfService.error()) {
+    @if (pdfService.error()) {
       <div class="flex flex-col items-center gap-4 text-center px-6 py-8">
         <i class="pi pi-exclamation-circle text-5xl text-red-500"></i>
         <span class="text-red-600 dark:text-red-400 text-sm sm:text-base">{{
@@ -102,4 +76,4 @@
       ></iframe>
     }
   </div>
-</p-dialog>
+</app-modal>

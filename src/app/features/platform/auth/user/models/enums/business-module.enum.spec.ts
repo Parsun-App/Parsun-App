@@ -18,8 +18,6 @@ const NAVBAR_CONTRACT_MODULES = [
   'SALES_INVOICES_RETURNS',
   'SALES_INVOICES_CREDIT_NOTES',
   'SALES_INVOICES_DEBIT_NOTES',
-  'FINANCE_CASH_REGISTER',
-  'FINANCE_EXPENSES',
   'FINANCE_RECEIVABLES',
   'FINANCE_PAYABLES',
   'FINANCE_PAYMENT_METHODS',
@@ -44,7 +42,7 @@ const LEGACY_MODULES = [
 describe('BusinessModule', () => {
   it('matches exactly the navbar contract modules in contract order', () => {
     expect(Object.values(BusinessModule)).toEqual(NAVBAR_CONTRACT_MODULES);
-    expect(Object.values(BusinessModule)).toHaveLength(22);
+    expect(Object.values(BusinessModule)).toHaveLength(20);
   });
 
   it('exposes each enum key as its own value', () => {
@@ -73,9 +71,6 @@ describe('BUSINESS_MODULE_LABELS', () => {
     );
     expect(BUSINESS_MODULE_LABELS[BusinessModule.CONTACTS_CUSTOMERS]).toBe(
       'platform.auth.contactsCustomers',
-    );
-    expect(BUSINESS_MODULE_LABELS[BusinessModule.FINANCE_CASH_REGISTER]).toBe(
-      'platform.auth.financeCashRegister',
     );
     expect(BUSINESS_MODULE_LABELS[BusinessModule.PURCHASES]).toBe('platform.auth.purchases');
   });

@@ -1,4 +1,5 @@
-import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
+import { LocalizedCurrencyPipe, LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
+import { LanguageService } from '@core/i18n/language.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
   ChangeDetectionStrategy,
@@ -15,7 +16,7 @@ import {
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, catchError, map, of } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageService } from 'primeng/api';
@@ -32,19 +33,23 @@ import {
   StockOverviewItem,
   StockOverviewResponse,
 } from '@features/inventory/warehouses/services/api/stock-overview-api.service';
-import { ProductPickerDialogComponent } from '@shared/components/product-picker-dialog/product-picker-dialog.component';
 import {
   ProductPickerFilters,
   ProductPickerItem,
   ProductPickerPage,
-  ProductPickerSelection,
 } from '@shared/components/product-picker-dialog/product-picker.models';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
+import {
+  LookupItem,
+  LookupQuery,
+  LookupResult,
+} from '@core/layouts/models/lookup-definition.model';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { quantityInputFor } from '@core/units/quantity-input';
 
 export type WarehouseStockOperation = 'entry' | 'exit';
 
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
-import { LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
-import { LanguageService } from '@core/i18n/language.service';
 @Component({
   selector: 'app-warehouse-stock-operation-dialog',
   standalone: true,
@@ -55,10 +60,9 @@ import { LanguageService } from '@core/i18n/language.service';
     LocalizedNumberPipe,
     ReactiveFormsModule,
     ButtonModule,
-    DialogModule,
+    ModalComponent,
     InputNumberModule,
     InputTextModule,
-    ProductPickerDialogComponent,
   ],
   templateUrl: './warehouse-stock-operation-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,7 +74,9 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   private readonly productApi = inject(ProductApiService);
   private readonly stockOverviewApi = inject(StockOverviewApiService);
   private readonly messageService = inject(MessageService);
+  private readonly selection = inject(RecordSelectionService);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly units = inject(CompanyUnitsService);
 
   readonly warehouseId = input<string | null>(null);
   readonly warehouseName = input('');
@@ -80,7 +86,6 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
 
   readonly submitting = signal(false);
   readonly stockLoading = signal(false);
-  readonly pickerVisible = signal(false);
   readonly pickerLineIndex = signal(0);
   readonly excludedProductIds = signal<Set<string>>(new Set());
   readonly pickedProductLabels = signal<Map<string, string>>(new Map());
@@ -92,6 +97,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       : this.loadCatalogPickerProducts(filters);
 
   readonly compositeDetails = signal(new Map<string, ProductDetails>());
+  readonly unitByProduct = signal(new Map<string, string>());
 
   get lines(): FormArray {
     return this.form.controls.lines;
@@ -118,14 +124,37 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   }
 
   onProductSelected(productId: string | null): void {
-    if (!productId || this.compositeDetails().has(productId)) return;
+    if (!productId) return;
+    const knownUnit = this.unitByProduct().has(productId);
+    const compositeKnown = this.compositeDetails().has(productId);
+    if (knownUnit && compositeKnown) return;
     this.productService.getById(productId).subscribe({
       next: (details) => {
+        this.unitByProduct.update((current) =>
+          new Map(current).set(productId, details.baseUnit ?? 'UNIT'),
+        );
         if (!details.components?.length) return;
         this.compositeDetails.update((current) => new Map(current).set(productId, details));
       },
       error: () => {},
     });
+  }
+
+  allowsDecimalsFor(productId: string | null): boolean {
+    if (!productId) return true;
+    return this.units.allowsDecimals(this.unitByProduct().get(productId));
+  }
+
+  quantityMin(productId: string | null): number {
+    return quantityInputFor(this.allowsDecimalsFor(productId)).min;
+  }
+
+  quantityStep(productId: string | null): number {
+    return quantityInputFor(this.allowsDecimalsFor(productId)).step;
+  }
+
+  quantityMaxFractionDigits(productId: string | null): number {
+    return quantityInputFor(this.allowsDecimalsFor(productId)).maxFractionDigits;
   }
 
   openProductPicker(index: number): void {
@@ -137,28 +166,58 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
     });
     this.excludedProductIds.set(selected);
     this.pickerLineIndex.set(index);
-    this.pickerVisible.set(true);
+    this.selection.open('/catalog/products', {
+      title: 'shared.products',
+      multiple: true,
+      selectedLabel: 'shared.selectedProducts',
+      loader: (query) => this.loadProductLookup(query),
+      onConfirm: (items) => this.onProductsPicked(items),
+    });
   }
 
-  onProductsPicked(selections: ProductPickerSelection[]): void {
-    if (!selections.length) {
-      this.pickerVisible.set(false);
-      return;
-    }
+  private loadProductLookup(query: LookupQuery): Observable<LookupResult> {
+    return this.loadPickerProducts({
+      search: query.search || undefined,
+      page: query.page,
+      size: query.size,
+      withStock: this.operation() === 'exit',
+    }).pipe(
+      map((page) => ({
+        items: page.content
+          .filter((product) => !this.excludedProductIds().has(product.id))
+          .map((product) => ({
+            id: product.id,
+            label: product.name,
+            description: product.code,
+            cells: {
+              code: product.code,
+              name: product.name,
+              category: product.categoryName,
+              price: `$${product.price.toFixed(2)}`,
+              stock: String(product.totalStock),
+            },
+            data: product,
+          })),
+        total: page.totalElements,
+      })),
+    );
+  }
 
-    selections.forEach((selection, index) => {
+  onProductsPicked(items: readonly LookupItem[]): void {
+    items.forEach((item, index) => {
+      const product = item.data as ProductPickerItem | undefined;
+      if (!product) return;
       const line = index === 0 ? this.targetLine() : this.nextAvailableLine();
-      line.patchValue({ productId: selection.product.id });
+      line.patchValue({ productId: product.id });
       if (this.operation() === 'entry' && !line.get('unitPrice')?.value) {
-        line.patchValue({ unitPrice: selection.unitPrice || null });
+        line.patchValue({ unitPrice: product.price || null });
       }
-      this.pickedProductLabels.update((labels) =>
-        new Map(labels).set(selection.product.id, selection.product.name),
-      );
-      this.onProductSelected(selection.product.id);
+      this.pickedProductLabels.update((labels) => new Map(labels).set(product.id, product.name));
+      if (product.baseUnit) {
+        this.unitByProduct.update((current) => new Map(current).set(product.id, product.baseUnit!));
+      }
+      this.onProductSelected(product.id);
     });
-
-    this.pickerVisible.set(false);
   }
 
   private targetLine(): FormGroup {
@@ -215,6 +274,9 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       ...(this.operation() === 'entry' && line['unitPrice']
         ? { unitPrice: line['unitPrice'] }
         : {}),
+      ...(this.operation() === 'entry' && line['minimumStock'] != null
+        ? { minimumStock: line['minimumStock'] }
+        : {}),
       ...(line['notes'] ? { notes: line['notes'] } : {}),
     }));
     const request =
@@ -257,8 +319,8 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
     this.form.setControl('lines', this.formBuilder.array([this.createLine()]));
     this.stock.set([]);
     this.compositeDetails.set(new Map());
+    this.unitByProduct.set(new Map());
     this.pickedProductLabels.set(new Map());
-    this.pickerVisible.set(false);
     const warehouseId = this.warehouseId();
     if (!warehouseId) return;
     this.stockLoading.set(true);
@@ -302,9 +364,10 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
     return this.stockOverviewApi
       .getOverview({
         groupBy: 'NONE',
-        warehouseId,
+        warehouseIds: [warehouseId],
         search: filters.search,
-        categoryId: filters.categoryId,
+        categoryIds: filters.categoryId ? [filters.categoryId] : [],
+        productIds: [],
         page: filters.page,
         size: filters.size,
       })
@@ -332,6 +395,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       categoryName: product.categoryName ?? '',
       active: product.active,
       composite: product.composite,
+      baseUnit: product.baseUnit,
       price: product.purchasePrice ?? product.productPrices?.[0]?.price ?? 0,
       totalStock,
       stockItems: [],
@@ -357,6 +421,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       productId: [null as string | null, Validators.required],
       quantity: [1, [Validators.required, Validators.min(0.001)]],
       unitPrice: [null as number | null],
+      minimumStock: [null as number | null],
       notes: [''],
     });
   }

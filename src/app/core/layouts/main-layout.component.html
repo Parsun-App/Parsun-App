@@ -29,12 +29,14 @@
         />
       </button>
 
-      <div class="hidden xl:flex flex-1 min-w-0">
-        <p-menubar
-          [model]="primeMenuItems()"
-          styleClass="border-0 bg-transparent main-menubar"
-        ></p-menubar>
-      </div>
+      @if (!isMobile()) {
+        <div class="hidden xl:flex flex-1 min-w-0">
+          <p-menubar
+            [model]="primeMenuItems()"
+            styleClass="border-0 bg-transparent main-menubar"
+          ></p-menubar>
+        </div>
+      }
 
       <div class="parsun-toolbar-actions flex items-center gap-1 sm:gap-2 shrink-0">
         @if (notificationPreferences.bellVisible()) {
@@ -165,10 +167,9 @@
         </div>
 
         <div class="flex-1 overflow-y-auto py-2">
-          <p-panelMenu
-            [model]="mobileMenuItems()"
-            styleClass="border-0 bg-transparent mobile-panel-menu"
-          />
+          @if (mobileMenuVisible()) {
+            <app-mobile-nav-menu [items]="mobileMenuItems()" />
+          }
         </div>
 
         <div class="border-t border-surface-200 dark:border-surface-700 p-4 space-y-1">
@@ -221,11 +222,13 @@
   </main>
 </div>
 
-<app-module-navigator [items]="navigationMenuItems()" />
+@defer (on idle) {
+  <app-module-navigator [items]="navigationMenuItems()" />
 
-<app-list-navigation-picker />
-<app-action-dialog-host />
-<app-global-dialog-host />
-<app-delete-dialog />
-<app-cancel-dialog />
-<app-audit-trail-dialog-host />
+  <app-list-navigation-picker />
+  <app-action-dialog-host />
+  <app-global-dialog-host />
+  <app-delete-dialog />
+  <app-cancel-dialog />
+  <app-audit-trail-dialog-host />
+}

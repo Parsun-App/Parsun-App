@@ -1,4 +1,5 @@
 import { DocumentListAction } from '@shared/models/document-list-action';
+import { LotType } from '@core/units/lot.models';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
@@ -7,8 +8,10 @@ import { OrderDetails } from '@features/sales/orders/models/interfaces/order-det
 import { OrderCreate } from '@features/sales/orders/models/interfaces/order-create.interface';
 import { OrderEdit } from '@features/sales/orders/models/interfaces/order-edit.interface';
 import { OrderProduct } from '@features/sales/orders/models/interfaces/order-product.interface';
+import { OrderItemDetail } from '@features/sales/orders/models/interfaces/order-details.interface';
 import { OrderStatus } from '@features/sales/orders/models/enums/order-status.enum';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
+import { LinkedDocument } from '@shared/models/interfaces/linked-document.interface';
 
 export interface ConvertToInvoiceRequest {
   paymentType: string;
@@ -40,6 +43,7 @@ export interface OrderFilters {
   action?: DocumentListAction;
   search?: string;
   status?: string;
+  statuses?: string[];
   dateFrom?: string;
   dateTo?: string;
   customerId?: string;
@@ -47,8 +51,39 @@ export interface OrderFilters {
   categoryId?: string;
   orderBy?: string;
   orderDir?: 'asc' | 'desc';
+  includeLines?: boolean;
   page?: number;
   size?: number;
+}
+
+interface OrderLineApiResponse {
+  id: string;
+  productId: string;
+  productName: string;
+  productCode: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  sellByLot?: boolean;
+  lotType?: string | null;
+  unitsPerLot?: number | null;
+  baseUnit?: string;
+  baseQuantity?: number;
+  warehouseAllocations?: {
+    warehouseId: string;
+    warehouseCode: string;
+    warehouseName: string;
+    availableStock: number;
+    allocated: number;
+  }[];
+  warehouseStocks?: {
+    warehouseId: string;
+    warehouseCode: string;
+    warehouseName: string;
+    quantity: number;
+    reserved: number;
+    available: number;
+  }[];
 }
 
 interface OrderListApiResponse {
@@ -62,7 +97,7 @@ interface OrderListApiResponse {
   lineCount: number;
   invoiceId: string | null;
   createdAt: string;
-  stockAssigned: boolean;
+  lines?: OrderLineApiResponse[];
 }
 
 interface OrderDetailApiResponse {
@@ -85,30 +120,9 @@ interface OrderDetailApiResponse {
   updatedAt: string;
   creditLimit?: number;
   availableCredit?: number;
-  lines: {
-    id: string;
-    productId: string;
-    productName: string;
-    productCode: string;
-    quantity: number;
-    unitPrice: number;
-    lineTotal: number;
-    warehouseAllocations?: {
-      warehouseId: string;
-      warehouseCode: string;
-      warehouseName: string;
-      availableStock: number;
-      allocated: number;
-    }[];
-    warehouseStocks?: {
-      warehouseId: string;
-      warehouseCode: string;
-      warehouseName: string;
-      quantity: number;
-      reserved: number;
-      available: number;
-    }[];
-  }[];
+  hasLinkedQuotes?: boolean;
+  hasLinkedInvoices?: boolean;
+  lines: OrderLineApiResponse[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -121,6 +135,9 @@ export class OrderApiService {
     if (filters?.action) params = params.set('action', filters.action);
     if (filters?.search) params = params.set('search', filters.search);
     if (filters?.status) params = params.set('status', filters.status);
+    if (filters?.statuses?.length) {
+      filters.statuses.forEach((status) => (params = params.append('status', status)));
+    }
     if (filters?.dateFrom) params = params.set('fromDate', filters.dateFrom);
     if (filters?.dateTo) params = params.set('toDate', filters.dateTo);
     if (filters?.customerId) params = params.set('customerId', filters.customerId);
@@ -128,6 +145,9 @@ export class OrderApiService {
     if (filters?.categoryId) params = params.set('categoryId', filters.categoryId);
     if (filters?.orderBy) params = params.set('orderBy', filters.orderBy);
     if (filters?.orderDir) params = params.set('orderDir', filters.orderDir);
+    if (filters?.includeLines !== undefined) {
+      params = params.set('includeLines', String(filters.includeLines));
+    }
     params = params.set('page', String(filters?.page ?? 0));
     params = params.set('size', String(filters?.size ?? 10));
     return this.http.get<PagedResponse<OrderListApiResponse>>(this.baseUrl, { params }).pipe(
@@ -147,7 +167,7 @@ export class OrderApiService {
       status: r.status as OrderStatus,
       totalAmount: r.subtotal,
       createdAt: r.createdAt,
-      stockAssigned: r.stockAssigned ?? false,
+      lines: r.lines?.map((line) => this.toOrderItemDetail(line)),
     };
   }
 
@@ -155,6 +175,32 @@ export class OrderApiService {
     return this.http
       .get<OrderDetailApiResponse>(`${this.baseUrl}/${id}`)
       .pipe(map((r) => this.toOrderDetails(r)));
+  }
+
+  getLinkedQuotes(id: string, page = 0, size = 5): Observable<PagedResponse<LinkedDocument>> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size))
+      .set('sort', 'createdAt,desc');
+    return this.http.get<PagedResponse<LinkedDocument>>(`${this.baseUrl}/${id}/linked-quotes`, {
+      params,
+    });
+  }
+
+  getLinkedInvoices(id: string, page = 0, size = 5): Observable<PagedResponse<LinkedDocument>> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size))
+      .set('sort', 'createdAt,desc');
+    return this.http.get<PagedResponse<LinkedDocument>>(`${this.baseUrl}/${id}/linked-invoices`, {
+      params,
+    });
+  }
+
+  getLines(id: string): Observable<OrderItemDetail[]> {
+    return this.http
+      .get<OrderLineApiResponse[]>(`${this.baseUrl}/${id}/lines`)
+      .pipe(map((lines) => lines.map((line) => this.toOrderItemDetail(line))));
   }
 
   create(data: OrderCreate): Observable<OrderDetails> {
@@ -215,34 +261,47 @@ export class OrderApiService {
       status: r.status as OrderStatus,
       notes: r.notes,
       totalAmount: r.subtotal,
+      invoiceId: r.invoiceId ?? null,
+      invoiceNumber: r.invoiceNumber ?? null,
+      hasLinkedQuotes: r.hasLinkedQuotes ?? false,
+      hasLinkedInvoices: r.hasLinkedInvoices ?? false,
       creditLimit: r.creditLimit,
       availableCredit: r.availableCredit,
-      items: r.lines.map((l) => ({
-        id: l.id,
-        productId: l.productId,
-        productName: l.productName,
-        productCode: l.productCode,
-        quantity: l.quantity,
-        unitPrice: l.unitPrice,
-        subtotal: l.lineTotal,
-        warehouseAllocations: (l.warehouseAllocations ?? []).map((a) => ({
-          warehouseId: a.warehouseId,
-          warehouseCode: a.warehouseCode,
-          warehouseName: a.warehouseName,
-          available: a.availableStock,
-          allocated: a.allocated,
-        })),
-        warehouseStocks: (l.warehouseStocks ?? []).map((s) => ({
-          warehouseId: s.warehouseId,
-          warehouseCode: s.warehouseCode,
-          warehouseName: s.warehouseName,
-          quantity: s.quantity,
-          reserved: s.reserved,
-          available: s.available,
-        })),
-      })),
+      items: r.lines.map((line) => this.toOrderItemDetail(line)),
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
+    };
+  }
+
+  private toOrderItemDetail(l: OrderLineApiResponse): OrderItemDetail {
+    return {
+      id: l.id,
+      productId: l.productId,
+      productName: l.productName,
+      productCode: l.productCode,
+      quantity: l.quantity,
+      unitPrice: l.unitPrice,
+      subtotal: l.lineTotal,
+      sellByLot: l.sellByLot,
+      lotType: (l.lotType as LotType | null | undefined) ?? null,
+      unitsPerLot: l.unitsPerLot ?? null,
+      baseUnit: l.baseUnit,
+      baseQuantity: l.baseQuantity,
+      warehouseAllocations: (l.warehouseAllocations ?? []).map((a) => ({
+        warehouseId: a.warehouseId,
+        warehouseCode: a.warehouseCode,
+        warehouseName: a.warehouseName,
+        available: a.availableStock,
+        allocated: a.allocated,
+      })),
+      warehouseStocks: (l.warehouseStocks ?? []).map((s) => ({
+        warehouseId: s.warehouseId,
+        warehouseCode: s.warehouseCode,
+        warehouseName: s.warehouseName,
+        quantity: s.quantity,
+        reserved: s.reserved,
+        available: s.available,
+      })),
     };
   }
 }

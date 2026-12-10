@@ -14,21 +14,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
-  effect,
   inject,
   signal,
   computed,
-  untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { DatePickerModule } from 'primeng/datepicker';
 import { LanguageService } from '@core/i18n/language.service';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { PaginatorModule } from 'primeng/paginator';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -43,7 +41,6 @@ import {
   ListFilterComponent,
   ListAction,
   ListActionButtonsComponent,
-  listAction,
   ListContainerComponent,
   viewAction,
   editAction,
@@ -55,7 +52,6 @@ import {
   auditHistoryAction,
 } from '@shared/components/list';
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
-import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-badge.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import { ConvertToOrderDialogComponent } from '@features/sales/quotes/components/convert-to-order-dialog/convert-to-order-dialog.component';
 import { ConvertToInvoiceDialogComponent } from '@features/sales/quotes/components/convert-to-invoice-dialog/convert-to-invoice-dialog.component';
@@ -72,7 +68,6 @@ import {
 import { QuoteList } from '@features/sales/quotes/models/interfaces/quote-list.interface';
 import { PdfViewerService, PdfViewerConfig } from '@core/pdf-viewer';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
-import { ActionDialogService } from '@shared/services/action-dialog.service';
 import { CancelDialogService } from '@shared/services/cancel-dialog.service';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -80,11 +75,13 @@ import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submi
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-quote-list-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateInputComponent,
     PaginatorComponent,
     FilterFieldComponent,
     PageHeaderComponent,
@@ -97,11 +94,10 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     LocalizedCurrencyPipe,
     CommonModule,
     FormsModule,
-    DatePickerModule,
     ButtonModule,
     TableModule,
     InputTextModule,
-    SelectModule,
+    MultiSelectComponent,
     PaginatorModule,
     IconFieldModule,
     InputIconModule,
@@ -114,7 +110,6 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     ListContainerComponent,
     ListActionButtonsComponent,
     TextBadgeComponent,
-    StatusBadgeComponent,
     ConvertToOrderDialogComponent,
     ConvertToInvoiceDialogComponent,
   ],
@@ -123,6 +118,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
 })
 export class QuoteListPageComponent implements OnInit {
   readonly locale = inject(LanguageService).locale;
+  protected readonly viewport = inject(ViewportService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly cancellation = inject(CancelDialogService);
   private readonly quoteService = inject(QuoteApplicationService);
@@ -130,15 +126,6 @@ export class QuoteListPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
-  private readonly actionDialogs = inject(ActionDialogService);
-
-  constructor() {
-    effect(() => {
-      const completion = this.actionDialogs.completion();
-      if (completion?.resource !== 'quotes') return;
-      untracked(() => this.loadWithFilters());
-    });
-  }
 
   readonly quotes = this.quoteService.quotes;
   readonly loading = this.quoteService.loading;
@@ -147,7 +134,7 @@ export class QuoteListPageComponent implements OnInit {
   readonly searchTerm = signal('');
   readonly first = signal(0);
   readonly rows = signal(10);
-  readonly filterStatus = signal('DRAFTS');
+  readonly filterStatuses = signal<string[]>(['DRAFT']);
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
 
@@ -161,15 +148,15 @@ export class QuoteListPageComponent implements OnInit {
   readonly orderDir = signal<'asc' | 'desc'>('desc');
 
   readonly statusOptions = [
-    { label: 'Borradores', value: 'DRAFTS' },
-    { label: 'Todos', value: 'ALL' },
-    ...Object.values(QuoteStatus).map((s) => ({ label: QUOTE_STATUS_LABELS[s], value: s })),
+    { label: 'Borrador', value: 'DRAFT' },
+    ...Object.values(QuoteStatus)
+      .filter((s) => s !== QuoteStatus.DRAFT && s !== QuoteStatus.CANCELLED)
+      .map((s) => ({ label: QUOTE_STATUS_LABELS[s], value: s })),
   ];
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterStatus() && this.filterStatus() !== 'ALL' && this.filterStatus() !== 'DRAFTS')
-      count++;
+    if (this.filterStatuses().length > 0 && this.filterStatuses().join(',') !== 'DRAFT') count++;
     if (this.dateFrom()) count++;
     if (this.dateTo()) count++;
     return count;
@@ -220,28 +207,25 @@ export class QuoteListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
-  onStatusFilterChange(value: string | null): void {
-    const normalized = value ?? 'DRAFTS';
-    if (normalized === this.filterStatus()) return;
-    this.filterStatus.set(normalized);
+  onStatusFilterChange(value: string[] | null): void {
+    const normalized = value ?? [];
+    if (normalized.join(',') === this.filterStatuses().join(',')) return;
+    this.filterStatuses.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateFromChange(value: Date | null): void {
     this.dateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.dateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   clearFilters(): void {
-    this.filterStatus.set('DRAFTS');
+    this.filterStatuses.set(['DRAFT']);
     this.dateFrom.set(null);
     this.dateTo.set(null);
     this.first.set(0);
@@ -281,22 +265,11 @@ export class QuoteListPageComponent implements OnInit {
       viewAction(() => this.onView(quote)),
       pdfAction(() => this.onDownloadPdf(quote)),
     ];
-    if (this.isDraftStatus(quote.status)) {
-      actions.push(editAction(() => this.onEdit(quote)));
-      if (quote.status === QuoteStatus.CUSTOMER_DRAFT) {
-        actions.push(
-          listAction('Asignar stock', 'UPDATE', 'warehouse', () => this.openStockAssignment(quote), {
-            module: BusinessModule.SALES_QUOTES,
-          }),
-        );
-      }
+    if (quote.status === 'DRAFT') {
       actions.push(
-        convertToOrderAction(() => this.onConvertToOrder(quote), {
-          disabled: quote.status === 'CUSTOMER_DRAFT' && !quote.stockAssigned,
-        }),
-        convertToInvoiceAction(() => this.onConvertToInvoice(quote), {
-          disabled: quote.status === 'CUSTOMER_DRAFT' && !quote.stockAssigned,
-        }),
+        editAction(() => this.onEdit(quote)),
+        convertToOrderAction(() => this.onConvertToOrder(quote)),
+        convertToInvoiceAction(() => this.onConvertToInvoice(quote)),
         cancelAction('Cancelar presupuesto', () =>
           this.cancellation.open('quotes', quote.id, quote.quoteNumber, () =>
             this.loadWithFilters(),
@@ -309,21 +282,6 @@ export class QuoteListPageComponent implements OnInit {
       auditHistoryAction({ entityType: 'QUOTE', entityId: quote.id, label: quote.quoteNumber }),
     );
     return actions;
-  }
-
-  private isDraftStatus(status: QuoteStatus | string): boolean {
-    return status === QuoteStatus.DRAFT || status === QuoteStatus.CUSTOMER_DRAFT;
-  }
-
-  openStockAssignment(record: { id: string }): void {
-    if (!this.actionDialogs.open('quotes', 'Asignar stock', record.id)) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo abrir la asignación de stock.',
-        life: 4000,
-      });
-    }
   }
 
   onDelete(quote: QuoteList): void {
@@ -425,11 +383,18 @@ export class QuoteListPageComponent implements OnInit {
     return quoteStatusVariant(status);
   }
 
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
+  }
+
   private loadWithFilters(): void {
     const filters: QuoteFilters = {};
     if (this.navigationAction()) filters.action = this.navigationAction();
     if (this.searchTerm()) filters.search = this.searchTerm();
-    if (!this.navigationAction() && this.filterStatus()) filters.status = this.filterStatus();
+    if (!this.navigationAction() && this.filterStatuses().length > 0) {
+      filters.statuses = this.filterStatuses();
+    }
     const dateFrom = this.toDateParameter(this.dateFrom());
     const dateTo = this.toDateParameter(this.dateTo());
     if (dateFrom) filters.dateFrom = dateFrom;

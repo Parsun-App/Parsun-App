@@ -14,7 +14,7 @@ describe('AuditApiService', () => {
     entityId: 'inv-001',
     module: 'billing',
     action: ['CONFIRM', 'CANCEL'],
-    actorId: 'user-1',
+    actorIds: ['user-1'],
     from: '2025-01-01T00:00:00.000Z',
     to: '2025-01-31T23:59:59.999Z',
     page: 0,
@@ -71,7 +71,7 @@ describe('AuditApiService', () => {
     expect(request.request.params.get('entityType')).toBe('INVOICE');
     expect(request.request.params.get('entityId')).toBe('inv-001');
     expect(request.request.params.get('module')).toBe('billing');
-    expect(request.request.params.get('actorId')).toBe('user-1');
+    expect(request.request.params.getAll('actorId')).toEqual(['user-1']);
     expect(request.request.params.get('from')).toBe('2025-01-01T00:00:00.000Z');
     expect(request.request.params.get('to')).toBe('2025-01-31T23:59:59.999Z');
     expect(request.request.params.get('page')).toBe('0');

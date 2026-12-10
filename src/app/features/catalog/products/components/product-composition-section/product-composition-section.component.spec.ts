@@ -8,6 +8,8 @@ import { of } from 'rxjs';
 import { ProductCompositionSectionComponent } from '@features/catalog/products/components/product-composition-section/product-composition-section.component';
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
 
 const mockSimpleProducts: ProductList[] = [
   {
@@ -63,8 +65,16 @@ function createHostComponentClass(currentProductId: string | null = null) {
 
     constructor(private fb: FormBuilder) {
       this.componentsArray = this.fb.array([
-        this.fb.group({ componentProductId: ['prod-001'], quantity: [2] }),
-        this.fb.group({ componentProductId: ['prod-002'], quantity: [1] }),
+        this.fb.group({
+          componentProductId: ['prod-001'],
+          quantity: [2],
+          saleMode: [false],
+        }),
+        this.fb.group({
+          componentProductId: ['prod-002'],
+          quantity: [1],
+          saleMode: [false],
+        }),
       ]);
     }
   }
@@ -95,6 +105,7 @@ describe('ProductCompositionSectionComponent', () => {
         provideRouter([]),
         { provide: AuthorizationService, useValue: { can: () => true } },
         { provide: ProductApplicationService, useValue: mockProductService },
+        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });

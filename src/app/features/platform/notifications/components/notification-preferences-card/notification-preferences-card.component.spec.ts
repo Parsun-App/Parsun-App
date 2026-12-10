@@ -62,8 +62,8 @@ describe('NotificationPreferencesCardComponent', () => {
         enabled: true,
       },
       {
-        module: 'FINANCE_TREASURY_CASH_REGISTER',
-        labelKey: 'platform.auth.domains.finance_treasury_cash_register',
+        module: 'FINANCE_TREASURY_RECEIVABLES',
+        labelKey: 'navigation.labels.accountsReceivable',
         enabled: true,
       },
     ]);
@@ -75,7 +75,7 @@ describe('NotificationPreferencesCardComponent', () => {
     expect(text).toContain('Ventas');
     expect(text).toContain('Notas de crédito');
     expect(text).toContain('Tesorería');
-    expect(text).toContain('Caja');
+    expect(text).toContain('Cuentas por cobrar');
     expect(root.querySelectorAll('div.space-y-3 > h3')).toHaveLength(2);
   });
 
@@ -97,8 +97,8 @@ describe('NotificationPreferencesCardComponent', () => {
     modules.set([
       { module: 'SALES_INVOICES_INVOICES', labelKey: 'navigation.labels.invoices', enabled: true },
       {
-        module: 'FINANCE_TREASURY_CASH_REGISTER',
-        labelKey: 'navigation.labels.cashRegister',
+        module: 'FINANCE_TREASURY_RECEIVABLES',
+        labelKey: 'navigation.labels.accountsReceivable',
         enabled: true,
       },
       { module: 'CONTACTS_CUSTOMERS', labelKey: 'navigation.labels.customers', enabled: true },
@@ -123,11 +123,12 @@ describe('NotificationPreferencesCardComponent', () => {
   });
 
   it('clears a submodule when it is not available in the selected module', () => {
-    component.selectedModule.set('navigation.labels.quotes');
+    component.onFilterChange({ key: 'module', value: 'navigation.labels.quotes' });
+    expect(component.draftModule()).toBe('navigation.labels.quotes');
 
-    component.setArea('navigation.labels.finance');
+    component.onFilterChange({ key: 'area', value: 'navigation.labels.finance' });
 
-    expect(component.selectedModule()).toBeNull();
+    expect(component.draftModule()).toBeNull();
   });
 
   it('toggles the master switch and module switches', () => {

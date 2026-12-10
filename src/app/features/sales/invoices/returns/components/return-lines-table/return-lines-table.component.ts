@@ -18,11 +18,15 @@ import { WarehouseStockEntry } from '@shared/components/warehouse-stock-dialog/w
 import { WarehouseApiService } from '@features/inventory/warehouses/services/api/warehouse-api.service';
 import { StockAllocationButtonComponent } from '@shared/components/stock-allocation-button/stock-allocation-button.component';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
+import { CompanyUnitsService } from '@core/units/company-units.service';
 
 export interface WarehouseAlloc {
   warehouseId: string;
   allocated: number;
 }
+
+export const hasFractionalQuantity = (...quantities: (number | undefined)[]): boolean =>
+  quantities.some((quantity) => quantity != null && !Number.isInteger(quantity));
 
 export interface ReturnLineFormData {
   invoiceLineId: string;
@@ -32,6 +36,7 @@ export interface ReturnLineFormData {
   warehouseId: string;
   unitPrice: number;
   warehouseAllocations: WarehouseAlloc[];
+  baseUnit?: string;
 }
 
 import { DataTableComponent } from '@shared/components/ui/data-table/data-table.component';
@@ -53,6 +58,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
 })
 export class ReturnLinesTableComponent implements OnInit {
   private readonly warehouseApi = inject(WarehouseApiService);
+  private readonly units = inject(CompanyUnitsService);
 
   readonly allWarehouses = signal<{ id: string; code: string; name: string }[]>([]);
 
@@ -71,32 +77,37 @@ export class ReturnLinesTableComponent implements OnInit {
     this.returnLines().reduce((sum, l) => sum + l.quantity * l.unitPrice, 0),
   );
 
+  allowsDecimalsFor(index: number): boolean {
+    const line = this.returnLines()[index];
+    const invoiceLine = this.invoiceLines()[index];
+    const baseUnit = line?.baseUnit ?? invoiceLine?.baseUnit;
+    if (this.units.allowsDecimals(baseUnit)) return true;
+    return hasFractionalQuantity(
+      invoiceLine?.quantity,
+      invoiceLine?.returnedQuantity,
+      line?.quantity,
+    );
+  }
+
   allocationEntriesFor(itemIdx: number): () => WarehouseStockEntry[] {
     return () => {
       const line = this.invoiceLines()[itemIdx];
       if (!line) return [];
 
       const maxQty = Math.max(0, line.quantity - line.returnedQuantity);
-      const existingLine = this.returnLines()[itemIdx];
-      const existingAllocs = existingLine?.warehouseAllocations ?? [];
+      const existingAllocs = this.returnLines()[itemIdx]?.warehouseAllocations ?? [];
       const allocMap = new Map(existingAllocs.map((a) => [a.warehouseId, a.allocated]));
-      const totalExisting = existingAllocs.reduce(
-        (sum, allocation) => sum + allocation.allocated,
-        0,
-      );
 
-      return this.allWarehouses().map((warehouse) => {
-        const allocated = allocMap.get(warehouse.id) ?? 0;
-        return {
-          warehouseId: warehouse.id,
-          warehouseCode: warehouse.code,
-          warehouseName: warehouse.name,
-          quantity: maxQty,
-          reserved: 0,
-          available: Math.max(0, maxQty - totalExisting + allocated),
-          allocated,
-        };
-      });
+      return this.allWarehouses().map((warehouse) => ({
+        warehouseId: warehouse.id,
+        warehouseCode: warehouse.code,
+        warehouseName: warehouse.name,
+        quantity: maxQty,
+        reserved: 0,
+        available: maxQty,
+        allocated: allocMap.get(warehouse.id) ?? 0,
+        allowsDecimals: this.allowsDecimalsFor(itemIdx),
+      }));
     };
   }
 

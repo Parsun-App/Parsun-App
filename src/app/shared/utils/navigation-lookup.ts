@@ -5,15 +5,18 @@ export const lookupOption = (label: string, value: string): { label: string; val
   value,
 });
 
-export function lookupDescription(
-  ...parts: (string | number | null | undefined)[]
-): string {
+export function lookupDescription(...parts: (string | number | null | undefined)[]): string {
   return parts.filter((part) => part !== null && part !== undefined && part !== '').join(' · ');
 }
 
 export function lookupStatusKey(status: string | null | undefined): string {
   const keys: Record<string, string> = {
     DRAFT: 'navigation.options.draft',
+    MANUFACTURING: 'navigation.options.manufacturing',
+    SENT: 'navigation.options.sent',
+    RECEIVING: 'navigation.options.receiving',
+    OVERDUE: 'navigation.options.overdue',
+    PARTIAL_RETURN: 'navigation.options.partialReturn',
     CUSTOMER_DRAFT: 'navigation.options.customerDraft',
     CONFIRMED: 'navigation.options.confirmed',
     CANCELLED: 'navigation.options.cancelled',
@@ -49,13 +52,19 @@ export function arrayLookupResult<T>(
   return { items: items.slice(page * size, (page + 1) * size), total: items.length };
 }
 
-export function booleanLookupFilter(value: string | undefined): boolean | undefined {
-  if (value === undefined || value === '') return undefined;
+export function booleanLookupFilter(value: unknown): boolean | undefined {
+  if (typeof value !== 'string' || value === '') return undefined;
   return value === 'true';
 }
 
-export function textLookupFilter(value: string | undefined): string | undefined {
-  if (value === undefined) return undefined;
+export function textLookupFilter(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
   return trimmed === '' ? undefined : trimmed;
+}
+
+export function arrayLookupFilter(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const items = value.filter((item): item is string => typeof item === 'string' && item !== '');
+  return items.length > 0 ? items : undefined;
 }

@@ -18,12 +18,14 @@ import { AuthService } from '@features/platform/auth/services/application/auth-a
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type ColorMode = 'minimal' | 'informative';
+export type ModalSize = 'large' | 'small';
 export interface UserPreferences {
   language: Language;
   themeMode: ThemeMode;
   colorMode: ColorMode;
   shortcutsEnabled: boolean;
   showShortcutHints: boolean;
+  modalSize: ModalSize;
 }
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   language: 'es',
@@ -31,6 +33,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   colorMode: 'minimal',
   shortcutsEnabled: false,
   showShortcutHints: true,
+  modalSize: 'large',
 };
 
 function validPreferences(value: unknown): value is UserPreferences {
@@ -41,8 +44,52 @@ function validPreferences(value: unknown): value is UserPreferences {
     ['system', 'light', 'dark'].includes(preferences.themeMode ?? '') &&
     ['minimal', 'informative'].includes(preferences.colorMode ?? '') &&
     typeof preferences.shortcutsEnabled === 'boolean' &&
-    typeof preferences.showShortcutHints === 'boolean'
+    typeof preferences.showShortcutHints === 'boolean' &&
+    ['large', 'small'].includes(preferences.modalSize ?? '')
   );
+}
+
+function normalizePreferences(value: unknown, fallback: UserPreferences): UserPreferences | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const preferences = value as Partial<Record<keyof UserPreferences, unknown>>;
+  const language =
+    preferences.language === 'en' || preferences.language === 'es'
+      ? preferences.language
+      : null;
+  const themeMode =
+    preferences.themeMode === 'system' ||
+    preferences.themeMode === 'light' ||
+    preferences.themeMode === 'dark'
+      ? preferences.themeMode
+      : null;
+  const colorMode =
+    preferences.colorMode === 'minimal' || preferences.colorMode === 'informative'
+      ? preferences.colorMode
+      : null;
+  const shortcutsEnabled =
+    typeof preferences.shortcutsEnabled === 'boolean' ? preferences.shortcutsEnabled : null;
+  const showShortcutHints =
+    typeof preferences.showShortcutHints === 'boolean' ? preferences.showShortcutHints : null;
+  if (
+    !language ||
+    !themeMode ||
+    !colorMode ||
+    shortcutsEnabled === null ||
+    showShortcutHints === null
+  ) {
+    return null;
+  }
+  return {
+    language,
+    themeMode,
+    colorMode,
+    shortcutsEnabled,
+    showShortcutHints,
+    modalSize:
+      preferences.modalSize === 'small' || preferences.modalSize === 'large'
+        ? preferences.modalSize
+        : fallback.modalSize,
+  };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -60,6 +107,7 @@ export class UserPreferencesService {
   readonly colorMode = computed(() => this.state().colorMode);
   readonly shortcutsEnabled = computed(() => this.state().shortcutsEnabled);
   readonly showShortcutHints = computed(() => this.state().showShortcutHints);
+  readonly modalSize = computed(() => this.state().modalSize);
   readonly loading = signal(false);
   readonly ready = signal(false);
   readonly saving = signal(false);
@@ -83,6 +131,12 @@ export class UserPreferencesService {
           'parsun-informative',
           this.colorMode() === 'informative',
         );
+
+      const modalSize = this.modalSize();
+      if (this.browser)
+        this.document.documentElement.classList.toggle('parsun-modal-small', modalSize === 'small');
+      if (this.browser)
+        this.document.documentElement.classList.toggle('parsun-modal-large', modalSize === 'large');
     });
     inject(DestroyRef).onDestroy(() => this.requests.unsubscribe());
   }
@@ -112,6 +166,10 @@ export class UserPreferencesService {
 
   setShowShortcutHints(showShortcutHints: boolean): void {
     this.update({ showShortcutHints });
+  }
+
+  setModalSize(modalSize: ModalSize): void {
+    this.update({ modalSize });
   }
 
   apply(preferences: UserPreferences): void {
@@ -156,13 +214,14 @@ export class UserPreferencesService {
       this.http.get<unknown>(this.endpoint).subscribe({
         next: (value) => {
           if (epoch !== this.epoch || this.identity() !== this.userId) return;
-          if (!validPreferences(value)) {
+          const preferences = normalizePreferences(value, this.state());
+          if (!preferences) {
             this.loadError();
             return;
           }
-          this.confirmed = value;
-          this.state.set(value);
-          this.writeCache(value);
+          this.confirmed = preferences;
+          this.state.set(preferences);
+          this.writeCache(preferences);
           this.loading.set(false);
           this.loadFailed = false;
           this.ready.set(true);
@@ -214,13 +273,14 @@ export class UserPreferencesService {
       this.http.put<unknown>(this.endpoint, next).subscribe({
         next: (value) => {
           if (epoch !== this.epoch || this.identity() !== this.userId) return;
-          if (!validPreferences(value)) {
+          const preferences = normalizePreferences(value, next);
+          if (!preferences) {
             this.saveError(next);
             return;
           }
-          this.confirmed = value;
-          this.writeCache(value);
-          if (!this.queue.length) this.state.set(value);
+          this.confirmed = preferences;
+          this.writeCache(preferences);
+          if (!this.queue.length) this.state.set(preferences);
           this.flush();
         },
         error: () => {

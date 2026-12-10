@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
@@ -20,10 +20,15 @@ export class SupplierBalanceApiService {
     supplierId: string,
     page: number,
     size: number,
+    types: string[] = [],
   ): Observable<PagedResponse<SupplierBalanceTransactionResponse>> {
+    let params = new HttpParams().set('page', String(page)).set('size', String(size));
+    for (const type of types) {
+      params = params.append('type', type);
+    }
     return this.http.get<PagedResponse<SupplierBalanceTransactionResponse>>(
       `${this.baseUrl}/${supplierId}/balance/transactions`,
-      { params: { page, size } },
+      { params },
     );
   }
 

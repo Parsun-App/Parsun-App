@@ -197,6 +197,76 @@
           </div>
         </app-panel-card>
 
+        <div class="grid grid-cols-1 gap-4">
+          @if (currentQuote.hasLinkedOrder) {
+            <app-panel-card
+              [title]="'finance.billing.invoices.linkedOrder' | translate"
+              icon="pi pi-shopping-cart"
+            >
+              <button
+                type="button"
+                class="w-full flex items-center justify-between gap-4 rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-900 px-4 py-3 text-left transition-colors hover:border-primary"
+                (click)="goToOrder(currentQuote.orderId)"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                  >
+                    <i class="pi pi-shopping-cart text-lg"></i>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold">
+                      {{
+                        currentQuote.orderNumber
+                          ? '#' + currentQuote.orderNumber
+                          : ('finance.billing.invoices.viewOrder' | translate)
+                      }}
+                    </span>
+                    <span class="text-xs text-surface-500">
+                      {{ 'finance.billing.invoices.linkedOrder' | translate }}
+                    </span>
+                  </div>
+                </div>
+                <i class="pi pi-arrow-right text-surface-400"></i>
+              </button>
+            </app-panel-card>
+          }
+
+          @if (currentQuote.hasLinkedInvoice) {
+            <app-panel-card
+              [title]="'finance.billing.invoices.linkedInvoice' | translate"
+              icon="pi pi-file"
+            >
+              <button
+                type="button"
+                class="w-full flex items-center justify-between gap-4 rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-900 px-4 py-3 text-left transition-colors hover:border-primary"
+                (click)="goToInvoice(currentQuote.invoiceId)"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                  >
+                    <i class="pi pi-file text-lg"></i>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold">
+                      {{
+                        currentQuote.invoiceNumber
+                          ? '#' + currentQuote.invoiceNumber
+                          : ('finance.billing.invoices.viewInvoice' | translate)
+                      }}
+                    </span>
+                    <span class="text-xs text-surface-500">
+                      {{ 'finance.billing.invoices.linkedInvoice' | translate }}
+                    </span>
+                  </div>
+                </div>
+                <i class="pi pi-arrow-right text-surface-400"></i>
+              </button>
+            </app-panel-card>
+          }
+        </div>
+
         @if (currentQuote.notes) {
           <app-panel-card
             [title]="'finance.billing.invoices.notes' | translate"

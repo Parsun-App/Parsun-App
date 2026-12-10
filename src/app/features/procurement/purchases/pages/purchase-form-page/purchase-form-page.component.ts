@@ -19,7 +19,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
-import { DatePickerModule } from 'primeng/datepicker';
 import { SelectModule } from 'primeng/select';
 import { MessageService } from 'primeng/api';
 import { FormContainerComponent } from '@core/forms/components/cards/form-container/form-container.component';
@@ -29,7 +28,11 @@ import { FormActionsComponent } from '@core/forms/components/headers/form-action
 import { PendingTabsService } from '@core/pending-tabs';
 import { PENDING_TABS_CONFIG } from '@core/pending-tabs/constants';
 import { PurchaseApplicationService } from '@features/procurement/purchases/services/application/purchase-application.service';
-import { PurchaseItemsTableComponent } from '@features/procurement/purchases/components/purchase-items-table/purchase-items-table.component';
+import { LinesItemsTableComponent } from '@shared/components/lines-items-table/lines-items-table.component';
+import {
+  LineItemFormData,
+  isPurchaseLineItem,
+} from '@shared/components/lines-items-table/lines-items-table.models';
 import { SingleWarehouseResolverService } from '@features/inventory/warehouses/services/application/single-warehouse-resolver.service';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
 import {
@@ -39,15 +42,17 @@ import {
 import { SupplierList } from '@features/partners/suppliers/models/interfaces/supplier-list.interface';
 import { PayablesApiService } from '@features/finance/treasury/payables/services/api/payables-api.service';
 import { SupplierDebtSummary } from '@features/finance/treasury/payables/models/interfaces/supplier-debt-summary.interface';
-import { SupplierPickerDialogComponent } from '@features/procurement/purchases/components/supplier-picker-dialog/supplier-picker-dialog.component';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import { PURCHASE_SUCCESS_MESSAGES } from '@features/procurement/purchases/messages/success-messages';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/picker-trigger.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-purchase-form-page',
   standalone: true,
   imports: [
+    DateInputComponent,
     PickerTriggerComponent,
     PanelCardComponent,
     TranslatePipe,
@@ -58,13 +63,11 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     ButtonModule,
     InputTextModule,
     TextareaModule,
-    DatePickerModule,
     SelectModule,
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
-    PurchaseItemsTableComponent,
-    SupplierPickerDialogComponent,
+    LinesItemsTableComponent,
   ],
   templateUrl: './purchase-form-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,6 +83,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   private readonly messageService = inject(MessageService);
   private readonly pendingTabsService = inject(PendingTabsService);
   private readonly payablesApi = inject(PayablesApiService);
+  private readonly selection = inject(RecordSelectionService);
 
   private autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
   private isSubmitted = false;
@@ -91,7 +95,6 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   readonly isSubmitting = signal<boolean>(false);
   readonly selectedSupplier = signal<SupplierList | null>(null);
   readonly selectedSupplierLabel = signal<{ name: string; rif: string } | null>(null);
-  readonly pickerVisible = signal<boolean>(false);
 
   readonly selectedSupplierId = computed(() => this.selectedSupplier()?.id ?? null);
   readonly singleWarehouse = signal<SingleWarehouseContext | null>(null);
@@ -258,10 +261,13 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
           name: purchase.supplierName,
           rif: purchase.supplierRif,
         });
-        this.form.patchValue({ supplierId: purchase.supplierId });
-        this.form.controls.paymentType.disable();
-        this.form.controls.issueDate.disable();
-        this.form.controls.dueDate.disable();
+        this.form.patchValue({
+          supplierId: purchase.supplierId,
+          paymentType: purchase.paymentType ?? 'CASH',
+          issueDate: purchase.issueDate ? new Date(purchase.issueDate) : new Date(),
+          dueDate: purchase.dueDate ? new Date(purchase.dueDate) : new Date(),
+        });
+        this.paymentType.set(purchase.paymentType ?? 'CASH');
         this.loadSupplierCredit(purchase.supplierId);
         this.selectedSupplier.set({ id: purchase.supplierId } as SupplierList);
         const loadedItems: PurchaseLineFormData[] = purchase.lines.map((line) => {
@@ -271,6 +277,10 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
             productName: line.productName,
             quantity: line.quantity,
             unitCost: line.unitCost,
+            baseUnit: line.baseUnit,
+            sellByLot: line.sellByLot,
+            lotType: line.lotType ?? null,
+            unitsPerLot: line.unitsPerLot ?? null,
             stock: (line.stockItems ?? []).map((s) => ({
               warehouseId: s.warehouseId,
               warehouseName: s.warehouseName,
@@ -283,7 +293,9 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
               warehouseId: a.warehouseId,
               warehouseCode: a.warehouseCode ?? '',
               warehouseName: a.warehouseName,
-              available: 0,
+              available:
+                line.stockItems?.find((stock) => stock.warehouseId === a.warehouseId)?.available ??
+                0,
               allocated: a.allocatedQuantity,
             })),
           };
@@ -295,7 +307,13 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   }
 
   openPicker(): void {
-    this.pickerVisible.set(true);
+    this.selection.open('/partners/suppliers', {
+      title: 'shared.supplier',
+      onConfirm: (items) => {
+        const supplier = items[0]?.data as SupplierList | undefined;
+        if (supplier) this.onSupplierSelected(supplier);
+      },
+    });
   }
 
   onSupplierSelected(supplier: SupplierList): void {
@@ -305,16 +323,11 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
     this.loadSupplierCredit(supplier.id);
     this.syncPaymentTypeAvailability();
     this.recalculateDueDate();
-    this.pickerVisible.set(false);
     this.scheduleAutoSave();
   }
 
-  onPickerCancelled(): void {
-    this.pickerVisible.set(false);
-  }
-
-  onItemsChange(updated: PurchaseLineFormData[]): void {
-    this.items.set(updated);
+  onItemsChange(updated: LineItemFormData[]): void {
+    this.items.set(updated.filter(isPurchaseLineItem));
     this.form.markAsDirty();
     this.updateSubmitTooltip();
     this.scheduleAutoSave();
@@ -358,8 +371,12 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
       this.purchaseService
         .update(this.purchaseId()!, {
           notes: formValue.notes ?? null,
+          paymentType: this.paymentType(),
+          issueDate: this.formatDate(formValue.issueDate),
+          dueDate: this.formatDate(formValue.dueDate),
           lines: this.items().map((i) => ({
             productId: i.productId,
+            sellByLot: i.sellByLot ?? false,
             quantity: i.quantity,
             unitCost: i.unitCost,
             warehouseAllocations: i.warehouseAllocations
@@ -391,9 +408,13 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
       this.purchaseService
         .create({
           supplierId: formValue.supplierId ?? '',
+          paymentType: this.paymentType(),
+          issueDate: this.formatDate(formValue.issueDate),
+          dueDate: this.formatDate(formValue.dueDate),
           notes: formValue.notes ?? null,
           lines: this.items().map((i) => ({
             productId: i.productId,
+            sellByLot: i.sellByLot ?? false,
             quantity: i.quantity,
             unitCost: i.unitCost,
             warehouseAllocations: i.warehouseAllocations

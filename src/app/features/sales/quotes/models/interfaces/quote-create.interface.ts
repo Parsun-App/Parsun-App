@@ -5,6 +5,7 @@ export interface QuoteLineAllocationCreate {
 
 export interface QuoteLineCreate {
   productId: string;
+  sellByLot?: boolean;
   quantity: number;
   unitPrice: number;
   warehouseAllocations: QuoteLineAllocationCreate[];

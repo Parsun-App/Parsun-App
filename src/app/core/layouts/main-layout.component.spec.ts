@@ -21,7 +21,6 @@ import { InvoicePdfApiService } from '@features/sales/invoices/invoices/reportin
 import { QuotePdfApiService } from '@features/sales/quotes/reporting/services/api/quote-pdf-api.service';
 import { PurchasePdfApiService } from '@features/procurement/purchases/reporting/services/api/purchase-pdf-api.service';
 import { ReceivablesPdfApiService } from '@features/finance/treasury/receivables/reporting/services/api/receivables-pdf-api.service';
-import { CashRegisterApiService } from '@features/finance/treasury/cash-register/services/api/cash-register-api.service';
 import { NotificationApiService } from '@features/platform/notifications/services/api/notification-api.service';
 import { NotificationWebSocketService } from '@features/platform/notifications/services/websocket/notification-websocket.service';
 import { NotificationPreferencesService } from '@features/platform/notifications/services/state/notification-preferences.service';
@@ -31,7 +30,6 @@ import { BusinessModule } from '@features/platform/auth/user/models/enums/busine
 import { ReceivablesApplicationService } from '@features/finance/treasury/receivables/services/application/receivables-application.service';
 import { ReceivablesActionDialogHostComponent } from '@features/finance/treasury/receivables/components/receivables-action-dialog-host/receivables-action-dialog-host.component';
 import { ReportActionService } from '@shared/services/report-action.service';
-import { CustomerPickerActionService } from '@features/sales/orders/services/customer-picker-action.service';
 
 function createPdfApiMock() {
   return {
@@ -73,7 +71,6 @@ describe('MainLayoutComponent', () => {
     open: ReturnType<typeof vi.fn>;
   };
   let sanitizerMock: { bypassSecurityTrustResourceUrl: ReturnType<typeof vi.fn> };
-  let customerPicker: CustomerPickerActionService;
   const reportActionsMock = {
     open: vi.fn().mockReturnValue(true),
     close: vi.fn(),
@@ -158,7 +155,6 @@ describe('MainLayoutComponent', () => {
         { provide: QuotePdfApiService, useValue: pdfApiMock },
         { provide: PurchasePdfApiService, useValue: pdfApiMock },
         { provide: ReceivablesPdfApiService, useValue: pdfApiMock },
-        { provide: CashRegisterApiService, useValue: pdfApiMock },
         { provide: NotificationApiService, useValue: notificationApiMock },
         { provide: NotificationWebSocketService, useValue: notificationWebSocketMock },
         { provide: NotificationPreferencesService, useValue: notificationPreferencesMock },
@@ -188,7 +184,6 @@ describe('MainLayoutComponent', () => {
 
     fixture = TestBed.createComponent(MainLayoutComponent);
     component = fixture.componentInstance;
-    customerPicker = TestBed.inject(CustomerPickerActionService);
     notificationPreferencesMock.bellVisible.set(false);
     fixture.detectChanges();
   });
@@ -213,22 +208,6 @@ describe('MainLayoutComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it.each(['edit', 'balance'] as const)('selects a customer before opening %s', (action) => {
-    const customers = component
-      .primeMenuItems()
-      .find((item) => item.label === 'Contactos')
-      ?.items?.find((item) => item.label === 'Clientes')?.items;
-    customers
-      ?.find(
-        (item) => item.label === (action === 'edit' ? 'Editar cliente' : 'Ver saldo de cliente'),
-      )
-      ?.command?.({});
-    expect(customerPicker.action()).toBe(action);
-    expect(routerMock.navigate).not.toHaveBeenCalled();
-    customerPicker.close();
-    expect(customerPicker.action()).toBeNull();
-  });
-
   it('opens every report modal from desktop and mobile without changing the current route', () => {
     const collect = (items: import('primeng/api').MenuItem[]): import('primeng/api').MenuItem[] =>
       items.flatMap((item) => [item, ...collect(item.items ?? [])]);
@@ -236,20 +215,19 @@ describe('MainLayoutComponent', () => {
       const reports = collect(menu).filter(
         (item) =>
           [
-            'Reporte de Productos',
-            'Catálogo Comercial PDF',
-            'Stock',
-            'Movimientos',
-            'Reporte de Pedidos PDF',
-            'Reporte de Presupuestos PDF',
-            'Reporte de Compras PDF',
-            'Cuentas por Cobrar PDF',
-            'Reportes de Caja',
+            'Reporte de productos',
+            'Reporte de catálogo comercial',
+            'Reporte de stock',
+            'Reporte de movimientos',
+            'Reporte de pedidos',
+            'Reporte de presupuestos',
+            'Reporte de compras',
+            'Reporte de cuentas por cobrar',
           ].includes(item.label ?? '') &&
           !!item.command &&
           !item.routerLink,
       );
-      expect(reports).toHaveLength(9);
+      expect(reports).toHaveLength(8);
       for (const report of reports) {
         reportActionsMock.open.mockClear();
         report.command?.({});
@@ -274,10 +252,12 @@ describe('MainLayoutComponent', () => {
         openOrdersPdfModal: vi.fn(),
         openInvoicesPdfModal: vi.fn(),
         openQuotesPdfModal: vi.fn(),
+        openSalesReportModal: vi.fn(),
+        openTopProductsReportModal: vi.fn(),
         openAccountsReceivablePdfModal: vi.fn(),
         openAccountsPayablePdfModal: vi.fn(),
-        openCashRegisterModal: vi.fn(),
         openPurchasesPdfModal: vi.fn(),
+        openPurchaseInventoryReportModal: vi.fn(),
         openCompanyAuditHistory: vi.fn(),
       };
       return buildMenuItems(callbacks);
@@ -366,16 +346,15 @@ describe('MainLayoutComponent', () => {
           (module === BusinessModule.SALES_ORDERS && action !== 'REPORT_ORDERS'),
       );
       const items = component['filterMenuByRole'](menu(), 'OPERATOR');
-      const quotes = items
-        .find((item) => item.label === 'Ventas')
-        ?.children?.find((item) => item.label === 'Presupuestos');
-      expect(quotes?.children?.some((item) => item.label === 'Reporte de Presupuestos PDF')).toBe(
+      const reports = (label: string) =>
+        items
+          .find((item) => item.label === 'Ventas')
+          ?.children?.find((item) => item.label === label)
+          ?.children?.find((item) => item.label === 'Reportes')?.children ?? [];
+      expect(reports('Presupuestos').some((item) => item.label === 'Reporte de presupuestos')).toBe(
         true,
       );
-      const orders = items
-        .find((item) => item.label === 'Ventas')
-        ?.children?.find((item) => item.label === 'Pedidos');
-      expect(orders?.children?.some((item) => item.label === 'Reporte de Pedidos PDF')).toBe(false);
+      expect(reports('Pedidos').some((item) => item.label === 'Reporte de pedidos')).toBe(false);
     });
   });
 

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { ChangeDetectorRef, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
@@ -48,6 +48,10 @@ describe('ListNavigationPickerComponent acceptance', () => {
           provide: ListNavigationService,
           useValue: { session, available: () => !loading(), select, dismiss: vi.fn() },
         },
+        {
+          provide: ChangeDetectorRef,
+          useValue: { detectChanges: vi.fn() },
+        },
       ],
     });
     component = TestBed.runInInjectionContext(() => new ListNavigationPickerComponent());
@@ -68,7 +72,7 @@ describe('ListNavigationPickerComponent acceptance', () => {
     expect(component.selectedRecord()).toBeNull();
     expect(search).toHaveBeenCalledWith('Other');
     component.selectRecord(record);
-    component.changePage({ first: 10, rows: 10, page: 1, pageCount: 2 });
+    component.changePage({ first: 10, rows: 10 });
     expect(component.selectedRecord()).toBeNull();
     expect(paginate).toHaveBeenCalledWith({ first: 10, rows: 10 });
     expect(select).not.toHaveBeenCalled();
@@ -93,6 +97,49 @@ describe('ListNavigationPickerComponent acceptance', () => {
     session.set({ ...session()!, owner: {} });
     await component.acceptSelection();
     expect(select).not.toHaveBeenCalled();
+  });
+
+  it('expands and collapses detail lines without changing the selection', () => {
+    const expandable: NavigationRecord = {
+      ...record,
+      id: 'order-1',
+      details: [
+        { product: 'PRD-1 — Café', quantity: 2, unitPrice: 6, subtotal: 12 },
+        { product: 'PRD-2 — Té', quantity: 1, unitPrice: 3, subtotal: 3 },
+      ],
+    };
+    records.set([expandable]);
+
+    component.toggleDetails(expandable);
+    expect(component.isExpanded(expandable)).toBe(true);
+    expect(component.isSelected(expandable)).toBe(false);
+
+    component.toggleDetails(expandable);
+    expect(component.isExpanded(expandable)).toBe(false);
+  });
+
+  it('delegates lot mode changes to the line stock control', () => {
+    const itemLotChange = vi.fn();
+    const lotRecord: NavigationRecord = {
+      ...record,
+      id: 'product-1',
+      data: { sellByLot: true, unitsPerLot: 10 },
+      stock: { mode: 'inline', value: 1, max: 30, change: vi.fn() },
+      lot: { sellByLot: false, label: 'Caja', change: itemLotChange },
+    };
+    const lotChange = vi.fn((sellByLot: boolean) => {
+      lotRecord.stock!.max = sellByLot ? 3 : 30;
+    });
+    lotRecord.stock!.lot = { sellByLot: false, label: 'Caja', change: lotChange };
+    records.set([lotRecord]);
+
+    component.onLotChange(lotRecord, true);
+
+    expect(itemLotChange).toHaveBeenCalledWith(true);
+    expect(lotChange).toHaveBeenCalledWith(true);
+    expect(lotRecord.stock?.max).toBe(3);
+    expect(lotRecord.stock?.value).toBe(1);
+    expect(component.lotModeFor(lotRecord)).toBe(true);
   });
 
   it('does not select a record when its requested action is unavailable', () => {

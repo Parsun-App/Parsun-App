@@ -38,7 +38,7 @@
                   (onClick)="actionsMenu.hide(); onDownloadPdf()"
                   styleClass="w-full justify-start text-left text-sm"
                 />
-                @if (currentPurchase.status === PurchaseStatus.DRAFT) {
+                @if (canEdit()) {
                   <p-button
                     [appPermission]="'UPDATE'"
                     [label]="'finance.billing.invoices.edit' | translate"
@@ -47,6 +47,38 @@
                     (onClick)="actionsMenu.hide(); onEdit()"
                     styleClass="w-full justify-start text-left text-sm"
                   />
+                }
+                @if (canFabricate()) {
+                  <p-button
+                    [appPermission]="'UPDATE'"
+                    [label]="'procurement.purchases.fabricate' | translate"
+                    icon="pi pi-cog"
+                    [link]="true"
+                    (onClick)="actionsMenu.hide(); onFabricate()"
+                    styleClass="w-full justify-start text-left text-sm"
+                  />
+                }
+                @if (canSend()) {
+                  <p-button
+                    [appPermission]="'UPDATE'"
+                    [label]="'procurement.purchases.send' | translate"
+                    icon="pi pi-send"
+                    [link]="true"
+                    (onClick)="actionsMenu.hide(); onSend()"
+                    styleClass="w-full justify-start text-left text-sm"
+                  />
+                }
+                @if (canReceive()) {
+                  <p-button
+                    [appPermission]="'UPDATE'"
+                    [label]="'procurement.purchases.receive' | translate"
+                    icon="pi pi-inbox"
+                    [link]="true"
+                    (onClick)="actionsMenu.hide(); onReceive()"
+                    styleClass="w-full justify-start text-left text-sm"
+                  />
+                }
+                @if (canConfirm()) {
                   <p-button
                     [appPermission]="'CONFIRM'"
                     [label]="'procurement.purchases.confirmPurchase2' | translate"
@@ -56,10 +88,17 @@
                     styleClass="w-full justify-start text-left text-sm"
                   />
                 }
-                @if (
-                  currentPurchase.status === PurchaseStatus.DRAFT ||
-                  currentPurchase.status === PurchaseStatus.CONFIRMED
-                ) {
+                @if (canReturn()) {
+                  <p-button
+                    [appPermission]="'CREATE'"
+                    [label]="'procurement.purchases.registerReturn' | translate"
+                    icon="pi pi-undo"
+                    [link]="true"
+                    (onClick)="actionsMenu.hide(); onReturn()"
+                    styleClass="w-full justify-start text-left text-sm"
+                  />
+                }
+                @if (canCancel()) {
                   <p-button
                     [appPermission]="'CANCEL'"
                     [appRequiredPermissions]="['INVENTORY_WAREHOUSES:RECORD_EXIT']"
@@ -71,7 +110,7 @@
                     styleClass="w-full justify-start text-left text-sm"
                   />
                 }
-                @if (currentPurchase.status === PurchaseStatus.DRAFT) {
+                @if (canDelete()) {
                   <p-button
                     [appPermission]="'DELETE'"
                     [label]="'finance.billing.creditnotes.delete' | translate"
@@ -154,6 +193,29 @@
                 type="currency"
               />
               <app-details-info-field
+                [label]="'procurement.purchases.returnedTotal' | translate"
+                [value]="(currentPurchase.returnedTotal ?? 0 | localizedNumber: '1.2-2') || ''"
+                type="currency"
+              />
+              @if (currentPurchase.confirmedAt) {
+                <app-details-info-field
+                  [label]="'procurement.purchases.confirmedAt' | translate"
+                  [value]="(currentPurchase.confirmedAt | localizedDate: 'dd/MM/yyyy HH:mm') || ''"
+                />
+              }
+              @if (currentPurchase.cancelledAt) {
+                <app-details-info-field
+                  [label]="'procurement.purchases.cancelledAt' | translate"
+                  [value]="(currentPurchase.cancelledAt | localizedDate: 'dd/MM/yyyy HH:mm') || ''"
+                />
+              }
+              @if (currentPurchase.cancelledReason) {
+                <app-details-info-field
+                  [label]="'procurement.purchases.cancellationReason' | translate"
+                  [value]="currentPurchase.cancelledReason"
+                />
+              }
+              <app-details-info-field
                 [label]="'finance.billing.creditnotes.createdOn' | translate"
                 [value]="(currentPurchase.createdAt | localizedDate: 'dd/MM/yyyy HH:mm') || ''"
               />
@@ -185,12 +247,22 @@
                     <span class="font-medium text-sm">{{ line.productName }}</span>
                     <app-code-badge [label]="line.productCode" />
                   </div>
-                  <div class="grid grid-cols-3 gap-x-3 gap-y-2 text-sm">
+                  <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
                     <div class="flex flex-col gap-0.5">
                       <span class="text-xs text-surface-400">{{
                         'finance.billing.returns.quantity' | translate
                       }}</span>
                       <span class="font-mono">{{ line.quantity | localizedNumber: '1.0-3' }}</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                      <span class="text-xs text-surface-400">{{
+                        'procurement.purchases.returnedQuantity' | translate
+                      }}</span>
+                      <span
+                        class="font-mono"
+                        [class.text-amber-600]="returnedQuantityFor(line.id) > 0"
+                        >{{ returnedQuantityFor(line.id) | localizedNumber: '1.0-3' }}</span
+                      >
                     </div>
                     <div class="flex flex-col gap-0.5">
                       <span class="text-xs text-surface-400">{{
@@ -227,6 +299,9 @@
                   <tr>
                     <th>{{ 'finance.billing.returns.product' | translate }}</th>
                     <th class="text-right">{{ 'finance.billing.returns.quantity' | translate }}</th>
+                    <th class="text-right">
+                      {{ 'procurement.purchases.returnedQuantity' | translate }}
+                    </th>
                     <th class="text-right">{{ 'procurement.purchases.unitCost' | translate }}</th>
                     <th class="text-right">{{ 'finance.billing.returns.subtotal' | translate }}</th>
                   </tr>
@@ -243,6 +318,13 @@
                       <span class="font-mono">{{ line.quantity | localizedNumber: '1.0-3' }}</span>
                     </td>
                     <td class="text-right">
+                      <span
+                        class="font-mono"
+                        [class.text-amber-600]="returnedQuantityFor(line.id) > 0"
+                        >{{ returnedQuantityFor(line.id) | localizedNumber: '1.0-3' }}</span
+                      >
+                    </td>
+                    <td class="text-right">
                       <span class="font-mono">{{ line.unitCost | localizedNumber: '1.2-2' }}</span>
                     </td>
                     <td class="text-right">
@@ -254,7 +336,7 @@
                 </ng-template>
                 <ng-template pTemplate="footer">
                   <tr>
-                    <td colspan="3" class="text-right font-semibold">
+                    <td colspan="4" class="text-right font-semibold">
                       {{ 'finance.billing.returns.total' | translate }}
                     </td>
                     <td class="text-right">
@@ -284,3 +366,14 @@
   (confirmed)="onConfirmDialogConfirmed($event)"
   (cancelled)="onConfirmDialogDismissed()"
 />
+
+@if (purchase(); as currentPurchase) {
+  <app-purchase-return-form-dialog
+    [visible]="returnDialogVisible()"
+    [purchase]="currentPurchase"
+    (confirmed)="onReturnDialogConfirmed()"
+    (cancelled)="onReturnDialogDismissed()"
+  />
+}
+
+<p-confirmDialog styleClass="max-w-md" />

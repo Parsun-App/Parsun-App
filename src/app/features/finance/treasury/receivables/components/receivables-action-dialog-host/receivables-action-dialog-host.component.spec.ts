@@ -277,7 +277,7 @@ describe('ReceivablesActionDialogHostComponent', () => {
     fixture.detectChanges();
 
     expect(component.debtVisible()).toBe(false);
-    expect(openBalanceAction).toHaveBeenCalledWith('refund', 'customer-1');
+    expect(openBalanceAction).toHaveBeenCalledWith('refund', 20);
   });
 
   it('opens the balance action on the debt dialog for advances', () => {
@@ -287,7 +287,7 @@ describe('ReceivablesActionDialogHostComponent', () => {
     actions.open({ customerId: 'customer-1', customerName: 'Acme', action: 'advance' });
     fixture.detectChanges();
 
-    expect(openBalanceAction).toHaveBeenCalledWith('advance', 'customer-1');
+    expect(openBalanceAction).toHaveBeenCalledWith('advance', 20);
   });
 
   it('clears the pending request when the debt dialog closes', () => {

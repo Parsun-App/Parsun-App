@@ -9,9 +9,10 @@ export type MovementGroupBy = 'NONE' | 'PRODUCT' | 'WAREHOUSE' | 'MOVEMENT_TYPE'
 
 export interface MovementOverviewFilters {
   groupBy?: MovementGroupBy;
-  warehouseId?: string | null;
-  productId?: string | null;
-  movementType?: MovementType | '';
+  warehouseIds?: string[];
+  productIds?: string[];
+  categoryIds?: string[];
+  movementTypes?: MovementType[];
   search?: string;
   page: number;
   size: number;
@@ -29,6 +30,7 @@ export interface MovementOverviewItem {
   quantity: number;
   previousStock: number;
   newStock: number;
+  minimumStock: number;
   referenceType: string | null;
   referenceId: string | null;
   referenceNumber: string | null;
@@ -116,10 +118,19 @@ export class MovementOverviewApiService {
       .set('size', normalizeSize(filters.size));
     const groupBy = normalizeGroupBy(filters.groupBy);
     if (groupBy) params = params.set('groupBy', groupBy);
-    if (isUuid(filters.warehouseId)) params = params.set('warehouseId', filters.warehouseId);
-    if (isUuid(filters.productId)) params = params.set('productId', filters.productId);
-    const movementType = normalizeMovementType(filters.movementType);
-    if (movementType) params = params.set('movementType', movementType);
+    for (const warehouseId of filters.warehouseIds ?? []) {
+      if (isUuid(warehouseId)) params = params.append('warehouseId', warehouseId);
+    }
+    for (const productId of filters.productIds ?? []) {
+      if (isUuid(productId)) params = params.append('productId', productId);
+    }
+    for (const categoryId of filters.categoryIds ?? []) {
+      if (isUuid(categoryId)) params = params.append('categoryId', categoryId);
+    }
+    for (const movementType of filters.movementTypes ?? []) {
+      const normalized = normalizeMovementType(movementType);
+      if (normalized) params = params.append('movementType', normalized);
+    }
     const search = normalizeSearch(filters.search);
     if (search) params = params.set('search', search);
     return this.http.get<MovementOverviewResponse>('/api/warehouses/movements', { params });

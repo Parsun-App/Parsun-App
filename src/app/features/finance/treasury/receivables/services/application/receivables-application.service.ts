@@ -76,7 +76,17 @@ export class ReceivablesApplicationService {
 
     return this.api.getGlobalSummary().pipe(
       tap({
-        next: (summary) => this.globalSummary.set(summary),
+        next: (summary) => {
+          this.globalSummary.set({
+            ...summary,
+            overdueDebt: summary.overdueDebt ?? 0,
+            overdueInvoicesCount: summary.overdueInvoicesCount ?? 0,
+            overdueCustomersCount: summary.overdueCustomersCount ?? 0,
+            currentDebt: summary.currentDebt ?? 0,
+            currentInvoicesCount: summary.currentInvoicesCount ?? 0,
+            currentCustomersCount: summary.currentCustomersCount ?? 0,
+          });
+        },
         error: () => {
           this.error.set(RECEIVABLES_ERROR_MESSAGES.LOAD_GLOBAL_SUMMARY_FAILED);
           this.messageService.add({

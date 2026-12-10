@@ -1,5 +1,5 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, inject, input, output, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, OnInit } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -9,7 +9,7 @@ import {
   AbstractControl,
   ValidationErrors,
 } from '@angular/forms';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { TextInputComponent } from '@core/forms/components';
 import { UserApplicationService } from '@features/platform/auth/user/services/application/user-application.service';
 import { UserValidators } from '@features/platform/auth/user/validators/user.validators';
@@ -25,6 +25,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-change-password-dialog',
   standalone: true,
   imports: [
@@ -32,7 +33,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
     CancelButtonComponent,
     TranslatePipe,
     ReactiveFormsModule,
-    DialogModule,
+    ModalComponent,
     TextInputComponent,
   ],
   templateUrl: './change-password-dialog.component.html',

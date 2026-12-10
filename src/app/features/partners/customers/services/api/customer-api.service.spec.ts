@@ -66,6 +66,16 @@ describe('CustomerApiService', () => {
       expect(req.request.method).toBe('GET');
       req.flush(mockList);
     });
+
+    it('should send the paymentType filter', () => {
+      service.getAll({ paymentType: 'CREDIT', active: true }).subscribe();
+
+      const req = httpMock.expectOne((request) => request.url === '/api/customers');
+      expect(req.request.method).toBe('GET');
+      expect(req.request.params.get('paymentType')).toBe('CREDIT');
+      expect(req.request.params.get('active')).toBe('true');
+      req.flush(mockList);
+    });
   });
 
   describe('getById()', () => {

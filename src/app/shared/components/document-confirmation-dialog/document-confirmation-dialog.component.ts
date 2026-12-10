@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
@@ -8,6 +7,7 @@ import { DocumentConfirmationModel } from '@shared/models/document-confirmation'
 import { UserPreferencesService } from '@core/preferences/user-preferences.service';
 
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { DataTableComponent } from '@shared/components/ui/data-table/data-table.component';
 
 @Component({
@@ -16,7 +16,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
   imports: [
     DataTableComponent,
     CancelButtonComponent,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     TranslatePipe,
     LocalizedNumberPipe,

@@ -4,11 +4,8 @@ export interface CustomerDebtList {
   customerRif: string;
   totalDebt: number;
   pendingPaymentsAmount: number;
-  pendingPaymentsCount: number;
-  invoicesWithDebt: number;
-  validatedInvoicesCount: number;
   pendingInvoicesCount: number;
-  oldestInvoiceDate: string;
+  oldestInvoiceDate: string | null;
   creditLimit: number;
   availableCredit: number;
   customerBalance: number;

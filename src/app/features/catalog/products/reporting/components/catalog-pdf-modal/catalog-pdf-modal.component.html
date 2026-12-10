@@ -2,19 +2,17 @@
   titleKey="catalog.products.productsReport"
   width="500px"
   [visible]="visible()"
+  [loading]="loading()"
   (visibleChange)="visibleChange.emit($event)"
-  (show)="loadFilters()"
 >
   @if (loading()) {
     <div class="flex justify-center py-10">
-      <p-progressSpinner strokeWidth="4" styleClass="w-10 h-10" />
+      <app-loading-spinner />
     </div>
   } @else {
     <div class="flex flex-col gap-4 pt-2">
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'catalog.products.search' | translate
-        }}</label>
+      <div class="flex flex-col gap-1.5">
+        <label class="parsun-selection-label">{{ 'catalog.products.search' | translate }}</label>
         <app-search-field
           [value]="search()"
           [placeholder]="'catalog.products.searchProducts' | translate"
@@ -22,71 +20,63 @@
         />
       </div>
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'finance.billing.invoices.category' | translate
-        }}</label>
-        <p-select
-          [options]="categoryOptions() | translateOptions: true"
-          [(ngModel)]="categoryId"
-          optionLabel="label"
-          optionValue="value"
-          appendTo="body"
-          [placeholder]="'finance.billing.invoices.allCategories' | translate"
-          styleClass="w-full"
-        />
-      </div>
+      <app-lookup-multi-select
+        route="/catalog/categories"
+        title="finance.billing.invoices.category"
+        label="finance.billing.invoices.category"
+        icon="pi pi-tags"
+        [options]="categoryOptions()"
+        [(ngModel)]="categoryIds"
+        optionLabel="label"
+        optionValue="value"
+      />
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'inventory.warehouses.warehouse' | translate
-        }}</label>
-        <p-select
-          [options]="warehouseOptions() | translateOptions: true"
-          [(ngModel)]="warehouseId"
-          optionLabel="label"
-          optionValue="value"
-          appendTo="body"
-          [placeholder]="'inventory.warehouses.allWarehouses' | translate"
-          styleClass="w-full"
-        />
-      </div>
+      <app-lookup-multi-select
+        route="/inventory/warehouses"
+        title="inventory.warehouses.warehouse"
+        label="inventory.warehouses.warehouse"
+        icon="pi pi-warehouse"
+        [options]="warehouseOptions()"
+        [(ngModel)]="warehouseIds"
+        optionLabel="label"
+        optionValue="value"
+      />
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'inventory.warehouses.availability' | translate
-        }}</label>
-        <p-select
-          [options]="stockOptions | translateOptions"
-          [(ngModel)]="withStock"
-          optionLabel="label"
-          optionValue="value"
-          appendTo="body"
-          styleClass="w-full"
-        />
-      </div>
+      <app-select
+        label="inventory.warehouses.availability"
+        [options]="stockOptions"
+        [(ngModel)]="withStock"
+        optionLabel="label"
+        optionValue="value"
+      />
+
+      <app-select
+        label="catalog.products.minimumStock"
+        [options]="lowStockOptions"
+        [(ngModel)]="lowStock"
+        optionLabel="label"
+        optionValue="value"
+      />
     </div>
   }
 
   <ng-container reportFooter>
-    <div class="flex justify-end gap-2">
-      <p-button
-        [appPermissionModule]="'CATALOG_PRODUCTS'"
-        [appPermission]="'EXPORT'"
-        [label]="'finance.treasury.cashregister.excel' | translate"
-        icon="pi pi-file-excel"
-        severity="success"
-        styleClass="p-button-outlined"
-        (onClick)="generateExcel()"
-      />
-      <p-button
-        [appPermissionModule]="'CATALOG_PRODUCTS'"
-        [appPermission]="'EXPORT'"
-        [label]="'inventory.warehouses.viewPdf' | translate"
-        icon="pi pi-file-pdf"
-        (onClick)="generatePdf()"
-        severity="primary"
-      />
-    </div>
+    <p-button
+      [appPermissionModule]="'CATALOG_PRODUCTS'"
+      [appPermission]="'EXPORT'"
+      [label]="'inventory.warehouses.viewExcel' | translate"
+      icon="pi pi-file-excel"
+      (onClick)="generateExcel()"
+      severity="success"
+      styleClass="p-button-outlined"
+    />
+    <p-button
+      [appPermissionModule]="'CATALOG_PRODUCTS'"
+      [appPermission]="'EXPORT'"
+      [label]="'inventory.warehouses.viewPdf' | translate"
+      icon="pi pi-file-pdf"
+      (onClick)="generatePdf()"
+      severity="primary"
+    />
   </ng-container>
 </app-report-pdf-modal>

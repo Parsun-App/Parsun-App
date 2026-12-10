@@ -13,6 +13,7 @@ import { QuoteDetails } from '@features/sales/quotes/models/interfaces/quote-det
 import { PendingTabsService } from '@core/pending-tabs';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { QUOTE_SUCCESS_MESSAGES } from '@features/sales/quotes/messages/success-messages';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 
 describe('QuoteFormPageComponent', () => {
   let component: QuoteFormPageComponent;
@@ -228,8 +229,10 @@ describe('QuoteFormPageComponent', () => {
   describe('customer picker', () => {
     it('should open picker', () => {
       fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
       component.openPicker();
-      expect(component.pickerVisible()).toBe(true);
+      expect(openSpy).toHaveBeenCalledWith('/partners/customers', expect.any(Object));
     });
 
     it('should set selected customer on selection', () => {
@@ -238,14 +241,6 @@ describe('QuoteFormPageComponent', () => {
       expect(component.selectedCustomer()?.id).toBe('c1');
       expect(component.selectedCustomerLabel()?.name).toBe('Test');
       expect(component.form.get('customerId')?.value).toBe('c1');
-      expect(component.pickerVisible()).toBe(false);
-    });
-
-    it('should close picker on cancel', () => {
-      fixture.detectChanges();
-      component.pickerVisible.set(true);
-      component.onPickerCancelled();
-      expect(component.pickerVisible()).toBe(false);
     });
   });
 

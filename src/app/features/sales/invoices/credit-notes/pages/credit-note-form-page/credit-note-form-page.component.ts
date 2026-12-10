@@ -17,10 +17,8 @@ import {
 import { CreditNoteApplicationService } from '@features/sales/invoices/credit-notes/services/application/credit-note-application.service';
 import { CreditNoteCreate } from '@features/sales/invoices/credit-notes/models/interfaces/credit-note.interface';
 import { BaseFormComponent, FormConfig } from '@core/forms/base/base-form.component';
-import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
 import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces/invoice-list.interface';
-import { InvoicePickerDialogComponent } from '@shared/ui/invoice-picker-dialog/invoice-picker-dialog.component';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 
 interface CreditNoteFormData {
   customerId: string;
@@ -50,8 +48,6 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
-    CustomerPickerDialogComponent,
-    InvoicePickerDialogComponent,
   ],
   templateUrl: './credit-note-form-page.component.html',
 })
@@ -61,22 +57,18 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
 
   private service = inject(CreditNoteApplicationService);
   private messageService = inject(MessageService);
+  private readonly selection = inject(RecordSelectionService);
 
   loading = this.service.loading;
 
   submitTooltip = signal('');
 
-  readonly selectedCustomer = signal<CustomerList | null>(null);
-  readonly selectedCustomerLabel = signal<{ alias: string; legalName: string } | null>(null);
-  readonly pickerVisible = signal(false);
-  readonly showInvoicePicker = signal(false);
   readonly selectedInvoice = signal<InvoiceList | null>(null);
   readonly selectedInvoiceLabel = signal<{ invoiceNumber: string; customerName: string } | null>(
     null,
   );
 
   private readonly FIELD_LABELS: Record<string, string> = {
-    customerName: 'shared.fields.customer',
     invoiceId: 'shared.fields.invoice',
     amount: 'shared.fields.amount',
     reason: 'shared.fields.reason',
@@ -122,9 +114,6 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
 
   protected override restoreFormData(data: CreditNoteFormData): void {
     this.form.patchValue(data);
-    if (data.customerName) {
-      this.selectedCustomerLabel.set({ alias: data.customerName, legalName: '' });
-    }
     if (data.invoiceNumber) {
       this.selectedInvoiceLabel.set({
         invoiceNumber: data.invoiceNumber,
@@ -133,29 +122,14 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
     }
   }
 
-  openPicker(): void {
-    this.pickerVisible.set(true);
-  }
-
-  onCustomerSelected(customer: CustomerList): void {
-    const invoice = this.selectedInvoice();
-    if (invoice && invoice.customerId !== customer.id) {
-      this.selectedInvoice.set(null);
-      this.selectedInvoiceLabel.set(null);
-      this.form.patchValue({ invoiceId: '', invoiceNumber: '' });
-    }
-    this.selectedCustomer.set(customer);
-    this.selectedCustomerLabel.set({ alias: customer.alias, legalName: customer.legalName });
-    this.form.patchValue({
-      customerId: customer.id,
-      customerName: customer.alias || customer.legalName,
-      customerRif: customer.rif,
+  openInvoicePicker(): void {
+    this.selection.open('/sales/invoices', {
+      title: 'shared.invoice',
+      onConfirm: (items) => {
+        const invoice = items[0]?.data as InvoiceList | undefined;
+        if (invoice) this.onInvoiceSelected(invoice);
+      },
     });
-    this.pickerVisible.set(false);
-  }
-
-  onPickerCancelled(): void {
-    this.pickerVisible.set(false);
   }
 
   onInvoiceSelected(invoice: InvoiceList): void {
@@ -170,15 +144,6 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
       customerId: invoice.customerId,
       customerName: invoice.customerName,
     });
-    if (this.selectedCustomer()?.id !== invoice.customerId) {
-      this.selectedCustomer.set(null);
-      this.selectedCustomerLabel.set({ alias: invoice.customerName, legalName: '' });
-    }
-    this.showInvoicePicker.set(false);
-  }
-
-  onInvoiceCancelled(): void {
-    this.showInvoicePicker.set(false);
   }
 
   override onSubmit(): void {

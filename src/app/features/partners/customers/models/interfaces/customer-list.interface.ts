@@ -12,5 +12,6 @@ export interface CustomerList {
   active: boolean;
   portalAccess: boolean;
   paymentType?: CustomerPaymentType;
+  creditDays?: number;
   deletable: boolean;
 }

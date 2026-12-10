@@ -1,11 +1,11 @@
-import { inject as i18nInject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject as i18nInject, input } from '@angular/core';
 import { LanguageService as I18nLanguageService } from '@core/i18n/language.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { InputNumberModule, InputNumberInputEvent } from 'primeng/inputnumber';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-number-input',
   imports: [TranslatePipe, ReactiveFormsModule, InputNumberModule],
   templateUrl: './number-input.component.html',

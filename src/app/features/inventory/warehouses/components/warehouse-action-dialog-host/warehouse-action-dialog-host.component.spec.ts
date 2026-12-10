@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { signal } from '@angular/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
 import { of } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
@@ -37,6 +39,7 @@ describe('WarehouseActionDialogHostComponent', () => {
             loadSimpleProducts: vi.fn(() => of([])),
           },
         },
+        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
       ],
     })
       .overrideComponent(WarehouseStockOperationDialogComponent, { set: { template: '' } })

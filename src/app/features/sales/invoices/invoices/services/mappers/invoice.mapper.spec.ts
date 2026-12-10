@@ -34,7 +34,6 @@ describe('InvoiceMapper', () => {
             unitPrice: 100,
             lineTotal: 500,
             warehouseAllocations: [],
-            warehouseStocks: [],
           },
           {
             id: 'line-002',
@@ -45,7 +44,6 @@ describe('InvoiceMapper', () => {
             unitPrice: 200,
             lineTotal: 600,
             warehouseAllocations: [],
-            warehouseStocks: [],
           },
         ],
       };
@@ -94,7 +92,6 @@ describe('InvoiceMapper', () => {
             unitPrice: 1000,
             lineTotal: 1000,
             warehouseAllocations: [],
-            warehouseStocks: [],
           },
         ],
       };

@@ -26,6 +26,5 @@ export const PAYABLE_LIST_NAVIGATION: ListNavigationDefinition = {
       queryParams: { tab: 'pending' },
     })),
     listAction('Editar cuenta por pagar', 'UPDATE', 'pencil', BusinessModule.FINANCE_PAYABLES),
-    listAction('Eliminar cuenta por pagar', 'DELETE', 'trash', BusinessModule.FINANCE_PAYABLES),
   ],
 };

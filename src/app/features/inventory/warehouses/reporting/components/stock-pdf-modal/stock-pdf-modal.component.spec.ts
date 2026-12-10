@@ -73,12 +73,12 @@ describe('StockPdfModalComponent', () => {
     expect(component.visible()).toBe(false);
   });
 
-  it('should have default warehouseId signal as null', () => {
-    expect(component.warehouseId()).toBeNull();
+  it('should have default warehouseIds signal as empty', () => {
+    expect(component.warehouseIds()).toEqual([]);
   });
 
-  it('should have default categoryId signal as null', () => {
-    expect(component.categoryId()).toBeNull();
+  it('should have default categoryIds signal as empty', () => {
+    expect(component.categoryIds()).toEqual([]);
   });
 
   it('should have default withStock signal as null', () => {
@@ -113,16 +113,16 @@ describe('StockPdfModalComponent', () => {
   });
 
   it('should emit onGeneratePdf with filter values on generatePdf', () => {
-    component.warehouseId.set('wh-1');
-    component.categoryId.set('cat-1');
+    component.warehouseIds.set(['wh-1']);
+    component.categoryIds.set(['cat-1']);
     component.withStock.set(true);
     component.lowStock.set(false);
 
     component.generatePdf();
 
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
-      warehouseId: 'wh-1',
-      categoryId: 'cat-1',
+      warehouseIds: ['wh-1'],
+      categoryIds: ['cat-1'],
       withStock: true,
       lowStock: false,
     });
@@ -131,8 +131,8 @@ describe('StockPdfModalComponent', () => {
   it('should emit undefined for null signals on generatePdf', () => {
     component.generatePdf();
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
-      warehouseId: undefined,
-      categoryId: undefined,
+      warehouseIds: undefined,
+      categoryIds: undefined,
       withStock: undefined,
       lowStock: undefined,
     });
@@ -154,10 +154,9 @@ describe('StockPdfModalComponent', () => {
     const localComponent = fixture.debugElement.children[0].componentInstance;
 
     const options = localComponent.categoryOptions();
-    expect(options).toHaveLength(3);
-    expect(options[0].label).toBe('Todas las categorías');
-    expect(options[1].label).toBe('Electronics');
-    expect(options[2].label).toBe('Motors');
+    expect(options).toHaveLength(2);
+    expect(options[0].label).toBe('Electronics');
+    expect(options[1].label).toBe('Motors');
   });
 
   it('should compute warehouseOptions from warehouseService.simpleWarehouses', () => {
@@ -174,9 +173,8 @@ describe('StockPdfModalComponent', () => {
     const localComponent = fixture.debugElement.children[0].componentInstance;
 
     const options = localComponent.warehouseOptions();
-    expect(options).toHaveLength(3);
-    expect(options[0].label).toBe('Todos los almacenes');
-    expect(options[1].label).toBe('Main (FL)');
-    expect(options[2].label).toBe('Secondary (TX)');
+    expect(options).toHaveLength(2);
+    expect(options[0].label).toBe('Main (FL)');
+    expect(options[1].label).toBe('Secondary (TX)');
   });
 });

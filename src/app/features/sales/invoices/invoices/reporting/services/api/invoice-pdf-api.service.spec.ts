@@ -67,32 +67,32 @@ describe('InvoicePdfApiService', () => {
     });
 
     it('should GET with status filter', () => {
-      service.downloadInvoicesReportPdf({ status: 'DRAFT' }).subscribe();
+      service.downloadInvoicesReportPdf({ statuses: ['DRAFT'] }).subscribe();
 
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/invoices/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.get('status')).toBe('DRAFT');
+      expect(req.request.params.getAll('status')).toEqual(['DRAFT']);
       req.flush(mockBlob);
     });
 
     it('should GET with productId filter', () => {
-      service.downloadInvoicesReportPdf({ productId: 'prod-001' }).subscribe();
+      service.downloadInvoicesReportPdf({ productIds: ['prod-001'] }).subscribe();
 
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/invoices/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.get('productId')).toBe('prod-001');
+      expect(req.request.params.getAll('productId')).toEqual(['prod-001']);
       req.flush(mockBlob);
     });
 
     it('should GET with categoryId filter', () => {
-      service.downloadInvoicesReportPdf({ categoryId: 'cat-001' }).subscribe();
+      service.downloadInvoicesReportPdf({ categoryIds: ['cat-001'] }).subscribe();
 
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/invoices/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.get('categoryId')).toBe('cat-001');
+      expect(req.request.params.getAll('categoryId')).toEqual(['cat-001']);
       req.flush(mockBlob);
     });
 
@@ -112,9 +112,9 @@ describe('InvoicePdfApiService', () => {
           dateFrom: '2025-01-01',
           dateTo: '2025-12-31',
           customerId: 'c1',
-          status: 'PAID',
-          productId: 'prod-001',
-          categoryId: 'cat-001',
+          statuses: ['PAID'],
+          productIds: ['prod-001'],
+          categoryIds: ['cat-001'],
           mode: 'SIMPLE',
         })
         .subscribe();
@@ -125,9 +125,9 @@ describe('InvoicePdfApiService', () => {
       expect(req.request.params.get('dateFrom')).toBe('2025-01-01');
       expect(req.request.params.get('dateTo')).toBe('2025-12-31');
       expect(req.request.params.get('customerId')).toBe('c1');
-      expect(req.request.params.get('status')).toBe('PAID');
-      expect(req.request.params.get('productId')).toBe('prod-001');
-      expect(req.request.params.get('categoryId')).toBe('cat-001');
+      expect(req.request.params.getAll('status')).toEqual(['PAID']);
+      expect(req.request.params.getAll('productId')).toEqual(['prod-001']);
+      expect(req.request.params.getAll('categoryId')).toEqual(['cat-001']);
       expect(req.request.params.get('mode')).toBe('SIMPLE');
       req.flush(mockBlob);
     });

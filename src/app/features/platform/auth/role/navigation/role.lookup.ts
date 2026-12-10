@@ -1,25 +1,43 @@
 import { map } from 'rxjs';
-import { LookupDefinition } from '@core/layouts/models/lookup-definition.model';
+import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import { AccessManagementService } from '@features/platform/auth/authorization/services/access-management.service';
 import { documentListAction } from '@shared/models/document-list-action';
-import { arrayLookupResult } from '@shared/utils/navigation-lookup';
+import { arrayLookupResult, lookupOption, textLookupFilter } from '@shared/utils/navigation-lookup';
+
+const ACTIVE_OPTIONS = [
+  lookupOption('Todos', ''),
+  lookupOption('Activos', 'true'),
+  lookupOption('Inactivos', 'false'),
+];
+
+const ROLE_COLUMNS: readonly LookupColumn[] = [
+  { key: 'name', label: 'finance.treasury.paymentmethods.name', emphasis: true },
+  { key: 'description', label: 'finance.treasury.paymentmethods.description', muted: true },
+  { key: 'active', label: 'finance.billing.invoices.status', width: '7rem' },
+];
 
 export const ROLE_LOOKUP: LookupDefinition = {
   route: '/platform/roles',
+  columns: ROLE_COLUMNS,
   load: (injector, query) => {
     const action = documentListAction(query.label);
-    const requestedAction = action === 'DELETE' ? 'DELETE' : undefined;
+    const active = textLookupFilter(query.filters['active']);
     return injector
       .get(AccessManagementService)
-      .roles(action === 'EDIT' ? 'EDIT' : requestedAction)
+      .roles(action === 'DELETE' ? 'DELETE' : undefined)
       .pipe(
         map((items) =>
           arrayLookupResult(
-            items,
+            active ? items.filter((item) => String(item.active) === active) : items,
             (item) => ({
               id: item.id,
               label: item.name,
               description: item.description ?? '',
+              cells: {
+                name: item.name,
+                description: item.description ?? '',
+                active: item.active ? 'Activo' : 'Inactivo',
+              },
             }),
             query.search,
             query.page,
@@ -28,7 +46,14 @@ export const ROLE_LOOKUP: LookupDefinition = {
         ),
       );
   },
-  filters: () => [],
+  filters: () => [
+    {
+      key: 'active',
+      label: 'finance.billing.invoices.status',
+      options: ACTIVE_OPTIONS,
+      defaultValue: '',
+    },
+  ],
   recordRoutes: {
     detail: (id: string) => ['/platform/roles', id],
     edit: (id: string) => ['/platform/roles', id, 'edit'],

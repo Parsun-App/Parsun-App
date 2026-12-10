@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { ActivatedRoute, Router } from '@angular/router';
 import { signal, NO_ERRORS_SCHEMA } from '@angular/core';
 import { of, throwError } from 'rxjs';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { InvoiceFormPageComponent } from '@features/sales/invoices/invoices/pages/invoice-form-page/invoice-form-page.component';
@@ -16,6 +16,8 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
 import { CreditStatusResponse } from '@features/finance/treasury/receivables/models/interfaces/credit-status.interface';
 import { LanguageService } from '@core/i18n/language.service';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
+import { SingleWarehouseResolverService } from '@features/inventory/warehouses/services/application/single-warehouse-resolver.service';
 
 describe('InvoiceFormPageComponent', () => {
   let component: InvoiceFormPageComponent;
@@ -58,20 +60,78 @@ describe('InvoiceFormPageComponent', () => {
             warehouseId: 'wh-001',
             warehouseCode: 'WH1',
             warehouseName: 'Central',
-            available: 50,
-            allocated: 5,
-          },
-        ],
-        warehouseStocks: [
-          {
-            warehouseId: 'wh-001',
-            warehouseCode: 'WH1',
-            warehouseName: 'Central',
             quantity: 50,
             reserved: 10,
             available: 40,
+            allocated: 5,
           },
         ],
+      },
+    ],
+  };
+
+  function customer(overrides: Partial<CustomerList> & { id: string }): CustomerList {
+    return {
+      id: overrides.id,
+      code: 1,
+      alias: overrides.id,
+      legalName: overrides.id,
+      rif: '',
+      type: CustomerType.BUSINESS,
+      active: true,
+      deletable: false,
+      ...overrides,
+    };
+  }
+
+  function bulkItem(quantity: number, available: number) {
+    return {
+      productId: 'p1',
+      productCode: 'P1',
+      productName: 'Product 1',
+      quantity,
+      unitPrice: 10,
+      stock: [
+        {
+          warehouseId: 'wh1',
+          warehouseCode: 'WH1',
+          warehouseName: 'Central',
+          quantity: available,
+          reserved: 0,
+          available,
+        },
+      ],
+      warehouseAllocations: [
+        {
+          warehouseId: 'wh1',
+          warehouseCode: 'WH1',
+          warehouseName: 'Central',
+          available,
+          allocated: quantity,
+        },
+      ],
+    };
+  }
+
+  const mockBulkResponse = {
+    invoices: [
+      {
+        id: 'inv-001',
+        invoiceNumber: 'INV-2026-00001',
+        customerId: 'c1',
+        customerName: 'c1',
+        paymentType: PaymentType.CASH,
+        issueDate: '2026-12-04',
+        dueDate: '2026-12-04',
+      },
+      {
+        id: 'inv-002',
+        invoiceNumber: 'INV-2026-00002',
+        customerId: 'c2',
+        customerName: 'c2',
+        paymentType: PaymentType.CASH,
+        issueDate: '2026-12-04',
+        dueDate: '2026-12-04',
       },
     ],
   };
@@ -89,10 +149,12 @@ describe('InvoiceFormPageComponent', () => {
     loadByIdValue: any = of(mockInvoice),
     createValue: any = of(mockInvoice),
     updateValue: any = of(mockInvoice),
+    bulkCreateValue: any = of(mockBulkResponse),
   ) {
     mockService = {
       loadById: vi.fn().mockReturnValue(loadByIdValue),
       create: vi.fn().mockReturnValue(createValue),
+      createBulk: vi.fn().mockReturnValue(bulkCreateValue),
       update: vi.fn().mockReturnValue(updateValue),
       loadAll: vi.fn().mockReturnValue(of([])),
       invoices: signal([]),
@@ -118,6 +180,7 @@ describe('InvoiceFormPageComponent', () => {
         { provide: InvoiceApplicationService, useValue: mockService },
         { provide: PendingTabsService, useValue: mockPendingTabsService },
         MessageService,
+        ConfirmationService,
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
@@ -239,8 +302,232 @@ describe('InvoiceFormPageComponent', () => {
   describe('customer picker', () => {
     it('should open picker', () => {
       fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
+
       component.openPicker();
-      expect(component.pickerVisible()).toBe(true);
+
+      expect(openSpy).toHaveBeenCalledWith(
+        '/partners/customers',
+        expect.objectContaining({ title: 'shared.customer' }),
+      );
+    });
+
+    it('should ask for the batch payment type before opening the multiple customer picker', () => {
+      fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
+
+      component.toggleBulkMode();
+
+      expect(component.bulkPaymentTypeDialogVisible()).toBe(true);
+      expect(component.bulkMode()).toBe(false);
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it('should confirm before changing a selection with invoice data', () => {
+      fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
+      const confirmation = TestBed.inject(ConfirmationService);
+      const confirmSpy = vi.spyOn(confirmation, 'confirm');
+      component.selectedCustomer.set({ id: 'c1' } as CustomerList);
+      component.items.set([bulkItem(1, 10)]);
+
+      component.openPicker();
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(openSpy).not.toHaveBeenCalled();
+
+      confirmSpy.mock.calls[0][0].accept?.();
+      expect(openSpy).toHaveBeenCalledWith(
+        '/partners/customers',
+        expect.objectContaining({ title: 'shared.customer' }),
+      );
+    });
+
+    it('should warn that changing the payment type resets the invoice', () => {
+      fixture.detectChanges();
+      component.bulkMode.set(true);
+      component.bulkPaymentType.set(PaymentType.CREDIT);
+      component.selectedCustomers.set([customer({ id: 'c1', paymentType: 'CREDIT' })]);
+
+      expect(component.showBulkPaymentTypeResetWarning()).toBe(true);
+    });
+
+    it('should filter the customer picker to credit customers for a credit batch', () => {
+      fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
+
+      component.onBulkPaymentTypeSelected(PaymentType.CREDIT);
+
+      expect(component.bulkMode()).toBe(true);
+      expect(component.bulkPaymentType()).toBe(PaymentType.CREDIT);
+      expect(openSpy).toHaveBeenCalledWith(
+        '/partners/customers',
+        expect.objectContaining({
+          multiple: true,
+          filters: { paymentType: 'CREDIT' },
+        }),
+      );
+    });
+
+    it('should not filter the customer picker for a cash batch', () => {
+      fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
+
+      component.onBulkPaymentTypeSelected(PaymentType.CASH);
+
+      expect(component.bulkPaymentType()).toBe(PaymentType.CASH);
+      expect(openSpy).toHaveBeenCalledWith(
+        '/partners/customers',
+        expect.objectContaining({ multiple: true, filters: undefined }),
+      );
+    });
+
+    it('should keep only credit customers in a credit batch', () => {
+      fixture.detectChanges();
+      component.bulkMode.set(true);
+      component.bulkPaymentType.set(PaymentType.CREDIT);
+
+      component.onCustomersSelected([
+        customer({ id: 'c-credit', paymentType: 'CREDIT', creditDays: 30 }),
+        customer({ id: 'c-cash', paymentType: 'CASH' }),
+      ]);
+
+      expect(component.selectedCustomers().map((entry) => entry.id)).toEqual(['c-credit']);
+      expect(component.form.controls.paymentType.value).toBe(PaymentType.CREDIT);
+    });
+
+    it('should use the batch payment type for every bulk invoice', () => {
+      fixture.detectChanges();
+      component.form.patchValue({ customerId: 'c1', paymentType: PaymentType.CASH });
+      component.items.set([bulkItem(5, 12)]);
+      component.bulkMode.set(true);
+      component.bulkPaymentType.set(PaymentType.CASH);
+      component.selectedCustomers.set([
+        customer({ id: 'c1', paymentType: 'CREDIT' }),
+        customer({ id: 'c2', paymentType: 'CREDIT' }),
+      ]);
+
+      component.submit();
+
+      expect(mockService.createBulk).toHaveBeenCalledTimes(1);
+      expect(mockService.createBulk).toHaveBeenCalledWith(
+        expect.objectContaining({
+          customerIds: ['c1', 'c2'],
+          paymentType: PaymentType.CASH,
+          issueDate: expect.any(String),
+          lines: expect.any(Array),
+        }),
+      );
+    });
+
+    it('should use the shared single warehouse for the bulk selection', () => {
+      const resolver = TestBed.inject(SingleWarehouseResolverService);
+      const resolveSpy = vi
+        .spyOn(resolver, 'resolveForCustomers')
+        .mockReturnValue(of({ id: 'wh-1', code: '', name: 'Central' }));
+      fixture.detectChanges();
+      component.bulkMode.set(true);
+      component.bulkPaymentType.set(PaymentType.CREDIT);
+
+      component.onCustomersSelected([
+        customer({ id: 'c1', paymentType: 'CREDIT' }),
+        customer({ id: 'c2', paymentType: 'CREDIT' }),
+      ]);
+
+      expect(resolveSpy).toHaveBeenCalledWith(['c1', 'c2']);
+      expect(component.singleWarehouse()).toEqual({ id: 'wh-1', code: '', name: 'Central' });
+    });
+
+    it('should calculate a different due date for each customer credit days', () => {
+      fixture.detectChanges();
+      component.form.controls.issueDate.setValue(new Date(2026, 0, 1));
+      component.bulkMode.set(true);
+      component.bulkPaymentType.set(PaymentType.CREDIT);
+
+      component.onCustomersSelected([
+        customer({ id: 'c1', paymentType: 'CREDIT', creditDays: 30 }),
+        customer({ id: 'c2', paymentType: 'CREDIT', creditDays: 45 }),
+      ]);
+
+      expect(component.dueDateForCustomer('c1')?.getMonth()).toBe(0);
+      expect(component.dueDateForCustomer('c1')?.getDate()).toBe(31);
+      expect(component.dueDateForCustomer('c2')?.getMonth()).toBe(1);
+      expect(component.dueDateForCustomer('c2')?.getDate()).toBe(15);
+    });
+
+    it('should report the stock required for every customer in the batch', () => {
+      fixture.detectChanges();
+      component.bulkMode.set(true);
+      component.bulkPaymentType.set(PaymentType.CREDIT);
+      component.selectedCustomers.set([
+        customer({ id: 'c1', paymentType: 'CREDIT' }),
+        customer({ id: 'c2', paymentType: 'CREDIT' }),
+        customer({ id: 'c3', paymentType: 'CREDIT' }),
+      ]);
+      component.items.set([bulkItem(5, 12)]);
+
+      expect(component.hasBulkStockShortage()).toBe(true);
+      expect(component.bulkStockIssues()[0].issue).toEqual(
+        expect.objectContaining({ required: 15, available: 12 }),
+      );
+    });
+
+    it('should block the submit when the batch stock is not enough', () => {
+      fixture.detectChanges();
+      component.form.patchValue({ customerId: 'c1', paymentType: PaymentType.CREDIT });
+      component.bulkMode.set(true);
+      component.bulkPaymentType.set(PaymentType.CREDIT);
+      component.selectedCustomers.set([
+        customer({ id: 'c1', paymentType: 'CREDIT' }),
+        customer({ id: 'c2', paymentType: 'CREDIT' }),
+        customer({ id: 'c3', paymentType: 'CREDIT' }),
+      ]);
+      component.items.set([bulkItem(5, 12)]);
+
+      component.submit();
+
+      expect(mockService.createBulk).not.toHaveBeenCalled();
+    });
+
+    it('should open the orders lookup with paginated source loader', () => {
+      fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
+      component.selectedCustomer.set({ id: 'c1' } as CustomerList);
+
+      component.openOrdersPicker();
+
+      expect(openSpy).toHaveBeenCalledWith(
+        '/sales/orders',
+        expect.objectContaining({
+          multiple: true,
+          detailColumns: expect.any(Array),
+          loader: expect.any(Function),
+        }),
+      );
+    });
+
+    it('should open the quotes lookup with paginated source loader', () => {
+      fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
+      component.selectedCustomer.set({ id: 'c1' } as CustomerList);
+
+      component.openQuotesPicker();
+
+      expect(openSpy).toHaveBeenCalledWith(
+        '/sales/quotes',
+        expect.objectContaining({
+          multiple: true,
+          detailColumns: expect.any(Array),
+          loader: expect.any(Function),
+        }),
+      );
     });
 
     it('should set selected customer on selection', () => {
@@ -248,7 +535,6 @@ describe('InvoiceFormPageComponent', () => {
       component.onCustomerSelected({ id: 'c1', alias: 'Test', legalName: 'Test C.A.' } as any);
       expect(component.selectedCustomer()?.id).toBe('c1');
       expect(component.form.get('customerId')?.value).toBe('c1');
-      expect(component.pickerVisible()).toBe(false);
     });
 
     it('should calculate and show the due date from the issue date and customer credit days', () => {
@@ -256,21 +542,18 @@ describe('InvoiceFormPageComponent', () => {
       const issueDate = new Date(2026, 0, 1);
       component.form.controls.issueDate.setValue(issueDate);
 
-      component.onCustomerSelected({ id: 'c1', alias: 'Test', legalName: 'Test C.A.' } as any);
-      httpMock.expectOne('/api/customers/c1').flush({ creditDays: 29 });
+      component.onCustomerSelected({
+        id: 'c1',
+        alias: 'Test',
+        legalName: 'Test C.A.',
+        creditDays: 29,
+      } as any);
 
       expect(component.selectedCustomer()?.id).toBe('c1');
       expect(component.form.controls.issueDate.value).toEqual(issueDate);
       expect(component.dueDate()?.getFullYear()).toBe(2026);
       expect(component.dueDate()?.getMonth()).toBe(0);
       expect(component.dueDate()?.getDate()).toBe(30);
-    });
-
-    it('should close picker on cancel', () => {
-      fixture.detectChanges();
-      component.pickerVisible.set(true);
-      component.onPickerCancelled();
-      expect(component.pickerVisible()).toBe(false);
     });
 
     it('should apply the credit payment type from the selected customer', () => {
@@ -285,10 +568,10 @@ describe('InvoiceFormPageComponent', () => {
         active: true,
         deletable: false,
         paymentType: 'CREDIT',
+        creditDays: 120,
       };
 
       component.onCustomerSelected(customer);
-      httpMock.expectOne('/api/customers/c1').flush({ creditDays: 120, paymentType: 'CREDIT' });
 
       expect(component.form.controls.paymentType.value).toBe(PaymentType.CREDIT);
       expect(component.isCreditPayment()).toBe(true);
@@ -308,10 +591,10 @@ describe('InvoiceFormPageComponent', () => {
         active: true,
         deletable: false,
         paymentType: 'CREDIT',
+        creditDays: 120,
       };
 
       component.onCustomerSelected(customer);
-      httpMock.expectOne('/api/customers/c1').flush({ creditDays: 120, paymentType: 'CREDIT' });
       fixture.detectChanges();
 
       expect(component.dueDate()?.getDate()).toBe(1);
@@ -331,10 +614,10 @@ describe('InvoiceFormPageComponent', () => {
         active: true,
         deletable: false,
         paymentType: 'CASH',
+        creditDays: 0,
       };
 
       component.onCustomerSelected(customer);
-      httpMock.expectOne('/api/customers/c2').flush({ creditDays: 0, paymentType: 'CASH' });
 
       expect(component.form.controls.paymentType.value).toBe(PaymentType.CASH);
       expect(component.isCreditPayment()).toBe(false);
@@ -347,9 +630,9 @@ describe('InvoiceFormPageComponent', () => {
       customerName: 'Ana Pérez',
       customerRif: 'V-1001',
       creditLimit: 1000,
-      pendingBalance: 0,
+      pendingBalance: 950,
       customerBalance: 0,
-      availableCredit: 1000,
+      availableCredit: 50,
       overdueInvoices: [],
       hasOverdue: true,
       canCreateCreditInvoice: false,
@@ -381,11 +664,12 @@ describe('InvoiceFormPageComponent', () => {
       expect(component.creditWarningMessage()).toBeNull();
     });
 
-    it('should explain the overdue invoices without the redundant restriction', () => {
+    it('should only warn about the credit deficit and ignore overdue invoices', () => {
       fixture.detectChanges();
       setInvoice(true);
       const message = component.creditWarningMessage()?.message ?? '';
-      expect(message).toContain('facturas vencidas');
+      expect(message).toContain('crédito disponible');
+      expect(message).not.toContain('facturas vencidas');
       expect(message).not.toContain('no puede crear facturas');
     });
 
@@ -393,7 +677,7 @@ describe('InvoiceFormPageComponent', () => {
       TestBed.inject(LanguageService).setLanguage('en');
       fixture.detectChanges();
       setInvoice(true);
-      expect(component.creditWarningMessage()?.message).toContain('overdue invoices');
+      expect(component.creditWarningMessage()?.message).toContain('available credit');
     });
   });
 
@@ -512,6 +796,7 @@ describe('InvoiceFormPageComponent', () => {
       ]);
 
       component.bulkMode.set(true);
+      component.bulkPaymentType.set(PaymentType.CREDIT);
       component.selectedCustomers.set(
         ['c1', 'c2'].map((id) => ({
           id,
@@ -522,12 +807,19 @@ describe('InvoiceFormPageComponent', () => {
           type: CustomerType.BUSINESS,
           active: true,
           deletable: true,
+          paymentType: 'CREDIT',
         })),
       );
       const navigateSpy = vi.spyOn(router, 'navigate');
       component.submit();
 
-      expect(mockService.create).toHaveBeenCalledTimes(2);
+      expect(mockService.createBulk).toHaveBeenCalledTimes(1);
+      expect(mockService.createBulk).toHaveBeenCalledWith(
+        expect.objectContaining({
+          customerIds: ['c1', 'c2'],
+          paymentType: PaymentType.CREDIT,
+        }),
+      );
       expect(navigateSpy).toHaveBeenCalledWith(['/sales/invoices', 'inv-001']);
     });
 
@@ -567,7 +859,42 @@ describe('InvoiceFormPageComponent', () => {
       expect(addSpy).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
     });
 
-    it('should not submit when form is invalid and warn the user', () => {
+    it('should show the bulk 422 errors detail', () => {
+      (TestBed as TestBedStatic).resetTestingModule();
+      configureTestBed(
+        null,
+        of(mockInvoice),
+        of(mockInvoice),
+        of(mockInvoice),
+        throwError(() => ({
+          error: {
+            errors: [{ message: 'El cliente no tiene crédito habilitado: Cliente 2' }],
+          },
+        })),
+      );
+      createComponent();
+      fixture.detectChanges();
+      component.form.patchValue({ customerId: 'c1', paymentType: PaymentType.CASH });
+      component.items.set([bulkItem(1, 10)]);
+      component.bulkMode.set(true);
+      component.bulkPaymentType.set(PaymentType.CASH);
+      component.selectedCustomers.set([
+        customer({ id: 'c1', paymentType: 'CASH' }),
+        customer({ id: 'c2', paymentType: 'CASH' }),
+      ]);
+
+      const addSpy = vi.spyOn(messageService, 'add');
+      component.submit();
+
+      expect(addSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          severity: 'error',
+          detail: expect.stringContaining('El cliente no tiene crédito habilitado: Cliente 2'),
+        }),
+      );
+    });
+
+    it('should not submit when form is invalid', () => {
       fixture.detectChanges();
       const addSpy = vi.spyOn(messageService, 'add');
       component.submit();

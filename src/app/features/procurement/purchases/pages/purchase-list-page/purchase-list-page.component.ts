@@ -20,12 +20,12 @@ import {
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { DatePickerModule } from 'primeng/datepicker';
 import { LanguageService } from '@core/i18n/language.service';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { PaginatorModule } from 'primeng/paginator';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -41,6 +41,7 @@ import {
   ListAction,
   ListActionButtonsComponent,
   ListContainerComponent,
+  listAction,
   viewAction,
   editAction,
   pdfAction,
@@ -51,17 +52,35 @@ import {
 } from '@shared/components/list';
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
-import { ConfirmPurchaseDialogComponent } from '@features/procurement/purchases/components/confirm-purchase-dialog/confirm-purchase-dialog.component';
+import {
+  ConfirmPurchaseDialogComponent,
+  PurchaseConfirmationRequest,
+} from '@features/procurement/purchases/components/confirm-purchase-dialog/confirm-purchase-dialog.component';
 import { PurchaseApplicationService } from '@features/procurement/purchases/services/application/purchase-application.service';
-import { PurchaseFilters } from '@features/procurement/purchases/services/api/purchase-api.service';
+import {
+  PurchaseApiService,
+  PurchaseFilters,
+} from '@features/procurement/purchases/services/api/purchase-api.service';
+import { PurchaseDetails } from '@features/procurement/purchases/models/interfaces/purchase-details.interface';
+import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchase-returns/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
 import {
   PurchaseStatus,
   PURCHASE_STATUS_LABELS,
+  PURCHASE_STATUS_ORDER,
+  PURCHASE_DEFAULT_FILTER_STATUSES,
   getPurchaseStatusLabel,
+  isPurchaseCancellable,
+  isPurchaseConfirmable,
+  isPurchaseEditable,
+  isPurchaseFabricable,
+  isPurchaseReceivable,
+  isPurchaseReturnable,
+  isPurchaseSendable,
 } from '@features/procurement/purchases/models/enums/purchase-status.enum';
 import { PurchaseList } from '@features/procurement/purchases/models/interfaces/purchase-list.interface';
 import { PdfViewerService } from '@core/pdf-viewer';
 import { PURCHASE_SUCCESS_MESSAGES } from '@features/procurement/purchases/messages/success-messages';
+
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
 import { CancelDialogService } from '@shared/services/cancel-dialog.service';
 
@@ -70,11 +89,13 @@ import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submi
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-purchase-list-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateInputComponent,
     PaginatorComponent,
     FilterFieldComponent,
     PageHeaderComponent,
@@ -87,11 +108,10 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     LocalizedCurrencyPipe,
     CommonModule,
     FormsModule,
-    DatePickerModule,
     ButtonModule,
     TableModule,
     InputTextModule,
-    SelectModule,
+    MultiSelectComponent,
     PaginatorModule,
     IconFieldModule,
     InputIconModule,
@@ -105,15 +125,18 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     ListActionButtonsComponent,
     TextBadgeComponent,
     ConfirmPurchaseDialogComponent,
+    PurchaseReturnFormDialogComponent,
   ],
   templateUrl: './purchase-list-page.component.html',
   providers: [provideTranslatedConfirmation()],
 })
 export class PurchaseListPageComponent implements OnInit {
   readonly locale = inject(LanguageService).locale;
+  protected readonly viewport = inject(ViewportService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly cancellation = inject(CancelDialogService);
   private readonly purchaseService = inject(PurchaseApplicationService);
+  private readonly purchaseApi = inject(PurchaseApiService);
   private readonly pdfViewerService = inject(PdfViewerService);
   private readonly router = inject(Router);
   private readonly confirmationService = inject(ConfirmationService);
@@ -126,26 +149,31 @@ export class PurchaseListPageComponent implements OnInit {
   readonly searchTerm = signal('');
   readonly first = signal(0);
   readonly rows = signal(10);
-  readonly filterStatus = signal('DRAFT');
+  readonly filterStatuses = signal<string[]>([...PURCHASE_DEFAULT_FILTER_STATUSES]);
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
 
   readonly confirmDialogVisible = signal(false);
   readonly purchaseToConfirm = signal<PurchaseList | null>(null);
+  readonly returnDialogVisible = signal(false);
+  readonly returnPurchase = signal<PurchaseDetails | null>(null);
 
   readonly orderBy = signal('createdAt');
   readonly orderDir = signal<'asc' | 'desc'>('desc');
 
-  readonly statusOptions = [
-    { label: 'Borrador', value: 'DRAFT' },
-    ...Object.values(PurchaseStatus)
-      .filter((s) => s !== PurchaseStatus.DRAFT)
-      .map((s) => ({ label: PURCHASE_STATUS_LABELS[s], value: s })),
-  ];
+  readonly statusOptions = PURCHASE_STATUS_ORDER.map((status) => ({
+    label: PURCHASE_STATUS_LABELS[status],
+    value: status,
+  }));
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterStatus() && this.filterStatus() !== 'DRAFT') count++;
+    if (
+      this.filterStatuses().length > 0 &&
+      this.filterStatuses().join(',') !== PURCHASE_DEFAULT_FILTER_STATUSES.join(',')
+    ) {
+      count++;
+    }
     if (this.dateFrom()) count++;
     if (this.dateTo()) count++;
     return count;
@@ -177,7 +205,7 @@ export class PurchaseListPageComponent implements OnInit {
     first: () => this.first(),
     rows: () => this.rows(),
     acceptsAction: () => {
-      this.filterStatus.set('DRAFT');
+      this.filterStatuses.set([...PURCHASE_DEFAULT_FILTER_STATUSES]);
       return true;
     },
     search: (term) => this.onSearch(term),
@@ -188,9 +216,10 @@ export class PurchaseListPageComponent implements OnInit {
         : [
             {
               label: 'Estado',
-              value: this.filterStatus(),
+              value: this.filterStatuses()[0] ?? '',
               options: this.statusOptions,
-              change: (value) => this.onStatusFilterChange(value),
+              change: (value) =>
+                this.onStatusFilterChange(Array.isArray(value) ? value : value ? [value] : []),
             },
           ],
     label: (record) => record.purchaseNumber,
@@ -209,28 +238,25 @@ export class PurchaseListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
-  onStatusFilterChange(value: string | null): void {
-    const normalized = value ?? '';
-    if (normalized === this.filterStatus()) return;
-    this.filterStatus.set(normalized);
+  onStatusFilterChange(value: string[] | null): void {
+    const normalized = value ?? [];
+    if (normalized.join(',') === this.filterStatuses().join(',')) return;
+    this.filterStatuses.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateFromChange(value: Date | null): void {
     this.dateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.dateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   clearFilters(): void {
-    this.filterStatus.set('DRAFT');
+    this.filterStatuses.set([...PURCHASE_DEFAULT_FILTER_STATUSES]);
     this.dateFrom.set(null);
     this.dateTo.set(null);
     this.first.set(0);
@@ -270,16 +296,29 @@ export class PurchaseListPageComponent implements OnInit {
       viewAction(() => this.onView(purchase)),
       pdfAction(() => this.onDownloadPdf(purchase)),
     ];
-    if (purchase.status === 'DRAFT') {
-      actions.push(
-        editAction(() => this.onEdit(purchase)),
-        confirmAction('Confirmar compra', () => this.onConfirm(purchase)),
-        cancelAction('Cancelar compra', () => this.onCancelPurchase(purchase)),
-        deleteAction(() => this.onDelete(purchase)),
-      );
+    if (isPurchaseEditable(purchase.status)) {
+      actions.push(editAction(() => this.onEdit(purchase)));
     }
-    if (purchase.status === 'CONFIRMED') {
+    if (isPurchaseFabricable(purchase.status)) {
+      actions.push(listAction('Fabricar', 'UPDATE', 'cog', () => this.onFabricate(purchase)));
+    }
+    if (isPurchaseSendable(purchase.status)) {
+      actions.push(listAction('Enviar', 'UPDATE', 'send', () => this.onSend(purchase)));
+    }
+    if (isPurchaseReceivable(purchase.status)) {
+      actions.push(listAction('Recibir', 'UPDATE', 'inbox', () => this.onReceive(purchase)));
+    }
+    if (isPurchaseConfirmable(purchase.status)) {
+      actions.push(confirmAction('Confirmar compra', () => this.onConfirm(purchase)));
+    }
+    if (isPurchaseCancellable(purchase.status)) {
       actions.push(cancelAction('Cancelar compra', () => this.onCancelPurchase(purchase)));
+    }
+    if (isPurchaseReturnable(purchase.status)) {
+      actions.push(listAction('Devolución', 'CREATE', 'undo', () => this.onReturn(purchase)));
+    }
+    if (isPurchaseEditable(purchase.status)) {
+      actions.push(deleteAction(() => this.onDelete(purchase)));
     }
     actions.push(
       auditHistoryAction({
@@ -289,6 +328,108 @@ export class PurchaseListPageComponent implements OnInit {
       }),
     );
     return actions;
+  }
+
+  onFabricate(purchase: PurchaseList): void {
+    this.confirmTransition(
+      '¿Fabricar esta compra?',
+      'La compra pasará al estado En fabricación.',
+      'Sí, fabricar',
+      () =>
+        this.runTransition(
+          purchase.id,
+          this.purchaseService.fabricate(purchase.id),
+          'En fabricación',
+        ),
+    );
+  }
+
+  onSend(purchase: PurchaseList): void {
+    this.confirmTransition(
+      '¿Enviar esta compra?',
+      'La compra pasará al estado Enviado por proveedor.',
+      'Sí, enviar',
+      () => this.runTransition(purchase.id, this.purchaseService.send(purchase.id), 'Enviada'),
+    );
+  }
+
+  onReceive(purchase: PurchaseList): void {
+    this.confirmTransition(
+      '¿Recibir esta compra?',
+      'La compra pasará al estado Recibiendo.',
+      'Sí, recibir',
+      () => this.runTransition(purchase.id, this.purchaseService.receive(purchase.id), 'Recibida'),
+    );
+  }
+
+  private confirmTransition(
+    header: string,
+    message: string,
+    acceptLabel: string,
+    action: () => void,
+  ): void {
+    this.confirmationService.confirm({
+      header,
+      message,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel,
+      rejectLabel: 'Cancelar',
+      accept: action,
+    });
+  }
+
+  private runTransition(
+    id: string,
+    operation: ReturnType<PurchaseApplicationService['fabricate']>,
+    action: string,
+  ): void {
+    operation.subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Éxito',
+          detail: `Compra ${action.toLowerCase()} exitosamente`,
+          life: 3000,
+        });
+        this.loadWithFilters();
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: `No se pudo actualizar la compra (${id}). Por favor, intente nuevamente.`,
+          life: 5000,
+        });
+      },
+    });
+  }
+
+  onReturn(purchase: PurchaseList): void {
+    this.purchaseApi.getById(purchase.id).subscribe({
+      next: (details) => {
+        this.returnPurchase.set(details);
+        this.returnDialogVisible.set(true);
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo cargar la compra para registrar la devolución.',
+          life: 5000,
+        });
+      },
+    });
+  }
+
+  onReturnDialogConfirmed(): void {
+    this.returnDialogVisible.set(false);
+    this.returnPurchase.set(null);
+    this.loadWithFilters();
+  }
+
+  onReturnDialogDismissed(): void {
+    this.returnDialogVisible.set(false);
+    this.returnPurchase.set(null);
   }
 
   onDelete(purchase: PurchaseList): void {
@@ -302,9 +443,9 @@ export class PurchaseListPageComponent implements OnInit {
     this.confirmDialogVisible.set(true);
   }
 
-  onConfirmDialogConfirmed(purchaseId: string): void {
+  onConfirmDialogConfirmed(request: PurchaseConfirmationRequest): void {
     this.confirmDialogVisible.set(false);
-    this.purchaseService.confirm(purchaseId).subscribe({
+    this.purchaseService.confirm(request.id, request.confirmationPassword).subscribe({
       next: () => {
         this.purchaseToConfirm.set(null);
         this.messageService.add(PURCHASE_SUCCESS_MESSAGES.confirmed);
@@ -350,11 +491,24 @@ export class PurchaseListPageComponent implements OnInit {
     return purchaseStatusVariant(status);
   }
 
+  getPaymentTypeLabel(paymentType?: string | null): string {
+    if (paymentType === 'CASH') return 'procurement.purchases.cash';
+    if (paymentType === 'CREDIT') return 'procurement.purchases.credit';
+    return '';
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
+  }
+
   private loadWithFilters(): void {
     const filters: PurchaseFilters = {};
     if (this.navigationAction()) filters.action = this.navigationAction();
     if (this.searchTerm()) filters.search = this.searchTerm();
-    if (!this.navigationAction() && this.filterStatus()) filters.status = this.filterStatus();
+    if (!this.navigationAction() && this.filterStatuses().length > 0) {
+      filters.statuses = this.filterStatuses();
+    }
     const dateFrom = this.toDateParameter(this.dateFrom());
     const dateTo = this.toDateParameter(this.dateTo());
     if (dateFrom) filters.dateFrom = dateFrom;

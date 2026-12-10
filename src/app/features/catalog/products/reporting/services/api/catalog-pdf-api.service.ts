@@ -6,15 +6,36 @@ import { CatalogPdfFilters } from '@features/catalog/products/reporting/models/i
 @Injectable({ providedIn: 'root' })
 export class CatalogPdfApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/reports/inventory/catalog/pdf';
+  private readonly pdfUrl = '/api/reports/inventory/catalog/pdf';
+  private readonly excelUrl = '/api/reports/inventory/catalog/excel';
 
   downloadPdf(filters: CatalogPdfFilters): Observable<Blob> {
     let params = new HttpParams();
     if (filters.search) params = params.set('search', filters.search);
-    if (filters.categoryId) params = params.set('categoryId', filters.categoryId);
-    if (filters.warehouseId) params = params.set('warehouseId', filters.warehouseId);
+    for (const categoryId of filters.categoryIds ?? []) {
+      params = params.append('categoryIds', categoryId);
+    }
+    for (const warehouseId of filters.warehouseIds ?? []) {
+      params = params.append('warehouseIds', warehouseId);
+    }
     if (filters.withStock !== undefined)
       params = params.set('withStock', String(filters.withStock));
-    return this.http.get(this.baseUrl, { params, responseType: 'blob' });
+    if (filters.lowStock !== undefined) params = params.set('lowStock', String(filters.lowStock));
+    return this.http.get(this.pdfUrl, { params, responseType: 'blob' });
+  }
+
+  downloadExcel(filters: CatalogPdfFilters): Observable<Blob> {
+    let params = new HttpParams();
+    if (filters.search) params = params.set('search', filters.search);
+    for (const categoryId of filters.categoryIds ?? []) {
+      params = params.append('categoryIds', categoryId);
+    }
+    for (const warehouseId of filters.warehouseIds ?? []) {
+      params = params.append('warehouseIds', warehouseId);
+    }
+    if (filters.withStock !== undefined)
+      params = params.set('withStock', String(filters.withStock));
+    if (filters.lowStock !== undefined) params = params.set('lowStock', String(filters.lowStock));
+    return this.http.get(this.excelUrl, { params, responseType: 'blob' });
   }
 }

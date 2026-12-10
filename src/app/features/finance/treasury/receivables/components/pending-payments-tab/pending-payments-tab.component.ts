@@ -115,11 +115,6 @@ export class PendingPaymentsTabComponent implements OnInit, OnDestroy {
     this.load();
   }
 
-  formatCustomer(payment: PendingPayment): string {
-    if (payment.customerName) return payment.customerName;
-    return payment.createdByName || 'Automático';
-  }
-
   openVoucher(payment: PendingPayment): void {
     const url = payment.voucherUrl;
     if (!url) return;

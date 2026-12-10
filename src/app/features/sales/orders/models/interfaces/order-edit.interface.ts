@@ -5,6 +5,7 @@ export interface WarehouseAllocationEdit {
 
 export interface OrderItemEdit {
   productId: string;
+  sellByLot?: boolean;
   quantity: number;
   unitPrice: number;
   warehouseAllocations: WarehouseAllocationEdit[];
@@ -13,4 +14,5 @@ export interface OrderItemEdit {
 export interface OrderEdit {
   notes: string | null;
   lines: OrderItemEdit[];
+  quoteIds?: string[];
 }

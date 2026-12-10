@@ -1,18 +1,12 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
-  closeAriaLabel="{{ 'shared.closePreview' | translate }}"
-  (visibleChange)="visibleChange.emit($event)"
-  [modal]="true"
-  [style]="{ width: '90vw', 'max-width': '1200px' }"
+  [loading]="loading()"
   [header]="title() | translate"
-  [draggable]="false"
-  [resizable]="false"
+  [style]="{ width: '90vw', 'max-width': '1200px' }"
+  [closeAriaLabel]="'shared.closePreview' | translate"
+  (visibleChange)="visibleChange.emit($event)"
 >
-  @if (loading()) {
-    <div class="flex justify-center items-center h-64">
-      <p-progressSpinner />
-    </div>
-  } @else if (pdfUrl()) {
+  @if (pdfUrl()) {
     <iframe
       [title]="'shared.pdfDocument' | translate"
       [src]="pdfUrl()"
@@ -25,4 +19,4 @@
       <p>{{ 'shared.selectFiltersAndLoadThePdf' | translate }}</p>
     </div>
   }
-</p-dialog>
+</app-modal>

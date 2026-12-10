@@ -1,8 +1,12 @@
 <div [attr.data-module]="module()" [class]="metricClass()">
-  <div class="flex items-center justify-between mb-3">
-    <span class="dashboard-metric-label text-sm">{{ labelKey() | translate }}</span>
+  <div class="mb-3 flex min-w-0 items-center justify-between gap-3">
+    <span
+      class="dashboard-metric-label min-w-0 truncate text-sm"
+      [title]="labelKey() | translate"
+      >{{ labelKey() | translate }}</span
+    >
     <div
-      class="dashboard-metric-icon size-11 rounded-full bg-surface-100 dark:bg-surface-800 flex items-center justify-center"
+      class="dashboard-metric-icon flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-100 dark:bg-surface-800"
     >
       <i [class]="icon() + ' text-surface-700 dark:text-surface-200 text-base'"></i>
     </div>

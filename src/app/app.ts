@@ -2,13 +2,14 @@ import { LanguageService } from '@core/i18n/language.service';
 import { UserPreferencesService } from '@core/preferences/user-preferences.service';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import { ThemeService } from '@core/theme/components/theme-toggle/theme.service';
-import { Component, inject, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, effect } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ToastModule } from 'primeng/toast';
 import { PdfViewerDialogComponent } from '@core/pdf-viewer';
 import { NotificationPreferencesService } from '@features/platform/notifications/services/state/notification-preferences.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-root',
   imports: [RouterOutlet, ToastModule, PdfViewerDialogComponent],
   template: `
@@ -20,7 +21,9 @@ import { NotificationPreferencesService } from '@features/platform/notifications
       styleClass="parsun-toast"
     ></p-toast>
     <router-outlet></router-outlet>
-    <app-pdf-viewer-dialog />
+    @defer (on idle) {
+      <app-pdf-viewer-dialog />
+    }
   `,
 })
 export class App {

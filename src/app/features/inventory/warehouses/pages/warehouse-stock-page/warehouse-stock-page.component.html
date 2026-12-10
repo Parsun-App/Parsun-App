@@ -17,60 +17,58 @@
               [placeholder]="'inventory.warehouses.searchByProductCodeOrWarehouse' | translate"
               (search)="onSearchChange($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
-              <div class="flex flex-col gap-1.5">
-                <label for="stock-warehouse" class="text-xs font-medium text-surface-500">{{
-                  'inventory.warehouses.warehouse' | translate
-                }}</label>
-                <p-select
-                  inputId="stock-warehouse"
-                  [options]="warehouses()"
-                  optionLabel="name"
-                  optionValue="id"
-                  [ngModel]="warehouseId()"
-                  (ngModelChange)="onWarehouseChange($event)"
-                  [placeholder]="'inventory.warehouses.allWarehouses' | translate"
-                  [showClear]="true"
-                  [filter]="true"
-                  filterBy="name"
-                  styleClass="w-full"
-                />
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <label for="stock-category" class="text-xs font-medium text-surface-500">{{
-                  'finance.billing.invoices.category' | translate
-                }}</label>
-                <p-select
-                  inputId="stock-category"
-                  [options]="categories()"
-                  optionLabel="name"
-                  optionValue="id"
-                  [ngModel]="categoryId()"
-                  (ngModelChange)="onCategoryChange($event)"
-                  [placeholder]="'finance.billing.invoices.allCategories' | translate"
-                  [showClear]="true"
-                  [filter]="true"
-                  filterBy="name"
-                  styleClass="w-full"
-                />
-              </div>
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
+              <app-lookup-multi-select
+                route="/inventory/warehouses"
+                title="inventory.warehouses.warehouse"
+                label="inventory.warehouses.warehouse"
+                icon="pi pi-warehouse"
+                [options]="warehouses()"
+                optionLabel="name"
+                optionValue="id"
+                [ngModel]="warehouseIds()"
+                (ngModelChange)="onWarehouseChange($event)"
+              />
+              <app-lookup-multi-select
+                route="/catalog/products"
+                title="finance.billing.returns.product"
+                label="finance.billing.returns.product"
+                icon="pi pi-box"
+                [options]="products()"
+                optionLabel="name"
+                optionValue="id"
+                [ngModel]="productIds()"
+                (ngModelChange)="onProductChange($event)"
+              />
+              <app-lookup-multi-select
+                route="/catalog/categories"
+                title="finance.billing.invoices.category"
+                label="finance.billing.invoices.category"
+                icon="pi pi-tags"
+                [options]="categories()"
+                optionLabel="name"
+                optionValue="id"
+                [ngModel]="categoryIds()"
+                (ngModelChange)="onCategoryChange($event)"
+              />
               <div
                 class="flex flex-col gap-2 border-t border-surface-200 pt-3 dark:border-surface-700"
               >
                 <span class="text-sm font-semibold">{{
                   'inventory.warehouses.view' | translate
                 }}</span>
-                <label for="stock-group-by" class="text-xs font-medium text-surface-500">{{
-                  'inventory.warehouses.groupBy' | translate
-                }}</label>
-                <p-select
+                <app-select
                   inputId="stock-group-by"
+                  label="inventory.warehouses.groupBy"
                   [options]="groupOptions | translateOptions"
                   optionLabel="label"
                   optionValue="value"
                   [ngModel]="groupBy()"
                   (ngModelChange)="onGroupByChange($event)"
-                  styleClass="w-full"
                 />
               </div>
             </app-list-filter>
@@ -181,7 +179,11 @@
                         {{ 'inventory.warehouses.physical' | translate }}
                       </dt>
                       <dd class="mt-1 font-mono font-semibold">
-                        {{ group.quantity | localizedNumber: '1.0-3' }}
+                        {{
+                          group.quantity
+                            | stockQuantity
+                              : (displayedGroupBy() === 'PRODUCT' ? unitOfCode(group.productCode) : null)
+                        }}
                       </dd>
                     </div>
                     <div>
@@ -189,7 +191,11 @@
                         {{ 'inventory.warehouses.reserved' | translate }}
                       </dt>
                       <dd class="mt-1 font-mono font-semibold">
-                        {{ group.reserved | localizedNumber: '1.0-3' }}
+                        {{
+                          group.reserved
+                            | stockQuantity
+                              : (displayedGroupBy() === 'PRODUCT' ? unitOfCode(group.productCode) : null)
+                        }}
                       </dd>
                     </div>
                     <div>
@@ -200,7 +206,11 @@
                         class="mt-1 font-mono font-semibold"
                         [class.text-red-600]="group.available < 0"
                       >
-                        {{ group.available | localizedNumber: '1.0-3' }}
+                        {{
+                          group.available
+                            | stockQuantity
+                              : (displayedGroupBy() === 'PRODUCT' ? unitOfCode(group.productCode) : null)
+                        }}
                       </dd>
                     </div>
                   </dl>
@@ -229,6 +239,11 @@
                           class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide"
                         >
                           {{ 'inventory.warehouses.physical' | translate }}
+                        </th>
+                        <th
+                          class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide"
+                        >
+                          {{ 'catalog.products.minimumStock' | translate }}
                         </th>
                         <th
                           class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide"
@@ -271,16 +286,25 @@
                             </td>
                           }
                           <td class="px-4 py-3 text-right font-mono">
-                            {{ item.quantity | localizedNumber: '1.0-3' }}
+                            {{ item.quantity | stockQuantity: unitOfProduct(item.productId) }}
+                            @if (isAtMinimum(item)) {
+                              <i
+                                class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                                title="Stock en mínimo"
+                              ></i>
+                            }
                           </td>
                           <td class="px-4 py-3 text-right font-mono">
-                            {{ item.reserved | localizedNumber: '1.0-3' }}
+                            {{ item.minimumStock | stockQuantity: unitOfProduct(item.productId) }}
+                          </td>
+                          <td class="px-4 py-3 text-right font-mono">
+                            {{ item.reserved | stockQuantity: unitOfProduct(item.productId) }}
                           </td>
                           <td
                             class="px-4 py-3 text-right font-mono font-semibold"
                             [class.text-red-600]="item.available < 0"
                           >
-                            {{ item.available | localizedNumber: '1.0-3' }}
+                            {{ item.available | stockQuantity: unitOfProduct(item.productId) }}
                           </td>
                         </tr>
                       }
@@ -305,13 +329,27 @@
                           }}
                         </p>
                       }
-                      <dl class="mt-3 grid grid-cols-3 gap-2">
+                      <dl class="mt-3 grid grid-cols-2 gap-2">
                         <div>
                           <dt class="text-xs text-surface-500">
                             {{ 'inventory.warehouses.physical' | translate }}
                           </dt>
                           <dd class="mt-1 font-mono text-sm">
                             {{ item.quantity | localizedNumber: '1.0-3' }}
+                            @if (isAtMinimum(item)) {
+                              <i
+                                class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                                title="Stock en mínimo"
+                              ></i>
+                            }
+                          </dd>
+                        </div>
+                        <div>
+                          <dt class="text-xs text-surface-500">
+                            {{ 'catalog.products.minimumStock' | translate }}
+                          </dt>
+                          <dd class="mt-1 font-mono text-sm">
+                            {{ item.minimumStock | localizedNumber: '1.0-3' }}
                           </dd>
                         </div>
                         <div>
@@ -360,6 +398,9 @@
                     {{ 'inventory.warehouses.physical' | translate }}
                   </th>
                   <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide">
+                    {{ 'catalog.products.minimumStock' | translate }}
+                  </th>
+                  <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide">
                     {{ 'inventory.warehouses.reserved' | translate }}
                   </th>
                   <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide">
@@ -387,6 +428,15 @@
                     </td>
                     <td class="px-4 py-3 text-right font-mono">
                       {{ item.quantity | localizedNumber: '1.0-3' }}
+                      @if (isAtMinimum(item)) {
+                        <i
+                          class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                          title="Stock en mínimo"
+                        ></i>
+                      }
+                    </td>
+                    <td class="px-4 py-3 text-right font-mono">
+                      {{ item.minimumStock | localizedNumber: '1.0-3' }}
                     </td>
                     <td class="px-4 py-3 text-right font-mono">
                       {{ item.reserved | localizedNumber: '1.0-3' }}
@@ -427,6 +477,12 @@
                     </dt>
                     <dd class="mt-1 font-mono text-sm">
                       {{ item.quantity | localizedNumber: '1.0-3' }}
+                      @if (isAtMinimum(item)) {
+                        <i
+                          class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                          title="Stock en mínimo"
+                        ></i>
+                      }
                     </dd>
                   </div>
                   <div>

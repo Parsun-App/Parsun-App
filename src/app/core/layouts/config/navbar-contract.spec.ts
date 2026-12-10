@@ -17,16 +17,17 @@ const CONTRACT_AREAS = [
 ];
 
 const REPORT_ACTIONS: ReadonlyArray<readonly [label: string, action: string]> = [
-  ['Reporte de Presupuestos PDF', 'REPORT_QUOTES'],
-  ['Reporte de Pedidos PDF', 'REPORT_ORDERS'],
-  ['Reporte de Compras PDF', 'REPORT_PURCHASES'],
-  ['Reporte de Productos', 'REPORT_PRODUCTS'],
-  ['Catálogo Comercial PDF', 'REPORT_COMMERCIAL_CATALOG'],
-  ['Stock', 'REPORT_STOCK'],
-  ['Movimientos', 'REPORT_MOVEMENTS'],
-  ['Reportes de Caja', 'REPORT_CASH_REGISTER'],
-  ['Cuentas por Cobrar PDF', 'REPORT_RECEIVABLES'],
-  ['Cuentas por Pagar PDF', 'REPORT_PAYABLES'],
+  ['Reporte de presupuestos', 'REPORT_QUOTES'],
+  ['Reporte de pedidos', 'REPORT_ORDERS'],
+  ['Reporte de compras', 'REPORT_PURCHASES'],
+  ['Reporte de productos', 'REPORT_PRODUCTS'],
+  ['Reporte de catálogo comercial', 'REPORT_COMMERCIAL_CATALOG'],
+  ['Reporte de stock', 'REPORT_STOCK'],
+  ['Reporte de movimientos', 'REPORT_MOVEMENTS'],
+  ['Ventas por cliente', 'REPORT_SALES'],
+  ['Productos más vendidos', 'REPORT_TOP_PRODUCTS'],
+  ['Reporte de cuentas por cobrar', 'REPORT_RECEIVABLES'],
+  ['Reporte de cuentas por pagar', 'REPORT_PAYABLES'],
 ];
 
 function callbacks(): MenuCallbacks {
@@ -42,10 +43,12 @@ function callbacks(): MenuCallbacks {
     openOrdersPdfModal: vi.fn(),
     openInvoicesPdfModal: vi.fn(),
     openQuotesPdfModal: vi.fn(),
+    openSalesReportModal: vi.fn(),
+    openTopProductsReportModal: vi.fn(),
     openAccountsReceivablePdfModal: vi.fn(),
     openAccountsPayablePdfModal: vi.fn(),
-    openCashRegisterModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
+    openPurchaseInventoryReportModal: vi.fn(),
     openCompanyAuditHistory: vi.fn(),
   };
 }
@@ -102,7 +105,6 @@ describe('navbar contract', () => {
       ['/sales/returns', BusinessModule.SALES_INVOICES_RETURNS],
       ['/sales/credit-notes', BusinessModule.SALES_INVOICES_CREDIT_NOTES],
       ['/sales/debit-notes', BusinessModule.SALES_INVOICES_DEBIT_NOTES],
-      ['/finance/treasury/cash-register', BusinessModule.FINANCE_CASH_REGISTER],
       ['/finance/treasury/receivables', BusinessModule.FINANCE_RECEIVABLES],
       ['/finance/treasury/payables', BusinessModule.FINANCE_PAYABLES],
       ['/finance/treasury/payment-methods', BusinessModule.FINANCE_PAYMENT_METHODS],

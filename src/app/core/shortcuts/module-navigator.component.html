@@ -1,8 +1,7 @@
-<p-dialog
+<app-modal
   [header]="'core.shortcuts.goToAModule' | translate"
   [visible]="visible()"
   (visibleChange)="visible.set($event)"
-  [modal]="true"
   [draggable]="false"
   [style]="{ width: '36rem', maxWidth: 'calc(100vw - 2rem)' }"
 >
@@ -68,4 +67,4 @@
       }
     </div>
   </div>
-</p-dialog>
+</app-modal>

@@ -1,80 +1,91 @@
 import { map } from 'rxjs';
-import {
-  LookupDefinition,
-  LookupFilterDefinition,
-  LookupFilterOption,
-} from '@core/layouts/models/lookup-definition.model';
+import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import { QuoteApiService } from '@features/sales/quotes/services/api/quote-api.service';
-import { QuoteStatus } from '@features/sales/quotes/models/enums/quote-status.enum';
+import {
+  QUOTE_STATUS_LABELS,
+  QuoteStatus,
+} from '@features/sales/quotes/models/enums/quote-status.enum';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
+  arrayLookupFilter,
   lookupDescription,
   lookupStatusKey,
   pageLookupResult,
+  textLookupFilter,
 } from '@shared/utils/navigation-lookup';
-
-const STOCK_ACTION_LABEL = 'Asignar stock';
 
 const option = (label: string, value: string) => ({ label, value });
 
 const QUOTE_STATUS_OPTIONS = [
-  option('navigation.options.all', ''),
-  option('navigation.options.draft', QuoteStatus.DRAFT),
-  option('navigation.options.customerDraft', QuoteStatus.CUSTOMER_DRAFT),
-  option('navigation.options.convertedToOrder', QuoteStatus.CONVERTED_TO_ORDER),
-  option('navigation.options.convertedToInvoice', QuoteStatus.CONVERTED_TO_INVOICE),
-  option('navigation.options.cancelled', QuoteStatus.CANCELLED),
+  option(QUOTE_STATUS_LABELS[QuoteStatus.DRAFT], QuoteStatus.DRAFT),
+  ...Object.values(QuoteStatus)
+    .filter((status) => status !== QuoteStatus.DRAFT && status !== QuoteStatus.CANCELLED)
+    .map((status) => option(QUOTE_STATUS_LABELS[status], status)),
 ];
 
-const statusFilter = (
-  options: readonly LookupFilterOption[],
-  defaultValue: string,
-): LookupFilterDefinition => ({
-  key: 'status',
-  label: 'navigation.filters.status',
-  options,
-  defaultValue,
-});
+const QUOTE_COLUMNS: readonly LookupColumn[] = [
+  { key: 'number', label: 'analytics.dashboard.number', width: '9rem', mono: true, emphasis: true },
+  { key: 'customer', label: 'shared.customer' },
+  { key: 'status', label: 'finance.billing.invoices.status', width: '11rem', translate: true },
+  { key: 'date', label: 'finance.billing.invoices.date', width: '8rem', format: 'date' },
+];
 
 export const QUOTE_LOOKUP: LookupDefinition = {
   route: '/sales/quotes',
+  columns: QUOTE_COLUMNS,
   load: (injector, query) => {
     const api = injector.get(QuoteApiService);
-    const stockAction = query.label === STOCK_ACTION_LABEL;
     const action = documentListAction(query.label);
-    const requestedAction = action === 'DELETE' ? 'DELETE' : undefined;
-    const listAction = stockAction || action === 'CANCEL' ? undefined : action;
-    const status = stockAction ? QuoteStatus.CUSTOMER_DRAFT : query.filters['status'] || 'DRAFTS';
-    const paging = { page: query.page, size: query.size };
+    const listAction = action === 'CANCEL' ? undefined : action;
     return api
-      .getAll(
-        requestedAction
-          ? { ...paging, search: query.search || undefined, action: requestedAction }
-          : {
-              ...paging,
-              search: query.search || undefined,
-              ...(listAction ? { action: listAction } : { status }),
-            },
-      )
+      .getAll({
+        page: query.page,
+        size: query.size,
+        search: query.search || undefined,
+        action: listAction,
+        ...(listAction ? {} : { statuses: arrayLookupFilter(query.filters['status']) }),
+        dateFrom: textLookupFilter(query.filters['dateFrom']),
+        dateTo: textLookupFilter(query.filters['dateTo']),
+        orderBy: 'createdAt',
+        orderDir: 'desc',
+      })
       .pipe(
         map((response) =>
           pageLookupResult(response, (item) => ({
             id: item.id,
             label: item.quoteNumber,
             description: lookupDescription(item.customerName, lookupStatusKey(item.status)),
+            cells: {
+              number: item.quoteNumber,
+              customer: item.customerName,
+              status: lookupStatusKey(item.status),
+              date: item.createdAt,
+            },
           })),
         ),
       );
   },
-  filters: (sources) =>
-    sources.actionLabel === STOCK_ACTION_LABEL
-      ? [
-          statusFilter(
-            [option('navigation.options.customerDraft', QuoteStatus.CUSTOMER_DRAFT)],
-            QuoteStatus.CUSTOMER_DRAFT,
-          ),
-        ]
-      : [statusFilter(QUOTE_STATUS_OPTIONS, '')],
+  filters: () => [
+    {
+      key: 'status',
+      label: 'navigation.filters.status',
+      kind: 'multiselect',
+      options: QUOTE_STATUS_OPTIONS,
+      defaultValue: [QuoteStatus.DRAFT],
+    },
+    {
+      key: 'dateFrom',
+      label: 'shared.dateFrom',
+      kind: 'date',
+      defaultValue: '',
+    },
+    {
+      key: 'dateTo',
+      label: 'shared.dateTo',
+      kind: 'date',
+      defaultValue: '',
+    },
+  ],
   recordRoutes: {
     detail: (id: string) => ['/sales/quotes', id],
     edit: (id: string) => ['/sales/quotes', id, 'edit'],
