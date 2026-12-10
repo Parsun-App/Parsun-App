@@ -300,7 +300,7 @@ export class LinesItemsTableComponent {
       .filter((product): product is ProductPickerItem => !!product)
       .map((product) => ({
         product,
-        quantity: product.quantity ?? 1,
+        quantity: product.quantity ?? 0,
         unitPrice: product.price,
         allocations: product.allocations ?? [],
       }));
@@ -314,7 +314,7 @@ export class LinesItemsTableComponent {
     const single = this.singleWarehouse();
     const multiplier = this.effectiveStockMultiplier();
     const unlimited = this.unlimitedStock();
-    const initial = product.quantity ?? 1;
+    const initial = product.quantity ?? 0;
     const allowsDecimals = this.units.allowsDecimals(product.baseUnit);
     const input = quantityInputFor(allowsDecimals);
 
@@ -513,11 +513,10 @@ export class LinesItemsTableComponent {
       }));
 
     product.allocations = allocations;
-    product.quantity =
-      normalizeQuantity(
-        allocations.reduce((sum, allocation) => sum + allocation.allocated, 0),
-        this.units.allowsDecimals(product.baseUnit),
-      ) || 1;
+    product.quantity = normalizeQuantity(
+      allocations.reduce((sum, allocation) => sum + allocation.allocated, 0),
+      this.units.allowsDecimals(product.baseUnit),
+    );
     const control = this.lookupStockControls.get(product.id);
     if (control) control.value = product.quantity;
     this.lookupStockProduct = null;
