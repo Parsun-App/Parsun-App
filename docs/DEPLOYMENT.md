@@ -10,7 +10,7 @@ This guide covers how the Parsun frontend is built and deployed.
 | CI/CD          | GitLab CI (`.gitlab-ci.yml`)                                 |
 | Hosting        | Railway (service `parsun-app`)                               |
 | Artifact       | Static Angular build served by `serve` inside a Docker image |
-| Production URL | `https://parsun-app-production.up.railway.app`               |
+| Production URL | `https://parsun-app-production-e1aba5ab.up.railway.app`               |
 | Build tool     | Bun `1.3.3` + Angular CLI                                    |
 
 Railway deploys from the repository using `railway.json` and the root `Dockerfile`.
@@ -83,7 +83,7 @@ The production build output is `dist/parsun-app/browser`.
 ```typescript
 export const environment = {
   production: true,
-  apiUrl: 'https://parsun-api-production.up.railway.app/api',
+  apiUrl: 'https://parsun-api-production-2c6f0b6b.up.railway.app/api',
 };
 ```
 
