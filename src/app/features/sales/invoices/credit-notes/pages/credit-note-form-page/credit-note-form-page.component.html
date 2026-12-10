@@ -18,50 +18,6 @@
             class="col-span-1 rounded-xl border border-surface-200 bg-surface-50 p-4 hover:border-surface-300 dark:border-surface-700 dark:bg-surface-900 dark:hover:border-surface-600 md:col-span-2 lg:col-span-3"
           >
             <label class="mb-2 block text-sm font-semibold text-surface-700 dark:text-surface-300">
-              {{ 'shared.customer' | translate }} <span class="text-red-500">*</span>
-            </label>
-            @if (selectedCustomerLabel(); as customer) {
-              <div
-                class="flex items-center justify-between gap-3 rounded-lg border border-surface-200 bg-white px-3 py-2.5 dark:border-surface-700 dark:bg-surface-800"
-              >
-                <div class="flex min-w-0 flex-col">
-                  <span class="truncate text-sm font-medium text-surface-900 dark:text-surface-0">{{
-                    customer.alias
-                  }}</span>
-                  @if (customer.legalName) {
-                    <span class="truncate text-xs text-surface-500 dark:text-surface-400">{{
-                      customer.legalName
-                    }}</span>
-                  }
-                </div>
-                <button
-                  type="button"
-                  class="shrink-0 text-xs text-surface-500 underline transition-colors hover:text-surface-900 dark:text-surface-400 dark:hover:text-surface-0"
-                  (click)="openPicker()"
-                >
-                  {{ 'finance.billing.creditnotes.change' | translate }}
-                </button>
-              </div>
-            } @else {
-              <app-picker-trigger
-                labelKey="finance.billing.creditnotes.searchAndSelectACustomer"
-                (open)="openPicker()"
-              />
-            }
-            <div class="mt-1.5 min-h-5">
-              @if (form.get('customerId')?.invalid && form.get('customerId')?.touched) {
-                <small class="flex items-center gap-1 text-xs text-red-500">
-                  <i class="pi pi-exclamation-circle text-xs"></i>
-                  {{ 'finance.billing.creditnotes.aCustomerIsRequired' | translate }}
-                </small>
-              }
-            </div>
-          </div>
-
-          <div
-            class="col-span-1 rounded-xl border border-surface-200 bg-surface-50 p-4 hover:border-surface-300 dark:border-surface-700 dark:bg-surface-900 dark:hover:border-surface-600 md:col-span-2 lg:col-span-3"
-          >
-            <label class="mb-2 block text-sm font-semibold text-surface-700 dark:text-surface-300">
               {{ 'finance.billing.creditnotes.associatedInvoice' | translate }}
               <span class="text-red-500">*</span>
             </label>
@@ -158,7 +114,7 @@
         [submitLabel]="'finance.billing.creditnotes.createCreditNoteAction' | translate"
         [cancelLabel]="'shared.cancel' | translate"
         [loading]="loading()"
-        [disabled]="loading()"
+        [disabled]="form.invalid || loading()"
         [tooltipMessage]="submitTooltip()"
         (cancel)="onCancel()"
       />

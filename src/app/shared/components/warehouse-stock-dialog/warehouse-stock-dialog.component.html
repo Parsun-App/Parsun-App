@@ -68,7 +68,7 @@
                     </strong>
                   } @else {
                     <strong class="font-mono text-surface-700 dark:text-surface-200">{{
-                      entry.available | localizedNumber: '1.0-3'
+                      availableFor(entry, i) | localizedNumber: '1.0-3'
                     }}</strong>
                   }
                 </span>
@@ -101,7 +101,7 @@
               [ngModel]="entry.allocated"
               (ngModelChange)="updateAllocation(i, $event ?? 0)"
               [min]="minFor(entry)"
-              [max]="maxFor(entry)"
+              [max]="maxFor(entry, i)"
               [step]="stepFor(entry)"
               [maxFractionDigits]="maxFractionDigits(entry)"
               [showButtons]="true"

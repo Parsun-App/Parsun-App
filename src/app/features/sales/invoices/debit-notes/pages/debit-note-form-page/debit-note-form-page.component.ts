@@ -3,14 +3,7 @@ import { requiredFieldsMessage } from '@core/forms/utils/required-fields';
 import { LanguageService } from '@core/i18n/language.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
@@ -23,7 +16,6 @@ import { FormHeaderComponent } from '@core/forms/components/headers/form-header/
 
 import { FormActionsComponent } from '@core/forms/components/headers/form-actions/form-actions.component';
 import { DebitNoteApplicationService } from '@features/sales/invoices/debit-notes/services/application/debit-note-application.service';
-import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
 import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces/invoice-list.interface';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 
@@ -61,16 +53,11 @@ export class DebitNoteFormPageComponent implements OnInit {
   private readonly selection = inject(RecordSelectionService);
 
   readonly isSubmitting = signal<boolean>(false);
-  readonly selectedCustomer = signal<CustomerList | null>(null);
-  readonly selectedCustomerLabel = signal<{ alias: string; legalName: string } | null>(null);
   readonly selectedInvoice = signal<InvoiceList | null>(null);
-
-  readonly selectedCustomerId = computed(() => this.selectedCustomer()?.id ?? null);
 
   readonly submitTooltip = signal('');
 
   private readonly FIELD_LABELS: Record<string, string> = {
-    customerId: 'shared.fields.customer',
     invoiceId: 'shared.fields.invoice',
     amount: 'shared.fields.amount',
     reason: 'shared.fields.reason',
@@ -95,16 +82,6 @@ export class DebitNoteFormPageComponent implements OnInit {
     this.submitTooltip.set(requiredFieldsMessage(this.translations, invalid));
   }
 
-  openPicker(): void {
-    this.selection.open('/partners/customers', {
-      title: 'shared.customer',
-      onConfirm: (items) => {
-        const customer = items[0]?.data as CustomerList | undefined;
-        if (customer) this.onCustomerSelected(customer);
-      },
-    });
-  }
-
   openInvoicePicker(): void {
     this.selection.open('/sales/invoices', {
       title: 'shared.invoice',
@@ -115,24 +92,9 @@ export class DebitNoteFormPageComponent implements OnInit {
     });
   }
 
-  onCustomerSelected(customer: CustomerList): void {
-    this.selectedCustomer.set(customer);
-    this.selectedCustomerLabel.set({ alias: customer.alias, legalName: customer.legalName });
-    this.form.patchValue({ customerId: customer.id });
-  }
-
   onInvoiceSelected(invoice: InvoiceList): void {
     this.selectedInvoice.set(invoice);
-    this.form.patchValue({ invoiceId: invoice.id });
-    if (!this.selectedCustomer()) {
-      this.selectedCustomer.set({
-        id: invoice.customerId,
-        alias: invoice.customerName,
-        legalName: '',
-      } as CustomerList);
-      this.selectedCustomerLabel.set({ alias: invoice.customerName, legalName: '' });
-      this.form.patchValue({ customerId: invoice.customerId });
-    }
+    this.form.patchValue({ invoiceId: invoice.id, customerId: invoice.customerId });
   }
 
   submit(): void {

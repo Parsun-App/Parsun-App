@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { of } from 'rxjs';
 import {
+  hasFractionalQuantity,
   ReturnLinesTableComponent,
   ReturnLineFormData,
 } from '@features/sales/invoices/returns/components/return-lines-table/return-lines-table.component';
@@ -64,7 +65,13 @@ describe('ReturnLinesTableComponent', () => {
       providers: [
         {
           provide: WarehouseApiService,
-          useValue: { getAllSimple: () => of([{ id: 'w1', name: 'Main' }]) },
+          useValue: {
+            getAllSimple: () =>
+              of([
+                { id: 'w1', name: 'Main' },
+                { id: 'w2', name: 'Secondary' },
+              ]),
+          },
         },
         { provide: CompanyUnitsService, useValue: companyUnitsMock() },
       ],
@@ -117,9 +124,34 @@ describe('ReturnLinesTableComponent', () => {
   it('should build allocation entries for a line', () => {
     const entries = component.allocationEntriesFor(0)();
 
-    expect(entries).toHaveLength(1);
+    expect(entries).toHaveLength(2);
     expect(entries[0].warehouseId).toBe('w1');
     expect(entries[0].available).toBe(5);
+  });
+
+  it('should allow distributing the pending quantity to any warehouse', () => {
+    fixture.componentInstance.returnLines = [
+      {
+        invoiceLineId: 'line-1',
+        productId: 'p1',
+        productName: 'Product A',
+        quantity: 5,
+        warehouseId: 'w1',
+        unitPrice: 20,
+        warehouseAllocations: [{ warehouseId: 'w1', allocated: 5 }],
+      },
+    ];
+    fixture.detectChanges();
+
+    const entries = component.allocationEntriesFor(0)();
+
+    expect(entries.find((entry) => entry.warehouseId === 'w2')?.available).toBe(5);
+  });
+
+  it('should detect fractional quantities for decimal support', () => {
+    expect(hasFractionalQuantity(0.2)).toBe(true);
+    expect(hasFractionalQuantity(5)).toBe(false);
+    expect(hasFractionalQuantity(undefined, 0, 4)).toBe(false);
   });
 
   it('should apply allocations and emit returnLinesChange', () => {

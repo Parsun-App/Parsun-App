@@ -44,6 +44,8 @@ export class StockAllocationButtonComponent {
   readonly allowsDecimals = input<boolean>(true);
   readonly canChooseLot = input<boolean>(false);
   readonly sellByLot = input<boolean>(false);
+  readonly distributeTotal = input<boolean>(false);
+  readonly allowZero = input<boolean>(false);
   readonly lotLabel = input<string>('');
   readonly unitsPerLot = input<number>(1);
 
@@ -83,7 +85,7 @@ export class StockAllocationButtonComponent {
 
   readonly singleStep = computed(() => (this.singleAllowsDecimals() ? 0.001 : 1));
 
-  readonly singleMin = computed(() => (this.singleAllowsDecimals() ? 0 : 1));
+  readonly singleMin = computed(() => (this.singleAllowsDecimals() || this.allowZero() ? 0 : 1));
 
   readonly singleMax = computed(() => {
     if (this.unlimited()) return 999999;

@@ -17,7 +17,6 @@ import {
 import { CreditNoteApplicationService } from '@features/sales/invoices/credit-notes/services/application/credit-note-application.service';
 import { CreditNoteCreate } from '@features/sales/invoices/credit-notes/models/interfaces/credit-note.interface';
 import { BaseFormComponent, FormConfig } from '@core/forms/base/base-form.component';
-import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
 import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces/invoice-list.interface';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 
@@ -64,15 +63,12 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
 
   submitTooltip = signal('');
 
-  readonly selectedCustomer = signal<CustomerList | null>(null);
-  readonly selectedCustomerLabel = signal<{ alias: string; legalName: string } | null>(null);
   readonly selectedInvoice = signal<InvoiceList | null>(null);
   readonly selectedInvoiceLabel = signal<{ invoiceNumber: string; customerName: string } | null>(
     null,
   );
 
   private readonly FIELD_LABELS: Record<string, string> = {
-    customerName: 'shared.fields.customer',
     invoiceId: 'shared.fields.invoice',
     amount: 'shared.fields.amount',
     reason: 'shared.fields.reason',
@@ -118,25 +114,12 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
 
   protected override restoreFormData(data: CreditNoteFormData): void {
     this.form.patchValue(data);
-    if (data.customerName) {
-      this.selectedCustomerLabel.set({ alias: data.customerName, legalName: '' });
-    }
     if (data.invoiceNumber) {
       this.selectedInvoiceLabel.set({
         invoiceNumber: data.invoiceNumber,
         customerName: data.customerName,
       });
     }
-  }
-
-  openPicker(): void {
-    this.selection.open('/partners/customers', {
-      title: 'shared.customer',
-      onConfirm: (items) => {
-        const customer = items[0]?.data as CustomerList | undefined;
-        if (customer) this.onCustomerSelected(customer);
-      },
-    });
   }
 
   openInvoicePicker(): void {
@@ -146,22 +129,6 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
         const invoice = items[0]?.data as InvoiceList | undefined;
         if (invoice) this.onInvoiceSelected(invoice);
       },
-    });
-  }
-
-  onCustomerSelected(customer: CustomerList): void {
-    const invoice = this.selectedInvoice();
-    if (invoice && invoice.customerId !== customer.id) {
-      this.selectedInvoice.set(null);
-      this.selectedInvoiceLabel.set(null);
-      this.form.patchValue({ invoiceId: '', invoiceNumber: '' });
-    }
-    this.selectedCustomer.set(customer);
-    this.selectedCustomerLabel.set({ alias: customer.alias, legalName: customer.legalName });
-    this.form.patchValue({
-      customerId: customer.id,
-      customerName: customer.alias || customer.legalName,
-      customerRif: customer.rif,
     });
   }
 
@@ -177,10 +144,6 @@ export class CreditNoteFormPageComponent extends BaseFormComponent<CreditNoteFor
       customerId: invoice.customerId,
       customerName: invoice.customerName,
     });
-    if (this.selectedCustomer()?.id !== invoice.customerId) {
-      this.selectedCustomer.set(null);
-      this.selectedCustomerLabel.set({ alias: invoice.customerName, legalName: '' });
-    }
   }
 
   override onSubmit(): void {

@@ -33,6 +33,8 @@ const entries: WarehouseStockEntry[] = [
     [showStockDetails]="showStockDetails"
     [unlimited]="unlimited"
     [stockMultiplier]="stockMultiplier"
+    [distributeTotal]="distributeTotal"
+    [allowZero]="allowZero"
     (saved)="onSaved($event)"
   />`,
   imports: [WarehouseStockDialogComponent],
@@ -44,6 +46,8 @@ class HostComponent {
   showStockDetails = true;
   unlimited = false;
   stockMultiplier = 1;
+  distributeTotal = false;
+  allowZero = false;
   onSaved = vi.fn();
 }
 
@@ -153,6 +157,36 @@ describe('WarehouseStockDialogComponent', () => {
     dialog.updateAllocation(0, 999);
 
     expect(dialog.draft()[0].allocated).toBe(8.3333);
+  });
+
+  it('should allow zero allocations for whole-number units when enabled', () => {
+    const zeroFixture = TestBed.createComponent(HostComponent);
+    zeroFixture.componentInstance.allowZero = true;
+    zeroFixture.detectChanges();
+    const zeroDialog = zeroFixture.debugElement.children[0].componentInstance;
+
+    const wholeNumberEntry = { ...entries[0], allowsDecimals: false };
+
+    expect(zeroDialog.minFor(wholeNumberEntry)).toBe(0);
+    expect(dialog.minFor(wholeNumberEntry)).toBe(1);
+  });
+
+  it('should distribute the total across warehouses when enabled', () => {
+    host.distributeTotal = true;
+    host.entries = [
+      { ...entries[0], available: 5, allocated: 5 },
+      { ...entries[1], available: 5, allocated: 0 },
+    ];
+    fixture.detectChanges();
+
+    dialog.updateAllocation(0, 3);
+
+    expect(dialog.draft()[0].allocated).toBe(3);
+    expect(dialog.maxFor(dialog.draft()[1], 1)).toBe(2);
+
+    dialog.updateAllocation(1, 2);
+
+    expect(dialog.total()).toBe(5);
   });
 
   it('should expose the required total for the batch', () => {

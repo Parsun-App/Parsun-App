@@ -49,6 +49,8 @@ export class WarehouseStockDialogComponent {
   readonly stockMultiplier = input<number>(1);
   readonly canChooseLot = input<boolean>(false);
   readonly sellByLot = input<boolean>(false);
+  readonly distributeTotal = input<boolean>(false);
+  readonly allowZero = input<boolean>(false);
   readonly lotLabel = input<string>('');
   readonly lotModeLabel = input('Modo de venta');
   readonly unitsPerLot = input<number>(1);
@@ -80,10 +82,29 @@ export class WarehouseStockDialogComponent {
     return Math.floor(entry.reserved / (this.allocationMultiplier() * this.lotFactor()));
   }
 
-  maxFor(entry: WarehouseStockEntry): number {
+  maxFor(entry: WarehouseStockEntry, index = -1): number {
     if (this.unlimited()) return 999999;
-    const value = entry.available / this.allocationMultiplier() / this.lotFactor();
-    return this.usesWholeNumbers(entry) ? Math.floor(value + 0.000001) : Number(value.toFixed(4));
+    const capacity =
+      this.distributeTotal() && index >= 0
+        ? this.remainingCapacityFor(entry, index)
+        : entry.available;
+    const value = capacity / this.allocationMultiplier() / this.lotFactor();
+    return this.usesWholeNumbers(entry)
+      ? Math.floor(Math.max(0, value) + 0.000001)
+      : Number(Math.max(0, value).toFixed(4));
+  }
+
+  availableFor(entry: WarehouseStockEntry, index: number): number {
+    return this.distributeTotal() ? this.maxFor(entry, index) : entry.available;
+  }
+
+  private remainingCapacityFor(entry: WarehouseStockEntry, index: number): number {
+    const others = this.draft().reduce(
+      (sum, current, currentIndex) =>
+        currentIndex === index ? sum : sum + (current.allocated ?? 0),
+      0,
+    );
+    return entry.available - others;
   }
 
   maxFractionDigits(entry: WarehouseStockEntry): number {
@@ -95,7 +116,8 @@ export class WarehouseStockDialogComponent {
   }
 
   minFor(entry: WarehouseStockEntry): number {
-    return this.usesWholeNumbers(entry) ? 1 : 0;
+    if (!this.usesWholeNumbers(entry)) return 0;
+    return this.allowZero() ? 0 : 1;
   }
 
   requiredFor(entry: WarehouseStockEntry): number {
@@ -121,7 +143,7 @@ export class WarehouseStockDialogComponent {
     this.draft.update((entries) =>
       entries.map((entry, current) => {
         if (current !== index) return entry;
-        const max = this.unlimited() ? Number.POSITIVE_INFINITY : this.maxFor(entry);
+        const max = this.unlimited() ? Number.POSITIVE_INFINITY : this.maxFor(entry, index);
         const raw = Math.max(0, Math.min(value ?? 0, max));
         const allocated = this.usesWholeNumbers(entry)
           ? Math.floor(raw + 0.000001)
@@ -146,8 +168,8 @@ export class WarehouseStockDialogComponent {
     }
     this.lotModeSaved.emit(this.lotMode());
     this.saved.emit(
-      this.draft().map((entry) => {
-        const max = this.unlimited() ? Number.POSITIVE_INFINITY : this.maxFor(entry);
+      this.draft().map((entry, index) => {
+        const max = this.unlimited() ? Number.POSITIVE_INFINITY : this.maxFor(entry, index);
         const raw = Math.max(0, Math.min(entry.allocated ?? 0, max));
         return {
           ...entry,
