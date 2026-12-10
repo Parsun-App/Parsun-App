@@ -1,15 +1,10 @@
 import { Injector } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import {
-  LookupColumn,
-  LookupDefinition,
-  LookupFilterSources,
-} from '@core/layouts/models/lookup-definition.model';
+import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import {
   ProductApiService,
   ProductFilters,
 } from '@features/catalog/products/services/api/product-api.service';
-import { CategoryApiService } from '@features/catalog/categories/services/api/category-api.service';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
   arrayLookupFilter,
@@ -106,12 +101,11 @@ export const PRODUCT_LOOKUP: LookupDefinition = {
       ),
     );
   },
-  filters: (sources: LookupFilterSources) => [
+  filters: () => [
     {
       key: 'categoryIds',
       label: 'navigation.filters.category',
       kind: 'multiselect',
-      options: sources.categories,
       defaultValue: [],
       lookup: { route: '/catalog/categories', title: 'finance.billing.invoices.category' },
     },
@@ -134,20 +128,6 @@ export const PRODUCT_LOOKUP: LookupDefinition = {
       defaultValue: 'true',
     },
   ],
-  loadFilterSources: (injector, sources) => {
-    injector
-      .get(CategoryApiService)
-      .getAll({ active: true, page: 0, size: 1000 })
-      .subscribe({
-        next: (response) => {
-          sources.categories = response.content.map((category) => ({
-            label: category.name,
-            value: category.id,
-          }));
-        },
-        error: () => undefined,
-      });
-  },
   recordRoutes: {
     detail: (id: string) => ['/catalog/products', id],
     edit: (id: string) => ['/catalog/products', id, 'edit'],

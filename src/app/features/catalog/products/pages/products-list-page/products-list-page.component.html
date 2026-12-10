@@ -28,7 +28,6 @@
                 <app-lookup-multi-select
                   route="/catalog/categories"
                   title="finance.billing.invoices.category"
-                  [options]="categoryOptions()"
                   [ngModel]="filterCategoryIds()"
                   (ngModelChange)="onCategoryFilterChange($event)"
                   optionLabel="label"

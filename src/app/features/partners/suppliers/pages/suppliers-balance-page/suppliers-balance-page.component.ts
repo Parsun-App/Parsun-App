@@ -257,7 +257,7 @@ export class SuppliersBalancePageComponent implements OnInit {
         .getBalance(id)
         .pipe(catchError(() => of(null as SupplierBalanceResponse | null))),
       transactions: this.balanceApi
-        .getTransactions(id, 0, 1000)
+        .getTransactions(id, 0, 100)
         .pipe(catchError(() => of(this.emptyPage<SupplierBalanceTransactionResponse>()))),
     }).subscribe({
       next: ({

@@ -147,7 +147,7 @@ describe('ProductApiService', () => {
   });
 
   describe('getAllSimple()', () => {
-    it('should GET /api/products with size=1000 and active=true, return array', () => {
+    it('should GET /api/products with size=100 and active=true, return array', () => {
       service.getAllSimple().subscribe((result) => {
         expect(result).toEqual(mockList);
       });
@@ -156,7 +156,7 @@ describe('ProductApiService', () => {
         (request) =>
           request.url === '/api/products' &&
           request.method === 'GET' &&
-          request.params.get('size') === '1000' &&
+          request.params.get('size') === '100' &&
           request.params.get('active') === 'true',
       );
       req.flush(mockPagedResponse(mockList));
@@ -170,10 +170,10 @@ describe('ProductApiService', () => {
       const req = httpMock.expectOne(
         (request) =>
           request.url === '/api/products' &&
-          request.params.get('size') === '1000' &&
+          request.params.get('size') === '100' &&
           request.params.get('active') === 'true',
       );
-      req.flush({ content: null, totalElements: 0, totalPages: 0, size: 1000, number: 0 });
+      req.flush({ content: null, totalElements: 0, totalPages: 0, size: 100, number: 0 });
     });
   });
 

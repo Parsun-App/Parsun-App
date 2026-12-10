@@ -96,7 +96,7 @@ export class WarehouseApiService {
   }
 
   getStock(id: string): Observable<WarehouseStockItem[]> {
-    const params = new HttpParams().set('size', '1000');
+    const params = new HttpParams().set('size', '100');
     return this.http
       .get<
         PagedResponse<{

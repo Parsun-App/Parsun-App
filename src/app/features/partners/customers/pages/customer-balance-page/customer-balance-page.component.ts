@@ -238,14 +238,14 @@ export class CustomerBalancePageComponent implements OnInit {
     return forkJoin({
       balance: this.balanceApi.getBalance(id).pipe(catchError(() => of(null))),
       balanceTransactions: this.balanceApi
-        .getTransactions(id, 0, 1000)
+        .getTransactions(id, 0, 100)
         .pipe(catchError(() => of(this.emptyPage<BalanceTransactionResponse>()))),
       invoices: this.invoiceApi.getAll({ customerId: id, page: 0, size: 100 }).pipe(
         map((response) => response.content),
         catchError(() => of([])),
       ),
       payments: this.receivablesApi
-        .getCustomerPaymentHistory(id, { page: 0, size: 1000 })
+        .getCustomerPaymentHistory(id, { page: 0, size: 100 })
         .pipe(catchError(() => of(this.emptyPage<PendingPayment>()))),
       creditNotes: this.creditNoteApi.getAll({ customerId: id, page: 0, size: 100 }).pipe(
         map((response) => response.content),

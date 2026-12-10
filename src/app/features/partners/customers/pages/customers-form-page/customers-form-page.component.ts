@@ -141,7 +141,7 @@ export class CustomersFormPageComponent extends BaseFormComponent<CustomerFormDa
   override ngOnInit(): void {
     super.ngOnInit();
     this.warehouseService.loadSimpleWarehouses().subscribe();
-    this.priceTypeService.loadAll({ size: 1000 }).subscribe();
+    this.priceTypeService.loadAll({ size: 100 }).subscribe();
     this.updateSubmitTooltip();
     this.form.statusChanges.subscribe(() => this.updateSubmitTooltip());
   }

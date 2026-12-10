@@ -89,7 +89,7 @@ export class CustomersDetailsPageComponent implements OnInit {
       this.loadCustomer(id);
       this.loadWarehouseAccess(id);
     }
-    this.priceTypeService.loadAll({ size: 1000 }).subscribe();
+    this.priceTypeService.loadAll({ size: 100 }).subscribe();
   }
 
   priceTypeName = computed(() => {

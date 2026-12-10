@@ -270,16 +270,18 @@ export class WarehouseMovementsPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.productApi.getAllSimple().subscribe((products) =>
-      this.productUnits.set(
-        new Map(
-          products
-            .filter((product) => !!product.baseUnit)
-            .map((product) => [product.id, product.baseUnit as string]),
+    this.productApi
+      .getAllSimple()
+      .subscribe((products) =>
+        this.productUnits.set(
+          new Map(
+            products
+              .filter((product) => !!product.baseUnit)
+              .map((product) => [product.id, product.baseUnit as string]),
+          ),
         ),
-      ),
-    );
-    this.categoryApi.getAll({ size: 1000 }).subscribe((response) =>
+      );
+    this.categoryApi.getAll({ size: 100 }).subscribe((response) =>
       this.categories.set(
         (response.content ?? []).map((category) => ({
           id: category.id,
