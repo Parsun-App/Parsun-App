@@ -13,13 +13,8 @@ import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { CheckboxModule } from 'primeng/checkbox';
-import { SelectModule } from 'primeng/select';
 import { ListSectionComponent } from '@core/forms/components';
 import { SupplierValidators } from '@features/partners/suppliers/validators/supplier.validators';
-import {
-  VENEZUELA_STATE_NAMES,
-  getMunicipalitiesForState,
-} from '@features/partners/customers/data/venezuela-geo.data';
 
 @Component({
   selector: 'app-supplier-addresses-section',
@@ -34,14 +29,11 @@ import {
     ButtonModule,
     InputTextModule,
     CheckboxModule,
-    SelectModule,
   ],
   templateUrl: './supplier-addresses-section.component.html',
 })
 export class SupplierAddressesSectionComponent {
   form = input.required<FormGroup>();
-
-  readonly stateOptions = VENEZUELA_STATE_NAMES;
 
   private fb = inject(FormBuilder);
   private cdr = inject(ChangeDetectorRef);
@@ -62,23 +54,11 @@ export class SupplierAddressesSectionComponent {
     return this.addressesArray.at(index) as FormGroup;
   }
 
-  municipalityOptions(index: number): string[] {
-    const state = this.addressGroup(index).get('state')?.value;
-    return state ? getMunicipalitiesForState(state) : [];
-  }
-
-  onStateChange(index: number): void {
-    this.addressGroup(index).get('municipality')?.setValue('');
-  }
-
   addAddress(): void {
     this.addressesArray.push(
       this.fb.group({
         address: ['', [Validators.required, SupplierValidators.address()]],
-        state: [''],
-        municipality: [''],
-        postalCode: [''],
-        billing: [false],
+        billing: [this.addressesArray.length === 0],
         active: [true],
       }),
     );

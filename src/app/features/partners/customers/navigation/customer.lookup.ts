@@ -1,18 +1,10 @@
 import { map } from 'rxjs';
-import {
-  LookupColumn,
-  LookupDefinition,
-  LookupFilterSources,
-} from '@core/layouts/models/lookup-definition.model';
+import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import { CustomerApiService } from '@features/partners/customers/services/api/customer-api.service';
 import {
   CUSTOMER_TYPES,
   CustomerType,
 } from '@features/partners/customers/models/enums/customer-type.enum';
-import {
-  getMunicipalitiesForState,
-  VENEZUELA_STATE_NAMES,
-} from '@features/partners/customers/data/venezuela-geo.data';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
   arrayLookupFilter,
@@ -34,8 +26,6 @@ const CUSTOMER_TYPE_KEYS: Record<CustomerType, string> = {
 
 const ACTIVE_OPTIONS = [lookupOption('Activos', 'true'), lookupOption('Inactivos', 'false')];
 
-const STATE_OPTIONS = VENEZUELA_STATE_NAMES.map((state) => lookupOption(state, state));
-
 const CUSTOMER_COLUMNS: readonly LookupColumn[] = [
   {
     key: 'code',
@@ -48,18 +38,6 @@ const CUSTOMER_COLUMNS: readonly LookupColumn[] = [
   { key: 'rif', label: 'shared.rif', width: '9rem', mono: true, muted: true },
   { key: 'type', label: 'shared.type', width: '8rem', translate: true },
 ];
-
-const selectedStates = (sources: LookupFilterSources): string[] => {
-  const value = sources.values['states'];
-  return Array.isArray(value) ? value : [];
-};
-
-const municipalityOptions = (sources: LookupFilterSources) => {
-  const states = selectedStates(sources);
-  if (states.length === 0) return [];
-  const municipalities = new Set(states.flatMap((state) => getMunicipalitiesForState(state)));
-  return [...municipalities].map((municipality) => lookupOption(municipality, municipality));
-};
 
 export const CUSTOMER_LOOKUP: LookupDefinition = {
   route: '/partners/customers',
@@ -76,8 +54,6 @@ export const CUSTOMER_LOOKUP: LookupDefinition = {
         types: arrayLookupFilter(query.filters['types']),
         paymentType: textLookupFilter(query.filters['paymentType']),
         active: booleanLookupFilter(query.filters['active']),
-        states: arrayLookupFilter(query.filters['states']),
-        municipalities: arrayLookupFilter(query.filters['municipalities']),
         orderBy: 'legalName',
         orderDir: 'asc',
       })
@@ -98,7 +74,7 @@ export const CUSTOMER_LOOKUP: LookupDefinition = {
         ),
       );
   },
-  filters: (sources: LookupFilterSources) => [
+  filters: () => [
     {
       key: 'types',
       label: 'navigation.filters.type',
@@ -111,21 +87,6 @@ export const CUSTOMER_LOOKUP: LookupDefinition = {
       label: 'navigation.filters.active',
       options: ACTIVE_OPTIONS,
       defaultValue: 'true',
-    },
-    {
-      key: 'states',
-      label: 'navigation.filters.state',
-      kind: 'multiselect',
-      options: STATE_OPTIONS,
-      defaultValue: [],
-      resetKeys: ['municipalities'],
-    },
-    {
-      key: 'municipalities',
-      label: 'navigation.filters.municipality',
-      kind: 'multiselect',
-      options: municipalityOptions(sources),
-      defaultValue: [],
     },
   ],
   recordRoutes: {

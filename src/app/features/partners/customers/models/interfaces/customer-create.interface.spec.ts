@@ -39,21 +39,6 @@ describe('CustomerCreateAddress interface', () => {
     expect(address.billing).toBe(true);
     expect(address.active).toBe(true);
   });
-
-  it('should allow optional geo fields', () => {
-    const address: CustomerCreateAddress = {
-      address: 'Av. Principal',
-      billing: true,
-      active: true,
-      state: 'Zulia',
-      municipality: 'Maracaibo',
-      postalCode: '4002',
-    };
-
-    expect(address.state).toBe('Zulia');
-    expect(address.municipality).toBe('Maracaibo');
-    expect(address.postalCode).toBe('4002');
-  });
 });
 
 describe('CustomerCreate interface', () => {

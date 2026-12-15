@@ -51,23 +51,6 @@ describe('CustomerAddress interface', () => {
     expect(address.billing).toBe(true);
     expect(address.active).toBe(true);
   });
-
-  it('should allow optional geo fields', () => {
-    const address: CustomerAddress = {
-      id: 'addr-001',
-      customerId: 'cust-001',
-      address: 'Av. Principal',
-      billing: false,
-      active: true,
-      state: 'Zulia',
-      municipality: 'Maracaibo',
-      postalCode: '4002',
-    };
-
-    expect(address.state).toBe('Zulia');
-    expect(address.municipality).toBe('Maracaibo');
-    expect(address.postalCode).toBe('4002');
-  });
 });
 
 describe('CustomerDetails interface', () => {

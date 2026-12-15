@@ -29,9 +29,6 @@ import { BaseFormComponent, FormConfig } from '@core/forms/base/base-form.compon
 
 interface SupplierAddressFormData {
   address: string;
-  state: string;
-  municipality: string;
-  postalCode: string;
   billing: boolean;
   active: boolean;
 }
@@ -136,7 +133,10 @@ export class SuppliersFormPageComponent extends BaseFormComponent<SupplierFormDa
       active: [true],
       emails: this.fb.array([]),
       phones: this.fb.array([]),
-      addresses: this.fb.array([this.createAddressGroup()], [SupplierValidators.minLengthArray(1)]),
+      addresses: this.fb.array(
+        [this.createAddressGroup({ billing: true })],
+        [SupplierValidators.minLengthArray(1)],
+      ),
       notes: [''],
     });
   }
@@ -319,9 +319,6 @@ export class SuppliersFormPageComponent extends BaseFormComponent<SupplierFormDa
   private createAddressGroup(data?: Partial<SupplierAddressFormData>) {
     return this.fb.group({
       address: [data?.address ?? '', [Validators.required, SupplierValidators.address()]],
-      state: [data?.state ?? ''],
-      municipality: [data?.municipality ?? ''],
-      postalCode: [data?.postalCode ?? ''],
       billing: [data?.billing ?? false],
       active: [data?.active ?? true],
     });

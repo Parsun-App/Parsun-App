@@ -75,6 +75,7 @@ export class CustomersDetailsPageComponent implements OnInit {
   customer = signal<CustomerDetails | null>(null);
   loading = signal(false);
   showPasswordDialog = signal(false);
+  priceTypeName = signal<string | null>(null);
 
   warehouseAccess = signal<CustomerWarehouseAccessItem[]>([]);
   warehouseAccessLoading = signal(false);
@@ -89,20 +90,14 @@ export class CustomersDetailsPageComponent implements OnInit {
       this.loadCustomer(id);
       this.loadWarehouseAccess(id);
     }
-    this.priceTypeService.loadAll({ size: 100 }).subscribe();
   }
-
-  priceTypeName = computed(() => {
-    const priceTypeId = this.customer()?.priceTypeId;
-    if (!priceTypeId) return null;
-    return this.priceTypeService.priceTypes().find((pt) => pt.id === priceTypeId)?.name ?? null;
-  });
 
   private loadCustomer(id: string): void {
     this.loading.set(true);
     this.service.loadById(id).subscribe({
       next: (customer) => {
         this.customer.set(customer);
+        this.loadPriceTypeName(customer.priceTypeId);
         this.loading.set(false);
       },
       error: () => {
@@ -115,6 +110,17 @@ export class CustomersDetailsPageComponent implements OnInit {
         });
         this.router.navigate(['/partners/customers']);
       },
+    });
+  }
+
+  private loadPriceTypeName(priceTypeId?: string): void {
+    if (!priceTypeId) {
+      this.priceTypeName.set(null);
+      return;
+    }
+    this.priceTypeService.loadById(priceTypeId).subscribe({
+      next: (priceType) => this.priceTypeName.set(priceType.name),
+      error: () => this.priceTypeName.set(null),
     });
   }
 
@@ -161,13 +167,5 @@ export class CustomersDetailsPageComponent implements OnInit {
 
   getTypeLabel(type: string): string {
     return getCustomerTypeLabel(type as Parameters<typeof getCustomerTypeLabel>[0]);
-  }
-
-  getAddressLocation(
-    state: string | undefined,
-    municipality: string | undefined,
-    postalCode: string | undefined,
-  ): string {
-    return [state, municipality, postalCode].filter((v): v is string => !!v).join(' · ');
   }
 }

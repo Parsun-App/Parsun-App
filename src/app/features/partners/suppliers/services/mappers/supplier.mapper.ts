@@ -22,9 +22,6 @@ export interface SupplierFormModel {
     address: string;
     billing: boolean;
     active: boolean;
-    state?: string;
-    municipality?: string;
-    postalCode?: string;
   }>;
   notes?: string;
 }
@@ -65,9 +62,6 @@ export class SupplierMapper {
         address: a.address,
         billing: a.billing,
         active: a.active,
-        state: a.state,
-        municipality: a.municipality,
-        postalCode: a.postalCode,
       })),
       notes: details.notes,
     };
@@ -88,9 +82,6 @@ export class SupplierMapper {
         address: a.address,
         billing: a.billing,
         active: a.active,
-        state: a.state,
-        municipality: a.municipality,
-        postalCode: a.postalCode,
       })),
       notes: form.notes || undefined,
     };
@@ -112,9 +103,6 @@ export class SupplierMapper {
         address: a.address,
         billing: a.billing,
         active: a.active,
-        state: a.state,
-        municipality: a.municipality,
-        postalCode: a.postalCode,
       })),
       notes: form.notes || undefined,
     };

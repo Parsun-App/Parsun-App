@@ -45,31 +45,6 @@
                   placeholder="finance.treasury.paymentmethods.all"
                 />
               </app-filter-field>
-              <app-filter-field labelKey="partners.suppliers.venezuelanState">
-                <app-multi-select
-                  [options]="stateOptions"
-                  [ngModel]="filterStates()"
-                  (ngModelChange)="onStateFilterChange($event)"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="finance.billing.invoices.allStatuses"
-                  filterPlaceholder="partners.suppliers.labels.searchStates"
-                  [maxSelectedLabels]="2"
-                />
-              </app-filter-field>
-              <app-filter-field labelKey="inventory.warehouses.municipality">
-                <app-multi-select
-                  [options]="municipalityOptions()"
-                  [ngModel]="filterMunicipalities()"
-                  (ngModelChange)="onMunicipalityFilterChange($event)"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="partners.suppliers.allMunicipalities"
-                  filterPlaceholder="partners.suppliers.labels.searchMunicipalities"
-                  [maxSelectedLabels]="2"
-                  [disabled]="filterStates().length === 0"
-                />
-              </app-filter-field>
             </app-list-filter>
           </div>
           <app-submit-button

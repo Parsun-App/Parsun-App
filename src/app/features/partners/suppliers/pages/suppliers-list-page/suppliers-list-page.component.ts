@@ -53,10 +53,6 @@ import {
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
 import { AuthService } from '@features/platform/auth/services/application/auth-application.service';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
-import {
-  VENEZUELA_STATE_NAMES,
-  getMunicipalitiesForState,
-} from '@features/partners/customers/data/venezuela-geo.data';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
@@ -121,25 +117,12 @@ export class SuppliersListPageComponent implements OnInit {
 
   filterTypes = signal<string[]>([]);
   filterActive = signal<string>('true');
-  filterStates = signal<string[]>([]);
-  filterMunicipalities = signal<string[]>([]);
 
   activeFilterCount = computed(() => {
     let count = 0;
     if (this.filterTypes().length > 0) count++;
     if (this.filterActive() !== 'true') count++;
-    if (this.filterStates().length > 0) count++;
-    if (this.filterMunicipalities().length > 0) count++;
     return count;
-  });
-
-  municipalityOptions = computed(() => {
-    const states = this.filterStates();
-    const municipalities = new Set(states.flatMap((state) => getMunicipalitiesForState(state)));
-    return [...municipalities].map((municipality) => ({
-      label: municipality,
-      value: municipality,
-    }));
   });
 
   supplierTypeOptions = SUPPLIER_TYPES.map((type) => ({
@@ -151,8 +134,6 @@ export class SuppliersListPageComponent implements OnInit {
     { label: 'Activos', value: 'true' },
     { label: 'Inactivos', value: 'false' },
   ];
-
-  stateOptions = VENEZUELA_STATE_NAMES.map((state) => ({ label: state, value: state }));
 
   showInitialLoading = computed(() => this.loading() && (this.suppliers()?.length ?? 0) === 0);
   isEmptyDatabase = computed(
@@ -178,8 +159,6 @@ export class SuppliersListPageComponent implements OnInit {
     search: (term) => {
       this.filterActive.set('');
       this.filterTypes.set([]);
-      this.filterStates.set([]);
-      this.filterMunicipalities.set([]);
       this.onSearch(term);
     },
     paginate: (event) => this.onPageChange(event),
@@ -232,24 +211,9 @@ export class SuppliersListPageComponent implements OnInit {
     this.filterActive.set(normalized);
   }
 
-  onStateFilterChange(value: string[] | null): void {
-    const normalized = value ?? [];
-    if (normalized.join(',') === this.filterStates().join(',')) return;
-    this.filterStates.set(normalized);
-    this.filterMunicipalities.set([]);
-  }
-
-  onMunicipalityFilterChange(value: string[] | null): void {
-    const normalized = value ?? [];
-    if (normalized.join(',') === this.filterMunicipalities().join(',')) return;
-    this.filterMunicipalities.set(normalized);
-  }
-
   clearFilters(): void {
     this.filterTypes.set([]);
     this.filterActive.set('true');
-    this.filterStates.set([]);
-    this.filterMunicipalities.set([]);
     this.first.set(0);
     this.loadWithFilters();
   }
@@ -264,9 +228,6 @@ export class SuppliersListPageComponent implements OnInit {
     if (this.searchTerm()) filters.search = this.searchTerm();
     if (this.filterTypes().length > 0) filters.types = this.filterTypes();
     if (this.filterActive()) filters.active = this.filterActive() === 'true';
-    if (this.filterStates().length > 0) filters.states = this.filterStates();
-    if (this.filterMunicipalities().length > 0)
-      filters.municipalities = this.filterMunicipalities();
     this.service.loadAll(filters).subscribe();
   }
 

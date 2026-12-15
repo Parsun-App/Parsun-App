@@ -12,9 +12,6 @@ export interface CustomerCreateAddress {
   address: string;
   billing: boolean;
   active: boolean;
-  state?: string;
-  municipality?: string;
-  postalCode?: string;
 }
 
 export interface CustomerCreate {

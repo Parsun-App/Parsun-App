@@ -23,9 +23,6 @@ export interface CustomerFormModel {
     address: string;
     billing: boolean;
     active: boolean;
-    state?: string;
-    municipality?: string;
-    postalCode?: string;
   }>;
   notes?: string;
   priceTypeId?: string;
@@ -68,9 +65,6 @@ export class CustomerMapper {
         address: a.address,
         billing: a.billing,
         active: a.active,
-        state: a.state,
-        municipality: a.municipality,
-        postalCode: a.postalCode,
       })),
       notes: details.notes,
       priceTypeId: details.priceTypeId,
@@ -93,9 +87,6 @@ export class CustomerMapper {
         address: a.address,
         billing: a.billing,
         active: a.active,
-        state: a.state,
-        municipality: a.municipality,
-        postalCode: a.postalCode,
       })),
       warehouseIds,
       notes: form.notes || undefined,
@@ -120,9 +111,6 @@ export class CustomerMapper {
         address: a.address,
         billing: a.billing,
         active: a.active,
-        state: a.state,
-        municipality: a.municipality,
-        postalCode: a.postalCode,
       })),
       notes: form.notes || undefined,
       priceTypeId: form.priceTypeId || undefined,

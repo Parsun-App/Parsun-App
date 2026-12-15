@@ -17,10 +17,6 @@ export interface CustomerFilters {
   paymentType?: string;
   active?: boolean;
   portalAccess?: boolean;
-  state?: string;
-  states?: string[];
-  municipality?: string;
-  municipalities?: string[];
   page?: number;
   size?: number;
   orderBy?: string;
@@ -56,16 +52,6 @@ export class CustomerApiService {
     if (filters?.active !== undefined) params = params.set('active', String(filters.active));
     if (filters?.portalAccess !== undefined)
       params = params.set('portalAccess', String(filters.portalAccess));
-    if (filters?.state) params = params.set('state', filters.state);
-    if (filters?.states?.length) {
-      filters.states.forEach((state) => (params = params.append('state', state)));
-    }
-    if (filters?.municipality) params = params.set('municipality', filters.municipality);
-    if (filters?.municipalities?.length) {
-      filters.municipalities.forEach(
-        (municipality) => (params = params.append('municipality', municipality)),
-      );
-    }
     if (filters?.page !== undefined) params = params.set('page', String(filters.page));
     if (filters?.size !== undefined) params = params.set('size', String(filters.size));
     if (filters?.orderBy) params = params.set('orderBy', filters.orderBy);
