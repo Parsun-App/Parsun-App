@@ -13,27 +13,27 @@ export const PURCHASE_RETURN_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            '@features/procurement/purchase-returns/pages/purchase-return-list-page/purchase-return-list-page.component'
-          ).then((m) => m.PurchaseReturnListPageComponent),
+          import('@features/procurement/purchase-returns/pages/purchase-return-list-page/purchase-return-list-page.component').then(
+            (m) => m.PurchaseReturnListPageComponent,
+          ),
         title: 'Devoluciones de Compra',
       },
       {
         path: 'new',
         data: { requiredPermissions: ['PURCHASES:CREATE'] },
         loadComponent: () =>
-          import(
-            '@features/procurement/purchase-returns/pages/purchase-return-form-page/purchase-return-form-page.component'
-          ).then((m) => m.PurchaseReturnFormPageComponent),
+          import('@features/procurement/purchase-returns/pages/purchase-return-form-page/purchase-return-form-page.component').then(
+            (m) => m.PurchaseReturnFormPageComponent,
+          ),
         title: 'Nueva Devolución de Compra',
       },
       {
         path: ':id',
         data: { requiredPermissions: ['PURCHASES:READ'] },
         loadComponent: () =>
-          import(
-            '@features/procurement/purchase-returns/pages/purchase-return-detail-page/purchase-return-detail-page.component'
-          ).then((m) => m.PurchaseReturnDetailPageComponent),
+          import('@features/procurement/purchase-returns/pages/purchase-return-detail-page/purchase-return-detail-page.component').then(
+            (m) => m.PurchaseReturnDetailPageComponent,
+          ),
         title: 'Detalle de Devolución de Compra',
       },
     ],

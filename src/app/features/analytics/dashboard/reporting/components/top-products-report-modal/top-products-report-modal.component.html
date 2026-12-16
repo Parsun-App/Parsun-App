@@ -17,6 +17,7 @@
           [(ngModel)]="dateFrom"
           [dateFormat]="dateFormat()"
           [placeholder]="'analytics.dashboard.topProductsReportStartDate' | translate"
+          [ngModelOptions]="{ standalone: true }"
         />
       </div>
 
@@ -29,6 +30,7 @@
           [(ngModel)]="dateTo"
           [dateFormat]="dateFormat()"
           [placeholder]="'analytics.dashboard.topProductsReportEndDate' | translate"
+          [ngModelOptions]="{ standalone: true }"
         />
       </div>
     </div>
@@ -41,6 +43,7 @@
       [(ngModel)]="categoryIds"
       optionLabel="label"
       optionValue="value"
+      [ngModelOptions]="{ standalone: true }"
     />
 
     <div class="flex flex-col gap-1.5">
@@ -56,6 +59,7 @@
         [ngModel]="limit()"
         (ngModelChange)="limit.set($event)"
         [placeholder]="'analytics.dashboard.topProductsReportAll' | translate"
+        [ngModelOptions]="{ standalone: true }"
       />
     </div>
   </div>

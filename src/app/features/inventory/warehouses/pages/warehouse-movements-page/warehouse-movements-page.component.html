@@ -35,6 +35,7 @@
                   optionValue="id"
                   [ngModel]="productIds()"
                   (ngModelChange)="onProductChange($event)"
+                  [ngModelOptions]="{ standalone: true }"
                 />
 
                 <app-lookup-multi-select
@@ -48,6 +49,7 @@
                   optionValue="id"
                   [ngModel]="warehouseIds()"
                   (ngModelChange)="onWarehouseChange($event)"
+                  [ngModelOptions]="{ standalone: true }"
                 />
 
                 <app-lookup-multi-select
@@ -61,6 +63,7 @@
                   optionValue="id"
                   [ngModel]="categoryIds()"
                   (ngModelChange)="onCategoryChange($event)"
+                  [ngModelOptions]="{ standalone: true }"
                 />
 
                 <app-multi-select
@@ -73,6 +76,7 @@
                   (ngModelChange)="onMovementTypeChange($event)"
                   placeholder="inventory.warehouses.allMovementTypes"
                   [maxSelectedLabels]="2"
+                  [ngModelOptions]="{ standalone: true }"
                 />
 
                 <div
@@ -89,6 +93,7 @@
                     optionValue="value"
                     [ngModel]="groupBy()"
                     (ngModelChange)="onGroupByChange($event)"
+                    [ngModelOptions]="{ standalone: true }"
                   />
                 </div>
               </div>

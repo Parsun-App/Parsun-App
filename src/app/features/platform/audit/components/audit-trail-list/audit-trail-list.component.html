@@ -7,11 +7,11 @@
   [scrollHeight]="'32rem'"
   [tableStyle]="{ 'min-width': '48rem' }"
 >
-  <ng-template pTemplate="header">
+  <ng-template #header>
     <tr>
       <th pSortableColumn="occurredAt">
         {{ 'audit.columns.date' | translate }}
-        <p-sortIcon field="occurredAt" />
+        <p-sorticon field="occurredAt" />
       </th>
       <th>{{ 'audit.columns.actor' | translate }}</th>
       <th>{{ 'audit.columns.action' | translate }}</th>
@@ -19,7 +19,7 @@
     </tr>
   </ng-template>
 
-  <ng-template pTemplate="body" let-event>
+  <ng-template #body let-event>
     <tr>
       <td class="whitespace-nowrap">
         <span class="text-sm text-surface-700 dark:text-surface-300">

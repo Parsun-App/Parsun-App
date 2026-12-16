@@ -36,6 +36,7 @@
                     (ngModelChange)="onRoleIdsChange($event)"
                     optionLabel="label"
                     optionValue="value"
+                    [ngModelOptions]="{ standalone: true }"
                   />
                 </app-filter-field>
               }
@@ -47,7 +48,8 @@
                   optionLabel="label"
                   optionValue="value"
                   [placeholder]="'finance.treasury.paymentmethods.all' | translate"
-                  styleClass="w-full"
+                  class="w-full"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -100,26 +102,26 @@
                 [globalFilterFields]="['userName', 'email', 'roleName']"
                 [customSort]="true"
                 (sortFunction)="onSort($event)"
-                styleClass="p-datatable-striped"
+                [stripedRows]="true"
               >
-                <ng-template pTemplate="header">
+                <ng-template #header>
                   <tr>
                     <th pSortableColumn="userName" class="w-auto">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'finance.treasury.paymentmethods.name' | translate }}
-                        <p-sortIcon field="userName" />
+                        <p-sorticon field="userName" />
                       </div>
                     </th>
                     <th pSortableColumn="email" class="w-auto hidden lg:table-cell">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'platform.auth.user.email' | translate }}
-                        <p-sortIcon field="email" />
+                        <p-sorticon field="email" />
                       </div>
                     </th>
                     <th pSortableColumn="roleName" class="w-32">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'platform.auth.user.role' | translate }}
-                        <p-sortIcon field="roleName" />
+                        <p-sorticon field="roleName" />
                       </div>
                     </th>
                     <th class="w-24">
@@ -134,7 +136,7 @@
                     </th>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="body" let-user>
+                <ng-template #body let-user>
                   <tr class="transition-colors duration-150">
                     <td>
                       <div class="font-medium">

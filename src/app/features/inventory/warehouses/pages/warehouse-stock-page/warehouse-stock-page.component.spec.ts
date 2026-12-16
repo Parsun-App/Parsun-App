@@ -203,7 +203,7 @@ describe('WarehouseStockPageComponent', () => {
       page: 0,
       size: 10,
     });
-    expect((component.warehouseIds()[0] ?? null)).toBeNull();
+    expect(component.warehouseIds()[0] ?? null).toBeNull();
     expect(component.warehouseName()).toBe('Todos los almacenes');
     expect(component.activeFilterCount()).toBe(0);
     expect(component.hasFilters()).toBe(false);
@@ -329,9 +329,7 @@ describe('WarehouseStockPageComponent', () => {
     expect(component.loading()).toBe(false);
     component.onWarehouseChange([]);
     component.applyFilters();
-    expect(api.getOverview).toHaveBeenLastCalledWith(
-      expect.objectContaining({ warehouseIds: [] }),
-    );
+    expect(api.getOverview).toHaveBeenLastCalledWith(expect.objectContaining({ warehouseIds: [] }));
   });
 
   it('distinguishes failed requests from empty filtered results and supports retry', () => {

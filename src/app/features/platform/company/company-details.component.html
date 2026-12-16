@@ -92,23 +92,23 @@
           <app-details-info-grid [columns]="2" [fillLastRow]="true">
             <app-details-info-field
               [label]="'platform.company.streetAndNumber' | translate"
-              [value]="display(company.address?.street)"
+              [value]="display($safeNavigationMigration(company.address?.street))"
             />
             <app-details-info-field
               [label]="'platform.company.city' | translate"
-              [value]="display(company.address?.city)"
+              [value]="display($safeNavigationMigration(company.address?.city))"
             />
             <app-details-info-field
               [label]="'platform.company.provinceOrRegion' | translate"
-              [value]="display(company.address?.region)"
+              [value]="display($safeNavigationMigration(company.address?.region))"
             />
             <app-details-info-field
               [label]="'platform.company.postalCode' | translate"
-              [value]="display(company.address?.postalCode)"
+              [value]="display($safeNavigationMigration(company.address?.postalCode))"
             />
             <app-details-info-field
               [label]="'platform.company.country' | translate"
-              [value]="display(company.address?.country)"
+              [value]="display($safeNavigationMigration(company.address?.country))"
             />
           </app-details-info-grid>
         </div>

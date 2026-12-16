@@ -11,6 +11,7 @@ import { providePrimeNG } from 'primeng/config';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
 import { routes } from '@app/app.routes';
+import { environment } from '@env/environment';
 import { authInterceptor } from '@features/platform/auth/interceptors/auth.interceptor';
 import { httpCacheInterceptor } from '@core/http/http-cache.interceptor';
 import { ParsunPreset } from '@core/theme/presets';
@@ -34,6 +35,7 @@ export const appConfig: ApplicationConfig = {
       ]),
     ),
     providePrimeNG({
+      license: environment.primeuiLicense,
       theme: {
         preset: ParsunPreset,
         options: {

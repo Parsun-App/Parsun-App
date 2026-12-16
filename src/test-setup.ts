@@ -1,10 +1,7 @@
 import 'zone.js';
 import 'zone.js/testing';
 import { getTestBed } from '@angular/core/testing';
-import {
-  BrowserDynamicTestingModule,
-  platformBrowserDynamicTesting,
-} from '@angular/platform-browser-dynamic/testing';
+import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -63,7 +60,7 @@ Object.defineProperty(global, 'localStorage', {
 
 const testBed = getTestBed();
 if (!testBed.platform) {
-  testBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting(), {
+  testBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting(), {
     errorOnUnknownElements: false,
     errorOnUnknownProperties: false,
   });

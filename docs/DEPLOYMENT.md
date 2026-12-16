@@ -4,14 +4,14 @@ This guide covers how the Parsun frontend is built and deployed.
 
 ## Overview
 
-| Concern        | Setup                                                        |
-| -------------- | ------------------------------------------------------------ |
-| Repository     | GitLab                                                       |
-| CI/CD          | GitLab CI (`.gitlab-ci.yml`)                                 |
-| Hosting        | Railway (service `parsun-app`)                               |
-| Artifact       | Static Angular build served by `serve` inside a Docker image |
-| Production URL | `https://parsun-app-production-e1aba5ab.up.railway.app`               |
-| Build tool     | Bun `1.3.3` + Angular CLI                                    |
+| Concern        | Setup                                                                    |
+| -------------- | ------------------------------------------------------------------------ |
+| Repository     | GitLab                                                                   |
+| CI/CD          | GitLab CI (`.gitlab-ci.yml`)                                             |
+| Hosting        | Railway (service `parsun-app`)                                           |
+| Artifact       | Static Angular build served by `static-web-server` inside a Docker image |
+| Production URL | `https://parsun-app-production-e1aba5ab.up.railway.app`                  |
+| Build tool     | Bun `1.4.5` + Angular CLI                                                |
 
 Railway deploys from the repository using `railway.json` and the root `Dockerfile`.
 
@@ -77,7 +77,7 @@ The production build output is `dist/parsun-app/browser`.
 
 ## Runtime configuration
 
-- `Dockerfile` serves the build on `0.0.0.0:8080` and respects `PORT`.
+- `Dockerfile` runs `static-web-server` (Rust) on `0.0.0.0:8080` and respects `PORT` through `--port`.
 - The API URL is compiled from `src/environments/environment.prod.ts`:
 
 ```typescript
@@ -100,7 +100,7 @@ railway redeploy --service parsun-app
 
 ## Health and logs
 
-- Container: `serve` serves the SPA; unknown routes fall back to `index.html`.
+- Container: `static-web-server` serves the SPA; unknown routes fall back to `index.html` and `/health` returns `200`.
 - Logs: Railway service logs in the dashboard, or `railway logs --service parsun-app`.
 - The production container listens on `8080`; make sure the Railway service targets that port.
 

@@ -4,16 +4,16 @@ Verification of which structures in `Parsun-App` can move to Rust-based tools or
 
 ## Current state
 
-| Concern | Current setup |
-| --- | --- |
-| Framework | Angular 21.2.15, CLI and build 21.2.13 |
-| Language | TypeScript 5.9 strict |
-| Build | `@angular/build:application` with esbuild 0.27.3 and Vite 7.3.2 |
-| Package manager | Bun 1.3.3 in `packageManager`, `angular.json`, CI, and Dockerfiles |
-| Tests | Vitest 3.2.6 with `@analogjs/vite-plugin-angular` 2.5.3 |
-| Styling | Tailwind CSS 4.3 through `@tailwindcss/postcss` |
-| Formatting | Prettier 3.6.2; no ESLint |
-| Deployment | Static SPA served from a Node 22 Alpine image using `serve` |
+| Concern         | Current setup                                                                     |
+| --------------- | --------------------------------------------------------------------------------- |
+| Framework       | Angular 22.3.3, CLI and build 22.3.1                                              |
+| Language        | TypeScript 6.0 strict                                                             |
+| Build           | `@angular/build:application` with esbuild 0.28.2, Vite 8.3.8 and Rolldown 1.3.1   |
+| Package manager | Bun 1.4.5 in `packageManager`, `angular.json`, CI, and Dockerfiles                |
+| Tests           | Vitest 4.1.12 with `@analogjs/vite-plugin-angular` 3.2.0 on Vite 8.4.4 (Rolldown) |
+| Styling         | Tailwind CSS 4.3 through `@tailwindcss/postcss`                                   |
+| Formatting      | Oxfmt 0.83.0 for TS/JS/JSON + Prettier 3.6.2 for HTML/CSS/MD; `oxlint` linter     |
+| Deployment      | Static SPA served by `static-web-server` (Rust) on Alpine; Bun Alpine build stage |
 
 Bun is already adopted across the repository. Bun is implemented in Zig with JavaScriptCore, not Rust, so there is no further Rust gain from the package manager.
 
@@ -21,13 +21,13 @@ Rust components already present in the dependency graph:
 
 - `@tailwindcss/oxide` 4.3.0 and `lightningcss` 1.32.0 power Tailwind CSS 4.
 - `oxc-parser` is used by `@analogjs/vite-plugin-angular`.
-- `rolldown` 1.0.0-rc.4 is a dependency of `@angular/build` 21.2.13 and is used by the default chunk optimizer.
+- `rolldown` 1.3.1 is a dependency of `@angular/build` 22.3.1 and `@analogjs/vite-plugin-angular` 3.2.0; root Vite 8.4.4 also ships Rolldown.
 
 ## Opportunities
 
 ### 1. Production container with a Rust static server
 
-Replace the runner stage that installs Node, Bun, and the JavaScript `serve` package with `static-web-server`, a Rust binary with SPA fallback support. Use the official Bun Alpine image (`oven/bun:1.3.3-alpine`) for the builder stage instead of `node:22-alpine` plus a Bun install script.
+Replace the runner stage that installs Node, Bun, and the JavaScript `serve` package with `static-web-server`, a Rust binary with SPA fallback support. Use the official Bun Alpine image (`oven/bun:1.4.5-alpine`) for the builder stage instead of `node:22-alpine` plus a Bun install script.
 
 Files: `Dockerfile`, `Dockerfile.dev`.
 
@@ -37,11 +37,11 @@ Risk: low. Configure SPA fallback for deep links and verify health checks and `P
 
 ### 2. Rolldown chunk optimization and Vite 8 readiness
 
-Angular CLI 21.2 already depends on `rolldown` 1.0.0-rc.4 and uses it by default for chunk optimization. Confirm production builds use it (`NG_BUILD_CHUNKS_ROLLDOWN=false` disables it only when Rollup is installed).
+Angular CLI 22.3.1 now runs the application builder on esbuild 0.28.2 and Vite 8.3.8 with Rolldown 1.3.1. The chunk optimizer consolidates all modules statically reachable from the initial entry into `main` to avoid multi-level initial chunk waterfalls; budgets were adjusted for that layout (`main` raw warning 1.5 MB / error 1.75 MB, gzip largest chunk 350 KB).
 
-The application bundler itself remains esbuild 0.27.3 and the dev server remains Vite 7.3.2, pinned by `@angular/build`. Vite 8 makes Rolldown the default bundler, but Angular CLI must adopt it first. Replacing Vite with `rolldown-vite` inside the Angular builder is not supported today.
+The workspace root uses Vite 8.4.4 (Rolldown) with Vitest 4.1.12 and `@analogjs/vite-plugin-angular` 3.2.0.
 
-Action: verify chunk optimization in production builds and track Angular CLI releases for Vite 8 and Rolldown adoption.
+Action: track Angular CLI patch releases for builder and Rolldown updates.
 
 Risk: low.
 
@@ -51,7 +51,7 @@ Prettier can be replaced or complemented by Biome or Oxfmt for TypeScript, JSON,
 
 Files: `package.json`, new formatter and linter configuration, CI workflow.
 
-Note: CI does not run `format:check` today.
+CI now runs `format:check` and `lint`.
 
 Risk: medium for template formatting, low for TypeScript files.
 
@@ -66,7 +66,7 @@ Risk: low.
 
 ### 5. Container base image consistency
 
-`Dockerfile.dev` uses `node:22-alpine` with a Bun install script and runs `./node_modules/.bin/ng`. Switching to `oven/bun:1.3.3-alpine` and `bunx ng serve` removes the Node dependency from development images.
+`Dockerfile.dev` now uses `oven/bun:1.4.5-alpine` and `bunx ng serve`; all app images share the same Bun Alpine base.
 
 Risk: low.
 
@@ -76,21 +76,31 @@ Risk: low.
 
 ## Not recommended
 
-| Tool | Reason |
-| --- | --- |
-| Angular CLI and compiler | No alternative runtime; Angular tooling is Node/TypeScript |
-| TypeScript | No Rust replacement supported by Angular |
-| Vitest | Runs on Vite and integrates with Angular through Analog; Bun test does not cover Angular testing needs |
-| Playwright | No mature Rust replacement for end-to-end browser testing |
+| Tool                     | Reason                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Angular CLI and compiler | No alternative runtime; Angular tooling is Node/TypeScript                                             |
+| TypeScript               | No Rust replacement supported by Angular                                                               |
+| Vitest                   | Runs on Vite and integrates with Angular through Analog; Bun test does not cover Angular testing needs |
+| Playwright               | No mature Rust replacement for end-to-end browser testing                                              |
 
 ## Related cleanup findings
 
-1. `angular.json` defines the `test` target with `@angular/build:karma`, while scripts run Vitest through `@analogjs/vite-plugin-angular`. The Karma target is unused legacy configuration.
-2. CI does not run `format:check`.
+1. The unused `test` target with `@angular/build:karma` was removed from `angular.json`; scripts run Vitest through `@analogjs/vite-plugin-angular`.
+2. CI now runs `format:check` and `lint`.
+
+## Applied changes
+
+1. Production runner uses `joseluisq/static-web-server:2-alpine` with `SERVER_FALLBACK_PAGE` SPA fallback and `SERVER_HEALTH=true`; builder and all app images use `oven/bun:1.4.5-alpine`.
+2. Angular 22.3.3 / CLI 22.3.1 runs the builder with Vite 8.3.8, esbuild 0.28.2 and Rolldown 1.3.1; workspace tests use Vite 8.4.4 with Vitest 4.1.12. Budgets and `perf:budget` were adjusted for the consolidated `main` chunk.
+3. Oxfmt formats TS/JS/JSON (`.oxfmtrc.json`, ignores HTML/CSS/MD so Prettier handles templates and styles) and `oxlint` lints the repo. CI runs `format:check` and `lint`.
+4. `perf:budget` runs with Bun; the deploy workflow installs the Railway CLI binary directly from `railway.com/install.sh` instead of Node 20 and npm.
+5. `Dockerfile.dev`, `Dockerfile.test` and `Dockerfile.local` use `oven/bun:1.4.5-alpine`; dev runs `bunx ng serve`.
+6. Angular 22 migration: TypeScript 6.0.3, PrimeNG 22.1.6 with `@angular/cdk`, `@primeuix/themes` aura-compat preset, lowercase PrimeNG selectors, template reference variables instead of `pTemplate`, `class` instead of host `styleClass`, and `@angular/platform-browser/testing` in test setup.
+7. Desktop packaging (Tauri) remains out of scope for now.
 
 ## Recommended order
 
-1. Replace the production runner with `static-web-server` and use `oven/bun:1.3.3-alpine` in builder and dev images.
+1. Replace the production runner with `static-web-server` and use `oven/bun:1.4.5-alpine` in builder and dev images.
 2. Verify Rolldown chunk optimization in production builds and track Angular CLI support for Vite 8.
 3. Pilot Biome or Oxfmt and `oxlint`, then add format and lint checks to CI.
 4. Remove the legacy Karma test target.

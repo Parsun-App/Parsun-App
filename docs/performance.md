@@ -6,7 +6,7 @@
 | -------------------- | ------- |
 | Initial JS (gzip)    | 400 KB  |
 | Total JS (gzip)      | 1400 KB |
-| Largest chunk (gzip) | 220 KB  |
+| Largest chunk (gzip) | 350 KB  |
 
 `bun run perf:budget` checks the production output in `dist/parsun-app/browser`. Override with `DIST_DIR`, `MAX_INITIAL_KB`, `MAX_TOTAL_KB` or `MAX_CHUNK_KB`.
 

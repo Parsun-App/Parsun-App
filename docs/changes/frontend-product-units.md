@@ -98,18 +98,18 @@ Permiso: `COMPANY_EDIT`
 
 ## 2. Presets
 
-| Código | Nombre | Unidades recomendadas |
-|---|---|---|
-| `RETAIL` | Comercio / Retail | `UNIT`, `KG`, `G`, `L`, `ML`, `M`, `CM`, `M2` |
-| `CONSTRUCTION` | Construcción / Ferretería | `UNIT`, `KG`, `G`, `L`, `ML`, `M`, `CM`, `MM`, `M2`, `M3`, `T`, `IN`, `FT`, `YD` |
-| `FOOD` | Alimentos / Abarrotes | `UNIT`, `KG`, `G`, `L`, `ML`, `LB`, `OZ`, `GAL` |
-| `TEXTILE` | Textil / Confección | `UNIT`, `M`, `CM`, `MM`, `M2`, `KG`, `G`, `YD`, `IN`, `FT` |
-| `PHARMA` | Farmacia / Química | `UNIT`, `MG`, `G`, `KG`, `ML`, `L`, `OZ` |
-| `INDUSTRIAL` | Metalmecánica / Industrial | `UNIT`, `KG`, `G`, `T`, `M`, `CM`, `MM`, `M2`, `M3`, `L`, `ML` |
-| `AGRO` | Agro / Granos | `KG`, `G`, `T`, `LB`, `OZ`, `L`, `ML` |
-| `FUEL` | Lubricantes / Combustibles | `L`, `ML`, `GAL`, `QT`, `PT`, `FLOZ` |
-| `OFFICE` | Papelería / Oficina | `UNIT`, `KG`, `G`, `M`, `CM` |
-| `CUSTOM` | Personalizado | `UNIT` |
+| Código         | Nombre                     | Unidades recomendadas                                                            |
+| -------------- | -------------------------- | -------------------------------------------------------------------------------- |
+| `RETAIL`       | Comercio / Retail          | `UNIT`, `KG`, `G`, `L`, `ML`, `M`, `CM`, `M2`                                    |
+| `CONSTRUCTION` | Construcción / Ferretería  | `UNIT`, `KG`, `G`, `L`, `ML`, `M`, `CM`, `MM`, `M2`, `M3`, `T`, `IN`, `FT`, `YD` |
+| `FOOD`         | Alimentos / Abarrotes      | `UNIT`, `KG`, `G`, `L`, `ML`, `LB`, `OZ`, `GAL`                                  |
+| `TEXTILE`      | Textil / Confección        | `UNIT`, `M`, `CM`, `MM`, `M2`, `KG`, `G`, `YD`, `IN`, `FT`                       |
+| `PHARMA`       | Farmacia / Química         | `UNIT`, `MG`, `G`, `KG`, `ML`, `L`, `OZ`                                         |
+| `INDUSTRIAL`   | Metalmecánica / Industrial | `UNIT`, `KG`, `G`, `T`, `M`, `CM`, `MM`, `M2`, `M3`, `L`, `ML`                   |
+| `AGRO`         | Agro / Granos              | `KG`, `G`, `T`, `LB`, `OZ`, `L`, `ML`                                            |
+| `FUEL`         | Lubricantes / Combustibles | `L`, `ML`, `GAL`, `QT`, `PT`, `FLOZ`                                             |
+| `OFFICE`       | Papelería / Oficina        | `UNIT`, `KG`, `G`, `M`, `CM`                                                     |
+| `CUSTOM`       | Personalizado              | `UNIT`                                                                           |
 
 `UNIT` se agrega siempre aunque el preset no la incluya.
 
@@ -239,19 +239,19 @@ Significa: `1 caja = 5 unidades`.
 
 ### Tipos de lote
 
-| Código | Nombre |
-|---|---|
-| `BOX` | Caja |
-| `BAG` | Bolsa |
-| `PACK` | Bulto |
-| `SACK` | Saco |
-| `CASE` | Caja máster |
-| `ROLL` | Rollo |
-| `PALLET` | Pallet |
-| `CONTAINER` | Contenedor |
-| `DOZEN` | Docena |
-| `PAIR` | Par |
-| `OTHER` | Otro |
+| Código      | Nombre      |
+| ----------- | ----------- |
+| `BOX`       | Caja        |
+| `BAG`       | Bolsa       |
+| `PACK`      | Bulto       |
+| `SACK`      | Saco        |
+| `CASE`      | Caja máster |
+| `ROLL`      | Rollo       |
+| `PALLET`    | Pallet      |
+| `CONTAINER` | Contenedor  |
+| `DOZEN`     | Docena      |
+| `PAIR`      | Par         |
+| `OTHER`     | Otro        |
 
 Reglas:
 
@@ -280,9 +280,7 @@ Las líneas aceptan `sellByLot`:
   "sellByLot": true,
   "quantity": 2,
   "unitPrice": 50,
-  "warehouseAllocations": [
-    { "warehouseId": "uuid", "allocated": 2 }
-  ]
+  "warehouseAllocations": [{ "warehouseId": "uuid", "allocated": 2 }]
 }
 ```
 

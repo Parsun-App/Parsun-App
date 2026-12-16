@@ -14,25 +14,25 @@ export const WAREHOUSE_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            '@features/inventory/warehouses/pages/warehouses-list-page/warehouses-list-page.component'
-          ).then((m) => m.WarehousesListPageComponent),
+          import('@features/inventory/warehouses/pages/warehouses-list-page/warehouses-list-page.component').then(
+            (m) => m.WarehousesListPageComponent,
+          ),
         title: 'Almacenes',
       },
       {
         path: 'new',
         loadComponent: () =>
-          import(
-            '@features/inventory/warehouses/pages/warehouses-form-page/warehouses-form-page.component'
-          ).then((m) => m.WarehousesFormPageComponent),
+          import('@features/inventory/warehouses/pages/warehouses-form-page/warehouses-form-page.component').then(
+            (m) => m.WarehousesFormPageComponent,
+          ),
         title: 'Nuevo Almacén',
       },
       {
         path: 'stock',
         loadComponent: () =>
-          import(
-            '@features/inventory/warehouses/pages/warehouse-stock-page/warehouse-stock-page.component'
-          ).then((m) => m.WarehouseStockPageComponent),
+          import('@features/inventory/warehouses/pages/warehouse-stock-page/warehouse-stock-page.component').then(
+            (m) => m.WarehouseStockPageComponent,
+          ),
         title: 'Ver stock',
       },
       {
@@ -45,9 +45,9 @@ export const WAREHOUSE_ROUTES: Routes = [
       {
         path: 'movements',
         loadComponent: () =>
-          import(
-            '@features/inventory/warehouses/pages/warehouse-movements-page/warehouse-movements-page.component'
-          ).then((m) => m.WarehouseMovementsPageComponent),
+          import('@features/inventory/warehouses/pages/warehouse-movements-page/warehouse-movements-page.component').then(
+            (m) => m.WarehouseMovementsPageComponent,
+          ),
         title: 'Movimientos de Almacén',
       },
       {
@@ -60,17 +60,17 @@ export const WAREHOUSE_ROUTES: Routes = [
       {
         path: ':id',
         loadComponent: () =>
-          import(
-            '@features/inventory/warehouses/pages/warehouses-details-page/warehouses-details-page.component'
-          ).then((m) => m.WarehousesDetailsPageComponent),
+          import('@features/inventory/warehouses/pages/warehouses-details-page/warehouses-details-page.component').then(
+            (m) => m.WarehousesDetailsPageComponent,
+          ),
         title: 'Detalles de Almacén',
       },
       {
         path: ':id/edit',
         loadComponent: () =>
-          import(
-            '@features/inventory/warehouses/pages/warehouses-form-page/warehouses-form-page.component'
-          ).then((m) => m.WarehousesFormPageComponent),
+          import('@features/inventory/warehouses/pages/warehouses-form-page/warehouses-form-page.component').then(
+            (m) => m.WarehousesFormPageComponent,
+          ),
         title: 'Editar Almacén',
       },
     ],

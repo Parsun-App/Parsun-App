@@ -36,7 +36,8 @@
                       optionLabel="label"
                       optionValue="value"
                       [placeholder]="'finance.treasury.paymentmethods.all' | translate"
-                      styleClass="w-full"
+                      class="w-full"
+                      [ngModelOptions]="{ standalone: true }"
                     />
                   </div>
                 </app-list-filter>
@@ -82,20 +83,20 @@
                     [value]="pageItems()"
                     [customSort]="true"
                     (sortFunction)="onSort($event)"
-                    styleClass="p-datatable-striped"
+                    [stripedRows]="true"
                   >
-                    <ng-template pTemplate="header"
+                    <ng-template #header
                       ><tr>
                         <th pSortableColumn="name" class="w-auto">
                           <div class="flex items-center gap-2 font-semibold">
                             {{ 'finance.treasury.paymentmethods.name' | translate }}
-                            <p-sortIcon field="name" />
+                            <p-sorticon field="name" />
                           </div>
                         </th>
                         <th pSortableColumn="description" class="w-auto hidden lg:table-cell">
                           <div class="flex items-center gap-2 font-semibold">
                             {{ 'finance.treasury.paymentmethods.description' | translate }}
-                            <p-sortIcon field="description" />
+                            <p-sorticon field="description" />
                           </div>
                         </th>
                         <th class="w-24">
@@ -110,7 +111,7 @@
                         </th>
                       </tr></ng-template
                     >
-                    <ng-template pTemplate="body" let-item
+                    <ng-template #body let-item
                       ><tr class="transition-colors duration-150">
                         <td>
                           <div class="font-medium">{{ item.name }}</div>

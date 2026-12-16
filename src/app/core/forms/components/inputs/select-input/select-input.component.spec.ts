@@ -152,6 +152,7 @@ describe('SelectInputComponent', () => {
     fixture.detectChanges();
 
     const select = fixture.nativeElement.querySelector('p-select');
-    expect(select?.getAttribute('styleclass')).toContain('w-full');
+    expect(select?.classList.contains('parsun-select')).toBe(true);
+    expect(select?.classList.contains('w-full')).toBe(true);
   });
 });

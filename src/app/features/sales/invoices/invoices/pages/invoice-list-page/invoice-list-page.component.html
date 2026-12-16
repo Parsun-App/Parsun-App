@@ -33,6 +33,7 @@
                   optionValue="value"
                   placeholder="finance.billing.invoices.allStatuses"
                   [maxSelectedLabels]="2"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.paymentType">
@@ -44,6 +45,7 @@
                   optionValue="value"
                   [placeholder]="'finance.billing.invoices.allTypes' | translate"
                   fluid
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="analytics.dashboard.dueDate">
@@ -55,6 +57,7 @@
                   optionValue="value"
                   [placeholder]="'finance.billing.invoices.allDates' | translate"
                   fluid
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.startDate2">
@@ -64,6 +67,7 @@
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'finance.billing.invoices.from' | translate"
                   fluid
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.endDate2">
@@ -73,6 +77,7 @@
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'finance.billing.invoices.to' | translate"
                   fluid
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.return">
@@ -84,6 +89,7 @@
                   optionValue="value"
                   placeholder="finance.billing.invoices.all"
                   [maxSelectedLabels]="2"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -132,51 +138,51 @@
               <div class="overflow-x-auto rounded-t-2xl">
                 <p-table
                   [value]="invoices()"
-                  styleClass="p-datatable-striped"
+                  [stripedRows]="true"
                   [tableStyle]="{ 'min-width': '1100px' }"
                   [customSort]="true"
                   (sortFunction)="onSort($event)"
                 >
-                  <ng-template pTemplate="header">
+                  <ng-template #header>
                     <tr>
                       <th pSortableColumn="invoiceNumber" class="w-32">
                         <div class="font-semibold whitespace-nowrap">
                           {{ 'analytics.dashboard.number' | translate }}
-                          <p-sortIcon field="invoiceNumber" />
+                          <p-sorticon field="invoiceNumber" />
                         </div>
                       </th>
                       <th pSortableColumn="customerName" class="w-auto">
                         <div class="font-semibold whitespace-nowrap">
-                          {{ 'shared.customer' | translate }} <p-sortIcon field="customerName" />
+                          {{ 'shared.customer' | translate }} <p-sorticon field="customerName" />
                         </div>
                       </th>
                       <th pSortableColumn="paymentType" class="w-28">
                         <div class="font-semibold whitespace-nowrap">
                           {{ 'finance.billing.invoices.paymentType' | translate }}
-                          <p-sortIcon field="paymentType" />
+                          <p-sorticon field="paymentType" />
                         </div>
                       </th>
                       <th pSortableColumn="status" class="w-28">
                         <div class="font-semibold whitespace-nowrap">
                           {{ 'finance.billing.invoices.status' | translate }}
-                          <p-sortIcon field="status" />
+                          <p-sorticon field="status" />
                         </div>
                       </th>
                       <th pSortableColumn="total" class="w-32 text-right">
                         <div class="font-semibold whitespace-nowrap">
-                          {{ 'shared.total' | translate }} <p-sortIcon field="total" />
+                          {{ 'shared.total' | translate }} <p-sorticon field="total" />
                         </div>
                       </th>
                       <th pSortableColumn="createdAt" class="w-32">
                         <div class="font-semibold whitespace-nowrap">
                           {{ 'finance.billing.invoices.date' | translate }}
-                          <p-sortIcon field="createdAt" />
+                          <p-sorticon field="createdAt" />
                         </div>
                       </th>
                       <th pSortableColumn="dueDate" class="w-32">
                         <div class="font-semibold whitespace-nowrap">
                           {{ 'finance.billing.invoices.due2' | translate }}
-                          <p-sortIcon field="dueDate" />
+                          <p-sorticon field="dueDate" />
                         </div>
                       </th>
                       <th class="w-28">
@@ -186,7 +192,7 @@
                       </th>
                     </tr>
                   </ng-template>
-                  <ng-template pTemplate="body" let-invoice>
+                  <ng-template #body let-invoice>
                     <tr class="transition-colors duration-150">
                       <td class="whitespace-nowrap">
                         <span class="text-sm font-mono text-surface-500"

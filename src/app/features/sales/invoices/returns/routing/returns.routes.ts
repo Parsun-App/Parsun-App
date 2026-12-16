@@ -13,26 +13,26 @@ export const RETURN_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            '@features/sales/invoices/returns/pages/return-list-page/return-list-page.component'
-          ).then((m) => m.ReturnListPageComponent),
+          import('@features/sales/invoices/returns/pages/return-list-page/return-list-page.component').then(
+            (m) => m.ReturnListPageComponent,
+          ),
         title: 'Devoluciones',
       },
       {
         path: 'new',
         data: { requiredPermissions: ['SALES_INVOICES_RETURNS:CREATE'] },
         loadComponent: () =>
-          import(
-            '@features/sales/invoices/returns/pages/return-form-page/return-form-page.component'
-          ).then((m) => m.ReturnFormPageComponent),
+          import('@features/sales/invoices/returns/pages/return-form-page/return-form-page.component').then(
+            (m) => m.ReturnFormPageComponent,
+          ),
         title: 'Nueva Devolución',
       },
       {
         path: ':id',
         loadComponent: () =>
-          import(
-            '@features/sales/invoices/returns/pages/return-detail-page/return-detail-page.component'
-          ).then((m) => m.ReturnDetailPageComponent),
+          import('@features/sales/invoices/returns/pages/return-detail-page/return-detail-page.component').then(
+            (m) => m.ReturnDetailPageComponent,
+          ),
         title: 'Detalle de Devolución',
       },
     ],

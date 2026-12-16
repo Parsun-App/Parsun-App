@@ -53,9 +53,7 @@ function normalizePreferences(value: unknown, fallback: UserPreferences): UserPr
   if (typeof value !== 'object' || value === null) return null;
   const preferences = value as Partial<Record<keyof UserPreferences, unknown>>;
   const language =
-    preferences.language === 'en' || preferences.language === 'es'
-      ? preferences.language
-      : null;
+    preferences.language === 'en' || preferences.language === 'es' ? preferences.language : null;
   const themeMode =
     preferences.themeMode === 'system' ||
     preferences.themeMode === 'light' ||

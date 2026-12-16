@@ -61,25 +61,22 @@ export function addListNavigationActions(
         : []),
       ...(children ?? []),
       ...(definition.destinations ?? []),
-      ...definition.actions.map(
-        (entry): MenuItem => ({
-          label: actionLabel(entry.label, definition.singular),
-          icon: entry.icon,
-          requiredModule: entry.requiredAction ? (entry.module ?? module) : undefined,
-          requiredAction: entry.requiredAction,
-          requiredPermissions: entry.requiredPermissions,
-          requiredPermission: entry.requiredPermissionCode,
-          command:
-            definition.route === '/partners/customers' && entry.label === 'Editar'
-              ? callbacks.openCustomerEditPicker
-              : definition.route === '/partners/customers' && entry.label === 'Ver saldo'
-                ? callbacks.openCustomerBalancePicker
-                : definition.route === '/partners/suppliers' && entry.label === 'Ver saldo'
-                  ? callbacks.openSupplierBalancePicker
-                  : () =>
-                      callbacks.openListAction(definition.route, entry.label, entry.queryParams),
-        }),
-      ),
+      ...definition.actions.map((entry): MenuItem => ({
+        label: actionLabel(entry.label, definition.singular),
+        icon: entry.icon,
+        requiredModule: entry.requiredAction ? (entry.module ?? module) : undefined,
+        requiredAction: entry.requiredAction,
+        requiredPermissions: entry.requiredPermissions,
+        requiredPermission: entry.requiredPermissionCode,
+        command:
+          definition.route === '/partners/customers' && entry.label === 'Editar'
+            ? callbacks.openCustomerEditPicker
+            : definition.route === '/partners/customers' && entry.label === 'Ver saldo'
+              ? callbacks.openCustomerBalancePicker
+              : definition.route === '/partners/suppliers' && entry.label === 'Ver saldo'
+                ? callbacks.openSupplierBalancePicker
+                : () => callbacks.openListAction(definition.route, entry.label, entry.queryParams),
+      })),
     ]
       .map((child, index) => ({ child, order: index === 0 ? -1 : actionOrder(child) }))
       .sort((left, right) => left.order - right.order)
@@ -95,10 +92,7 @@ export function addListNavigationActions(
     return {
       ...group,
       requiredModule: module,
-      children: downloads.length
-        ? ordered.filter((child) => !downloads.includes(child))
-        : ordered,
+      children: downloads.length ? ordered.filter((child) => !downloads.includes(child)) : ordered,
     };
   });
 }
-

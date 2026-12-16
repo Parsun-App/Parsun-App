@@ -432,8 +432,8 @@
                     }
                   </div>
                   <div class="hidden md:block overflow-x-auto">
-                    <p-table [value]="ret.lines" styleClass="p-datatable-sm parsun-detail-lines">
-                      <ng-template pTemplate="header">
+                    <p-table [value]="ret.lines" size="small" class="parsun-detail-lines">
+                      <ng-template #header>
                         <tr>
                           <th>{{ 'finance.billing.returns.product' | translate }}</th>
                           <th class="w-24 text-right">
@@ -447,7 +447,7 @@
                           </th>
                         </tr>
                       </ng-template>
-                      <ng-template pTemplate="body" let-line>
+                      <ng-template #body let-line>
                         <tr>
                           <td>
                             <div class="flex flex-col gap-1">
@@ -588,11 +588,8 @@
               </div>
             </div>
             <div class="hidden md:block overflow-x-auto">
-              <p-table
-                [value]="currentInvoice.lines"
-                styleClass="p-datatable-sm parsun-detail-lines"
-              >
-                <ng-template pTemplate="header">
+              <p-table [value]="currentInvoice.lines" size="small" class="parsun-detail-lines">
+                <ng-template #header>
                   <tr>
                     <th class="w-12">#</th>
                     <th>{{ 'finance.billing.returns.product' | translate }}</th>
@@ -613,7 +610,7 @@
                     </th>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="body" let-line let-index="rowIndex">
+                <ng-template #body let-line let-index="rowIndex">
                   <tr>
                     <td class="text-surface-400 text-sm">{{ index + 1 }}</td>
                     <td>
@@ -650,7 +647,7 @@
                     </td>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="footer">
+                <ng-template #footer>
                   <tr>
                     <td colspan="6" class="text-right font-semibold">
                       {{ 'finance.billing.invoices.subtotal' | translate }}
@@ -713,8 +710,8 @@
               }
             </div>
             <div class="hidden md:block overflow-x-auto">
-              <p-table [value]="creditNotes()" styleClass="p-datatable-sm parsun-detail-lines">
-                <ng-template pTemplate="header">
+              <p-table [value]="creditNotes()" size="small" class="parsun-detail-lines">
+                <ng-template #header>
                   <tr>
                     <th>{{ 'analytics.dashboard.number' | translate }}</th>
                     <th class="text-right">{{ 'shared.amount' | translate }}</th>
@@ -722,7 +719,7 @@
                     <th>{{ 'finance.billing.invoices.date' | translate }}</th>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="body" let-note>
+                <ng-template #body let-note>
                   <tr>
                     <td class="font-mono text-sm">{{ note.noteNumber }}</td>
                     <td class="text-right font-mono text-green-600 dark:text-green-400">
@@ -766,8 +763,8 @@
               }
             </div>
             <div class="hidden md:block overflow-x-auto">
-              <p-table [value]="debitNotes()" styleClass="p-datatable-sm parsun-detail-lines">
-                <ng-template pTemplate="header">
+              <p-table [value]="debitNotes()" size="small" class="parsun-detail-lines">
+                <ng-template #header>
                   <tr>
                     <th>{{ 'analytics.dashboard.number' | translate }}</th>
                     <th class="text-right">{{ 'shared.amount' | translate }}</th>
@@ -775,7 +772,7 @@
                     <th>{{ 'finance.billing.invoices.date' | translate }}</th>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="body" let-note>
+                <ng-template #body let-note>
                   <tr>
                     <td class="font-mono text-sm">{{ note.noteNumber }}</td>
                     <td class="text-right font-mono text-red-600 dark:text-red-400">

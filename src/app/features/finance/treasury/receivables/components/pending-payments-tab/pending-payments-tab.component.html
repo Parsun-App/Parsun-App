@@ -15,12 +15,12 @@
 } @else {
   <p-table
     [value]="payments()"
-    styleClass="p-datatable-striped"
+    [stripedRows]="true"
     [paginator]="payments().length > 10"
     [rows]="10"
     [tableStyle]="{ 'min-width': '100%' }"
   >
-    <ng-template pTemplate="header">
+    <ng-template #header>
       <tr>
         <th>{{ 'finance.treasury.receivables.paymentNo' | translate }}</th>
         <th>{{ 'shared.customer' | translate }}</th>
@@ -31,7 +31,7 @@
         <th class="text-center">{{ 'shared.actions' | translate }}</th>
       </tr>
     </ng-template>
-    <ng-template pTemplate="body" let-payment>
+    <ng-template #body let-payment>
       <tr>
         <td>
           <span class="font-mono text-sm">{{ payment.paymentNumber }}</span>

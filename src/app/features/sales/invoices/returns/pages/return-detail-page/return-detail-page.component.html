@@ -178,8 +178,8 @@
                 }
               </div>
               <div class="hidden md:block overflow-x-auto">
-                <p-table [value]="ret.lines" styleClass="p-datatable-sm parsun-detail-lines">
-                  <ng-template pTemplate="header">
+                <p-table [value]="ret.lines" size="small" class="parsun-detail-lines">
+                  <ng-template #header>
                     <tr>
                       <th class="w-12">#</th>
                       <th>{{ 'finance.billing.returns.product' | translate }}</th>
@@ -194,7 +194,7 @@
                       </th>
                     </tr>
                   </ng-template>
-                  <ng-template pTemplate="body" let-line let-index="rowIndex">
+                  <ng-template #body let-line let-index="rowIndex">
                     <tr>
                       <td class="text-surface-400 text-sm">{{ index + 1 }}</td>
                       <td>
@@ -249,4 +249,4 @@
     }
   </div>
 </div>
-<p-confirmDialog styleClass="max-w-md" />
+<p-confirmdialog styleClass="max-w-md" />

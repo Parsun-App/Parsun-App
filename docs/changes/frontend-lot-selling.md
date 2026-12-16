@@ -106,9 +106,7 @@ POST /api/invoices
       "sellByLot": true,
       "quantity": 2,
       "unitPrice": 50,
-      "warehouseAllocations": [
-        { "warehouseId": "uuid", "allocated": 2 }
-      ]
+      "warehouseAllocations": [{ "warehouseId": "uuid", "allocated": 2 }]
     }
   ]
 }
@@ -139,9 +137,7 @@ POST /api/orders
       "sellByLot": true,
       "quantity": 2,
       "unitPrice": 50,
-      "warehouseAllocations": [
-        { "warehouseId": "uuid", "allocated": 2 }
-      ]
+      "warehouseAllocations": [{ "warehouseId": "uuid", "allocated": 2 }]
     }
   ]
 }
@@ -164,9 +160,7 @@ POST /api/quotes
       "sellByLot": true,
       "quantity": 2,
       "unitPrice": 50,
-      "warehouseAllocations": [
-        { "warehouseId": "uuid", "allocatedQuantity": 2 }
-      ]
+      "warehouseAllocations": [{ "warehouseId": "uuid", "allocatedQuantity": 2 }]
     }
   ]
 }
@@ -190,9 +184,7 @@ POST /api/purchases
       "sellByLot": true,
       "quantity": 2,
       "unitCost": 40,
-      "warehouseAllocations": [
-        { "warehouseId": "uuid", "quantity": 2 }
-      ]
+      "warehouseAllocations": [{ "warehouseId": "uuid", "quantity": 2 }]
     }
   ]
 }

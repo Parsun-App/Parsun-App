@@ -12,22 +12,22 @@ factura -> compra y cobro -> pago.
 
 ## Backend endpoints available today
 
-| Method | Path | Permission |
-| --- | --- | --- |
-| GET | `/api/payables/summary` | `FINANCE_TREASURY_PAYABLES_VIEW_LIST` |
-| GET | `/api/payables/suppliers?search&page&size&sort&action` | `..._VIEW_LIST` |
-| GET | `/api/payables/suppliers/{id}` | `..._VIEW_DEBT` |
-| GET | `/api/payables/suppliers/{id}/purchases?search&status&page&size` | `..._VIEW_DEBT` |
-| GET | `/api/payables/payments/history?search&page&size` | `..._VIEW_DEBT` |
-| GET | `/api/payables/suppliers/{id}/payment-history?purchaseId` | `..._VIEW_DEBT` |
-| POST | `/api/supplier-payments` | `..._PAY_WITH_VALIDATION` |
-| POST | `/api/supplier-payments/purchases/{purchaseId}/pay` | `..._PAY_DIRECT` |
-| POST | `/api/supplier-payments/suppliers/{supplierId}/pay-all` | `..._PAY_ALL` |
-| POST | `/api/supplier-payments/suppliers/{supplierId}/pay-partial` | `..._PARTIAL_PAYMENT` |
-| POST | `/api/supplier-payments/{id}/approve` | `..._APPROVE_PAYMENT` |
-| POST | `/api/supplier-payments/{id}/reject` | `..._REJECT_PAYMENT` |
-| DELETE | `/api/supplier-payments/{id}` | `..._DELETE` |
-| GET | `/api/reports/finance/accounts-payable/pdf?supplierId&overdueOnly` | `..._REPORT_PDF` |
+| Method | Path                                                               | Permission                            |
+| ------ | ------------------------------------------------------------------ | ------------------------------------- |
+| GET    | `/api/payables/summary`                                            | `FINANCE_TREASURY_PAYABLES_VIEW_LIST` |
+| GET    | `/api/payables/suppliers?search&page&size&sort&action`             | `..._VIEW_LIST`                       |
+| GET    | `/api/payables/suppliers/{id}`                                     | `..._VIEW_DEBT`                       |
+| GET    | `/api/payables/suppliers/{id}/purchases?search&status&page&size`   | `..._VIEW_DEBT`                       |
+| GET    | `/api/payables/payments/history?search&page&size`                  | `..._VIEW_DEBT`                       |
+| GET    | `/api/payables/suppliers/{id}/payment-history?purchaseId`          | `..._VIEW_DEBT`                       |
+| POST   | `/api/supplier-payments`                                           | `..._PAY_WITH_VALIDATION`             |
+| POST   | `/api/supplier-payments/purchases/{purchaseId}/pay`                | `..._PAY_DIRECT`                      |
+| POST   | `/api/supplier-payments/suppliers/{supplierId}/pay-all`            | `..._PAY_ALL`                         |
+| POST   | `/api/supplier-payments/suppliers/{supplierId}/pay-partial`        | `..._PARTIAL_PAYMENT`                 |
+| POST   | `/api/supplier-payments/{id}/approve`                              | `..._APPROVE_PAYMENT`                 |
+| POST   | `/api/supplier-payments/{id}/reject`                               | `..._REJECT_PAYMENT`                  |
+| DELETE | `/api/supplier-payments/{id}`                                      | `..._DELETE`                          |
+| GET    | `/api/reports/finance/accounts-payable/pdf?supplierId&overdueOnly` | `..._REPORT_PDF`                      |
 
 ## Files to create (mirror of receivables)
 

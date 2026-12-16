@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, forwardRef, input } from '@angular/core';
 import { FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
+import { AppendTo } from 'primeng/types/shared';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { SelectionValueAccessor } from '@shared/components/ui/selection/selection-value-accessor';
 
@@ -31,7 +32,7 @@ export class SelectComponent extends SelectionValueAccessor<unknown> {
   readonly filterBy = input<string | undefined>(undefined);
   readonly filterPlaceholder = input('Buscar...');
   readonly showClear = input(false);
-  readonly appendTo = input('body');
+  readonly appendTo = input<AppendTo>('body');
   readonly inputId = input<string | undefined>(undefined);
   readonly emptyMessage = input('');
   readonly disabled = input(false);

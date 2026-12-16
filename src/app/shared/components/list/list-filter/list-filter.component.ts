@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
+import { AppendTo } from 'primeng/types/shared';
 import { InputTextModule } from 'primeng/inputtext';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
@@ -63,7 +64,7 @@ export class ListFilterComponent {
   readonly fields = input<readonly ListFilterField[]>([]);
   readonly activeCount = input(0);
   readonly variant = input<ListFilterVariant>('default');
-  readonly appendTo = input('body');
+  readonly appendTo = input<AppendTo>('body');
   readonly shortcut = input<'filter' | null>('filter');
   readonly tooltipKey = input('shared.filters');
   readonly titleKey = input('shared.filters');

@@ -1,12 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  forwardRef,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, forwardRef, input } from '@angular/core';
 import { FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { DatePickerModule } from 'primeng/datepicker';
+import { AppendTo } from 'primeng/types/shared';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { SelectionValueAccessor } from '@shared/components/ui/selection/selection-value-accessor';
 
@@ -35,7 +30,7 @@ export class DateInputComponent extends SelectionValueAccessor<Date> {
   readonly defaultDate = input<Date | null>(null);
   readonly minDate = input<Date | null>(null);
   readonly maxDate = input<Date | null>(null);
-  readonly appendTo = input('body');
+  readonly appendTo = input<AppendTo>('body');
   readonly inputId = input<string | undefined>(undefined);
   readonly disabled = input(false);
 

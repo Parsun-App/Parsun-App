@@ -87,8 +87,8 @@
         </div>
       </div>
 
-      <p-table [value]="lines()" styleClass="p-datatable-sm">
-        <ng-template pTemplate="header">
+      <p-table [value]="lines()" size="small">
+        <ng-template #header>
           <tr>
             <th>{{ 'finance.billing.returns.product' | translate }}</th>
             <th class="w-20 text-center">{{ 'finance.billing.invoices.qty' | translate }}</th>
@@ -100,7 +100,7 @@
             <th class="w-24 text-center">{{ 'shared.availableAfterwards' | translate }}</th>
           </tr>
         </ng-template>
-        <ng-template pTemplate="body" let-line>
+        <ng-template #body let-line>
           <ng-container>
             @for (alloc of line.allocations; track $index; let first = $first) {
               <tr>

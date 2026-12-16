@@ -4,25 +4,27 @@ This guide covers the Docker images and Compose profiles used by the Parsun fron
 
 ## Overview
 
-| File               | Purpose                                                         | Base image       |
-| ------------------ | --------------------------------------------------------------- | ---------------- |
-| `Dockerfile`       | Multi-stage production build served with `serve` on port `8080` | `node:22-alpine` |
-| `Dockerfile.dev`   | Dev server with hot reload and backend readiness wait           | `node:22-alpine` |
-| `Dockerfile.test`  | Vitest runner                                                   | `node:22-alpine` |
-| `Dockerfile.local` | Lightweight local dev server                                    | `node:22-alpine` |
+| File               | Purpose                                                                     | Base image                                                      |
+| ------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `Dockerfile`       | Multi-stage production build served with `static-web-server` on port `8080` | `oven/bun:1.4.5-alpine`, `joseluisq/static-web-server:2-alpine` |
+| `Dockerfile.dev`   | Dev server with hot reload and backend readiness wait                       | `oven/bun:1.4.5-alpine`                                         |
+| `Dockerfile.test`  | Vitest runner                                                               | `oven/bun:1.4.5-alpine`                                         |
+| `Dockerfile.local` | Lightweight local dev server                                                | `oven/bun:1.4.5-alpine`                                         |
 
-All images install Bun `1.3.3` and use `bun install --frozen-lockfile`.
+All images use `bun install --frozen-lockfile`.
 
 ## Production image (`Dockerfile`)
 
 Two stages:
 
-1. **builder** — installs dependencies, copies the source, runs `bun run build`. Output: `dist/parsun-app/browser`.
-2. **runner** — installs `serve`, copies the build output to `dist`, exposes `8080`, and runs:
+1. **builder** — uses `oven/bun:1.4.5-alpine`, installs dependencies, copies the source, runs `bun run build`. Output: `dist/parsun-app/browser`.
+2. **runner** — uses `joseluisq/static-web-server:2-alpine` (Rust binary, rootless `sws` user), copies the build output to `/home/sws/public`, enables the `/health` endpoint and SPA fallback to `index.html`, exposes `8080`, and runs:
 
 ```bash
-serve -s dist -l ${PORT:-8080} -n
+static-web-server --port "${PORT:-8080}"
 ```
+
+Configured through `SERVER_ROOT=/home/sws/public`, `SERVER_FALLBACK_PAGE=/home/sws/public/index.html`, `SERVER_HEALTH=true` and `PORT`.
 
 Build and run:
 

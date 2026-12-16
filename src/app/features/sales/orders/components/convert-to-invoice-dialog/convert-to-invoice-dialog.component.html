@@ -86,9 +86,9 @@
           [(ngModel)]="paymentType"
           optionLabel="label"
           optionValue="value"
-          styleClass="w-full"
+          class="w-full"
           appendTo="body"
-          (onChange)="onPaymentTypeChange($event.value)"
+          (onChange)="onPaymentTypeChange($event.value)" [ngModelOptions]="{ standalone: true }"
         />
       </div>
 
@@ -166,9 +166,9 @@
                 [(ngModel)]="confirmationPassword"
                 [feedback]="false"
                 [toggleMask]="true"
-                styleClass="w-full"
+                class="w-full"
                 inputStyleClass="w-full"
-                (keyup.enter)="onConfirm()"
+                (keyup.enter)="onConfirm()" [ngModelOptions]="{ standalone: true }"
               />
             </div>
           </div>
@@ -201,11 +201,11 @@
                 [class.border-surface-200]="!useBalance()"
                 [class.dark:border-surface-600]="!useBalance()"
               >
-                <p-radioButton
+                <p-radiobutton
                   [value]="true"
                   [(ngModel)]="useBalance"
                   name="balanceGroup"
-                  inputId="useBalance"
+                  inputId="useBalance" [ngModelOptions]="{ standalone: true }"
                 />
                 <span class="text-sm font-medium">{{
                   'finance.billing.invoices.useCreditBalance' | translate
@@ -218,11 +218,11 @@
                 [class.border-surface-200]="useBalance()"
                 [class.dark:border-surface-600]="useBalance()"
               >
-                <p-radioButton
+                <p-radiobutton
                   [value]="false"
                   [(ngModel)]="useBalance"
                   name="balanceGroup"
-                  inputId="noBalance"
+                  inputId="noBalance" [ngModelOptions]="{ standalone: true }"
                 />
                 <span class="text-sm font-medium">{{
                   'finance.billing.invoices.doNotUse' | translate
@@ -262,14 +262,14 @@
                   optionLabel="name"
                   optionValue="id"
                   [placeholder]="'finance.treasury.receivables.selectMethod' | translate"
-                  styleClass="w-full"
+                  class="w-full"
                   [ngModel]="line.methodId"
                   (ngModelChange)="updatePaymentLine(i, 'methodId', $event)"
-                  appendTo="body"
+                  appendTo="body" [ngModelOptions]="{ standalone: true }"
                 />
               </div>
               <div>
-                <p-inputNumber
+                <p-inputnumber
                   [ngModel]="line.amount"
                   (ngModelChange)="updatePaymentLine(i, 'amount', $event)"
                   mode="currency"
@@ -278,7 +278,7 @@
                   [min]="0"
                   [maxFractionDigits]="2"
                   fluid
-                  placeholder="0.00"
+                  placeholder="0.00" [ngModelOptions]="{ standalone: true }"
                 />
               </div>
               <div class="flex justify-center">

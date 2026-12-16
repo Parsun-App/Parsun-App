@@ -100,23 +100,23 @@
           <app-details-info-grid [columns]="2" [fillLastRow]="true">
             <app-details-info-field
               [label]="'auth.profile.street.and.number' | translate"
-              [value]="display(user.address?.street)"
+              [value]="display($safeNavigationMigration(user.address?.street))"
             />
             <app-details-info-field
               [label]="'auth.profile.city' | translate"
-              [value]="display(user.address?.city)"
+              [value]="display($safeNavigationMigration(user.address?.city))"
             />
             <app-details-info-field
               [label]="'auth.profile.province.or.region' | translate"
-              [value]="display(user.address?.region)"
+              [value]="display($safeNavigationMigration(user.address?.region))"
             />
             <app-details-info-field
               [label]="'auth.profile.postal.code' | translate"
-              [value]="display(user.address?.postalCode)"
+              [value]="display($safeNavigationMigration(user.address?.postalCode))"
             />
             <app-details-info-field
               [label]="'auth.profile.country' | translate"
-              [value]="display(user.address?.country)"
+              [value]="display($safeNavigationMigration(user.address?.country))"
             />
           </app-details-info-grid>
         </div>

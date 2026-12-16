@@ -101,7 +101,7 @@
                 [options]="paymentTypes | translateOptions"
                 optionLabel="label"
                 optionValue="value"
-                styleClass="w-full"
+                class="w-full"
                 appendTo="body"
               />
             } @else {
@@ -135,7 +135,7 @@
                   'finance.billing.invoices.dueDate2' | translate
                 }}</span>
                 <strong class="text-sm text-surface-900 dark:text-surface-0">{{
-                  form.get('dueDate')?.value | localizedDate: 'dd/MM/yyyy'
+                  $safeNavigationMigration(form.get('dueDate')?.value) | localizedDate: 'dd/MM/yyyy'
                 }}</strong>
               </div>
             } @else {

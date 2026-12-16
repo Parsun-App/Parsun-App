@@ -168,7 +168,7 @@ describe('CustomerBalancePageComponent', () => {
 
     const filterPopover = fixture.debugElement.query(By.directive(Popover))
       .componentInstance as Popover;
-    expect(filterPopover.focusOnShow).toBe(false);
+    expect(filterPopover.focusOnShow()).toBe(false);
 
     const filterButton = Array.from<HTMLButtonElement>(
       fixture.nativeElement.querySelectorAll('button'),

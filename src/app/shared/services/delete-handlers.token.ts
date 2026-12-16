@@ -8,7 +8,6 @@ export interface DeleteHandlerRegistration {
   execute: DeleteHandler;
 }
 
-export const DELETE_HANDLERS = new InjectionToken<DeleteHandlerRegistration[]>(
-  'DELETE_HANDLERS',
-  { factory: () => [] },
-);
+export const DELETE_HANDLERS = new InjectionToken<DeleteHandlerRegistration[]>('DELETE_HANDLERS', {
+  factory: () => [],
+});

@@ -138,9 +138,9 @@ describe('SearchFieldComponent', () => {
   it('shows Buscar as the search button tooltip', () => {
     const tooltip = fixture.debugElement
       .queryAll(By.directive(Tooltip))
-      .find((element) => element.injector.get(Tooltip).content === 'Buscar');
+      .find((element) => element.injector.get(Tooltip).content() === 'Buscar');
 
     expect(tooltip).toBeTruthy();
-    expect(tooltip.injector.get(Tooltip).content).toBe('Buscar');
+    expect(tooltip.injector.get(Tooltip).content()).toBe('Buscar');
   });
 });

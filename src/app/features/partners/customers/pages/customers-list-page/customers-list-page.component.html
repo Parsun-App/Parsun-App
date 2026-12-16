@@ -33,6 +33,7 @@
                   optionValue="value"
                   placeholder="finance.billing.invoices.allTypes"
                   [maxSelectedLabels]="2"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.status">
@@ -43,6 +44,7 @@
                   optionLabel="label"
                   optionValue="value"
                   placeholder="finance.treasury.paymentmethods.all"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="partners.customers.portal.filterLabel">
@@ -53,6 +55,7 @@
                   optionLabel="label"
                   optionValue="value"
                   placeholder="finance.treasury.paymentmethods.all"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -105,38 +108,38 @@
                 [value]="customers()"
                 [customSort]="true"
                 (sortFunction)="onSort($event)"
-                styleClass="p-datatable-striped"
+                [stripedRows]="true"
               >
-                <ng-template pTemplate="header">
+                <ng-template #header>
                   <tr>
                     <th pSortableColumn="code" class="w-20">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'finance.treasury.paymentmethods.code' | translate }}
-                        <p-sortIcon field="code" />
+                        <p-sorticon field="code" />
                       </div>
                     </th>
                     <th pSortableColumn="legalName" class="w-auto">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'partners.suppliers.legalName' | translate }}
-                        <p-sortIcon field="legalName" />
+                        <p-sorticon field="legalName" />
                       </div>
                     </th>
                     <th pSortableColumn="alias" class="w-auto hidden lg:table-cell">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'partners.suppliers.alias' | translate }}
-                        <p-sortIcon field="alias" />
+                        <p-sorticon field="alias" />
                       </div>
                     </th>
                     <th pSortableColumn="rif" class="w-auto hidden lg:table-cell">
                       <div class="flex items-center gap-2 font-semibold">
                         RIF
-                        <p-sortIcon field="rif" />
+                        <p-sorticon field="rif" />
                       </div>
                     </th>
                     <th pSortableColumn="type" class="w-32">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'shared.type' | translate }}
-                        <p-sortIcon field="type" />
+                        <p-sorticon field="type" />
                       </div>
                     </th>
                     <th class="w-24">
@@ -156,7 +159,7 @@
                     </th>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="body" let-customer>
+                <ng-template #body let-customer>
                   <tr class="transition-colors duration-150">
                     <td>
                       <span class="text-sm font-mono text-surface-500">#{{ customer.code }}</span>

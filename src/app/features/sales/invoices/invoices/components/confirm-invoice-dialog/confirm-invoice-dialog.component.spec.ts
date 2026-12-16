@@ -1,6 +1,6 @@
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
+import { NO_ERRORS_SCHEMA, Component, signal } from '@angular/core';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { of } from 'rxjs';
 import { MessageService } from 'primeng/api';
@@ -19,18 +19,18 @@ import { CreditStatusResponse } from '@features/finance/treasury/receivables/mod
 
 @Component({
   template: `<app-confirm-invoice-dialog
-    [visible]="visible"
-    [invoice]="invoice"
-    [submitting]="submitting"
+    [visible]="visible()"
+    [invoice]="invoice()"
+    [submitting]="submitting()"
     (confirmed)="onConfirmed($event)"
     (cancelled)="onCancelled()"
   ></app-confirm-invoice-dialog>`,
   imports: [ConfirmInvoiceDialogComponent],
 })
 class HostComponent {
-  visible = false;
-  invoice: InvoiceList | null = null;
-  submitting = false;
+  readonly visible = signal(false);
+  readonly invoice = signal<InvoiceList | null>(null);
+  readonly submitting = signal(false);
   onConfirmed = vi.fn();
   onCancelled = vi.fn();
 }
@@ -148,8 +148,8 @@ describe('ConfirmInvoiceDialogComponent', () => {
   });
 
   function open(invoice: InvoiceList): void {
-    hostComponent.invoice = invoice;
-    hostComponent.visible = true;
+    hostComponent.invoice.set(invoice);
+    hostComponent.visible.set(true);
     fixture.detectChanges();
   }
 
@@ -183,7 +183,7 @@ describe('ConfirmInvoiceDialogComponent', () => {
     dialog.updatePaymentLine(0, 'methodId', 'pm-1');
     dialog.updatePaymentLine(0, 'amount', 10);
 
-    hostComponent.invoice = creditInvoice;
+    hostComponent.invoice.set(creditInvoice);
     fixture.detectChanges();
 
     expect(dialog.paymentLines()).toEqual([]);

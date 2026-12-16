@@ -6,7 +6,7 @@
       [title]="warehouse.name"
       >{{ warehouse.name }}</span
     >
-    <p-inputNumber
+    <p-inputnumber
       [locale]="locale()"
       [ngModel]="singleAllocated()"
       (ngModelChange)="onInlineChange($event)"
@@ -19,6 +19,7 @@
       incrementButtonIcon="pi pi-plus"
       decrementButtonIcon="pi pi-minus"
       inputStyleClass="w-28 text-right text-sm font-mono"
+      [ngModelOptions]="{ standalone: true }"
     />
     @if (!unlimited()) {
       @if (singleEntry(); as entry) {

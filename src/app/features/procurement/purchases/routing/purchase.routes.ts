@@ -13,36 +13,36 @@ export const PURCHASE_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            '@features/procurement/purchases/pages/purchase-list-page/purchase-list-page.component'
-          ).then((m) => m.PurchaseListPageComponent),
+          import('@features/procurement/purchases/pages/purchase-list-page/purchase-list-page.component').then(
+            (m) => m.PurchaseListPageComponent,
+          ),
         title: 'Compras',
       },
       {
         path: 'new',
         data: { requiredPermissions: ['PURCHASES:CREATE'] },
         loadComponent: () =>
-          import(
-            '@features/procurement/purchases/pages/purchase-form-page/purchase-form-page.component'
-          ).then((m) => m.PurchaseFormPageComponent),
+          import('@features/procurement/purchases/pages/purchase-form-page/purchase-form-page.component').then(
+            (m) => m.PurchaseFormPageComponent,
+          ),
         title: 'Nueva Compra',
       },
       {
         path: ':id',
         data: { requiredPermissions: ['PURCHASES:READ'] },
         loadComponent: () =>
-          import(
-            '@features/procurement/purchases/pages/purchase-detail-page/purchase-detail-page.component'
-          ).then((m) => m.PurchaseDetailPageComponent),
+          import('@features/procurement/purchases/pages/purchase-detail-page/purchase-detail-page.component').then(
+            (m) => m.PurchaseDetailPageComponent,
+          ),
         title: 'Detalle de la Compra',
       },
       {
         path: ':id/edit',
         data: { requiredPermissions: ['PURCHASES:UPDATE'] },
         loadComponent: () =>
-          import(
-            '@features/procurement/purchases/pages/purchase-form-page/purchase-form-page.component'
-          ).then((m) => m.PurchaseFormPageComponent),
+          import('@features/procurement/purchases/pages/purchase-form-page/purchase-form-page.component').then(
+            (m) => m.PurchaseFormPageComponent,
+          ),
         title: 'Editar Compra',
       },
     ],

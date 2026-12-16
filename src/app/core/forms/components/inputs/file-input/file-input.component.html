@@ -48,7 +48,9 @@
 
   <div class="min-h-[20px] mt-1.5">
     @if (optimizing()) {
-      <p role="status" class="text-xs text-surface-500">{{ 'core.forms.optimizingImage' | translate }}</p>
+      <p role="status" class="text-xs text-surface-500">
+        {{ 'core.forms.optimizingImage' | translate }}
+      </p>
     } @else if (imageError()) {
       <p role="alert" class="text-xs text-red-500">{{ imageError() | translate }}</p>
     } @else if (control().invalid && control().touched && errorMessage()) {

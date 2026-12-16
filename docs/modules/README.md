@@ -46,7 +46,7 @@ All entries except Payables (planned) are implemented. The old `/customers`, `/p
 | ------------------ | --------------------------------------------------------------------------- |
 | `analytics`        | dashboard, reporting composition                                            |
 | `catalog`          | products, categories, price-types                                           |
-| `finance/treasury` | payment-methods, receivables, payables (planned), reporting              |
+| `finance/treasury` | payment-methods, receivables, payables (planned), reporting                 |
 | `inventory`        | warehouses                                                                  |
 | `partners`         | customers, suppliers                                                        |
 | `platform`         | auth (login, user, role, department, authorization), company, notifications |

@@ -26,18 +26,18 @@
   (onShow)="onDialogShow()"
   (onHide)="onDialogHide()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #header>
     @if (headerTemplate(); as headerTpl) {
       <ng-container [ngTemplateOutlet]="headerTpl" />
     } @else {
-      {{ header() }}
+      {{ headerText() }}
     }
   </ng-template>
 
   <ng-content />
 
   @if (footerTemplate(); as footerTpl) {
-    <ng-template pTemplate="footer">
+    <ng-template #footer>
       <ng-container [ngTemplateOutlet]="footerTpl" />
     </ng-template>
   }

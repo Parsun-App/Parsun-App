@@ -13,9 +13,9 @@ export const PAYABLES_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            '@features/finance/treasury/payables/pages/payables-page/payables-page.component'
-          ).then((m) => m.PayablesPageComponent),
+          import('@features/finance/treasury/payables/pages/payables-page/payables-page.component').then(
+            (m) => m.PayablesPageComponent,
+          ),
         title: 'Cuentas por Pagar',
       },
     ],

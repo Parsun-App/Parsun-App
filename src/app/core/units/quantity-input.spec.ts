@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  normalizeQuantity,
-  quantityInputFor,
-} from '@core/units/quantity-input';
+import { normalizeQuantity, quantityInputFor } from '@core/units/quantity-input';
 
 describe('quantity input rules', () => {
   it('uses integer quantities when the unit does not allow decimals', () => {

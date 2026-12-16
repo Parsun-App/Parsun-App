@@ -154,9 +154,9 @@ export const routes: Routes = [
             canActivate: [authGuard, modulePermissionGuard],
             data: { module: BusinessModule.DASHBOARD },
             loadComponent: () =>
-              import(
-                '@features/analytics/dashboard/pages/dashboard-page/dashboard-page.component'
-              ).then((m) => m.DashboardPageComponent),
+              import('@features/analytics/dashboard/pages/dashboard-page/dashboard-page.component').then(
+                (m) => m.DashboardPageComponent,
+              ),
           },
         ],
       },

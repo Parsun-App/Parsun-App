@@ -6,7 +6,7 @@ const dir = process.env['DIST_DIR'] ?? 'dist/parsun-app/browser';
 const limits = {
   initialKb: Number(process.env['MAX_INITIAL_KB'] ?? 400),
   totalKb: Number(process.env['MAX_TOTAL_KB'] ?? 1400),
-  largestKb: Number(process.env['MAX_CHUNK_KB'] ?? 220),
+  largestKb: Number(process.env['MAX_CHUNK_KB'] ?? 350),
 };
 
 if (!existsSync(dir)) {

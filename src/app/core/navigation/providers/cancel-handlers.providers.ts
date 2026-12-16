@@ -4,9 +4,4 @@ import { provideCancelHandler as orders } from '@features/sales/orders/actions/c
 import { provideCancelHandler as purchases } from '@features/procurement/purchases/actions/cancel.provider';
 import { provideCancelHandler as invoices } from '@features/sales/invoices/invoices/actions/cancel.provider';
 
-export const CANCEL_HANDLER_PROVIDERS: Provider[] = [
-  quotes(),
-  orders(),
-  purchases(),
-  invoices(),
-];
+export const CANCEL_HANDLER_PROVIDERS: Provider[] = [quotes(), orders(), purchases(), invoices()];

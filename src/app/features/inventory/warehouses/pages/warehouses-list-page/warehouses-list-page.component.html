@@ -32,6 +32,7 @@
                   optionLabel="label"
                   optionValue="value"
                   placeholder="finance.treasury.paymentmethods.all"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -85,26 +86,26 @@
                 [value]="warehouses()"
                 [customSort]="true"
                 (sortFunction)="onSort($event)"
-                styleClass="p-datatable-striped"
+                [stripedRows]="true"
               >
-                <ng-template pTemplate="header">
+                <ng-template #header>
                   <tr>
                     <th pSortableColumn="name" class="w-auto">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'finance.treasury.paymentmethods.name' | translate }}
-                        <p-sortIcon field="name" />
+                        <p-sorticon field="name" />
                       </div>
                     </th>
                     <th pSortableColumn="state" class="w-auto hidden lg:table-cell">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'finance.billing.invoices.status' | translate }}
-                        <p-sortIcon field="state" />
+                        <p-sorticon field="state" />
                       </div>
                     </th>
                     <th pSortableColumn="municipality" class="w-auto hidden lg:table-cell">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'inventory.warehouses.municipality' | translate }}
-                        <p-sortIcon field="municipality" />
+                        <p-sorticon field="municipality" />
                       </div>
                     </th>
                     <th class="w-24">
@@ -119,7 +120,7 @@
                     </th>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="body" let-warehouse>
+                <ng-template #body let-warehouse>
                   <tr class="transition-colors duration-150">
                     <td>
                       <div class="font-medium">{{ warehouse.name }}</div>

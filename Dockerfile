@@ -1,13 +1,8 @@
-ARG NODE_VERSION=22.12-alpine
-
-FROM node:${NODE_VERSION} AS builder
+FROM oven/bun:1.4.5-alpine AS builder
 
 WORKDIR /app
 
 RUN apk add --no-cache git wget unzip bash curl
-
-RUN wget -qO- https://bun.sh/install | bash -s "bun-v1.3.3"
-ENV PATH="/root/.bun/bin:${PATH}"
 
 COPY package.json bunfig.toml bun.lock ./
 
@@ -17,22 +12,17 @@ COPY . .
 
 RUN bun run build
 
-FROM node:${NODE_VERSION} AS runner
+FROM joseluisq/static-web-server:2-alpine AS runner
 
-WORKDIR /app
+WORKDIR /home/sws
 
-RUN apk add --no-cache wget unzip bash curl
-
-RUN wget -qO- https://bun.sh/install | bash -s "bun-v1.3.3"
-ENV PATH="/root/.bun/bin:${PATH}"
-
-RUN bun add -g serve
-
-COPY --from=builder /app/dist/parsun-app/browser ./dist
+COPY --from=builder --chown=sws:sws /app/dist/parsun-app/browser ./public
 
 EXPOSE 8080
 
-ENV NODE_ENV=production
+ENV SERVER_ROOT=/home/sws/public
+ENV SERVER_FALLBACK_PAGE=/home/sws/public/index.html
+ENV SERVER_HEALTH=true
 ENV PORT=8080
 
-CMD ["sh", "-c", "serve -s dist -l ${PORT:-8080} -n"]
+CMD ["sh", "-c", "exec static-web-server --port \"${PORT:-8080}\""]

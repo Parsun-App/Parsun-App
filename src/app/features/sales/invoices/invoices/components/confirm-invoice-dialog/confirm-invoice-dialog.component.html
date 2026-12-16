@@ -54,12 +54,13 @@
                 [class.border-surface-200]="!useBalanceConfirm()"
                 [class.dark:border-surface-600]="!useBalanceConfirm()"
               >
-                <p-radioButton
+                <p-radiobutton
                   [value]="true"
                   [ngModel]="useBalanceConfirm()"
                   (ngModelChange)="useBalanceConfirm.set($event)"
                   name="balanceGroup"
                   inputId="useBalance"
+                  [ngModelOptions]="{ standalone: true }"
                 />
                 <span class="text-sm font-medium">{{
                   'finance.billing.invoices.useCreditBalance' | translate
@@ -72,12 +73,13 @@
                 [class.border-surface-200]="useBalanceConfirm()"
                 [class.dark:border-surface-600]="useBalanceConfirm()"
               >
-                <p-radioButton
+                <p-radiobutton
                   [value]="false"
                   [ngModel]="useBalanceConfirm()"
                   (ngModelChange)="useBalanceConfirm.set($event)"
                   name="balanceGroup"
                   inputId="noBalance"
+                  [ngModelOptions]="{ standalone: true }"
                 />
                 <span class="text-sm font-medium">{{
                   'finance.billing.invoices.doNotUse' | translate
@@ -141,10 +143,11 @@
                   [ngModel]="line.methodId"
                   (ngModelChange)="updatePaymentLine(i, 'methodId', $event)"
                   appendTo="body"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </div>
               <div>
-                <p-inputNumber
+                <p-inputnumber
                   [ngModel]="line.amount"
                   (ngModelChange)="updatePaymentLine(i, 'amount', $event)"
                   mode="currency"
@@ -154,6 +157,7 @@
                   [maxFractionDigits]="2"
                   fluid
                   placeholder="0.00"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </div>
               <div class="flex justify-center">
@@ -322,6 +326,7 @@
             fluid
             inputStyleClass="w-full"
             (keyup.enter)="submitConfirm()"
+            [ngModelOptions]="{ standalone: true }"
           />
         </div>
       }

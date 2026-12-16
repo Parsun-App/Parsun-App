@@ -7,9 +7,9 @@ export const customerBalanceRoutes: Routes = [
   {
     path: ':id/balance',
     loadComponent: () =>
-      import(
-        '@features/partners/customers/pages/customer-balance-page/customer-balance-page.component'
-      ).then((m) => m.CustomerBalancePageComponent),
+      import('@features/partners/customers/pages/customer-balance-page/customer-balance-page.component').then(
+        (m) => m.CustomerBalancePageComponent,
+      ),
     canActivate: [authGuard, modulePermissionGuard],
     data: { module: BusinessModule.CONTACTS_CUSTOMERS },
     title: 'Saldo del Cliente',

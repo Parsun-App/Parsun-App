@@ -147,7 +147,8 @@
           (onChange)="onSalesPeriodChange($event.value)"
           optionLabel="label"
           optionValue="value"
-          styleClass="w-36"
+          class="w-36"
+          [ngModelOptions]="{ standalone: true }"
         />
       </div>
       @if (loading()) {
@@ -386,7 +387,8 @@
           (onChange)="onProfitPeriodChange($event.value)"
           optionLabel="label"
           optionValue="value"
-          styleClass="w-36"
+          class="w-36"
+          [ngModelOptions]="{ standalone: true }"
         />
       </div>
       @if (loading()) {

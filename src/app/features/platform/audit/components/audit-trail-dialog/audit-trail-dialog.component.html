@@ -46,6 +46,7 @@
             [showClear]="true"
             placeholder="audit.filters.action"
             [maxSelectedLabels]="2"
+            [ngModelOptions]="{ standalone: true }"
           />
         </app-filter-field>
       }
@@ -61,6 +62,7 @@
             (ngModelChange)="onActorsChange($event)"
             optionLabel="label"
             optionValue="value"
+            [ngModelOptions]="{ standalone: true }"
           />
         </app-filter-field>
       }
@@ -74,6 +76,7 @@
           [maxDate]="maxDate()"
           [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
           [placeholder]="'audit.filters.from' | translate"
+          [ngModelOptions]="{ standalone: true }"
         />
       </app-filter-field>
 
@@ -86,6 +89,7 @@
           [maxDate]="maxDate()"
           [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
           [placeholder]="'audit.filters.to' | translate"
+          [ngModelOptions]="{ standalone: true }"
         />
       </app-filter-field>
     </app-list-filter>

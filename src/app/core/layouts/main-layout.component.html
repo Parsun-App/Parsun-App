@@ -24,7 +24,8 @@
           ngSrc="/parsun-logo.png"
           width="923"
           height="130"
-          class="h-6 w-auto max-w-[7rem] object-contain sm:h-7 xl:max-w-[4.5rem] 2xl:h-8 2xl:max-w-none"
+          priority
+          class="h-auto w-28 object-contain sm:w-32 xl:w-[4.5rem] 2xl:w-56"
           alt="Parsun"
         />
       </button>
@@ -33,7 +34,7 @@
         <div class="hidden xl:flex flex-1 min-w-0">
           <p-menubar
             [model]="primeMenuItems()"
-            styleClass="border-0 bg-transparent main-menubar"
+            class="border-0 bg-transparent main-menubar"
           ></p-menubar>
         </div>
       }
@@ -51,7 +52,7 @@
           class="hidden sm:flex items-center gap-2 p-2 rounded-full hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors cursor-pointer border-0 bg-transparent"
         >
           <app-user-avatar
-            [photoPath]="currentUser()?.photoPath"
+            [photoPath]="$safeNavigationMigration(currentUser()?.photoPath)"
             [name]="currentUser()?.userName || 'Usuario'"
             size="normal"
           />
@@ -114,7 +115,7 @@
     position="left"
     styleClass="parsun-navigation-drawer w-80"
   >
-    <ng-template pTemplate="header">
+    <ng-template #header>
       <div class="flex items-center justify-between w-full">
         <div class="flex items-center gap-3">
           @if (companyService.logoUrl(); as logo) {
@@ -129,9 +130,9 @@
             <img
               [ngSrc]="logoSrc"
               [alt]="'core.layouts.labels.parsunLogo' | translate"
-              width="1264"
-              height="578"
-              class="h-8 w-auto object-contain"
+              width="923"
+              height="130"
+              class="h-auto w-56 object-contain"
             />
           }
         </div>
@@ -146,12 +147,12 @@
       </div>
     </ng-template>
 
-    <ng-template pTemplate="content">
+    <ng-template #content>
       <div class="flex flex-col h-full">
         <div class="p-4 border-b border-surface-200 dark:border-surface-700">
           <div class="flex items-center gap-3">
             <app-user-avatar
-              [photoPath]="currentUser()?.photoPath"
+              [photoPath]="$safeNavigationMigration(currentUser()?.photoPath)"
               [name]="currentUser()?.userName || 'Usuario'"
               size="large"
             />

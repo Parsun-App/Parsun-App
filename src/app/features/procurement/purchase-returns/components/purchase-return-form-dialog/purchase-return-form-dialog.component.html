@@ -31,7 +31,8 @@
         (ngModelChange)="onReturnTypeChange($event)"
         optionLabel="label"
         optionValue="value"
-        styleClass="w-full"
+        class="w-full"
+        [ngModelOptions]="{ standalone: true }"
       />
     </div>
 
@@ -48,6 +49,7 @@
         rows="3"
         class="w-full"
         [placeholder]="'finance.billing.returns.reasonForReturn2' | translate"
+        [ngModelOptions]="{ standalone: true }"
       ></textarea>
     </div>
 

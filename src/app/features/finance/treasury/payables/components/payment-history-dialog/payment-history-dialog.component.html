@@ -101,12 +101,12 @@
           [paginator]="true"
           [rows]="10"
           [rowsPerPageOptions]="[10, 20, 50]"
-          styleClass="p-datatable-striped"
+          [stripedRows]="true"
           [tableStyle]="{ 'min-width': '40rem' }"
           sortField="createdAt"
           [sortOrder]="-1"
         >
-          <ng-template pTemplate="header">
+          <ng-template #header>
             <tr>
               <th class="w-auto">
                 <div class="font-semibold">
@@ -126,7 +126,7 @@
               </th>
             </tr>
           </ng-template>
-          <ng-template pTemplate="body" let-payment>
+          <ng-template #body let-payment>
             <tr
               class="transition-all duration-200 hover:bg-surface-50 dark:hover:bg-surface-700/30"
             >

@@ -30,44 +30,10 @@
   "choose": "Seleccionar",
   "upload": "Subir",
   "cancel": "Cancelar",
-  "fileSizeTypes": [
-    "B",
-    "KB",
-    "MB",
-    "GB",
-    "TB",
-    "PB",
-    "EB",
-    "ZB",
-    "YB"
-  ],
-  "dayNames": [
-    "domingo",
-    "lunes",
-    "martes",
-    "miércoles",
-    "jueves",
-    "viernes",
-    "sábado"
-  ],
-  "dayNamesShort": [
-    "dom",
-    "lun",
-    "mar",
-    "mié",
-    "jue",
-    "vie",
-    "sáb"
-  ],
-  "dayNamesMin": [
-    "D",
-    "L",
-    "M",
-    "X",
-    "J",
-    "V",
-    "S"
-  ],
+  "fileSizeTypes": ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"],
+  "dayNames": ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+  "dayNamesShort": ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
+  "dayNamesMin": ["D", "L", "M", "X", "J", "V", "S"],
   "monthNames": [
     "enero",
     "febrero",

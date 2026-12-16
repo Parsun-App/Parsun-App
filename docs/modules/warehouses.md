@@ -458,12 +458,12 @@ All endpoints use: `/api/warehouses`
 
 ### Field Validations
 
-| Field       | Type   | Required     | Rules                  | Error Message                         |
-| ----------- | ------ | ------------ | ---------------------- | ------------------------------------- |
-| `code`      | string | Yes (create) | Pattern WH-XXX, unique | "Code must follow pattern WH-XXX"     |
-| `name`      | string | Yes          | 3-100 characters       | "Name must be 3-100 characters"       |
-| `location`  | string | Yes          | Max 200 characters     | "Location must be max 200 characters" |
-| `productId` | number | Yes          | Positive, exists       | "Product not found"                   |
+| Field       | Type   | Required     | Rules                        | Error Message                         |
+| ----------- | ------ | ------------ | ---------------------------- | ------------------------------------- |
+| `code`      | string | Yes (create) | Pattern WH-XXX, unique       | "Code must follow pattern WH-XXX"     |
+| `name`      | string | Yes          | 3-100 characters             | "Name must be 3-100 characters"       |
+| `location`  | string | Yes          | Max 200 characters           | "Location must be max 200 characters" |
+| `productId` | number | Yes          | Positive, exists             | "Product not found"                   |
 | `quantity`  | number | Yes          | Positive decimal (min 0.001) | "Quantity must be positive"           |
 
 ### Custom Validators

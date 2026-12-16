@@ -14,12 +14,14 @@ export class LanguageService {
   private readonly primeNG = inject(PrimeNG, { optional: true });
   private readonly current = signal<Language>('es');
   readonly language = this.current.asReadonly();
-  readonly locale = computed(() => this.language() === 'en' ? 'en-US' : 'es');
+  readonly locale = computed(() => (this.language() === 'en' ? 'en-US' : 'es'));
 
   constructor() {
     effect(() => {
       this.document.documentElement.lang = this.language();
-      this.primeNG?.setTranslation(this.language() === 'es' ? spanishComponents : englishComponents);
+      this.primeNG?.setTranslation(
+        this.language() === 'es' ? spanishComponents : englishComponents,
+      );
     });
   }
 

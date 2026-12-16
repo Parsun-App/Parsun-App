@@ -24,8 +24,9 @@
     [appendTo]="appendTo()"
     [emptyMessage]="emptyMessage() | translate"
     dropdownIcon="pi pi-chevron-down"
-    styleClass="parsun-select w-full"
+    class="parsun-select w-full"
     panelStyleClass="parsun-selection-panel parsun-select-panel"
+    [ngModelOptions]="{ standalone: true }"
   />
 
   @if (errorMessage()) {

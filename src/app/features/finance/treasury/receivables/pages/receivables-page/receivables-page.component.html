@@ -158,10 +158,10 @@
               <p-table
                 [value]="service.customers()"
                 [loading]="service.loading()"
-                styleClass="p-datatable-striped"
+                [stripedRows]="true"
                 [tableStyle]="{ 'min-width': '100%' }"
               >
-                <ng-template pTemplate="header">
+                <ng-template #header>
                   <tr>
                     <th>
                       <div
@@ -220,7 +220,7 @@
                     </th>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="body" let-customer>
+                <ng-template #body let-customer>
                   <tr
                     class="transition-all duration-200 hover:bg-surface-50 dark:hover:bg-surface-700/30"
                   >
@@ -301,7 +301,7 @@
                     </td>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="emptymessage">
+                <ng-template #emptymessage>
                   <tr>
                     <td colspan="6" class="py-16">
                       <div class="flex flex-col items-center gap-4">

@@ -72,7 +72,7 @@
               [class.border-surface-200]="!useBalance()"
               [class.dark:border-surface-600]="!useBalance()"
             >
-              <p-radioButton
+              <p-radiobutton
                 [value]="true"
                 [ngModel]="useBalance()"
                 (ngModelChange)="onBalanceChange($event)"
@@ -91,7 +91,7 @@
               [class.border-surface-200]="useBalance()"
               [class.dark:border-surface-600]="useBalance()"
             >
-              <p-radioButton
+              <p-radiobutton
                 [value]="false"
                 [ngModel]="useBalance()"
                 (ngModelChange)="onBalanceChange($event)"
@@ -132,7 +132,7 @@
             {{ 'shared.amount' | translate }}
             <span class="text-red-500">*</span>
           </label>
-          <p-inputNumber
+          <p-inputnumber
             id="amount"
             formControlName="amount"
             mode="currency"
@@ -229,7 +229,7 @@
           optionValue="value"
           [placeholder]="'finance.treasury.receivables.selectAPaymentMethod' | translate"
           appendTo="body"
-          styleClass="w-full"
+          class="w-full"
           [class.opacity-60]="isFullyCoveredByBalance()"
           [class.ng-invalid]="
             form.get('paymentMethodId')?.invalid && form.get('paymentMethodId')?.touched

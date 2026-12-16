@@ -10,7 +10,9 @@
       {{ 'finance.treasury.receivables.youAreAboutToApprovePayment' | translate }}
       <strong>{{ payment()?.paymentNumber }}</strong>
       {{ 'finance.treasury.receivables.for' | translate }}
-      <strong>{{ payment()?.amount | localizedCurrency: 'USD' : 'symbol' }}</strong
+      <strong>{{
+        $safeNavigationMigration(payment()?.amount) | localizedCurrency: 'USD' : 'symbol'
+      }}</strong
       >.
     </p>
     @if (payment(); as payment) {
@@ -86,6 +88,7 @@
         [placeholder]="'finance.treasury.receivables.reasonForApproval' | translate"
         class="w-full"
         [disabled]="submitting()"
+        [ngModelOptions]="{ standalone: true }"
       ></textarea>
     </div>
   </div>

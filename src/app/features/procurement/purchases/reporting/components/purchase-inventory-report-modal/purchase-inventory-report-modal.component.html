@@ -20,6 +20,7 @@
         (ngModelChange)="warehouseIds.set($event)"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-lookup-multi-select
@@ -31,6 +32,7 @@
         (ngModelChange)="categoryIds.set($event)"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <div class="flex flex-col gap-1.5">
@@ -44,6 +46,7 @@
           [ngModel]="search()"
           (ngModelChange)="search.set($event)"
           [placeholder]="'procurement.purchases.searchProduct' | translate"
+          [ngModelOptions]="{ standalone: true }"
         />
       </div>
     </div>

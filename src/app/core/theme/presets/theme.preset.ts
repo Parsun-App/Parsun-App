@@ -1,5 +1,5 @@
 import { definePreset } from '@primeuix/themes';
-import Aura from '@primeuix/themes/aura';
+import Aura from '@primeuix/themes/aura-compat';
 
 export const ParsunPreset = definePreset(Aura, {
   primitive: {
@@ -11,7 +11,7 @@ export const ParsunPreset = definePreset(Aura, {
       light: {
         primary: {
           color: '#171717',
-          inverseColor: '#ffffff',
+          contrastColor: '#ffffff',
           hoverColor: '#333333',
           activeColor: '#000000',
         },
@@ -33,7 +33,7 @@ export const ParsunPreset = definePreset(Aura, {
       dark: {
         primary: {
           color: '#f5f5f3',
-          inverseColor: '#171717',
+          contrastColor: '#171717',
           hoverColor: '#deded9',
           activeColor: '#c5c5bf',
         },

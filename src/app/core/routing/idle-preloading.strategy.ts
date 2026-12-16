@@ -9,9 +9,7 @@ export class IdlePreloadingStrategy implements PreloadingStrategy {
   private readonly queue = new Subject<() => Observable<unknown>>();
 
   constructor() {
-    this.queue
-      .pipe(concatMap((load) => load().pipe(catchError(() => of(null)))))
-      .subscribe();
+    this.queue.pipe(concatMap((load) => load().pipe(catchError(() => of(null))))).subscribe();
   }
 
   preload(route: Route, load: () => Observable<unknown>): Observable<unknown> {

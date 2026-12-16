@@ -34,7 +34,7 @@ Fix formatting with `bun run format`.
 
 ### Angular
 
-- Angular 21, standalone components, no NgModules.
+- Angular 22, standalone components, no NgModules.
 - `ChangeDetectionStrategy.OnPush` on components.
 - Signals for local/derived state; RxJS for async flows.
 - `inject()` for dependencies; no constructor parameter injection in new code.

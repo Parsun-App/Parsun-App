@@ -13,33 +13,33 @@ export const CATEGORY_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            '@features/catalog/categories/pages/categories-list-page/categories-list-page.component'
-          ).then((m) => m.CategoriesListPageComponent),
+          import('@features/catalog/categories/pages/categories-list-page/categories-list-page.component').then(
+            (m) => m.CategoriesListPageComponent,
+          ),
         title: 'Categorías',
       },
       {
         path: 'new',
         loadComponent: () =>
-          import(
-            '@features/catalog/categories/pages/categories-form-page/categories-form-page.component'
-          ).then((m) => m.CategoriesFormPageComponent),
+          import('@features/catalog/categories/pages/categories-form-page/categories-form-page.component').then(
+            (m) => m.CategoriesFormPageComponent,
+          ),
         title: 'Nueva Categoría',
       },
       {
         path: ':id',
         loadComponent: () =>
-          import(
-            '@features/catalog/categories/pages/categories-details-page/categories-details-page.component'
-          ).then((m) => m.CategoriesDetailsPageComponent),
+          import('@features/catalog/categories/pages/categories-details-page/categories-details-page.component').then(
+            (m) => m.CategoriesDetailsPageComponent,
+          ),
         title: 'Detalles de Categoría',
       },
       {
         path: ':id/edit',
         loadComponent: () =>
-          import(
-            '@features/catalog/categories/pages/categories-form-page/categories-form-page.component'
-          ).then((m) => m.CategoriesFormPageComponent),
+          import('@features/catalog/categories/pages/categories-form-page/categories-form-page.component').then(
+            (m) => m.CategoriesFormPageComponent,
+          ),
         title: 'Editar Categoría',
       },
     ],

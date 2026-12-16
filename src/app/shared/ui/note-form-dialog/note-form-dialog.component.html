@@ -19,8 +19,9 @@
         (ngModelChange)="noteType.set($event)"
         optionLabel="label"
         optionValue="value"
-        styleClass="w-full"
+        class="w-full"
         appendTo="body"
+        [ngModelOptions]="{ standalone: true }"
       />
     </div>
 
@@ -41,7 +42,7 @@
       <label class="mb-2 block text-sm font-semibold text-surface-700 dark:text-surface-300"
         >{{ 'shared.amount' | translate }} <span class="text-red-500">*</span></label
       >
-      <p-inputNumber
+      <p-inputnumber
         [locale]="i18nLanguage.locale()"
         [ngModel]="amount()"
         (ngModelChange)="amount.set($event ?? 0)"
@@ -50,8 +51,9 @@
         [maxFractionDigits]="2"
         [max]="999999999"
         inputStyleClass="w-full"
-        styleClass="w-full"
+        class="w-full"
         placeholder="0.00"
+        [ngModelOptions]="{ standalone: true }"
       />
       @if (formAttempted() && amount() <= 0) {
         <small class="mt-2 flex items-center gap-1 text-xs text-red-500">
@@ -74,6 +76,7 @@
         rows="3"
         class="w-full"
         [placeholder]="'shared.reasonForTheNote' | translate"
+        [ngModelOptions]="{ standalone: true }"
       ></textarea>
       @if (formAttempted() && !reason().trim()) {
         <small class="mt-2 flex items-center gap-1 text-xs text-red-500">

@@ -31,13 +31,10 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
       - name: Install Railway CLI
-        run: npm install -g @railway/cli
+        run: |
+          curl -fsSL https://railway.com/install.sh | sh -s -- --yes --bin-dir /usr/local/bin
+          railway --version
 
       - name: Deploy
         run: |

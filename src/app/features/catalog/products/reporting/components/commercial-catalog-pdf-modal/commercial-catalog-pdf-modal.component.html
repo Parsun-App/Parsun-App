@@ -28,6 +28,7 @@
         [(ngModel)]="categoryIds"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-select
@@ -38,6 +39,7 @@
         optionLabel="label"
         optionValue="value"
         placeholder="catalog.products.noPrice"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-lookup-multi-select
@@ -48,6 +50,7 @@
         [(ngModel)]="warehouseIds"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-select
@@ -56,6 +59,7 @@
         [(ngModel)]="showStock"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-select
@@ -64,6 +68,7 @@
         [(ngModel)]="active"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
     </div>
   }

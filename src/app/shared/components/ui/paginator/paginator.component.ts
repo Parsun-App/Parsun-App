@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
+import { AppendTo } from 'primeng/types/shared';
 
 @Component({
   selector: 'app-paginator',
@@ -17,7 +18,7 @@ export class PaginatorComponent {
   readonly showCurrentPageReport = input(true);
   readonly currentPageReportTemplate = input('');
   readonly styleClass = input('');
-  readonly dropdownAppendTo = input<string | 'body'>('body');
+  readonly dropdownAppendTo = input<AppendTo>('body');
   readonly showPageLinks = input(true);
   readonly showFirstLastIcon = input(true);
 

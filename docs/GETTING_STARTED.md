@@ -5,7 +5,7 @@ This guide helps you run the Parsun frontend on your machine.
 ## Prerequisites
 
 - **Node.js** 22 or higher
-- **Bun** 1.3.3 or higher (the package manager used by the project)
+- **Bun** 1.4.5 or higher (the package manager used by the project)
 - **Docker** and Docker Compose (optional, for the container workflow)
 - **Git**
 

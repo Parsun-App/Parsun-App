@@ -1,4 +1,3 @@
-import { LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
@@ -44,7 +43,6 @@ import {
     SubmitButtonComponent,
     LoadingSpinnerComponent,
     PurchaseReturnLinesTableComponent,
-    LocalizedNumberPipe,
     TranslateOptionsPipe,
     TranslatePipe,
     CommonModule,

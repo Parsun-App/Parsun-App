@@ -32,6 +32,7 @@
                   (ngModelChange)="onCategoryFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="shared.type">
@@ -42,6 +43,7 @@
                   optionLabel="label"
                   optionValue="value"
                   placeholder="finance.treasury.paymentmethods.all"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="catalog.products.minimumStock">
@@ -52,6 +54,7 @@
                   optionLabel="label"
                   optionValue="value"
                   placeholder="finance.treasury.paymentmethods.all"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.status">
@@ -62,6 +65,7 @@
                   optionLabel="label"
                   optionValue="value"
                   placeholder="finance.treasury.paymentmethods.all"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -111,32 +115,32 @@
                 [value]="products()"
                 [customSort]="true"
                 (sortFunction)="onSort($event)"
-                styleClass="p-datatable-striped"
+                [stripedRows]="true"
               >
-                <ng-template pTemplate="header">
+                <ng-template #header>
                   <tr>
                     <th pSortableColumn="code" class="w-auto hidden lg:table-cell">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'finance.treasury.paymentmethods.code' | translate }}
-                        <p-sortIcon field="code" />
+                        <p-sorticon field="code" />
                       </div>
                     </th>
                     <th pSortableColumn="name" class="w-auto">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'finance.treasury.paymentmethods.name' | translate }}
-                        <p-sortIcon field="name" />
+                        <p-sorticon field="name" />
                       </div>
                     </th>
                     <th pSortableColumn="category" class="w-auto hidden lg:table-cell">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'finance.billing.invoices.category' | translate }}
-                        <p-sortIcon field="category" />
+                        <p-sorticon field="category" />
                       </div>
                     </th>
                     <th pSortableColumn="composite" class="w-28 hidden md:table-cell">
                       <div class="flex items-center gap-2 font-semibold">
                         {{ 'shared.type' | translate }}
-                        <p-sortIcon field="composite" />
+                        <p-sorticon field="composite" />
                       </div>
                     </th>
                     <th class="w-56 text-right">
@@ -149,6 +153,7 @@
                             (ngModelChange)="selectedPriceTypeId.set($event)"
                             optionLabel="label"
                             optionValue="value"
+                            [ngModelOptions]="{ standalone: true }"
                           />
                         </div>
                       </div>
@@ -165,7 +170,7 @@
                     </th>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="body" let-product>
+                <ng-template #body let-product>
                   <tr class="transition-colors duration-150">
                     <td class="hidden lg:table-cell">
                       <div class="font-mono text-sm text-surface-600 dark:text-surface-400">
@@ -259,6 +264,7 @@
                 (ngModelChange)="selectedPriceTypeId.set($event)"
                 optionLabel="label"
                 optionValue="value"
+                [ngModelOptions]="{ standalone: true }"
               />
             </div>
           </div>

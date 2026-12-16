@@ -57,7 +57,7 @@
             {{ 'shared.amount' | translate }}
             <span class="text-red-500">*</span>
           </label>
-          <p-inputNumber
+          <p-inputnumber
             inputId="amount"
             formControlName="amount"
             mode="currency"
@@ -140,7 +140,7 @@
           optionValue="value"
           [placeholder]="'finance.treasury.payables.selectAPaymentMethod' | translate"
           appendTo="body"
-          styleClass="w-full"
+          class="w-full"
           [class.ng-invalid]="
             form.get('paymentMethodId')?.invalid && form.get('paymentMethodId')?.touched
           "

@@ -291,11 +291,8 @@
               </div>
             </div>
             <div class="hidden md:block overflow-x-auto">
-              <p-table
-                [value]="currentPurchase.lines"
-                styleClass="p-datatable-sm parsun-detail-lines"
-              >
-                <ng-template pTemplate="header">
+              <p-table [value]="currentPurchase.lines" size="small" class="parsun-detail-lines">
+                <ng-template #header>
                   <tr>
                     <th>{{ 'finance.billing.returns.product' | translate }}</th>
                     <th class="text-right">{{ 'finance.billing.returns.quantity' | translate }}</th>
@@ -306,7 +303,7 @@
                     <th class="text-right">{{ 'finance.billing.returns.subtotal' | translate }}</th>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="body" let-line>
+                <ng-template #body let-line>
                   <tr>
                     <td>
                       <div class="flex flex-col gap-1">
@@ -334,7 +331,7 @@
                     </td>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="footer">
+                <ng-template #footer>
                   <tr>
                     <td colspan="4" class="text-right font-semibold">
                       {{ 'finance.billing.returns.total' | translate }}
@@ -376,4 +373,4 @@
   />
 }
 
-<p-confirmDialog styleClass="max-w-md" />
+<p-confirmdialog styleClass="max-w-md" />

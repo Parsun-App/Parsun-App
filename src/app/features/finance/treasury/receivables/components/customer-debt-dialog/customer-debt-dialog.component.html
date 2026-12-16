@@ -263,6 +263,7 @@
                       optionValue="value"
                       placeholder="finance.treasury.paymentmethods.all"
                       [maxSelectedLabels]="2"
+                      [ngModelOptions]="{ standalone: true }"
                     />
                   </app-filter-field>
                   <app-filter-field labelKey="finance.billing.invoices.paymentType">
@@ -273,6 +274,7 @@
                       optionLabel="label"
                       optionValue="value"
                       placeholder="finance.billing.invoices.allTypes"
+                      [ngModelOptions]="{ standalone: true }"
                     />
                   </app-filter-field>
                   <app-filter-field labelKey="analytics.dashboard.dueDate">
@@ -283,6 +285,7 @@
                       optionLabel="label"
                       optionValue="value"
                       placeholder="finance.billing.invoices.allStatuses"
+                      [ngModelOptions]="{ standalone: true }"
                     />
                   </app-filter-field>
                   <app-filter-field labelKey="finance.billing.invoices.return">
@@ -293,6 +296,7 @@
                       optionLabel="label"
                       optionValue="value"
                       placeholder="finance.billing.invoices.allStatuses"
+                      [ngModelOptions]="{ standalone: true }"
                     />
                   </app-filter-field>
                   <app-filter-field labelKey="finance.billing.invoices.from">
@@ -300,6 +304,7 @@
                       [ngModel]="filterDateFrom()"
                       (ngModelChange)="filterDateFrom.set($event)"
                       placeholder="finance.billing.invoices.startDate"
+                      [ngModelOptions]="{ standalone: true }"
                     />
                   </app-filter-field>
                   <app-filter-field labelKey="finance.billing.invoices.to">
@@ -307,6 +312,7 @@
                       [ngModel]="filterDateTo()"
                       (ngModelChange)="filterDateTo.set($event)"
                       placeholder="finance.billing.invoices.endDate"
+                      [ngModelOptions]="{ standalone: true }"
                     />
                   </app-filter-field>
                 </app-list-filter>
@@ -320,10 +326,10 @@
             <p-table
               [value]="invoices()"
               dataKey="invoiceId"
-              styleClass="p-datatable-striped"
+              [stripedRows]="true"
               [loading]="loadingInvoices()"
             >
-              <ng-template pTemplate="header">
+              <ng-template #header>
                 <tr>
                   <th>
                     <div class="font-semibold">
@@ -367,7 +373,7 @@
                   </th>
                 </tr>
               </ng-template>
-              <ng-template pTemplate="body" let-invoice>
+              <ng-template #body let-invoice>
                 <tr
                   class="transition-all duration-200 hover:bg-surface-50 dark:hover:bg-surface-700/30"
                 >
@@ -425,7 +431,7 @@
                   </td>
                 </tr>
               </ng-template>
-              <ng-template pTemplate="emptymessage">
+              <ng-template #emptymessage>
                 <tr>
                   <td colspan="8" class="py-12">
                     <div class="flex flex-col items-center gap-3">
@@ -646,6 +652,7 @@
               optionValue="value"
               [placeholder]="'finance.treasury.paymentmethods.all' | translate"
               [maxSelectedLabels]="2"
+              [ngModelOptions]="{ standalone: true }"
             />
           </div>
         </div>
@@ -653,12 +660,8 @@
         <div
           class="hidden md:block overflow-hidden rounded-lg border border-surface-200 dark:border-surface-700"
         >
-          <p-table
-            [value]="transactions()"
-            styleClass="p-datatable-striped"
-            [loading]="loadingTransactions()"
-          >
-            <ng-template pTemplate="header">
+          <p-table [value]="transactions()" [stripedRows]="true" [loading]="loadingTransactions()">
+            <ng-template #header>
               <tr>
                 <th>
                   <div class="font-semibold">
@@ -687,7 +690,7 @@
                 </th>
               </tr>
             </ng-template>
-            <ng-template pTemplate="body" let-tx>
+            <ng-template #body let-tx>
               <tr
                 class="transition-all duration-200 hover:bg-surface-50 dark:hover:bg-surface-700/30"
               >
@@ -726,7 +729,7 @@
                 </td>
               </tr>
             </ng-template>
-            <ng-template pTemplate="emptymessage">
+            <ng-template #emptymessage>
               <tr>
                 <td colspan="5" class="py-12">
                   <div class="flex flex-col items-center gap-3">

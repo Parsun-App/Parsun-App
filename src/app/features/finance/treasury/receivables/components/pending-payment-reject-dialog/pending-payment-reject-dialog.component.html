@@ -78,6 +78,7 @@
         [placeholder]="'finance.treasury.receivables.explainWhyThisPaymentIsRejected' | translate"
         class="w-full"
         [disabled]="submitting()"
+        [ngModelOptions]="{ standalone: true }"
       ></textarea>
     </div>
   </div>

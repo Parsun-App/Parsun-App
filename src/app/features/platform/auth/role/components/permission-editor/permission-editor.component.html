@@ -52,7 +52,8 @@
               optionLabel="label"
               optionValue="value"
               [placeholder]="'platform.auth.role.parentModule' | translate"
-              styleClass="w-full"
+              class="w-full"
+              [ngModelOptions]="{ standalone: true }"
             />
           </div>
           <div class="grid">
@@ -70,7 +71,8 @@
               optionLabel="label"
               optionValue="value"
               [placeholder]="'platform.auth.role.childModule' | translate"
-              styleClass="w-full"
+              class="w-full"
+              [ngModelOptions]="{ standalone: true }"
             />
           </div>
           @if (filterActive()) {
@@ -98,7 +100,8 @@
               optionLabel="label"
               optionValue="value"
               [placeholder]="'platform.auth.role.parentModule' | translate"
-              styleClass="w-full"
+              class="w-full"
+              [ngModelOptions]="{ standalone: true }"
             />
             <p-select
               [options]="childOptions()"
@@ -107,7 +110,8 @@
               optionLabel="label"
               optionValue="value"
               [placeholder]="'platform.auth.role.childModule' | translate"
-              styleClass="w-full"
+              class="w-full"
+              [ngModelOptions]="{ standalone: true }"
             />
           </app-list-filter>
         </div>

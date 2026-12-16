@@ -8,7 +8,7 @@
     </label>
   }
 
-  <p-multiSelect
+  <p-multiselect
     [inputId]="inputId()"
     [options]="options()"
     [optionLabel]="optionLabel()"
@@ -31,8 +31,9 @@
     [appendTo]="appendTo()"
     [emptyMessage]="emptyMessage() | translate"
     dropdownIcon="pi pi-chevron-down"
-    styleClass="parsun-multi-select w-full"
+    class="parsun-multi-select w-full"
     panelStyleClass="parsun-selection-panel parsun-multi-select-panel"
+    [ngModelOptions]="{ standalone: true }"
   />
 
   @if (errorMessage()) {

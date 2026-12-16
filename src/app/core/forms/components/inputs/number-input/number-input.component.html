@@ -9,7 +9,8 @@
     {{ label() | translate }}
   </label>
   <div class="w-full">
-    <p-inputNumber [locale]="i18nLanguage.locale()"
+    <p-inputnumber
+      [locale]="i18nLanguage.locale()"
       [formControl]="control()"
       [name]="label()"
       [min]="min()"

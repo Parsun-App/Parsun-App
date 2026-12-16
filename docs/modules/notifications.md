@@ -87,10 +87,10 @@ export interface NotificationPreferences {
 }
 ```
 
-| Method | Endpoint | Description |
-| ------ | -------- | ----------- |
-| GET | `/api/notifications/preferences` | Load preferences and eligible writable modules |
-| PUT | `/api/notifications/preferences` | Save the complete preference state |
+| Method | Endpoint                         | Description                                    |
+| ------ | -------------------------------- | ---------------------------------------------- |
+| GET    | `/api/notifications/preferences` | Load preferences and eligible writable modules |
+| PUT    | `/api/notifications/preferences` | Save the complete preference state             |
 
 | Method | Endpoint                          | Description                            |
 | ------ | --------------------------------- | -------------------------------------- |

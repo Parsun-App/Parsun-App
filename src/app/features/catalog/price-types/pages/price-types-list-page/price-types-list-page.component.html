@@ -63,16 +63,16 @@
             <div class="overflow-x-auto rounded-t-2xl">
               <p-table
                 [value]="priceTypes()"
-                styleClass="p-datatable-striped"
+                [stripedRows]="true"
                 [customSort]="true"
                 (sortFunction)="onSort($event)"
               >
-                <ng-template pTemplate="header">
+                <ng-template #header>
                   <tr>
                     <th pSortableColumn="name" class="w-auto">
                       <div class="font-semibold">
                         {{ 'finance.treasury.paymentmethods.name' | translate }}
-                        <p-sortIcon field="name" />
+                        <p-sorticon field="name" />
                       </div>
                     </th>
                     <th class="w-24">
@@ -87,7 +87,7 @@
                     </th>
                   </tr>
                 </ng-template>
-                <ng-template pTemplate="body" let-priceType>
+                <ng-template #body let-priceType>
                   <tr class="transition-colors duration-150">
                     <td>
                       <div class="font-medium">{{ priceType.name }}</div>

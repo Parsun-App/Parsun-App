@@ -61,7 +61,7 @@
                 [filter]="true"
                 [filterPlaceholder]="'catalog.products.labels.searchProducts' | translate"
                 appendTo="body"
-                styleClass="parsun-select w-full"
+                class="parsun-select w-full"
                 (onChange)="onProductChange(index)"
               />
             </div>
@@ -72,7 +72,7 @@
               >
                 {{ 'catalog.products.requiredQuantity' | translate }}
               </label>
-              <p-inputNumber
+              <p-inputnumber
                 [locale]="i18nLanguage.locale()"
                 [formControl]="getControl(index, 'quantity')"
                 [minFractionDigits]="0"
@@ -81,7 +81,7 @@
                 [step]="quantityStep(index)"
                 placeholder="0"
                 fluid
-                styleClass="w-full"
+                class="w-full"
               />
             </div>
 
@@ -111,7 +111,7 @@
                   [options]="saleModeOptions() | translateOptions"
                   optionLabel="label"
                   optionValue="value"
-                  styleClass="parsun-select w-full"
+                  class="parsun-select w-full"
                 />
               </div>
             }

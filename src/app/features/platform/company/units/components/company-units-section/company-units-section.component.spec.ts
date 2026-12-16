@@ -22,10 +22,7 @@ describe('CompanyUnitsSectionComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [CompanyUnitsSectionComponent],
-      providers: [
-        MessageService,
-        { provide: CompanyUnitsService, useValue: service },
-      ],
+      providers: [MessageService, { provide: CompanyUnitsService, useValue: service }],
     });
     const fixture = TestBed.createComponent(CompanyUnitsSectionComponent);
     component = fixture.componentInstance;
