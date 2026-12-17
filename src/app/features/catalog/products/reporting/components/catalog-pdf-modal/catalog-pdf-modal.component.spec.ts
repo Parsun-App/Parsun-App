@@ -87,6 +87,7 @@ describe('CatalogPdfModalComponent', () => {
       warehouseIds: ['wh-1'],
       withStock: true,
       lowStock: undefined,
+      groupBy: 'warehouse',
     });
   });
 
@@ -99,7 +100,20 @@ describe('CatalogPdfModalComponent', () => {
       warehouseIds: undefined,
       withStock: undefined,
       lowStock: undefined,
+      groupBy: 'warehouse',
     });
+  });
+
+  it('should have default groupBy as warehouse', () => {
+    expect(component.groupBy()).toBe('warehouse');
+  });
+
+  it('should emit product grouping when selected', () => {
+    component.groupBy.set('product');
+    component.generatePdf();
+    expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith(
+      expect.objectContaining({ groupBy: 'product' }),
+    );
   });
 
   it('should emit undefined for null signals on generatePdf', () => {
@@ -110,6 +124,7 @@ describe('CatalogPdfModalComponent', () => {
       warehouseIds: undefined,
       withStock: undefined,
       lowStock: undefined,
+      groupBy: 'warehouse',
     });
   });
 });

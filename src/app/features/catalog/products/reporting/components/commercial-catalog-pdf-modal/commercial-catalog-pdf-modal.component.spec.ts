@@ -83,7 +83,6 @@ describe('CommercialCatalogPdfModalComponent', () => {
     component.search.set('test');
     component.categoryIds.set(['cat-1']);
     component.priceTypeId.set('pt-1');
-    component.active.set(false);
 
     component.generatePdf();
 
@@ -93,7 +92,6 @@ describe('CommercialCatalogPdfModalComponent', () => {
       warehouseIds: undefined,
       showStock: true,
       priceTypeId: 'pt-1',
-      active: false,
     });
   });
 
@@ -105,7 +103,6 @@ describe('CommercialCatalogPdfModalComponent', () => {
       warehouseIds: undefined,
       showStock: true,
       priceTypeId: undefined,
-      active: true,
     });
   });
 

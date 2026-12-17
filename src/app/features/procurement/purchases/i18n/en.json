@@ -156,5 +156,7 @@
   "procurement.purchaseReturns.permissions.viewList": "View purchase returns",
   "procurement.purchaseReturns.permissions.viewDetail": "View purchase return detail",
   "procurement.purchaseReturns.permissions.create": "Create purchase return",
-  "procurement.purchaseReturns.permissions.delete": "Delete purchase return"
+  "procurement.purchaseReturns.permissions.delete": "Delete purchase return",
+  "procurement.purchases.groupBy": "Group by",
+  "procurement.purchases.searchLabel": "Search"
 }

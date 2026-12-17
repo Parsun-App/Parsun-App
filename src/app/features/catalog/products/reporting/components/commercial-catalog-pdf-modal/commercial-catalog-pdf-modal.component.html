@@ -31,17 +31,6 @@
         [ngModelOptions]="{ standalone: true }"
       />
 
-      <app-select
-        label="catalog.products.priceType"
-        hint="catalog.products.optionalIfNoneIsSelectedTheCatalogWillNotShowPrices"
-        [options]="priceTypeOptions()"
-        [(ngModel)]="priceTypeId"
-        optionLabel="label"
-        optionValue="value"
-        placeholder="catalog.products.noPrice"
-        [ngModelOptions]="{ standalone: true }"
-      />
-
       <app-lookup-multi-select
         route="/inventory/warehouses"
         title="inventory.warehouses.warehouse"
@@ -54,6 +43,17 @@
       />
 
       <app-select
+        label="catalog.products.priceType"
+        hint="catalog.products.optionalIfNoneIsSelectedTheCatalogWillNotShowPrices"
+        [options]="priceTypeOptions()"
+        [(ngModel)]="priceTypeId"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="catalog.products.noPrice"
+        [ngModelOptions]="{ standalone: true }"
+      />
+
+      <app-select
         label="inventory.warehouses.stock"
         [options]="showStockOptions"
         [(ngModel)]="showStock"
@@ -62,14 +62,6 @@
         [ngModelOptions]="{ standalone: true }"
       />
 
-      <app-select
-        label="inventory.warehouses.available"
-        [options]="activeOptions"
-        [(ngModel)]="active"
-        optionLabel="label"
-        optionValue="value"
-        [ngModelOptions]="{ standalone: true }"
-      />
     </div>
   }
 

@@ -116,5 +116,6 @@
   "catalog.products.byUnit": "By unit",
   "catalog.products.byLot": "By lot",
   "catalog.products.packagingHint": "To sell packs or boxes, create the product as composite and define its contents in the Composition tab. Example: 1 pack = 4 units.",
-  "catalog.products.compositionHint": "Enter the required quantity of each component in its own unit. Example: 1 pack = 4 units or 2 kilograms."
+  "catalog.products.compositionHint": "Enter the required quantity of each component in its own unit. Example: 1 pack = 4 units or 2 kilograms.",
+  "catalog.products.groupBy": "Group by"
 }

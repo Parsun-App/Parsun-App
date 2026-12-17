@@ -42,6 +42,7 @@ export class CatalogPdfModalComponent {
   readonly warehouseIds = signal<string[]>([]);
   readonly withStock = signal<boolean | null>(null);
   readonly lowStock = signal<boolean | null>(null);
+  readonly groupBy = signal<'warehouse' | 'product'>('warehouse');
   readonly loading = signal(false);
 
   readonly stockOptions = [
@@ -55,6 +56,11 @@ export class CatalogPdfModalComponent {
     { value: true, label: 'Solo existencia mínima' },
   ];
 
+  readonly groupByOptions = [
+    { value: 'warehouse', label: 'Almacén' },
+    { value: 'product', label: 'Producto' },
+  ];
+
   onHide(): void {
     this.visibleChange.emit(false);
   }
@@ -66,6 +72,7 @@ export class CatalogPdfModalComponent {
       warehouseIds: this.warehouseIds().length ? this.warehouseIds() : undefined,
       withStock: this.withStock() ?? undefined,
       lowStock: this.lowStock() ?? undefined,
+      groupBy: this.groupBy(),
     });
   }
 
@@ -76,6 +83,7 @@ export class CatalogPdfModalComponent {
       warehouseIds: this.warehouseIds().length ? this.warehouseIds() : undefined,
       withStock: this.withStock() ?? undefined,
       lowStock: this.lowStock() ?? undefined,
+      groupBy: this.groupBy(),
     });
     this.visibleChange.emit(false);
   }

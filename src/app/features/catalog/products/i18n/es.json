@@ -116,5 +116,6 @@
   "catalog.products.byUnit": "Por unidad",
   "catalog.products.byLot": "Por lote",
   "catalog.products.packagingHint": "Para vender bultos o cajas, crea el producto como compuesto y define su contenido en la pestaña Composición. Ejemplo: 1 bulto = 4 unidades.",
-  "catalog.products.compositionHint": "Indica la cantidad necesaria de cada componente en su propia unidad. Ejemplo: 1 bulto = 4 unidades o 2 kilogramos."
+  "catalog.products.compositionHint": "Indica la cantidad necesaria de cada componente en su propia unidad. Ejemplo: 1 bulto = 4 unidades o 2 kilogramos.",
+  "catalog.products.groupBy": "Agrupar por"
 }

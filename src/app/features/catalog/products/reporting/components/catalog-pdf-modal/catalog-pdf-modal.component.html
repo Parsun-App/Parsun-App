@@ -59,6 +59,15 @@
         optionValue="value"
         [ngModelOptions]="{ standalone: true }"
       />
+
+      <app-select
+        label="catalog.products.groupBy"
+        [options]="groupByOptions"
+        [(ngModel)]="groupBy"
+        optionLabel="label"
+        optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
+      />
     </div>
   }
 

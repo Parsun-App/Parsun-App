@@ -4,4 +4,5 @@ export interface CatalogPdfFilters {
   warehouseIds?: string[];
   withStock?: boolean;
   lowStock?: boolean;
+  groupBy?: 'warehouse' | 'product';
 }

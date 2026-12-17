@@ -13,10 +13,10 @@ export class CommercialCatalogPdfApiService {
     let params = new HttpParams();
     if (filters.search) params = params.set('search', filters.search);
     for (const categoryId of filters.categoryIds ?? []) {
-      params = params.append('categoryIds', categoryId);
+      params = params.append('categoryIds[]', categoryId);
     }
     for (const warehouseId of filters.warehouseIds ?? []) {
-      params = params.append('warehouseIds', warehouseId);
+      params = params.append('warehouseIds[]', warehouseId);
     }
     if (filters.showStock !== undefined)
       params = params.set('showStock', String(filters.showStock));
@@ -29,10 +29,10 @@ export class CommercialCatalogPdfApiService {
     let params = new HttpParams();
     if (filters.search) params = params.set('search', filters.search);
     for (const categoryId of filters.categoryIds ?? []) {
-      params = params.append('categoryIds', categoryId);
+      params = params.append('categoryIds[]', categoryId);
     }
     for (const warehouseId of filters.warehouseIds ?? []) {
-      params = params.append('warehouseIds', warehouseId);
+      params = params.append('warehouseIds[]', warehouseId);
     }
     if (filters.showStock !== undefined)
       params = params.set('showStock', String(filters.showStock));

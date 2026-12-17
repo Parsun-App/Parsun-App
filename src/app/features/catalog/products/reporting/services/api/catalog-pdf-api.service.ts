@@ -13,13 +13,14 @@ export class CatalogPdfApiService {
     let params = new HttpParams();
     if (filters.search) params = params.set('search', filters.search);
     for (const categoryId of filters.categoryIds ?? []) {
-      params = params.append('categoryIds', categoryId);
+      params = params.append('categoryIds[]', categoryId);
     }
     for (const warehouseId of filters.warehouseIds ?? []) {
-      params = params.append('warehouseIds', warehouseId);
+      params = params.append('warehouseIds[]', warehouseId);
     }
     if (filters.withStock !== undefined)
       params = params.set('withStock', String(filters.withStock));
+    if (filters.groupBy) params = params.set('groupBy', filters.groupBy);
     if (filters.lowStock !== undefined) params = params.set('lowStock', String(filters.lowStock));
     return this.http.get(this.pdfUrl, { params, responseType: 'blob' });
   }
@@ -28,13 +29,14 @@ export class CatalogPdfApiService {
     let params = new HttpParams();
     if (filters.search) params = params.set('search', filters.search);
     for (const categoryId of filters.categoryIds ?? []) {
-      params = params.append('categoryIds', categoryId);
+      params = params.append('categoryIds[]', categoryId);
     }
     for (const warehouseId of filters.warehouseIds ?? []) {
-      params = params.append('warehouseIds', warehouseId);
+      params = params.append('warehouseIds[]', warehouseId);
     }
     if (filters.withStock !== undefined)
       params = params.set('withStock', String(filters.withStock));
+    if (filters.groupBy) params = params.set('groupBy', filters.groupBy);
     if (filters.lowStock !== undefined) params = params.set('lowStock', String(filters.lowStock));
     return this.http.get(this.excelUrl, { params, responseType: 'blob' });
   }

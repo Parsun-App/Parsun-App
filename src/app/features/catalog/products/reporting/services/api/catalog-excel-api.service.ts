@@ -11,10 +11,11 @@ export class CatalogExcelApiService {
   downloadExcel(filters: CatalogPdfFilters): Observable<Blob> {
     let params = new HttpParams();
     if (filters.search) params = params.set('search', filters.search);
-    filters.categoryIds?.forEach((id) => (params = params.append('categoryId', id)));
-    filters.warehouseIds?.forEach((id) => (params = params.append('warehouseId', id)));
+    filters.categoryIds?.forEach((id) => (params = params.append('categoryIds[]', id)));
+    filters.warehouseIds?.forEach((id) => (params = params.append('warehouseIds[]', id)));
     if (filters.withStock !== undefined)
       params = params.set('withStock', String(filters.withStock));
+    if (filters.groupBy) params = params.set('groupBy', filters.groupBy);
     return this.http.get(this.baseUrl, { params, responseType: 'blob' });
   }
 }

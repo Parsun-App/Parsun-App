@@ -48,7 +48,7 @@ describe('CommercialCatalogPdfApiService', () => {
     const req = httpMock.expectOne(
       (r) =>
         r.url === '/api/reports/inventory/commercial-catalog/pdf' &&
-        r.params.getAll('categoryIds').includes('cat-1'),
+        r.params.getAll('categoryIds[]').includes('cat-1'),
     );
     expect(req.request.method).toBe('GET');
     req.flush(new Blob());
@@ -75,7 +75,7 @@ describe('CommercialCatalogPdfApiService', () => {
       return (
         r.url === '/api/reports/inventory/commercial-catalog/pdf' &&
         r.params.get('search') === 'prod' &&
-        r.params.getAll('categoryIds').includes('cat-2') &&
+        r.params.getAll('categoryIds[]').includes('cat-2') &&
         r.params.get('priceTypeId') === 'pt-3' &&
         r.params.get('active') === 'false'
       );

@@ -54,7 +54,7 @@ describe('CatalogExcelApiService', () => {
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/inventory/catalog/excel' && r.method === 'GET',
       );
-      expect(req.request.params.getAll('categoryId')).toEqual(['cat-001']);
+      expect(req.request.params.getAll('categoryIds[]')).toEqual(['cat-001']);
       req.flush(mockBlob);
     });
 
@@ -64,7 +64,7 @@ describe('CatalogExcelApiService', () => {
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/inventory/catalog/excel' && r.method === 'GET',
       );
-      expect(req.request.params.getAll('warehouseId')).toEqual(['wh-001']);
+      expect(req.request.params.getAll('warehouseIds[]')).toEqual(['wh-001']);
       req.flush(mockBlob);
     });
 
@@ -92,8 +92,8 @@ describe('CatalogExcelApiService', () => {
         (r) => r.url === '/api/reports/inventory/catalog/excel' && r.method === 'GET',
       );
       expect(req.request.params.get('search')).toBe('generator');
-      expect(req.request.params.getAll('categoryId')).toEqual(['cat-002']);
-      expect(req.request.params.getAll('warehouseId')).toEqual(['wh-002']);
+      expect(req.request.params.getAll('categoryIds[]')).toEqual(['cat-002']);
+      expect(req.request.params.getAll('warehouseIds[]')).toEqual(['wh-002']);
       expect(req.request.params.get('withStock')).toBe('true');
       req.flush(mockBlob);
     });
