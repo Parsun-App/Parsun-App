@@ -107,7 +107,9 @@ describe('Permission editor', () => {
         'navigation.labels.priceTypes',
       ]),
     );
-    const inventory = component.areas.find((area) => area.areaKey === 'navigation.labels.inventory');
+    const inventory = component.areas.find(
+      (area) => area.areaKey === 'navigation.labels.inventory',
+    );
     const inventoryModules = inventory?.sections.flatMap((section) =>
       section.modules.map((module) => module.moduleKey),
     );

@@ -68,7 +68,10 @@ describe('StockPdfModalComponent', () => {
 
   it('should default grouping by warehouse', () => {
     expect(component.groupBy()).toBe('warehouse');
-    expect(component.groupByOptions.map((option) => option.value)).toEqual(['warehouse', 'product']);
+    expect(component.groupByOptions.map((option) => option.value)).toEqual([
+      'warehouse',
+      'product',
+    ]);
   });
 
   it('should have withStockOptions with 3 options', () => {

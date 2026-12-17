@@ -141,12 +141,12 @@ describe('Role permissions', () => {
   });
 
   it('shows catalog product permissions grouped under catalog modules in role details', () => {
-    expect(component.catalogAreas.some((area) => area.areaKey === 'navigation.labels.catalog')).toBe(
-      true,
-    );
-    expect(component.catalogAreas.some((area) => area.areaKey === 'navigation.labels.inventory')).toBe(
-      true,
-    );
+    expect(
+      component.catalogAreas.some((area) => area.areaKey === 'navigation.labels.catalog'),
+    ).toBe(true);
+    expect(
+      component.catalogAreas.some((area) => area.areaKey === 'navigation.labels.inventory'),
+    ).toBe(true);
     component.edit({ ...role(['CATALOG_PRODUCTS_VIEW_LIST']), id: 'r' });
     const groups = component.grantedGroups();
     expect(groups.some((group) => group.moduleKey === 'navigation.labels.products')).toBe(true);
