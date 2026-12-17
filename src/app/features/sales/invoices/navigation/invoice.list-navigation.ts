@@ -1,5 +1,10 @@
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import {
+  CreditNotePermission,
+  DebitNotePermission,
+  ReturnPermission,
+} from '@features/sales/invoices/permissions';
+import {
   ListNavigationDefinition,
   edit,
   listAction,
@@ -20,8 +25,16 @@ export const INVOICE_LIST_NAVIGATION: ListNavigationDefinition = {
     edit(),
     listAction('Cancelar', 'CANCEL', 'times', BusinessModule.SALES_INVOICES_INVOICES),
     listAction('Duplicar', 'INVOICE_DUPLICATE', 'copy', BusinessModule.SALES_INVOICES_INVOICES),
-    listAction('Agregar nota', 'CREATE', 'file-plus', BusinessModule.SALES_INVOICES_INVOICES),
-    listAction('Devolución', 'CREATE', 'undo', BusinessModule.SALES_INVOICES_INVOICES),
+    {
+      label: 'Agregar nota',
+      icon: 'pi pi-file-plus',
+      requiredAnyPermissionCodes: [CreditNotePermission.CREATE, DebitNotePermission.CREATE],
+    },
+    {
+      label: 'Devolución',
+      icon: 'pi pi-undo',
+      requiredPermissionCode: ReturnPermission.CREATE,
+    },
     remove(),
     history(),
   ],

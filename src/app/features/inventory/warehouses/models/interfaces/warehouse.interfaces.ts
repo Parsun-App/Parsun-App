@@ -1,8 +1,6 @@
 export interface WarehouseList {
   id: string;
   name: string;
-  state: string;
-  municipality: string;
   active: boolean;
   deletable: boolean;
 }
@@ -46,8 +44,6 @@ export interface MovementFilters {
 export interface WarehouseDetails {
   id: string;
   name: string;
-  state: string;
-  municipality: string;
   address?: string;
   description?: string;
   active: boolean;
@@ -60,16 +56,12 @@ export interface WarehouseDetails {
 
 export interface WarehouseCreate {
   name: string;
-  state: string;
-  municipality: string;
   address?: string;
   description?: string;
 }
 
 export interface WarehouseUpdate {
   name: string;
-  state: string;
-  municipality: string;
   address?: string;
   description?: string;
 }

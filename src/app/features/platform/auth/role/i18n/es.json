@@ -49,5 +49,11 @@
   "platform.auth.role.clearFilters": "Limpiar filtros",
   "platform.auth.role.saveChanges": "Guardar Cambios",
   "platform.auth.role.createRole": "Crear Rol",
-  "platform.auth.role.saveRole": "Guardar Rol"
+  "platform.auth.role.saveRole": "Guardar Rol",
+  "platform.auth.role.selectedPermissions": "Permisos seleccionados",
+  "platform.auth.role.bulkActions": "Acciones rápidas",
+  "platform.auth.role.permissionCountSummary": "{{selected}} de {{total}} permisos seleccionados",
+  "platform.auth.role.allParentModules": "Todos los módulos padre",
+  "platform.auth.role.allChildModules": "Todos los módulos hijo",
+  "platform.auth.role.selectedItemsLabel": "{0} seleccionados"
 }

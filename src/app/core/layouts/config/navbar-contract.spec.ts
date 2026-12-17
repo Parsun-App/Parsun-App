@@ -23,8 +23,8 @@ const REPORT_ACTIONS: ReadonlyArray<readonly [label: string, action: string]> = 
   ['Reporte de catálogo comercial', 'REPORT_COMMERCIAL_CATALOG'],
   ['Reporte de stock', 'REPORT_STOCK'],
   ['Reporte de movimientos', 'REPORT_MOVEMENTS'],
-  ['Ventas por cliente', 'REPORT_SALES'],
-  ['Productos más vendidos', 'REPORT_TOP_PRODUCTS'],
+  ['Ventas por cliente', 'REPORT_INVOICES'],
+  ['Productos más vendidos', 'REPORT_INVOICES'],
   ['Reporte de cuentas por cobrar', 'REPORT_RECEIVABLES'],
   ['Reporte de cuentas por pagar', 'REPORT_PAYABLES'],
 ];
@@ -82,7 +82,7 @@ describe('navbar contract', () => {
   it('assigns a module to every navigable menu leaf', () => {
     const leaves = all.filter((item) => !item.children);
     for (const leaf of leaves) {
-      if (leaf.requiredPermission) continue;
+      if (leaf.requiredPermission || leaf.requiredAnyPermissionCodes?.length) continue;
       expect(leaf.requiredModule, leaf.label).toBeDefined();
     }
   });

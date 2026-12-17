@@ -42,19 +42,12 @@ export const PERMISSION_CATALOG = [
           { moduleKey: 'navigation.labels.orders', permissions: ORDER_PERMISSIONS },
           {
             moduleKey: 'platform.auth.domains.sales_invoices_invoices',
-            permissions: INVOICE_PERMISSIONS,
-          },
-          {
-            moduleKey: 'platform.auth.domains.sales_invoices_returns',
-            permissions: RETURN_PERMISSIONS,
-          },
-          {
-            moduleKey: 'platform.auth.domains.sales_invoices_credit_notes',
-            permissions: CREDIT_NOTE_PERMISSIONS,
-          },
-          {
-            moduleKey: 'platform.auth.domains.sales_invoices_debit_notes',
-            permissions: DEBIT_NOTE_PERMISSIONS,
+            permissions: [
+              ...INVOICE_PERMISSIONS,
+              ...RETURN_PERMISSIONS,
+              ...CREDIT_NOTE_PERMISSIONS,
+              ...DEBIT_NOTE_PERMISSIONS,
+            ],
           },
         ],
       },

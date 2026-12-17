@@ -15,6 +15,7 @@ import { PaymentType } from '@features/sales/invoices/models/enums/payment-type.
 import { NoteInfo } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
 
 describe('InvoiceDetailPageComponent', () => {
+  const authorization = { can: vi.fn(() => true) };
   let component: InvoiceDetailPageComponent;
   let fixture: ComponentFixture<InvoiceDetailPageComponent>;
   let mockService: Partial<InvoiceApplicationService>;
@@ -48,6 +49,8 @@ describe('InvoiceDetailPageComponent', () => {
   };
 
   beforeEach(() => {
+    authorization.can.mockReset();
+    authorization.can.mockReturnValue(true);
     mockService = {
       loadById: vi.fn().mockReturnValue(of(mockInvoice)),
       currentInvoice: signal(mockInvoice),
@@ -60,7 +63,7 @@ describe('InvoiceDetailPageComponent', () => {
       imports: [InvoiceDetailPageComponent],
       providers: [
         provideRouter([]),
-        { provide: AuthorizationService, useValue: { can: () => true } },
+        { provide: AuthorizationService, useValue: authorization },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'inv-001' } } } },
         { provide: InvoiceApplicationService, useValue: mockService },
         MessageService,
@@ -144,5 +147,104 @@ describe('InvoiceDetailPageComponent', () => {
     fixture.detectChanges();
     expect(component.getPaymentTypeLabel(PaymentType.CASH)).toBe('Contado');
     expect(component.getPaymentTypeLabel(PaymentType.CREDIT)).toBe('Crédito');
+  });
+
+  it('blocks note and return actions and delete guards when permissions are disabled', () => {
+    authorization.can.mockImplementation(
+      (code: string) =>
+        ![
+          'SALES_INVOICES_CREDIT_NOTES_CREATE',
+          'SALES_INVOICES_DEBIT_NOTES_CREATE',
+          'SALES_INVOICES_RETURNS_CREATE',
+          'SALES_INVOICES_CREDIT_NOTES_VIEW_LIST',
+          'SALES_INVOICES_DEBIT_NOTES_VIEW_LIST',
+          'SALES_INVOICES_RETURNS_VIEW_LIST',
+          'SALES_INVOICES_CREDIT_NOTES_DELETE',
+          'SALES_INVOICES_DEBIT_NOTES_DELETE',
+          'SALES_INVOICES_RETURNS_DELETE',
+        ].includes(code),
+    );
+    (mockService.currentInvoice as ReturnType<typeof signal>).set({
+      ...mockInvoice,
+      status: InvoiceStatus.PENDING_PAYMENT,
+    });
+    fixture.detectChanges();
+
+    expect(component.canCreateAnyNote()).toBe(false);
+    expect(component.canCreateReturn()).toBe(false);
+    expect(component.canViewCreditNotes()).toBe(false);
+    expect(component.canViewDebitNotes()).toBe(false);
+    expect(component.canViewReturns()).toBe(false);
+    expect(component.canDeleteCreditNote()).toBe(false);
+    expect(component.canDeleteDebitNote()).toBe(false);
+    expect(component.canDeleteReturn()).toBe(false);
+
+    component.openNoteDialog();
+    expect(component.noteDialogVisible()).toBe(false);
+    component.openReturnDialog();
+    expect(component.returnDialogVisible()).toBe(false);
+  });
+
+  it('hides the credit note section and delete buttons when their permissions are disabled', () => {
+    authorization.can.mockImplementation(
+      (code: string) =>
+        !['SALES_INVOICES_CREDIT_NOTES_VIEW_LIST', 'SALES_INVOICES_CREDIT_NOTES_DELETE'].includes(
+          code,
+        ),
+    );
+    (mockService.currentInvoice as ReturnType<typeof signal>).set({
+      ...mockInvoice,
+      status: InvoiceStatus.PENDING_PAYMENT,
+      notesList: [
+        {
+          id: 'credit-1',
+          noteNumber: 'CN-001',
+          type: 'CREDIT',
+          amount: 10,
+          reason: 'Ajuste',
+          applicationDate: '2026-01-01T00:00:00',
+        },
+      ],
+    });
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).not.toContain('CN-001');
+  });
+
+  it('hides the credit note delete button when delete permission is disabled', () => {
+    authorization.can.mockImplementation(
+      (code: string) => code !== 'SALES_INVOICES_CREDIT_NOTES_DELETE',
+    );
+    (mockService.currentInvoice as ReturnType<typeof signal>).set({
+      ...mockInvoice,
+      status: InvoiceStatus.PENDING_PAYMENT,
+      notesList: [
+        {
+          id: 'credit-1',
+          noteNumber: 'CN-001',
+          type: 'CREDIT',
+          amount: 10,
+          reason: 'Ajuste',
+          applicationDate: '2026-01-01T00:00:00',
+        },
+      ],
+    });
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).toContain('CN-001');
+    const deleteButtons = Array.from(element.querySelectorAll('button')).filter(
+      (button) => button.getAttribute('aria-label') === 'Eliminar nota de crédito',
+    );
+    expect(deleteButtons.length).toBeGreaterThan(0);
+    expect(
+      deleteButtons.every(
+        (button) =>
+          (button as HTMLElement).style.display === 'none' ||
+          button.closest('[style*="display: none"]') !== null ||
+          button.closest('[aria-hidden="true"]') !== null,
+      ),
+    ).toBe(true);
   });
 });

@@ -6,6 +6,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -59,6 +60,8 @@ export class NoteFormDialogComponent {
   readonly visible = input(false);
   readonly invoice = input<InvoiceDetails | null>(null);
   readonly localMode = input(false);
+  readonly canCreateCreditNote = input(true);
+  readonly canCreateDebitNote = input(true);
 
   readonly confirmed = output<void>();
   readonly noteAdded = output<NoteFormValue>();
@@ -70,10 +73,12 @@ export class NoteFormDialogComponent {
   readonly isSubmitting = signal(false);
   readonly formAttempted = signal(false);
 
-  readonly noteTypeOptions = [
-    { label: 'Nota de Crédito', value: 'CREDIT' as NoteType },
-    { label: 'Nota de Débito', value: 'DEBIT' as NoteType },
-  ];
+  readonly noteTypeOptions = computed(() => [
+    ...(this.canCreateCreditNote()
+      ? [{ label: 'Nota de Crédito', value: 'CREDIT' as NoteType }]
+      : []),
+    ...(this.canCreateDebitNote() ? [{ label: 'Nota de Débito', value: 'DEBIT' as NoteType }] : []),
+  ]);
 
   readonly headerLabel = computed(() => {
     const invoiceNumber = this.invoice()?.invoiceNumber;
@@ -85,7 +90,21 @@ export class NoteFormDialogComponent {
     this.noteType() === 'CREDIT' ? 'Guardar Nota de Crédito' : 'Guardar Nota de Débito',
   );
 
-  readonly canSubmit = computed(() => this.amount() > 0 && this.reason().trim().length > 0);
+  readonly canSubmit = computed(
+    () =>
+      this.amount() > 0 &&
+      this.reason().trim().length > 0 &&
+      this.noteTypeOptions().some((option) => option.value === this.noteType()),
+  );
+
+  constructor() {
+    effect(() => {
+      const options = this.noteTypeOptions();
+      if (options.length > 0 && !options.some((option) => option.value === this.noteType())) {
+        this.noteType.set(options[0].value);
+      }
+    });
+  }
 
   submit(): void {
     this.formAttempted.set(true);

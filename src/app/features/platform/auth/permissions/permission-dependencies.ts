@@ -5,16 +5,7 @@ export type PermissionGrant = (code: AppPermission) => boolean;
 
 const alwaysGrant: PermissionGrant = () => true;
 
-const REQUIRED_GRANTS = new Map<AppPermission, readonly AppPermission[]>([
-  [
-    'SALES_INVOICES_INVOICES_REPORT_SALES' as AppPermission,
-    ['SALES_INVOICES_INVOICES_VIEW_LIST' as AppPermission],
-  ],
-  [
-    'SALES_INVOICES_INVOICES_REPORT_TOP_PRODUCTS' as AppPermission,
-    ['SALES_INVOICES_INVOICES_VIEW_LIST' as AppPermission],
-  ],
-]);
+const REQUIRED_GRANTS = new Map<AppPermission, readonly AppPermission[]>();
 
 export function requiredGrantPermissions(code: AppPermission): readonly AppPermission[] {
   return REQUIRED_GRANTS.get(code) ?? [];

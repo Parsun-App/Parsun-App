@@ -11,10 +11,7 @@
         />
 
         <app-panel-card>
-          <app-details-card-header
-            [title]="currentWarehouse.name"
-            [subtitle]="currentWarehouse.state + ' · ' + currentWarehouse.municipality"
-          >
+          <app-details-card-header [title]="currentWarehouse.name">
             <div actions class="flex gap-3">
               <app-back-button
                 labelKey="finance.billing.creditnotes.back"
@@ -85,14 +82,6 @@
               <app-details-info-field
                 [label]="'finance.treasury.paymentmethods.name' | translate"
                 [value]="currentWarehouse.name"
-              />
-              <app-details-info-field
-                [label]="'finance.billing.invoices.status' | translate"
-                [value]="currentWarehouse.state"
-              />
-              <app-details-info-field
-                [label]="'inventory.warehouses.municipality' | translate"
-                [value]="currentWarehouse.municipality"
               />
               <app-details-info-field
                 [label]="'inventory.warehouses.address' | translate"

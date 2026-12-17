@@ -16,6 +16,7 @@ import { PaymentMethodApiService } from '@features/finance/treasury/payment-meth
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
 
 describe('InvoiceListPageComponent', () => {
+  const authorization = { can: vi.fn(() => true) };
   let component: InvoiceListPageComponent;
   let fixture: ComponentFixture<InvoiceListPageComponent>;
   let mockService: Partial<InvoiceApplicationService>;
@@ -76,7 +77,7 @@ describe('InvoiceListPageComponent', () => {
     TestBed.configureTestingModule({
       imports: [InvoiceListPageComponent],
       providers: [
-        { provide: AuthorizationService, useValue: { can: () => true } },
+        { provide: AuthorizationService, useValue: authorization },
         provideRouter([]),
         {
           provide: ActivatedRoute,
@@ -116,6 +117,8 @@ describe('InvoiceListPageComponent', () => {
   }
 
   beforeEach(() => {
+    authorization.can.mockReset();
+    authorization.can.mockReturnValue(true);
     (TestBed as TestBedStatic).resetTestingModule();
     queryParams.next(convertToParamMap({}));
     configureTestBed();
@@ -155,6 +158,37 @@ describe('InvoiceListPageComponent', () => {
       entityId: mockInvoices[0].id,
       label: mockInvoices[0].invoiceNumber,
     });
+  });
+
+  it('hides note and return actions when their create permissions are disabled', () => {
+    authorization.can.mockImplementation(
+      (code: string) =>
+        ![
+          'SALES_INVOICES_CREDIT_NOTES_CREATE',
+          'SALES_INVOICES_DEBIT_NOTES_CREATE',
+          'SALES_INVOICES_RETURNS_CREATE',
+        ].includes(code),
+    );
+    const labels = component
+      .actionsFor({ ...mockInvoices[0], status: InvoiceStatus.PENDING_PAYMENT })
+      .map((action) => action.label);
+
+    expect(labels).not.toContain('Agregar nota');
+    expect(labels).not.toContain('Devolución');
+  });
+
+  it('keeps the note action when at least one note type can be created', () => {
+    authorization.can.mockImplementation(
+      (code: string) => code !== 'SALES_INVOICES_DEBIT_NOTES_CREATE',
+    );
+    const pending = { ...mockInvoices[0], status: InvoiceStatus.PENDING_PAYMENT };
+    const actions = component.actionsFor(pending);
+
+    expect(actions.some((action) => action.label === 'Agregar nota')).toBe(true);
+    expect(actions.some((action) => action.label === 'Devolución')).toBe(true);
+    expect(
+      actions.find((action) => action.label === 'Agregar nota')?.requiredAnyPermissionCodes,
+    ).toEqual(['SALES_INVOICES_CREDIT_NOTES_CREATE', 'SALES_INVOICES_DEBIT_NOTES_CREATE']);
   });
 
   it('should load invoices on init', () => {

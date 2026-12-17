@@ -11,6 +11,12 @@ import {
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
+import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
+import {
+  CreditNotePermission,
+  DebitNotePermission,
+  ReturnPermission,
+} from '@features/sales/invoices/permissions';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -112,6 +118,7 @@ export class InvoiceDetailPageComponent implements OnInit {
   private readonly creditNoteApi = inject(CreditNoteApiService);
   private readonly debitNoteApi = inject(DebitNoteApiService);
   private readonly returnApi = inject(ReturnApiService);
+  private readonly authorization = inject(AuthorizationService);
 
   readonly invoice = this.invoiceService.currentInvoice;
   readonly loading = this.invoiceService.loading;
@@ -124,6 +131,9 @@ export class InvoiceDetailPageComponent implements OnInit {
   );
 
   readonly InvoiceStatus = InvoiceStatus;
+  readonly CreditNotePermission = CreditNotePermission;
+  readonly DebitNotePermission = DebitNotePermission;
+  readonly ReturnPermission = ReturnPermission;
 
   readonly duplicateDialogVisible = signal(false);
   readonly confirmDialogVisible = signal(false);
@@ -397,9 +407,49 @@ export class InvoiceDetailPageComponent implements OnInit {
     return canAddInvoiceReturn(status);
   }
 
+  canCreateCreditNote(): boolean {
+    return this.authorization.can(CreditNotePermission.CREATE);
+  }
+
+  canCreateDebitNote(): boolean {
+    return this.authorization.can(DebitNotePermission.CREATE);
+  }
+
+  canCreateAnyNote(): boolean {
+    return this.canCreateCreditNote() || this.canCreateDebitNote();
+  }
+
+  canCreateReturn(): boolean {
+    return this.authorization.can(ReturnPermission.CREATE);
+  }
+
+  canViewCreditNotes(): boolean {
+    return this.authorization.can(CreditNotePermission.VIEW_LIST);
+  }
+
+  canViewDebitNotes(): boolean {
+    return this.authorization.can(DebitNotePermission.VIEW_LIST);
+  }
+
+  canViewReturns(): boolean {
+    return this.authorization.can(ReturnPermission.VIEW_LIST);
+  }
+
+  canDeleteCreditNote(): boolean {
+    return this.authorization.can(CreditNotePermission.DELETE);
+  }
+
+  canDeleteDebitNote(): boolean {
+    return this.authorization.can(DebitNotePermission.DELETE);
+  }
+
+  canDeleteReturn(): boolean {
+    return this.authorization.can(ReturnPermission.DELETE);
+  }
+
   openNoteDialog(): void {
     const status = this.invoice()?.status;
-    if (!status || !canAddInvoiceNote(status)) return;
+    if (!status || !canAddInvoiceNote(status) || !this.canCreateAnyNote()) return;
     this.noteDialogVisible.set(true);
   }
 
@@ -414,7 +464,7 @@ export class InvoiceDetailPageComponent implements OnInit {
 
   openReturnDialog(): void {
     const status = this.invoice()?.status;
-    if (!status || !canAddInvoiceReturn(status)) return;
+    if (!status || !canAddInvoiceReturn(status) || !this.canCreateReturn()) return;
     this.returnDialogVisible.set(true);
   }
 
@@ -429,7 +479,7 @@ export class InvoiceDetailPageComponent implements OnInit {
 
   deleteCreditNote(noteId: string): void {
     const invoice = this.invoice();
-    if (!invoice) return;
+    if (!invoice || !this.canDeleteCreditNote()) return;
     this.confirmDelete('¿Está seguro de que desea eliminar esta nota de crédito?', () =>
       this.creditNoteApi.delete(invoice.id, noteId).subscribe({
         next: () => this.onChildDeleted('Nota de crédito eliminada exitosamente'),
@@ -440,7 +490,7 @@ export class InvoiceDetailPageComponent implements OnInit {
 
   deleteDebitNote(noteId: string): void {
     const invoice = this.invoice();
-    if (!invoice) return;
+    if (!invoice || !this.canDeleteDebitNote()) return;
     this.confirmDelete('¿Está seguro de que desea eliminar esta nota de débito?', () =>
       this.debitNoteApi.delete(invoice.id, noteId).subscribe({
         next: () => this.onChildDeleted('Nota de débito eliminada exitosamente'),
@@ -451,7 +501,7 @@ export class InvoiceDetailPageComponent implements OnInit {
 
   deleteReturn(returnId: string): void {
     const invoice = this.invoice();
-    if (!invoice) return;
+    if (!invoice || !this.canDeleteReturn()) return;
     this.confirmDelete('¿Está seguro de que desea eliminar esta devolución?', () =>
       this.returnApi.delete(invoice.id, returnId).subscribe({
         next: () => this.onChildDeleted('Devolución eliminada exitosamente'),

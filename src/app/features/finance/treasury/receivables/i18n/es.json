@@ -176,6 +176,7 @@
   "finance.treasury.receivables.permissions.reportPdf": "Cuentas por Cobrar PDF",
   "finance.treasury.receivables.permissions.payAll": "Pagar todo",
   "finance.treasury.receivables.permissions.partialPayment": "Pago parcial",
+  "finance.treasury.receivables.permissions.payDirect": "Pagar directamente",
   "finance.treasury.receivables.permissions.refund": "Reintegro",
   "finance.treasury.receivables.permissions.advance": "Generar anticipo",
   "finance.treasury.receivables.permissions.approvePayment": "Aprobar pago",

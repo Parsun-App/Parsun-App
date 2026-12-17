@@ -14,7 +14,7 @@
         >{{ 'shared.type' | translate }} <span class="text-red-500">*</span></label
       >
       <p-select
-        [options]="noteTypeOptions | translateOptions"
+        [options]="noteTypeOptions() | translateOptions"
         [ngModel]="noteType()"
         (ngModelChange)="noteType.set($event)"
         optionLabel="label"

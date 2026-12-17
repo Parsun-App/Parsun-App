@@ -27,6 +27,7 @@ export interface ListAction {
   label: string;
   module?: BusinessModule;
   requiredPermissionCode?: AppPermission;
+  requiredAnyPermissionCodes?: AppPermission[];
   requiredPermissions?: string[];
   requiredAction?: import('@features/platform/auth/authorization/models/access.model').PermissionAction;
   icon: string;
@@ -100,10 +101,14 @@ export class ListActionButtonsComponent {
     const module = action.module ?? moduleForUrl(this.currentUrl());
     const hasModuleGate = !!action.requiredAction;
     const hasCodeGate = !!action.requiredPermissionCode;
+    const hasAnyCodeGate = !!action.requiredAnyPermissionCodes?.length;
     const moduleAllowed = hasModuleGate
       ? !!module && this.authorization.can(module, action.requiredAction!)
       : true;
     const codeAllowed = hasCodeGate ? this.authorization.can(action.requiredPermissionCode!) : true;
+    const anyCodeAllowed =
+      !hasAnyCodeGate ||
+      action.requiredAnyPermissionCodes!.some((code) => this.authorization.can(code));
     const extraGrants = (action.requiredPermissions ?? []).every((grant) => {
       const [owner, required] = grant.split(':');
       return this.authorization.can(
@@ -111,6 +116,12 @@ export class ListActionButtonsComponent {
         required as import('@features/platform/auth/authorization/models/access.model').PermissionAction,
       );
     });
-    return (hasModuleGate || hasCodeGate) && moduleAllowed && codeAllowed && extraGrants;
+    return (
+      (hasModuleGate || hasCodeGate || hasAnyCodeGate) &&
+      moduleAllowed &&
+      codeAllowed &&
+      anyCodeAllowed &&
+      extraGrants
+    );
   }
 }

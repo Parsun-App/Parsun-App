@@ -290,6 +290,11 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
         if (item.requiredPermission && !this.authService.hasPermissionCode(item.requiredPermission))
           return false;
         if (
+          item.requiredAnyPermissionCodes?.length &&
+          !item.requiredAnyPermissionCodes.some((code) => this.authService.hasPermissionCode(code))
+        )
+          return false;
+        if (
           item.requiredModule &&
           !this.authService.hasPermission(item.requiredModule, item.requiredAction ?? 'READ')
         )

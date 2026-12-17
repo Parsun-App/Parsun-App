@@ -127,7 +127,6 @@ export class WarehousesListPageComponent implements OnInit {
     search: (term) => this.onSearch(term),
     paginate: (event) => this.onPageChange(event),
     label: (record) => record.name,
-    description: (record) => `${record.state} · ${record.municipality}`,
     refresh: () => this.loadWithFilters(),
     acceptsAction: (label) =>
       !['Registrar entrada', 'Registrar salida', 'Historial de movimientos'].includes(label),

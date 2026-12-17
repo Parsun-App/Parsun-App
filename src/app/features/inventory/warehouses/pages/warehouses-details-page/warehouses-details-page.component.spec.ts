@@ -18,8 +18,6 @@ describe('WarehousesDetailsPageComponent', () => {
   const warehouse: WarehouseDetails = {
     id: 'wh-001',
     name: 'Almacén Central',
-    state: 'Distrito Capital',
-    municipality: 'Libertador',
     active: true,
     deletable: true,
     stock: [],

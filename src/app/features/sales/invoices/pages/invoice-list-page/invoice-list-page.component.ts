@@ -88,6 +88,12 @@ import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoi
 import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-dialog.component';
 import { ReturnFormDialogComponent } from '@features/sales/invoices/components/return-form-dialog/return-form-dialog.component';
 import { PdfViewerService, PdfViewerConfig } from '@core/pdf-viewer';
+import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
+import {
+  CreditNotePermission,
+  DebitNotePermission,
+  ReturnPermission,
+} from '@features/sales/invoices/permissions';
 import { connectListNavigation } from '@shared/components/list/list-navigation.service';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
 
@@ -146,6 +152,7 @@ export class InvoiceListPageComponent implements OnInit {
 
   private readonly invoiceService = inject(InvoiceApplicationService);
   private readonly invoiceApi = inject(InvoiceApiService);
+  private readonly authorization = inject(AuthorizationService);
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
   private readonly pdfViewerService = inject(PdfViewerService);
@@ -370,11 +377,23 @@ export class InvoiceListPageComponent implements OnInit {
     this.router.navigate(['/sales/invoices', invoice.id, 'edit']);
   }
 
-  private readonly actionsCache = new WeakMap<InvoiceList, ListAction[]>();
+  canCreateCreditNote(): boolean {
+    return this.authorization.can(CreditNotePermission.CREATE);
+  }
+
+  canCreateDebitNote(): boolean {
+    return this.authorization.can(DebitNotePermission.CREATE);
+  }
+
+  canCreateAnyNote(): boolean {
+    return this.canCreateCreditNote() || this.canCreateDebitNote();
+  }
+
+  canCreateReturn(): boolean {
+    return this.authorization.can(ReturnPermission.CREATE);
+  }
 
   actionsFor(invoice: InvoiceList): ListAction[] {
-    const cached = this.actionsCache.get(invoice);
-    if (cached) return cached;
     const actions: ListAction[] = [
       viewAction(() => this.onView(invoice)),
       pdfAction(() => this.onDownloadPdf(invoice)),
@@ -390,13 +409,21 @@ export class InvoiceListPageComponent implements OnInit {
       actions.push(cancelAction('Cancelar factura', () => this.onCancelInvoice(invoice)));
     }
     actions.push(duplicateInvoiceAction(() => this.onDuplicate(invoice)));
-    if (canAddInvoiceNote(invoice.status)) {
-      actions.push(
-        listAction('Agregar nota', 'CREATE', 'file-plus', () => this.onAddNote(invoice)),
-      );
+    if (canAddInvoiceNote(invoice.status) && this.canCreateAnyNote()) {
+      actions.push({
+        label: 'Agregar nota',
+        icon: 'pi pi-file-plus',
+        requiredAnyPermissionCodes: [CreditNotePermission.CREATE, DebitNotePermission.CREATE],
+        command: () => this.onAddNote(invoice),
+      });
     }
-    if (canAddInvoiceReturn(invoice.status)) {
-      actions.push(listAction('Devolución', 'CREATE', 'undo', () => this.onAddReturn(invoice)));
+    if (canAddInvoiceReturn(invoice.status) && this.canCreateReturn()) {
+      actions.push({
+        label: 'Devolución',
+        icon: 'pi pi-undo',
+        requiredPermissionCode: ReturnPermission.CREATE,
+        command: () => this.onAddReturn(invoice),
+      });
     }
     actions.push(
       auditHistoryAction({
@@ -405,7 +432,6 @@ export class InvoiceListPageComponent implements OnInit {
         label: invoice.invoiceNumber,
       }),
     );
-    this.actionsCache.set(invoice, actions);
     return actions;
   }
 
@@ -503,10 +529,12 @@ export class InvoiceListPageComponent implements OnInit {
   }
 
   onAddNote(invoice: InvoiceList): void {
+    if (!this.canCreateAnyNote()) return;
     this.loadInvoiceForChildAction(invoice.id, () => this.noteDialogVisible.set(true));
   }
 
   onAddReturn(invoice: InvoiceList): void {
+    if (!this.canCreateReturn()) return;
     this.loadInvoiceForChildAction(invoice.id, () => this.returnDialogVisible.set(true));
   }
 

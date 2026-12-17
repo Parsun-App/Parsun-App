@@ -64,8 +64,8 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           'Reporte de stock': 'REPORT_STOCK',
           'Reporte de movimientos': 'REPORT_MOVEMENTS',
           'Reporte de facturas': 'REPORT_INVOICES',
-          'Ventas por cliente': 'REPORT_SALES',
-          'Productos más vendidos': 'REPORT_TOP_PRODUCTS',
+          'Ventas por cliente': 'REPORT_INVOICES',
+          'Productos más vendidos': 'REPORT_INVOICES',
           'Reporte de cuentas por cobrar': 'REPORT_RECEIVABLES',
           'Reporte de cuentas por pagar': 'REPORT_PAYABLES',
         } as Record<

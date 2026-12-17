@@ -401,6 +401,8 @@
   <app-note-form-dialog
     [visible]="noteDialogVisible()"
     [invoice]="details"
+    [canCreateCreditNote]="canCreateCreditNote()"
+    [canCreateDebitNote]="canCreateDebitNote()"
     (confirmed)="onNoteDialogConfirmed()"
     (cancelled)="onNoteDialogDismissed()"
   />

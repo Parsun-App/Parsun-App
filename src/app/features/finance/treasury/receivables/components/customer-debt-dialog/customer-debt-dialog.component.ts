@@ -15,6 +15,12 @@ import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { LocalizedDatePipe, LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
+import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
+import {
+  CreditNotePermission,
+  DebitNotePermission,
+  ReturnPermission,
+} from '@features/sales/invoices/permissions';
 import {
   ListActionButtonsComponent,
   ListAction,
@@ -140,6 +146,7 @@ export class CustomerDebtDialogComponent {
   private fb = inject(FormBuilder);
   private invoiceApi = inject(InvoiceApiService);
   private paymentMethodApi = inject(PaymentMethodApiService);
+  private readonly authorization = inject(AuthorizationService);
 
   readonly visible = input.required<boolean>();
   readonly customerId = input.required<string>();
@@ -313,6 +320,7 @@ export class CustomerDebtDialogComponent {
       actions.push(
         listAction('Devolución', 'CREATE', 'undo', () => this.onViewInvoiceReturns(invoice), {
           module: BusinessModule.SALES_INVOICES_RETURNS,
+          requiredPermissionCode: ReturnPermission.CREATE,
           disabled: loadingReturns,
         }),
       );
@@ -320,6 +328,7 @@ export class CustomerDebtDialogComponent {
     if (this.canNoteInvoice(invoice)) {
       actions.push(
         listAction('Nota', 'CREATE', 'file-edit', () => this.onViewInvoiceNotes(invoice), {
+          requiredAnyPermissionCodes: [CreditNotePermission.CREATE, DebitNotePermission.CREATE],
           disabled: loadingNotes,
         }),
       );
@@ -442,11 +451,23 @@ export class CustomerDebtDialogComponent {
   }
 
   protected canReturnInvoice(invoice: CustomerInvoiceDebt): boolean {
-    return canAddInvoiceReturn(invoice.status);
+    return canAddInvoiceReturn(invoice.status) && this.authorization.can(ReturnPermission.CREATE);
   }
 
   protected canNoteInvoice(invoice: CustomerInvoiceDebt): boolean {
-    return canAddInvoiceNote(invoice.status);
+    return (
+      canAddInvoiceNote(invoice.status) &&
+      (this.authorization.can(CreditNotePermission.CREATE) ||
+        this.authorization.can(DebitNotePermission.CREATE))
+    );
+  }
+
+  protected canCreateCreditNote(): boolean {
+    return this.authorization.can(CreditNotePermission.CREATE);
+  }
+
+  protected canCreateDebitNote(): boolean {
+    return this.authorization.can(DebitNotePermission.CREATE);
   }
 
   protected onViewInvoiceReturns(invoice: CustomerInvoiceDebt): void {

@@ -67,7 +67,7 @@
   <ng-container reportFooter>
     <p-button
       [appPermissionModule]="'SALES_INVOICES_INVOICES'"
-      [appPermission]="'REPORT_TOP_PRODUCTS'"
+      [appPermission]="'REPORT_INVOICES'"
       [label]="'inventory.warehouses.viewExcel' | translate"
       icon="pi pi-file-excel"
       (onClick)="generateExcel()"
@@ -76,7 +76,7 @@
     />
     <p-button
       [appPermissionModule]="'SALES_INVOICES_INVOICES'"
-      [appPermission]="'REPORT_TOP_PRODUCTS'"
+      [appPermission]="'REPORT_INVOICES'"
       [label]="'inventory.warehouses.viewPdf' | translate"
       icon="pi pi-file-pdf"
       (onClick)="generatePdf()"

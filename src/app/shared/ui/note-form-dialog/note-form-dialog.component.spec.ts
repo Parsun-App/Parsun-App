@@ -74,6 +74,29 @@ describe('NoteFormDialogComponent', () => {
     );
     expect(fixture.componentInstance.isSubmitting()).toBe(false);
   });
+
+  it('shows only note types the user can create', () => {
+    fixture.componentRef.setInput('canCreateCreditNote', false);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.noteTypeOptions().map((option) => option.value)).toEqual([
+      'DEBIT',
+    ]);
+    expect(fixture.componentInstance.noteType()).toBe('DEBIT');
+  });
+
+  it('blocks submission when no note type can be created', () => {
+    fixture.componentRef.setInput('canCreateCreditNote', false);
+    fixture.componentRef.setInput('canCreateDebitNote', false);
+    fixture.componentInstance.amount.set(10);
+    fixture.componentInstance.reason.set('Motivo');
+    fixture.detectChanges();
+
+    fixture.componentInstance.submit();
+
+    expect(creditNoteApi.create).not.toHaveBeenCalled();
+    expect(debitNoteApi.create).not.toHaveBeenCalled();
+  });
 });
 
 function createInvoice(): InvoiceDetails {

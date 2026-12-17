@@ -176,6 +176,7 @@
   "finance.treasury.receivables.permissions.reportPdf": "Accounts Receivable PDF",
   "finance.treasury.receivables.permissions.payAll": "Pay in full",
   "finance.treasury.receivables.permissions.partialPayment": "Partial payment",
+  "finance.treasury.receivables.permissions.payDirect": "Pay directly",
   "finance.treasury.receivables.permissions.refund": "Refund",
   "finance.treasury.receivables.permissions.advance": "Create advance",
   "finance.treasury.receivables.permissions.approvePayment": "Approve payment",

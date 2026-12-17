@@ -68,6 +68,7 @@ export function addListNavigationActions(
         requiredAction: entry.requiredAction,
         requiredPermissions: entry.requiredPermissions,
         requiredPermission: entry.requiredPermissionCode,
+        requiredAnyPermissionCodes: entry.requiredAnyPermissionCodes,
         command:
           definition.route === '/partners/customers' && entry.label === 'Editar'
             ? callbacks.openCustomerEditPicker

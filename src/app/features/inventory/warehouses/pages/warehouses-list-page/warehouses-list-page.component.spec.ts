@@ -22,8 +22,6 @@ describe('WarehousesListPageComponent', () => {
   const warehouse: WarehouseList = {
     id: 'wh-1',
     name: 'Central',
-    state: 'Distrito Capital',
-    municipality: 'Libertador',
     active: true,
     deletable: true,
   };

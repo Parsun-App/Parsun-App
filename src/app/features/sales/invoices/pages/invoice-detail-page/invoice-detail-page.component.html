@@ -84,9 +84,8 @@
                   (onClick)="actionsMenu.hide(); onDuplicate()"
                   styleClass="w-full justify-start text-left text-sm"
                 />
-                @if (canManageNotes(currentInvoice.status)) {
+                @if (canManageNotes(currentInvoice.status) && canCreateAnyNote()) {
                   <p-button
-                    [appPermission]="'CREATE'"
                     [label]="'finance.billing.invoices.addNote' | translate"
                     icon="pi pi-file-plus"
                     [link]="true"
@@ -94,9 +93,8 @@
                     styleClass="w-full justify-start text-left text-sm"
                   />
                 }
-                @if (canManageReturns(currentInvoice.status)) {
+                @if (canManageReturns(currentInvoice.status) && canCreateReturn()) {
                   <p-button
-                    [appPermission]="'CREATE'"
                     [label]="'finance.billing.invoices.addReturn' | translate"
                     icon="pi pi-undo"
                     [link]="true"
@@ -350,7 +348,7 @@
           </app-panel-card>
         }
 
-        @if (currentInvoice.returns.length > 0) {
+        @if (currentInvoice.returns.length > 0 && canViewReturns()) {
           <app-panel-card [title]="'finance.billing.returns.returns' | translate" icon="pi-undo">
             <div class="flex flex-col gap-6">
               @for (ret of currentInvoice.returns; track ret.id) {
@@ -378,7 +376,7 @@
                       </span>
                       @if (canManageReturns(currentInvoice.status)) {
                         <p-button
-                          [appPermission]="'DELETE'"
+                          [appPermissionCode]="ReturnPermission.DELETE"
                           icon="pi pi-trash"
                           severity="danger"
                           [text]="true"
@@ -717,7 +715,7 @@
           }
         </app-panel-card>
 
-        @if (creditNotes().length > 0) {
+        @if (creditNotes().length > 0 && canViewCreditNotes()) {
           <app-panel-card
             [title]="'finance.billing.creditnotes.creditNotes' | translate"
             icon="pi-arrow-down"
@@ -735,7 +733,7 @@
                       </span>
                       @if (canManageNotes(currentInvoice.status)) {
                         <p-button
-                          [appPermission]="'DELETE'"
+                          [appPermissionCode]="CreditNotePermission.DELETE"
                           icon="pi pi-trash"
                           severity="danger"
                           [text]="true"
@@ -781,7 +779,7 @@
                     <td>
                       @if (canManageNotes(currentInvoice.status)) {
                         <p-button
-                          [appPermission]="'DELETE'"
+                          [appPermissionCode]="CreditNotePermission.DELETE"
                           icon="pi pi-trash"
                           severity="danger"
                           [text]="true"
@@ -799,7 +797,7 @@
           </app-panel-card>
         }
 
-        @if (debitNotes().length > 0) {
+        @if (debitNotes().length > 0 && canViewDebitNotes()) {
           <app-panel-card
             [title]="'finance.billing.debitnotes.debitNotes' | translate"
             icon="pi-arrow-up"
@@ -817,7 +815,7 @@
                       </span>
                       @if (canManageNotes(currentInvoice.status)) {
                         <p-button
-                          [appPermission]="'DELETE'"
+                          [appPermissionCode]="DebitNotePermission.DELETE"
                           icon="pi pi-trash"
                           severity="danger"
                           [text]="true"
@@ -863,7 +861,7 @@
                     <td>
                       @if (canManageNotes(currentInvoice.status)) {
                         <p-button
-                          [appPermission]="'DELETE'"
+                          [appPermissionCode]="DebitNotePermission.DELETE"
                           icon="pi pi-trash"
                           severity="danger"
                           [text]="true"
@@ -908,6 +906,8 @@
   <app-note-form-dialog
     [visible]="noteDialogVisible()"
     [invoice]="currentInvoice"
+    [canCreateCreditNote]="canCreateCreditNote()"
+    [canCreateDebitNote]="canCreateDebitNote()"
     (confirmed)="onNoteDialogConfirmed()"
     (cancelled)="onNoteDialogDismissed()"
   />
