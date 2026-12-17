@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslationService } from '@core/i18n/translation.service';
 import { finalize } from 'rxjs';
 import { AccountsReceivablePdfModalComponent } from '@features/finance/treasury/receivables/reporting/components/accounts-receivable-pdf-modal/accounts-receivable-pdf-modal.component';
 import { AccountsReceivableFilters } from '@features/finance/treasury/receivables/reporting/models/interfaces';
@@ -14,16 +15,18 @@ import { ReportActionService } from '@shared/services/report-action.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReceivableReportActionComponent {
+  private readonly translations = inject(TranslationService);
   private readonly api = inject(ReceivablesPdfApiService);
   private readonly reports = inject(ReportActionService);
   private readonly viewer = inject(PdfBlobViewerService);
 
   generate(filters: AccountsReceivableFilters): void {
-    this.viewer.showLoading('Cuentas por Cobrar');
+    const title = this.translations.t('Cuentas por Cobrar');
+    this.viewer.showLoading(title);
     this.api
       .getAccountsReceivablePdf(filters)
       .pipe(finalize(() => this.viewer.loading.set(false)))
-      .subscribe({ next: (blob) => this.viewer.open(blob, 'Cuentas por Cobrar') });
+      .subscribe({ next: (blob) => this.viewer.open(blob, title) });
   }
 
   close(): void {

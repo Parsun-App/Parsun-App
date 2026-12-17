@@ -11,7 +11,6 @@ function createCallbacks(): MenuCallbacks {
     openCustomerEditPicker: vi.fn(),
     openCustomerBalancePicker: vi.fn(),
     openSupplierBalancePicker: vi.fn(),
-    openCatalogModal: vi.fn(),
     openCommercialCatalogModal: vi.fn(),
     openStockModal: vi.fn(),
     openMovementsModal: vi.fn(),
@@ -196,7 +195,7 @@ describe('ERP navigation', () => {
     const menu = buildMenuItems(createCallbacks());
     const all = flatten(menu);
     const reportGroups = all.filter((item) => item.label === 'Reportes');
-    expect(reportGroups).toHaveLength(9);
+    expect(reportGroups).toHaveLength(8);
     expect(reportGroups.every((item) => !!item.children?.length)).toBe(true);
     expect(all.some((item) => item.routerLink === '/analytics/reports/inventory')).toBe(false);
 
@@ -205,8 +204,10 @@ describe('ERP navigation', () => {
       ['Pedidos', ['Reporte de pedidos']],
       ['Facturas', ['Reporte de facturas']],
       ['Compras', ['Reporte de compras']],
-      ['Productos', ['Reporte de productos', 'Reporte de catálogo comercial']],
-      ['Almacenes', ['Reporte de stock', 'Reporte de movimientos']],
+      [
+        'Almacenes',
+        ['Reporte de stock', 'Reporte de movimientos', 'Reporte de catálogo comercial'],
+      ],
       ['Cuentas por cobrar', ['Reporte de cuentas por cobrar']],
       ['Cuentas por pagar', ['Reporte de cuentas por pagar']],
       ['Análisis', ['Ventas por cliente', 'Productos más vendidos']],
@@ -222,6 +223,20 @@ describe('ERP navigation', () => {
         true,
       );
     }
+  });
+
+  it('places the inventory purchase report last inside the Compras report submenu', () => {
+    const all = flatten(buildMenuItems(createCallbacks()));
+    const compras = all.find(
+      (item) =>
+        item.label === 'Compras' && item.children?.some((child) => child.label === 'Reportes'),
+    );
+    const reports = compras?.children?.find((item) => item.label === 'Reportes');
+    expect(reports?.children?.map((item) => item.label)).toEqual([
+      'Reporte de compras',
+      'Reporte de listados de compras',
+      'Reporte de inventario de compras',
+    ]);
   });
 
   it('keeps the unit document PDFs inside their module Reportes submenu', () => {
@@ -257,7 +272,7 @@ describe('ERP navigation', () => {
     const actions = flatten(buildMenuItems(callbacks)).filter((item) =>
       Object.values(reports).some((callback) => callback === item.command),
     );
-    expect(actions).toHaveLength(12);
+    expect(actions).toHaveLength(11);
     actions.forEach((item) => item.command?.());
     Object.values(reports).forEach((callback) => expect(callback).toHaveBeenCalledOnce());
   });
@@ -359,14 +374,19 @@ describe('ERP navigation', () => {
     }
   });
 
-  it('uses catalog reports module for the product catalog report and the commercial catalog', () => {
+  it('moves only the commercial catalog report to inventory and keeps catalog pages in catalog', () => {
     const callbacks = createCallbacks();
-    const items = flatten(buildMenuItems(callbacks));
-    expect(items.find((item) => item.command === callbacks.openCatalogModal)?.requiredModule).toBe(
-      BusinessModule.CATALOG_PRODUCTS,
+    const menu = buildMenuItems(callbacks);
+    const catalog = flatten(menu.find((item) => item.label === 'Catálogo')?.children ?? []);
+    const inventory = flatten(menu.find((item) => item.label === 'Inventario')?.children ?? []);
+    expect(catalog.some((item) => item.routerLink === '/catalog/products')).toBe(true);
+    expect(catalog.some((item) => item.label === 'Reporte de productos')).toBe(false);
+    expect(catalog.some((item) => item.command === callbacks.openCommercialCatalogModal)).toBe(
+      false,
     );
     expect(
-      items.find((item) => item.command === callbacks.openCommercialCatalogModal)?.requiredModule,
+      inventory.find((item) => item.command === callbacks.openCommercialCatalogModal)
+        ?.requiredModule,
     ).toBe(BusinessModule.CATALOG_PRODUCTS);
   });
 });

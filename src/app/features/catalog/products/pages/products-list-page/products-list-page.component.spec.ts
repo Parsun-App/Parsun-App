@@ -9,7 +9,6 @@ import { ProductsListPageComponent } from '@features/catalog/products/pages/prod
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
-import { CatalogPdfApiService } from '@features/catalog/products/reporting/services/api/catalog-pdf-api.service';
 import { StockPdfApiService } from '@features/inventory/warehouses/reporting/services/api/stock-pdf-api.service';
 import { MovementsPdfApiService } from '@features/inventory/warehouses/reporting/services/api/movements-pdf-api.service';
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
@@ -43,7 +42,6 @@ describe('ProductsListPageComponent', () => {
   };
 
   const pdfMocks = [
-    { provide: CatalogPdfApiService, useValue: { downloadPdf: vi.fn() } },
     { provide: StockPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: MovementsPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: OrderPdfApiService, useValue: { downloadOrdersReportPdf: vi.fn() } },

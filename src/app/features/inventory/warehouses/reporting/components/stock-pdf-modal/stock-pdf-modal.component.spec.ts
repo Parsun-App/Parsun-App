@@ -66,6 +66,11 @@ describe('StockPdfModalComponent', () => {
     expect(component.lowStock()).toBeNull();
   });
 
+  it('should default grouping by warehouse', () => {
+    expect(component.groupBy()).toBe('warehouse');
+    expect(component.groupByOptions.map((option) => option.value)).toEqual(['warehouse', 'product']);
+  });
+
   it('should have withStockOptions with 3 options', () => {
     expect(component.withStockOptions).toHaveLength(3);
     expect(component.withStockOptions[0].label).toBe('Todos');
@@ -92,6 +97,7 @@ describe('StockPdfModalComponent', () => {
       categoryIds: ['cat-1'],
       withStock: true,
       lowStock: false,
+      groupBy: 'warehouse',
     });
   });
 
@@ -102,6 +108,15 @@ describe('StockPdfModalComponent', () => {
       categoryIds: undefined,
       withStock: undefined,
       lowStock: undefined,
+      groupBy: 'warehouse',
     });
+  });
+
+  it('should emit the selected grouping by product', () => {
+    component.groupBy.set('product');
+    component.generatePdf();
+    expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith(
+      expect.objectContaining({ groupBy: 'product' }),
+    );
   });
 });

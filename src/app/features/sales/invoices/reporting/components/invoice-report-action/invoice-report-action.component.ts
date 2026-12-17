@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslationService } from '@core/i18n/translation.service';
 import { finalize } from 'rxjs';
 import { InvoicePdfModalComponent } from '@features/sales/invoices/reporting/components/invoice-pdf-modal/invoice-pdf-modal.component';
 import {
@@ -16,16 +17,18 @@ import { ReportActionService } from '@shared/services/report-action.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InvoiceReportActionComponent {
+  private readonly translations = inject(TranslationService);
   private readonly api = inject(InvoicePdfApiService);
   private readonly reports = inject(ReportActionService);
   private readonly viewer = inject(PdfBlobViewerService);
 
   generate(filters: InvoicesPdfFilters): void {
-    this.viewer.showLoading('Reporte de Facturas');
+    const title = this.translations.t('Reporte de Facturas');
+    this.viewer.showLoading(title);
     this.api
       .downloadInvoicesReportPdf(filters)
       .pipe(finalize(() => this.viewer.loading.set(false)))
-      .subscribe({ next: (blob) => this.viewer.open(blob, 'Reporte de Facturas') });
+      .subscribe({ next: (blob) => this.viewer.open(blob, title) });
   }
 
   close(): void {

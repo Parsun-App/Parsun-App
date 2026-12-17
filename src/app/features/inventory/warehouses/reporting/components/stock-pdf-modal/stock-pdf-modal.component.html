@@ -50,6 +50,15 @@
         optionValue="value"
         [ngModelOptions]="{ standalone: true }"
       />
+
+      <app-select
+        label="inventory.warehouses.groupBy"
+        [options]="groupByOptions"
+        [(ngModel)]="groupBy"
+        optionLabel="label"
+        optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
+      />
     </div>
   }
 

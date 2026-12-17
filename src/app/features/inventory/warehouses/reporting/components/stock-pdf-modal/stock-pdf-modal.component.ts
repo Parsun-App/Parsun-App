@@ -39,6 +39,7 @@ export class StockPdfModalComponent {
   readonly categoryIds = signal<string[]>([]);
   readonly withStock = signal<boolean | null>(null);
   readonly lowStock = signal<boolean | null>(null);
+  readonly groupBy = signal<'warehouse' | 'product'>('warehouse');
   readonly loading = signal(false);
 
   readonly withStockOptions = [
@@ -52,12 +53,18 @@ export class StockPdfModalComponent {
     { value: true, label: 'Stock Bajo' },
   ];
 
+  readonly groupByOptions = [
+    { value: 'warehouse', label: 'Almacén' },
+    { value: 'product', label: 'Producto' },
+  ];
+
   private buildFilters(): StockPdfFilters {
     return {
       warehouseIds: this.warehouseIds().length ? this.warehouseIds() : undefined,
       categoryIds: this.categoryIds().length ? this.categoryIds() : undefined,
       withStock: this.withStock() ?? undefined,
       lowStock: this.lowStock() ?? undefined,
+      groupBy: this.groupBy(),
     };
   }
 

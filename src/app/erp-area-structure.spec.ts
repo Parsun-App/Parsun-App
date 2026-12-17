@@ -108,7 +108,6 @@ describe('ERP business areas', () => {
       'sales/orders/reporting/services/api/order-pdf-api.service.ts',
       'procurement/purchases/reporting/services/api/purchase-pdf-api.service.ts',
       'sales/invoices/reporting/services/api/invoice-pdf-api.service.ts',
-      'catalog/products/reporting/services/api/catalog-api.service.ts',
       'inventory/warehouses/reporting/services/api/stock-excel-api.service.ts',
       'inventory/warehouses/reporting/services/api/movements-pdf-api.service.ts',
       'finance/treasury/payments/reporting/services/api/payment-pdf-api.service.ts',

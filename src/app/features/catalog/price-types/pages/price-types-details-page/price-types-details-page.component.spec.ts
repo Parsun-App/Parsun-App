@@ -8,7 +8,6 @@ import { MessageService } from 'primeng/api';
 import { PriceTypesDetailsPageComponent } from '@features/catalog/price-types/pages/price-types-details-page/price-types-details-page.component';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
 import { PriceTypeDetails } from '@features/catalog/price-types/models/interfaces/price-type-details.interface';
-import { CatalogPdfApiService } from '@features/catalog/products/reporting/services/api/catalog-pdf-api.service';
 import { StockPdfApiService } from '@features/inventory/warehouses/reporting/services/api/stock-pdf-api.service';
 import { MovementsPdfApiService } from '@features/inventory/warehouses/reporting/services/api/movements-pdf-api.service';
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
@@ -29,7 +28,6 @@ describe('PriceTypesDetailsPageComponent', () => {
   };
 
   const pdfMocks = [
-    { provide: CatalogPdfApiService, useValue: { downloadPdf: vi.fn() } },
     { provide: StockPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: MovementsPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: OrderPdfApiService, useValue: { downloadOrdersReportPdf: vi.fn() } },

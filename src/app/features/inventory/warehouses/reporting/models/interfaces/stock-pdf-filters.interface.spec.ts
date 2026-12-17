@@ -4,16 +4,18 @@ import type { StockPdfFilters } from '@features/inventory/warehouses/reporting/m
 describe('StockPdfFilters interface', () => {
   it('should have all optional properties', () => {
     const filters: StockPdfFilters = {
-      warehouseId: 'wh-001',
-      categoryId: 'cat-001',
+      warehouseIds: ['wh-001'],
+      categoryIds: ['cat-001'],
       withStock: true,
       lowStock: false,
+      groupBy: 'product',
     };
 
-    expect(filters.warehouseId).toBe('wh-001');
-    expect(filters.categoryId).toBe('cat-001');
+    expect(filters.warehouseIds).toEqual(['wh-001']);
+    expect(filters.categoryIds).toEqual(['cat-001']);
     expect(filters.withStock).toBe(true);
     expect(filters.lowStock).toBe(false);
+    expect(filters.groupBy).toBe('product');
   });
 
   it('should allow empty object', () => {
@@ -24,6 +26,6 @@ describe('StockPdfFilters interface', () => {
   it('should allow partial properties', () => {
     const filters: StockPdfFilters = { lowStock: true };
     expect(filters.lowStock).toBe(true);
-    expect(filters.warehouseId).toBeUndefined();
+    expect(filters.warehouseIds).toBeUndefined();
   });
 });

@@ -100,6 +100,19 @@ describe('ConfigurationPageComponent', () => {
       expect(text()).toContain(value);
     expect(text()).not.toContain('Administrador del sistema');
   });
+  it('shows granted catalog product permissions in the profile', () => {
+    access.set({
+      roleId: 'role-1',
+      roleName: 'Ventas regionales',
+      departmentId: 'dept-1',
+      systemAdministrator: false,
+      permissions: { [BusinessModule.CATALOG_PRODUCTS]: ['READ'] } as never,
+    });
+    const { text } = render();
+    expect(text()).toContain('Productos');
+    expect(text()).toContain('Ver productos');
+  });
+
   it('uses the authoritative administrator flag', () => {
     const { fixture, text } = render();
     access.update((value) => (value ? { ...value, systemAdministrator: true } : null));

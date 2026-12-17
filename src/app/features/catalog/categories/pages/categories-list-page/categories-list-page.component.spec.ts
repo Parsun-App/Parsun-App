@@ -8,7 +8,6 @@ import { ConfirmationService, MessageService, SortEvent } from 'primeng/api';
 import { CategoriesListPageComponent } from '@features/catalog/categories/pages/categories-list-page/categories-list-page.component';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { CategoryList } from '@features/catalog/categories/models/interfaces/category-list.interface';
-import { CatalogPdfApiService } from '@features/catalog/products/reporting/services/api/catalog-pdf-api.service';
 import { StockPdfApiService } from '@features/inventory/warehouses/reporting/services/api/stock-pdf-api.service';
 import { MovementsPdfApiService } from '@features/inventory/warehouses/reporting/services/api/movements-pdf-api.service';
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
@@ -54,7 +53,6 @@ describe('CategoriesListPageComponent', () => {
         { provide: CategoryApplicationService, useValue: mockService },
         ConfirmationService,
         MessageService,
-        { provide: CatalogPdfApiService, useValue: { downloadPdf: vi.fn() } },
         { provide: StockPdfApiService, useValue: { getPdf: vi.fn() } },
         { provide: MovementsPdfApiService, useValue: { getPdf: vi.fn() } },
         { provide: OrderPdfApiService, useValue: { downloadOrdersReportPdf: vi.fn() } },

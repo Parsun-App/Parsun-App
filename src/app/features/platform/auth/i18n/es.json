@@ -607,5 +607,7 @@
   "platform.auth.financeExpenses": "Gastos",
   "auth.profile.default.modal.size": "Tamaño de modales",
   "auth.profile.modal.size.large": "Grande",
-  "auth.profile.modal.size.small": "Pequeño"
+  "auth.profile.modal.size.small": "Pequeño",
+  "platform.auth.permissionActionReportPurchaseInventory": "Reporte de inventario de compras",
+  "platform.auth.permissionActionReportCommercialCatalogMenu": "Reporte de catálogo comercial"
 }

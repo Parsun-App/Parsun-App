@@ -8,7 +8,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { CategoriesFormPageComponent } from '@features/catalog/categories/pages/categories-form-page/categories-form-page.component';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { CategoryDetails } from '@features/catalog/categories/models/interfaces/category-details.interface';
-import { CatalogPdfApiService } from '@features/catalog/products/reporting/services/api/catalog-pdf-api.service';
 import { StockPdfApiService } from '@features/inventory/warehouses/reporting/services/api/stock-pdf-api.service';
 import { MovementsPdfApiService } from '@features/inventory/warehouses/reporting/services/api/movements-pdf-api.service';
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
@@ -32,7 +31,6 @@ describe('CategoriesFormPageComponent', () => {
   };
 
   const pdfMocks = [
-    { provide: CatalogPdfApiService, useValue: { downloadPdf: vi.fn() } },
     { provide: StockPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: MovementsPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: OrderPdfApiService, useValue: { downloadOrdersReportPdf: vi.fn() } },

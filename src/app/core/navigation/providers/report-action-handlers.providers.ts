@@ -6,18 +6,6 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     provide: REPORT_ACTION_HANDLERS,
     multi: true,
     useValue: {
-      key: 'catalog',
-      inputs: { reportKey: 'catalog' },
-      load: () =>
-        import('@features/catalog/products/reporting/components/catalog-report-action/catalog-report-action.component').then(
-          (module) => module.CatalogReportActionComponent,
-        ),
-    },
-  },
-  {
-    provide: REPORT_ACTION_HANDLERS,
-    multi: true,
-    useValue: {
       key: 'commercialCatalog',
       inputs: { reportKey: 'commercialCatalog' },
       load: () =>

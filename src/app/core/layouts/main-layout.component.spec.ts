@@ -10,8 +10,6 @@ import { AuthService } from '@features/platform/auth/services/application/auth-a
 import { ThemeService } from '@core/theme/components/theme-toggle/theme.service';
 import { MessageService } from 'primeng/api';
 import { PdfViewerService } from '@core/pdf-viewer/services';
-import { CatalogPdfApiService } from '@features/catalog/products/reporting/services/api/catalog-pdf-api.service';
-import { CommercialCatalogPdfApiService } from '@features/catalog/products/reporting/services/api/commercial-catalog-pdf-api.service';
 import { StockPdfApiService } from '@features/inventory/warehouses/reporting/services/api/stock-pdf-api.service';
 import { StockExcelApiService } from '@features/inventory/warehouses/reporting/services/api/stock-excel-api.service';
 import { MovementsPdfApiService } from '@features/inventory/warehouses/reporting/services/api/movements-pdf-api.service';
@@ -144,8 +142,6 @@ describe('MainLayoutComponent', () => {
         { provide: PdfViewerService, useValue: pdfViewerServiceMock },
         { provide: ReportActionService, useValue: reportActionsMock },
         { provide: DomSanitizer, useValue: sanitizerMock },
-        { provide: CatalogPdfApiService, useValue: pdfApiMock },
-        { provide: CommercialCatalogPdfApiService, useValue: pdfApiMock },
         { provide: StockPdfApiService, useValue: pdfApiMock },
         { provide: StockExcelApiService, useValue: pdfApiMock },
         { provide: MovementsPdfApiService, useValue: pdfApiMock },
@@ -215,7 +211,6 @@ describe('MainLayoutComponent', () => {
       const reports = collect(menu).filter(
         (item) =>
           [
-            'Reporte de productos',
             'Reporte de catálogo comercial',
             'Reporte de stock',
             'Reporte de movimientos',
@@ -227,7 +222,7 @@ describe('MainLayoutComponent', () => {
           !!item.command &&
           !item.routerLink,
       );
-      expect(reports).toHaveLength(8);
+      expect(reports).toHaveLength(7);
       for (const report of reports) {
         reportActionsMock.open.mockClear();
         report.command?.({});
@@ -245,7 +240,6 @@ describe('MainLayoutComponent', () => {
         openCustomerEditPicker: vi.fn(),
         openCustomerBalancePicker: vi.fn(),
         openSupplierBalancePicker: vi.fn(),
-        openCatalogModal: vi.fn(),
         openCommercialCatalogModal: vi.fn(),
         openStockModal: vi.fn(),
         openMovementsModal: vi.fn(),

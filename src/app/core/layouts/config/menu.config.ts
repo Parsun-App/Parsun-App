@@ -10,7 +10,6 @@ export interface MenuCallbacks {
   openCustomerEditPicker: () => void;
   openCustomerBalancePicker: () => void;
   openSupplierBalancePicker: () => void;
-  openCatalogModal: () => void;
   openCommercialCatalogModal: () => void;
   openStockModal: () => void;
   openMovementsModal: () => void;
@@ -61,7 +60,6 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           'Reporte de pedidos': 'REPORT_ORDERS',
           'Reporte de compras': 'REPORT_PURCHASES',
           'Reporte de inventario de compras': 'REPORT_PURCHASES',
-          'Reporte de productos': 'REPORT_PRODUCTS',
           'Reporte de catálogo comercial': 'REPORT_COMMERCIAL_CATALOG',
           'Reporte de stock': 'REPORT_STOCK',
           'Reporte de movimientos': 'REPORT_MOVEMENTS',
@@ -83,198 +81,230 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
     children: reports.length ? [group('Reportes', 'pi pi-chart-bar', reports)] : [],
   });
 
-  return addListNavigationActions(
-    [
-      group('Ventas', 'pi pi-shopping-bag', [
-        withReports(
-          page('Presupuestos', 'pi pi-file-edit', '/sales/quotes', BusinessModule.SALES_QUOTES),
-          report(
-            'Reporte de presupuestos',
-            'pi pi-file-pdf',
-            callbacks.openQuotesPdfModal,
-            BusinessModule.SALES_QUOTES,
+  return placeInventoryPurchaseReportLast(
+    addListNavigationActions(
+      [
+        group('Ventas', 'pi pi-shopping-bag', [
+          withReports(
+            page('Presupuestos', 'pi pi-file-edit', '/sales/quotes', BusinessModule.SALES_QUOTES),
+            report(
+              'Reporte de presupuestos',
+              'pi pi-file-pdf',
+              callbacks.openQuotesPdfModal,
+              BusinessModule.SALES_QUOTES,
+            ),
           ),
-        ),
-        withReports(
-          page('Pedidos', 'pi pi-shopping-cart', '/sales/orders', BusinessModule.SALES_ORDERS),
-          report(
-            'Reporte de pedidos',
-            'pi pi-file-pdf',
-            callbacks.openOrdersPdfModal,
-            BusinessModule.SALES_ORDERS,
+          withReports(
+            page('Pedidos', 'pi pi-shopping-cart', '/sales/orders', BusinessModule.SALES_ORDERS),
+            report(
+              'Reporte de pedidos',
+              'pi pi-file-pdf',
+              callbacks.openOrdersPdfModal,
+              BusinessModule.SALES_ORDERS,
+            ),
           ),
-        ),
-        withReports(
-          page('Facturas', 'pi pi-file', '/sales/invoices', BusinessModule.SALES_INVOICES_INVOICES),
-          report(
-            'Reporte de facturas',
-            'pi pi-file-pdf',
-            callbacks.openInvoicesPdfModal,
-            BusinessModule.SALES_INVOICES_INVOICES,
+          withReports(
+            page(
+              'Facturas',
+              'pi pi-file',
+              '/sales/invoices',
+              BusinessModule.SALES_INVOICES_INVOICES,
+            ),
+            report(
+              'Reporte de facturas',
+              'pi pi-file-pdf',
+              callbacks.openInvoicesPdfModal,
+              BusinessModule.SALES_INVOICES_INVOICES,
+            ),
           ),
-        ),
-      ]),
-      group('Compras', 'pi pi-shopping-cart', [
-        withReports(
-          page(
-            'Compras',
-            'pi pi-shopping-cart',
-            '/procurement/purchases',
-            BusinessModule.PURCHASES,
+        ]),
+        group('Compras', 'pi pi-shopping-cart', [
+          withReports(
+            page(
+              'Compras',
+              'pi pi-shopping-cart',
+              '/procurement/purchases',
+              BusinessModule.PURCHASES,
+            ),
+            report(
+              'Reporte de compras',
+              'pi pi-file-pdf',
+              callbacks.openPurchasesPdfModal,
+              BusinessModule.PURCHASES,
+            ),
+            report(
+              'Reporte de inventario de compras',
+              'pi pi-chart-bar',
+              callbacks.openPurchaseInventoryReportModal,
+              BusinessModule.PURCHASES,
+            ),
           ),
-          report(
-            'Reporte de compras',
-            'pi pi-file-pdf',
-            callbacks.openPurchasesPdfModal,
-            BusinessModule.PURCHASES,
-          ),
-          report(
-            'Reporte de inventario de compras',
-            'pi pi-chart-bar',
-            callbacks.openPurchaseInventoryReportModal,
-            BusinessModule.PURCHASES,
-          ),
-        ),
-      ]),
-      group('Catálogo', 'pi pi-list', [
-        withReports(
+        ]),
+        group('Catálogo', 'pi pi-list', [
           page('Productos', 'pi pi-box', '/catalog/products', BusinessModule.CATALOG_PRODUCTS),
-          report(
-            'Reporte de productos',
-            'pi pi-table',
-            callbacks.openCatalogModal,
-            BusinessModule.CATALOG_PRODUCTS,
-          ),
-          report(
-            'Reporte de catálogo comercial',
-            'pi pi-book',
-            callbacks.openCommercialCatalogModal,
-            BusinessModule.CATALOG_PRODUCTS,
-          ),
-        ),
-        page('Categorías', 'pi pi-tags', '/catalog/categories', BusinessModule.CATALOG_CATEGORIES),
-        page(
-          'Tipos de precios',
-          'pi pi-tag',
-          '/catalog/price-types',
-          BusinessModule.CATALOG_PRICES,
-        ),
-      ]),
-      group('Inventario', 'pi pi-database', [
-        withReports(
           page(
-            'Almacenes',
-            'pi pi-warehouse',
-            '/inventory/warehouses',
-            BusinessModule.INVENTORY_WAREHOUSES,
-          ),
-          report(
-            'Reporte de stock',
-            'pi pi-chart-bar',
-            callbacks.openStockModal,
-            BusinessModule.INVENTORY_WAREHOUSES,
-          ),
-          report(
-            'Reporte de movimientos',
-            'pi pi-arrow-right-arrow-left',
-            callbacks.openMovementsModal,
-            BusinessModule.INVENTORY_WAREHOUSES,
-          ),
-        ),
-      ]),
-      group('Finanzas', 'pi pi-dollar', [
-        group('Tesorería', 'pi pi-wallet', [
-          withReports(
-            page(
-              'Cuentas por cobrar',
-              'pi pi-money-bill',
-              '/finance/treasury/receivables',
-              BusinessModule.FINANCE_RECEIVABLES,
-            ),
-            report(
-              'Reporte de cuentas por cobrar',
-              'pi pi-file-pdf',
-              callbacks.openAccountsReceivablePdfModal,
-              BusinessModule.FINANCE_RECEIVABLES,
-            ),
-          ),
-          withReports(
-            page(
-              'Cuentas por pagar',
-              'pi pi-wallet',
-              '/finance/treasury/payables',
-              BusinessModule.FINANCE_PAYABLES,
-            ),
-            report(
-              'Reporte de cuentas por pagar',
-              'pi pi-file-pdf',
-              callbacks.openAccountsPayablePdfModal,
-              BusinessModule.FINANCE_PAYABLES,
-            ),
+            'Categorías',
+            'pi pi-tags',
+            '/catalog/categories',
+            BusinessModule.CATALOG_CATEGORIES,
           ),
           page(
-            'Métodos de pago',
-            'pi pi-credit-card',
-            '/finance/treasury/payment-methods',
-            BusinessModule.FINANCE_PAYMENT_METHODS,
+            'Tipos de precios',
+            'pi pi-tag',
+            '/catalog/price-types',
+            BusinessModule.CATALOG_PRICES,
           ),
         ]),
-      ]),
-      group('Contactos', 'pi pi-users', [
-        page('Clientes', 'pi pi-id-card', '/partners/customers', BusinessModule.CONTACTS_CUSTOMERS),
-        page(
-          'Proveedores',
-          'pi pi-truck',
-          '/partners/suppliers',
-          BusinessModule.CONTACTS_SUPPLIERS,
-        ),
-      ]),
-      group('Análisis', 'pi pi-chart-line', [
-        page('Dashboard', 'pi pi-chart-line', '/analytics/dashboard', BusinessModule.DASHBOARD),
-        group('Reportes', 'pi pi-chart-bar', [
-          report(
-            'Ventas por cliente',
-            'pi pi-chart-bar',
-            callbacks.openSalesReportModal,
-            BusinessModule.SALES_INVOICES_INVOICES,
-          ),
-          report(
-            'Productos más vendidos',
-            'pi pi-star',
-            callbacks.openTopProductsReportModal,
-            BusinessModule.SALES_INVOICES_INVOICES,
+        group('Inventario', 'pi pi-database', [
+          withReports(
+            page(
+              'Almacenes',
+              'pi pi-warehouse',
+              '/inventory/warehouses',
+              BusinessModule.INVENTORY_WAREHOUSES,
+            ),
+            report(
+              'Reporte de stock',
+              'pi pi-chart-bar',
+              callbacks.openStockModal,
+              BusinessModule.INVENTORY_WAREHOUSES,
+            ),
+            report(
+              'Reporte de movimientos',
+              'pi pi-arrow-right-arrow-left',
+              callbacks.openMovementsModal,
+              BusinessModule.INVENTORY_WAREHOUSES,
+            ),
+            report(
+              'Reporte de catálogo comercial',
+              'pi pi-book',
+              callbacks.openCommercialCatalogModal,
+              BusinessModule.CATALOG_PRODUCTS,
+            ),
           ),
         ]),
-      ]),
-      group('Plataforma', 'pi pi-cog', [
-        page('Usuarios', 'pi pi-user', '/platform/users', BusinessModule.USERS),
-        page('Roles', 'pi pi-shield', '/platform/roles', BusinessModule.ROLES),
-        page('Departamentos', 'pi pi-sitemap', '/platform/departments', BusinessModule.DEPARTMENTS),
-        group('Compañía', 'pi pi-building', [
-          {
-            label: 'Ver compañía',
-            icon: 'pi pi-eye',
-            routerLink: '/platform/company',
-            allowedRoles: businessRoles,
-            requiredPermission: CompanyPermission.VIEW,
-          },
-          {
-            label: 'Editar compañía',
-            icon: 'pi pi-pencil',
-            routerLink: '/platform/company/edit',
-            allowedRoles: businessRoles,
-            requiredPermission: CompanyPermission.EDIT,
-          },
-          {
-            label: 'Historial',
-            icon: 'pi pi-history',
-            command: callbacks.openCompanyAuditHistory,
-            allowedRoles: businessRoles,
-            requiredPermission: AuditPermission.VIEW_LIST,
-          },
+        group('Finanzas', 'pi pi-dollar', [
+          group('Tesorería', 'pi pi-wallet', [
+            withReports(
+              page(
+                'Cuentas por cobrar',
+                'pi pi-money-bill',
+                '/finance/treasury/receivables',
+                BusinessModule.FINANCE_RECEIVABLES,
+              ),
+              report(
+                'Reporte de cuentas por cobrar',
+                'pi pi-file-pdf',
+                callbacks.openAccountsReceivablePdfModal,
+                BusinessModule.FINANCE_RECEIVABLES,
+              ),
+            ),
+            withReports(
+              page(
+                'Cuentas por pagar',
+                'pi pi-wallet',
+                '/finance/treasury/payables',
+                BusinessModule.FINANCE_PAYABLES,
+              ),
+              report(
+                'Reporte de cuentas por pagar',
+                'pi pi-file-pdf',
+                callbacks.openAccountsPayablePdfModal,
+                BusinessModule.FINANCE_PAYABLES,
+              ),
+            ),
+            page(
+              'Métodos de pago',
+              'pi pi-credit-card',
+              '/finance/treasury/payment-methods',
+              BusinessModule.FINANCE_PAYMENT_METHODS,
+            ),
+          ]),
         ]),
-      ]),
-    ],
-    callbacks,
+        group('Contactos', 'pi pi-users', [
+          page(
+            'Clientes',
+            'pi pi-id-card',
+            '/partners/customers',
+            BusinessModule.CONTACTS_CUSTOMERS,
+          ),
+          page(
+            'Proveedores',
+            'pi pi-truck',
+            '/partners/suppliers',
+            BusinessModule.CONTACTS_SUPPLIERS,
+          ),
+        ]),
+        group('Análisis', 'pi pi-chart-line', [
+          page('Dashboard', 'pi pi-chart-line', '/analytics/dashboard', BusinessModule.DASHBOARD),
+          group('Reportes', 'pi pi-chart-bar', [
+            report(
+              'Ventas por cliente',
+              'pi pi-chart-bar',
+              callbacks.openSalesReportModal,
+              BusinessModule.SALES_INVOICES_INVOICES,
+            ),
+            report(
+              'Productos más vendidos',
+              'pi pi-star',
+              callbacks.openTopProductsReportModal,
+              BusinessModule.SALES_INVOICES_INVOICES,
+            ),
+          ]),
+        ]),
+        group('Plataforma', 'pi pi-cog', [
+          page('Usuarios', 'pi pi-user', '/platform/users', BusinessModule.USERS),
+          page('Roles', 'pi pi-shield', '/platform/roles', BusinessModule.ROLES),
+          page(
+            'Departamentos',
+            'pi pi-sitemap',
+            '/platform/departments',
+            BusinessModule.DEPARTMENTS,
+          ),
+          group('Compañía', 'pi pi-building', [
+            {
+              label: 'Ver compañía',
+              icon: 'pi pi-eye',
+              routerLink: '/platform/company',
+              allowedRoles: businessRoles,
+              requiredPermission: CompanyPermission.VIEW,
+            },
+            {
+              label: 'Editar compañía',
+              icon: 'pi pi-pencil',
+              routerLink: '/platform/company/edit',
+              allowedRoles: businessRoles,
+              requiredPermission: CompanyPermission.EDIT,
+            },
+            {
+              label: 'Historial',
+              icon: 'pi pi-history',
+              command: callbacks.openCompanyAuditHistory,
+              allowedRoles: businessRoles,
+              requiredPermission: AuditPermission.VIEW_LIST,
+            },
+          ]),
+        ]),
+      ],
+      callbacks,
+    ),
   );
+}
+
+function placeInventoryPurchaseReportLast(items: MenuItem[]): MenuItem[] {
+  return items.map((item) => {
+    if (!item.children) return item;
+    const children = placeInventoryPurchaseReportLast(item.children);
+    const inventoryIndex = children.findIndex(
+      (child) => child.label === 'Reporte de inventario de compras',
+    );
+    if (inventoryIndex < 0 || inventoryIndex === children.length - 1) {
+      return { ...item, children };
+    }
+    const inventoryReport = children[inventoryIndex];
+    return {
+      ...item,
+      children: [...children.filter((_, index) => index !== inventoryIndex), inventoryReport],
+    };
+  });
 }

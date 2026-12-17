@@ -94,6 +94,26 @@ describe('Permission editor', () => {
     );
   });
 
+  it('keeps catalog product and warehouse permissions in their own areas', () => {
+    fixture.detectChanges();
+    const catalog = component.areas.find((area) => area.areaKey === 'navigation.labels.catalog');
+    const catalogModules = catalog?.sections.flatMap((section) =>
+      section.modules.map((module) => module.moduleKey),
+    );
+    expect(catalogModules).toEqual(
+      expect.arrayContaining([
+        'navigation.labels.products',
+        'navigation.labels.categories',
+        'navigation.labels.priceTypes',
+      ]),
+    );
+    const inventory = component.areas.find((area) => area.areaKey === 'navigation.labels.inventory');
+    const inventoryModules = inventory?.sections.flatMap((section) =>
+      section.modules.map((module) => module.moduleKey),
+    );
+    expect(inventoryModules).toEqual(['navigation.labels.warehouses']);
+  });
+
   it('includes Company under Platform', () => {
     fixture.detectChanges();
     expect(component.allPermissions()).toContain('COMPANY_VIEW');

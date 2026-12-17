@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslationService } from '@core/i18n/translation.service';
 import { MessageService } from 'primeng/api';
 import { finalize } from 'rxjs';
 import { SalesReportApiService } from '@features/analytics/dashboard/reporting/services/api/sales-report-api.service';
@@ -7,6 +8,7 @@ import { SalesReportModalComponent } from '@features/analytics/dashboard/reporti
 import { PdfBlobViewerService } from '@shared/services/pdf-blob-viewer.service';
 import { ReportActionService } from '@shared/services/report-action.service';
 import { FileDownloadHelper } from '@shared/utils/file-download.helper';
+import { localizedReportFileName } from '@shared/utils/report-file-name.helper';
 
 @Component({
   selector: 'app-sales-report-action',
@@ -16,18 +18,20 @@ import { FileDownloadHelper } from '@shared/utils/file-download.helper';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SalesReportActionComponent {
+  private readonly translations = inject(TranslationService);
   private readonly api = inject(SalesReportApiService);
   private readonly reports = inject(ReportActionService);
   private readonly viewer = inject(PdfBlobViewerService);
   private readonly messages = inject(MessageService);
 
   generatePdf(filters: SalesReportFilters): void {
-    this.viewer.showLoading('Ventas por cliente');
+    const title = this.translations.t('Ventas por cliente');
+    this.viewer.showLoading(title);
     this.api
       .downloadPdf(filters)
       .pipe(finalize(() => this.viewer.loading.set(false)))
       .subscribe({
-        next: (blob) => this.viewer.open(blob, 'Ventas por cliente'),
+        next: (blob) => this.viewer.open(blob, title),
         error: (error: unknown) => {
           this.viewer.close();
           this.notifyError(error);
@@ -36,8 +40,10 @@ export class SalesReportActionComponent {
   }
 
   generateExcel(filters: SalesReportFilters): void {
+    const title = this.translations.t('Ventas por cliente');
     this.api.downloadExcel(filters).subscribe({
-      next: (blob) => FileDownloadHelper.downloadFromBlob(blob, 'reporte-ventas.xlsx'),
+      next: (blob) =>
+        FileDownloadHelper.downloadFromBlob(blob, localizedReportFileName(title, 'xlsx')),
       error: (error: unknown) => this.notifyError(error),
     });
   }
