@@ -67,9 +67,6 @@ export const routes: Routes = [
   legacyRoute('price-types', 'catalog/price-types'),
   legacyRoute('warehouses', 'inventory/warehouses'),
   legacyRoute('invoices', 'sales/invoices'),
-  legacyRoute('returns', 'sales/returns'),
-  legacyRoute('credit-notes', 'sales/credit-notes'),
-  legacyRoute('debit-notes', 'sales/debit-notes'),
   legacyRoute('receivables', 'finance/treasury/receivables'),
   legacyRoute('payables', 'finance/treasury/payables'),
   legacyRoute('payment-methods', 'finance/treasury/payment-methods'),
@@ -187,10 +184,8 @@ export const routes: Routes = [
           },
           {
             path: 'purchase-returns',
-            loadChildren: () =>
-              import('@features/procurement/purchase-returns/routing').then(
-                (m) => m.PURCHASE_RETURN_ROUTES,
-              ),
+            redirectTo: 'purchases',
+            pathMatch: 'full',
           },
         ],
       },
@@ -243,26 +238,22 @@ export const routes: Routes = [
           {
             path: 'invoices',
             loadChildren: () =>
-              import('@features/sales/invoices/invoices/routing').then((m) => m.INVOICE_ROUTES),
+              import('@features/sales/invoices/routing').then((m) => m.INVOICE_ROUTES),
           },
           {
             path: 'returns',
-            loadChildren: () =>
-              import('@features/sales/invoices/returns/routing').then((m) => m.RETURN_ROUTES),
+            redirectTo: 'invoices',
+            pathMatch: 'full',
           },
           {
             path: 'credit-notes',
-            loadChildren: () =>
-              import('@features/sales/invoices/credit-notes/routing').then(
-                (m) => m.CREDIT_NOTE_ROUTES,
-              ),
+            redirectTo: 'invoices',
+            pathMatch: 'full',
           },
           {
             path: 'debit-notes',
-            loadChildren: () =>
-              import('@features/sales/invoices/debit-notes/routing').then(
-                (m) => m.DEBIT_NOTE_ROUTES,
-              ),
+            redirectTo: 'invoices',
+            pathMatch: 'full',
           },
         ],
       },

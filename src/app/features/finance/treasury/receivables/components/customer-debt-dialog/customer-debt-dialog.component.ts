@@ -1,6 +1,6 @@
 import type { ReceivablesSearchParams } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { StatusVariant } from '@shared/models/status-variant';
-import { invoiceStatusVariant } from '@features/sales/invoices/invoices/models/invoice-status.presentation';
+import { invoiceStatusVariant } from '@features/sales/invoices/models/invoice-status.presentation';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import { LanguageService } from '@core/i18n/language.service';
 import { ViewportService } from '@core/layouts/services/viewport.service';
@@ -53,8 +53,8 @@ import { CustomerInvoiceDebt } from '@features/finance/treasury/receivables/mode
 import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
 import { BalanceTransactionResponse } from '@features/partners/customers/models/interfaces/balance-transaction.interface';
 import { MessageService } from 'primeng/api';
-import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
-import { InvoiceDetails } from '@features/sales/invoices/invoices/models/interfaces/invoice-details.interface';
+import { InvoiceApiService } from '@features/sales/invoices/services/api/invoice-api.service';
+import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
 import { PaymentMethodApiService } from '@features/finance/treasury/payment-methods/services/api/payment-method-api.service';
 import { catchError, of } from 'rxjs';
 
@@ -87,7 +87,11 @@ import {
   BalanceMovementDialogComponent,
   BalanceMovementSubmit,
 } from '@shared/components/ui/balance-movement-dialog/balance-movement-dialog.component';
-import { ReturnFormDialogComponent } from '@features/sales/invoices/returns/components/return-form-dialog/return-form-dialog.component';
+import { ReturnFormDialogComponent } from '@features/sales/invoices/components/return-form-dialog/return-form-dialog.component';
+import {
+  canAddInvoiceNote,
+  canAddInvoiceReturn,
+} from '@features/sales/invoices/models/enums/invoice-status.enum';
 import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-dialog.component';
 @Component({
   selector: 'app-customer-debt-dialog',
@@ -311,6 +315,10 @@ export class CustomerDebtDialogComponent {
           module: BusinessModule.SALES_INVOICES_RETURNS,
           disabled: loadingReturns,
         }),
+      );
+    }
+    if (this.canNoteInvoice(invoice)) {
+      actions.push(
         listAction('Nota', 'CREATE', 'file-edit', () => this.onViewInvoiceNotes(invoice), {
           disabled: loadingNotes,
         }),
@@ -434,7 +442,11 @@ export class CustomerDebtDialogComponent {
   }
 
   protected canReturnInvoice(invoice: CustomerInvoiceDebt): boolean {
-    return invoice.status !== 'CANCELLED' && invoice.status !== 'FULLY_RETURNED';
+    return canAddInvoiceReturn(invoice.status);
+  }
+
+  protected canNoteInvoice(invoice: CustomerInvoiceDebt): boolean {
+    return canAddInvoiceNote(invoice.status);
   }
 
   protected onViewInvoiceReturns(invoice: CustomerInvoiceDebt): void {

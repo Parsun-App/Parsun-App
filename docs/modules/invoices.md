@@ -12,10 +12,17 @@ The Invoices module manages sales invoices in the sales area. An invoice belongs
 
 ```
 src/app/features/sales/invoices/
-├── invoices/                 # Invoice feature (actions, pages, services, models, routing...)
-├── returns/                 # Customer returns feature
-├── credit-notes/            # Customer credit notes feature
-└── debit-notes/             # Customer debit notes feature
+├── actions/
+├── components/               # Invoice dialogs + return form/lines
+├── i18n/
+├── messages/
+├── models/                   # Invoice, note and return interfaces/enums
+├── navigation/
+├── pages/
+├── permissions/              # Invoice, note and return permissions
+├── reporting/
+├── routing/
+└── services/                 # Invoice, note and return API/application/mappers
 ```
 
 ---

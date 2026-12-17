@@ -9,11 +9,7 @@ Supplier purchase workflow with manufacturing, sending, receiving, confirmation,
 - `/procurement/purchases/:id` — detail
 - `/procurement/purchases/:id/edit` — edit (only `DRAFT`)
 
-Purchase returns:
-
-- `/procurement/purchase-returns` — list
-- `/procurement/purchase-returns/new` — create
-- `/procurement/purchase-returns/:id` — detail
+Purchase returns are now child resources of a purchase and are managed from `/procurement/purchases/:id` (register return dialog and returns section). Legacy `/procurement/purchase-returns` links redirect to `/procurement/purchases`.
 
 ## Conventions
 
@@ -43,16 +39,16 @@ Purchase returns:
 
 ## Allowed actions by status
 
-| Action    | Endpoint                            | Permitted statuses                                               |
-| --------- | ----------------------------------- | ---------------------------------------------------------------- |
-| Edit      | `PUT /api/purchases/{id}`           | DRAFT                                                            |
-| Delete    | `DELETE /api/purchases/{id}`        | DRAFT                                                            |
-| Fabricate | `PUT /api/purchases/{id}/fabricate` | DRAFT                                                            |
-| Send      | `PUT /api/purchases/{id}/send`      | MANUFACTURING                                                    |
-| Receive   | `PUT /api/purchases/{id}/receive`   | SENT                                                             |
-| Confirm   | `PUT /api/purchases/{id}/confirm`   | RECEIVING                                                        |
-| Cancel    | `PUT /api/purchases/{id}/cancel`    | DRAFT, MANUFACTURING, SENT, RECEIVING, CONFIRMED, PARTIALLY_PAID |
-| Return    | `POST /api/purchase-returns`        | SENT, RECEIVING, CONFIRMED, PAID, PARTIALLY_PAID, OVERDUE        |
+| Action    | Endpoint                                   | Permitted statuses                                               |
+| --------- | ------------------------------------------ | ---------------------------------------------------------------- |
+| Edit      | `PUT /api/purchases/{id}`                  | DRAFT                                                            |
+| Delete    | `DELETE /api/purchases/{id}`               | DRAFT                                                            |
+| Fabricate | `PUT /api/purchases/{id}/fabricate`        | DRAFT                                                            |
+| Send      | `PUT /api/purchases/{id}/send`             | MANUFACTURING                                                    |
+| Receive   | `PUT /api/purchases/{id}/receive`          | SENT                                                             |
+| Confirm   | `PUT /api/purchases/{id}/confirm`          | RECEIVING                                                        |
+| Cancel    | `PUT /api/purchases/{id}/cancel`           | DRAFT, MANUFACTURING, SENT, RECEIVING, CONFIRMED, PARTIALLY_PAID |
+| Return    | `POST /api/purchases/{purchaseId}/returns` | SENT, RECEIVING, CONFIRMED, PAID, PARTIALLY_PAID, OVERDUE        |
 
 On confirm: `paymentType = CASH` moves to `PAID`; `paymentType = CREDIT` moves to `CONFIRMED`.
 
@@ -222,13 +218,12 @@ Query params: `search`, `categoryId`, `page`, `size`. Returns `PageResponse<Purc
 
 Confirmation password is required only when the supplier credit is exceeded; a missing password returns `400`. Every transition returning a document returns `PurchaseDetailResponse`.
 
-## Purchase returns (`/api/purchase-returns`)
+## Purchase returns (`/api/purchases/{purchaseId}/returns`)
 
-### Create — `POST /api/purchase-returns` — `PURCHASES_CREATE`
+### Create — `POST /api/purchases/{purchaseId}/returns` — `PURCHASES_CREATE`
 
 ```json
 {
-  "purchaseId": "uuid",
   "returnType": "MANUAL",
   "reason": "Productos defectuosos",
   "lines": [
@@ -290,7 +285,7 @@ Returns `PurchaseReturnResponse` (201):
 }
 ```
 
-### List — `GET /api/purchase-returns` — `PURCHASES_VIEW_LIST`
+### List — `GET /api/purchases/{purchaseId}/returns` — `PURCHASES_VIEW_LIST`
 
 Query params: `dateFrom`, `dateTo`, `supplierId`, `purchaseId`, `search`, `returnType`, `page`, `size`, `orderBy` (`createdAt|returnNumber|returnType|total`), `orderDir`.
 
@@ -312,11 +307,11 @@ Each item:
 }
 ```
 
-### Detail — `GET /api/purchase-returns/{id}` — `PURCHASES_VIEW_DETAIL`
+### Detail — `GET /api/purchases/{purchaseId}/returns/{id}` — `PURCHASES_VIEW_DETAIL`
 
 Returns `PurchaseReturnResponse`.
 
-### Delete — `DELETE /api/purchase-returns/{id}` — `PURCHASES_DELETE`
+### Delete — `DELETE /api/purchases/{purchaseId}/returns/{id}` — `PURCHASES_DELETE`
 
 Returns 204. Restores stock and reverses totals.
 

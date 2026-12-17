@@ -31,7 +31,11 @@
       </button>
 
       @if (!isMobile()) {
-        <div class="hidden xl:flex flex-1 min-w-0">
+        <div
+          class="hidden xl:flex flex-1 min-w-0"
+          (pointerover)="scheduleMenubarFit()"
+          (focusin)="scheduleMenubarFit()"
+        >
           <p-menubar
             [model]="primeMenuItems()"
             class="border-0 bg-transparent main-menubar"

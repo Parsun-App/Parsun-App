@@ -67,9 +67,18 @@ describe('navbar contract', () => {
   });
 
   it('covers every business module exactly once in the editor order', () => {
+    const invoiceChildModules = [
+      BusinessModule.SALES_INVOICES_RETURNS,
+      BusinessModule.SALES_INVOICES_CREDIT_NOTES,
+      BusinessModule.SALES_INVOICES_DEBIT_NOTES,
+    ];
     const modules = MENU_AREA_ORDER.flatMap((area) => area.modules);
     expect(new Set(modules).size).toBe(modules.length);
-    expect([...modules].sort()).toEqual(Object.values(BusinessModule).sort());
+    expect([...modules].sort()).toEqual(
+      Object.values(BusinessModule)
+        .filter((module) => !invoiceChildModules.includes(module))
+        .sort(),
+    );
   });
 
   it('assigns a module to every navigable menu leaf', () => {
@@ -102,9 +111,6 @@ describe('navbar contract', () => {
       ['/catalog/price-types', BusinessModule.CATALOG_PRICES],
       ['/inventory/warehouses', BusinessModule.INVENTORY_WAREHOUSES],
       ['/sales/invoices', BusinessModule.SALES_INVOICES_INVOICES],
-      ['/sales/returns', BusinessModule.SALES_INVOICES_RETURNS],
-      ['/sales/credit-notes', BusinessModule.SALES_INVOICES_CREDIT_NOTES],
-      ['/sales/debit-notes', BusinessModule.SALES_INVOICES_DEBIT_NOTES],
       ['/finance/treasury/receivables', BusinessModule.FINANCE_RECEIVABLES],
       ['/finance/treasury/payables', BusinessModule.FINANCE_PAYABLES],
       ['/finance/treasury/payment-methods', BusinessModule.FINANCE_PAYMENT_METHODS],

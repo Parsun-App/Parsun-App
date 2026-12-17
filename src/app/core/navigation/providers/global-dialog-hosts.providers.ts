@@ -52,7 +52,7 @@ export const GLOBAL_DIALOG_HOST_PROVIDERS: Provider[] = [
     useValue: {
       key: 'invoices',
       load: () =>
-        import('@features/sales/invoices/invoices/components/invoice-action-dialog-host/invoice-action-dialog-host.component').then(
+        import('@features/sales/invoices/components/invoice-action-dialog-host/invoice-action-dialog-host.component').then(
           (module) => module.InvoiceActionDialogHostComponent,
         ),
     },

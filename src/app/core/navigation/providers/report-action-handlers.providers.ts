@@ -100,7 +100,7 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     useValue: {
       key: 'invoices',
       load: () =>
-        import('@features/sales/invoices/invoices/reporting/components/invoice-report-action/invoice-report-action.component').then(
+        import('@features/sales/invoices/reporting/components/invoice-report-action/invoice-report-action.component').then(
           (module) => module.InvoiceReportActionComponent,
         ),
     },

@@ -55,15 +55,12 @@ describe('ERP navigation', () => {
     expect(
       menu.find((item) => item.label === 'Ventas')?.children?.map((item) => item.label),
     ).toEqual(['Presupuestos', 'Pedidos', 'Facturas']);
-    const invoices = menu
+    const invoiceEntry = menu
       .find((item) => item.label === 'Ventas')
       ?.children?.find((item) => item.label === 'Facturas');
-    expect(invoices?.children?.map((item) => item.label)).toEqual(
-      expect.arrayContaining(['Notas de débito', 'Notas de crédito', 'Devoluciones']),
-    );
-    const invoiceEntry = invoices?.children?.find((item) => item.label === 'Facturas');
     expect(invoiceEntry?.children?.map((item) => item.label)).toEqual(
       expect.arrayContaining([
+        'Ver facturas',
         'Ver detalle de factura',
         'Editar factura',
         'Eliminar factura',
@@ -93,21 +90,16 @@ describe('ERP navigation', () => {
     flatten(folder?.children ?? [])
       .filter((item) => item.command)
       .forEach((item) => item.command?.());
-    const documentRoutes = [
-      '/sales/invoices',
-      '/sales/returns',
-      '/sales/credit-notes',
-      '/sales/debit-notes',
-    ];
+    const documentRoutes = ['/sales/invoices'];
     for (const definition of LIST_NAVIGATION_DEFINITIONS.filter((entry) =>
       documentRoutes.includes(entry.route),
     )) {
-      const document = folder?.children?.find((item) =>
-        item.children?.some((child) => child.routerLink === definition.route),
-      );
-      expect(document, definition.route).toBeDefined();
       expect(
-        document?.children?.some((child) => child.routerLink === `${definition.route}/new`),
+        folder?.children?.some((child) => child.routerLink === definition.route),
+        definition.route,
+      ).toBe(true);
+      expect(
+        folder?.children?.some((child) => child.routerLink === `${definition.route}/new`),
       ).toBe(true);
       for (const action of definition.actions) {
         expect(callbacks.openListAction).toHaveBeenCalledWith(
@@ -171,7 +163,6 @@ describe('ERP navigation', () => {
         '/catalog/price-types',
         '/partners/suppliers',
         '/procurement/purchases',
-        '/procurement/purchase-returns',
         '/catalog/products',
         '/catalog/categories',
         '/inventory/warehouses',
@@ -179,9 +170,6 @@ describe('ERP navigation', () => {
         '/inventory/warehouses/movements',
         '/finance/treasury/receivables',
         '/finance/treasury/payables',
-        '/sales/credit-notes',
-        '/sales/debit-notes',
-        '/sales/returns',
         '/finance/treasury/payment-methods',
         '/platform/users',
         '/platform/roles',

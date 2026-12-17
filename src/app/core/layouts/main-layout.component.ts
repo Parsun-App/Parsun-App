@@ -182,6 +182,51 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   @HostListener('window:resize')
   onResize(): void {
     this.checkScreenSize();
+    this.scheduleMenubarFit();
+  }
+
+  private menubarFitFrame: number | null = null;
+
+  scheduleMenubarFit(): void {
+    if (typeof requestAnimationFrame === 'undefined') return;
+    if (this.menubarFitFrame !== null) cancelAnimationFrame(this.menubarFitFrame);
+    this.menubarFitFrame = requestAnimationFrame(() => {
+      this.menubarFitFrame = null;
+      this.fitMenubarSubmenus();
+    });
+  }
+
+  private fitMenubarSubmenus(): void {
+    const root = document.querySelector('.main-menubar');
+    if (!root) return;
+    const submenus = Array.from(root.querySelectorAll<HTMLElement>('.p-menubar-submenu'));
+    const margin = 8;
+    submenus.forEach((submenu) =>
+      submenu.classList.remove(
+        'menubar-submenu-flip-x',
+        'menubar-submenu-flip-y',
+        'menubar-submenu-clamp-x',
+        'menubar-submenu-scroll',
+      ),
+    );
+    submenus.forEach((submenu) => {
+      const rect = submenu.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const viewportWidth = document.documentElement.clientWidth;
+      const viewportHeight = document.documentElement.clientHeight;
+      if (rect.right > viewportWidth - margin) {
+        const parentRect = submenu.parentElement?.getBoundingClientRect();
+        const flippedLeft = parentRect ? parentRect.left - rect.width : rect.left;
+        submenu.classList.add(
+          flippedLeft >= margin ? 'menubar-submenu-flip-x' : 'menubar-submenu-clamp-x',
+        );
+      }
+      const afterX = submenu.getBoundingClientRect();
+      if (afterX.bottom > viewportHeight - margin) {
+        submenu.classList.add('menubar-submenu-flip-y');
+        if (afterX.top < margin) submenu.classList.add('menubar-submenu-scroll');
+      }
+    });
   }
 
   ngOnInit(): void {

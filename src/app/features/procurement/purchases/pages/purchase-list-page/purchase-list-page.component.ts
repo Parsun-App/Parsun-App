@@ -62,7 +62,7 @@ import {
   PurchaseFilters,
 } from '@features/procurement/purchases/services/api/purchase-api.service';
 import { PurchaseDetails } from '@features/procurement/purchases/models/interfaces/purchase-details.interface';
-import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchase-returns/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
+import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchases/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
 import {
   PurchaseStatus,
   PURCHASE_STATUS_LABELS,

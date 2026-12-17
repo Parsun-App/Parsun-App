@@ -391,10 +391,34 @@ app-loading-spinner > div {
 .main-menubar .p-menubar-item-link,
 .main-menubar .p-menubar-item-label {
   font-size: 0.8125rem;
+  white-space: nowrap;
 }
 .main-menubar .p-menubar-submenu {
   border-radius: 20px;
   padding: 0.5rem;
+  min-width: max-content;
+  max-width: calc(100vw - 1rem);
+}
+.main-menubar .p-menubar-submenu .p-menubar-item-link,
+.main-menubar .p-menubar-submenu .p-menubar-item-label {
+  white-space: nowrap;
+}
+.main-menubar .p-menubar-submenu.menubar-submenu-flip-x {
+  left: auto !important;
+  right: 100% !important;
+}
+.main-menubar .p-menubar-submenu.menubar-submenu-flip-y {
+  top: auto !important;
+  bottom: 0 !important;
+}
+.main-menubar .p-menubar-submenu.menubar-submenu-clamp-x {
+  left: auto !important;
+  right: 0 !important;
+  max-width: calc(100vw - 1rem);
+}
+.main-menubar .p-menubar-submenu.menubar-submenu-scroll {
+  max-height: calc(100vh - 1rem);
+  overflow-y: auto;
 }
 .p-datatable {
   --p-datatable-header-cell-background: var(--parsun-canvas);

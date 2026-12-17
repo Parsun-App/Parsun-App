@@ -53,7 +53,8 @@ import {
   ConfirmPurchaseDialogComponent,
   PurchaseConfirmationRequest,
 } from '@features/procurement/purchases/components/confirm-purchase-dialog/confirm-purchase-dialog.component';
-import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchase-returns/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
+import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchases/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
+import { PurchaseReturnApiService } from '@features/procurement/purchases/services/api/purchase-return-api.service';
 @Component({
   selector: 'app-purchase-detail-page',
   standalone: true,
@@ -93,6 +94,7 @@ export class PurchaseDetailPageComponent implements OnInit {
   private readonly cancellation = inject(CancelDialogService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly pdfViewerService = inject(PdfViewerService);
+  private readonly purchaseReturnApi = inject(PurchaseReturnApiService);
 
   readonly purchase = this.purchaseService.currentPurchase;
   readonly loading = this.purchaseService.loading;
@@ -220,6 +222,45 @@ export class PurchaseDetailPageComponent implements OnInit {
 
   onReturnDialogDismissed(): void {
     this.returnDialogVisible.set(false);
+  }
+
+  returnLineProduct(productId: string): string {
+    return (
+      this.purchase()?.lines.find((line) => line.productId === productId)?.productName ?? productId
+    );
+  }
+
+  deleteReturn(returnId: string): void {
+    const purchase = this.purchase();
+    if (!purchase) return;
+    this.confirmationService.confirm({
+      message: '¿Está seguro de que desea eliminar esta devolución de compra?',
+      header: 'Confirmar Eliminación',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () =>
+        this.purchaseReturnApi.delete(purchase.id, returnId).subscribe({
+          next: () => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Éxito',
+              detail: 'Devolución de compra eliminada exitosamente',
+              life: 3000,
+            });
+            this.purchaseService.loadById(purchase.id).subscribe();
+          },
+          error: () => {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'No se pudo eliminar la devolución de compra.',
+              life: 5000,
+            });
+          },
+        }),
+    });
   }
 
   private runTransition(
