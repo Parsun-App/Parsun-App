@@ -61,6 +61,7 @@ export class ModalComponent {
   private readonly ready = signal(false);
   private readonly closing = signal(false);
   private readonly shown = signal(false);
+  readonly mounted = signal(false);
 
   readonly dialog = viewChild<Dialog>('dialog');
 
@@ -76,6 +77,7 @@ export class ModalComponent {
     afterNextRender(() => this.ready.set(true));
     effect(() => {
       if (this.visible()) {
+        this.mounted.set(true);
         this.closing.set(false);
       } else {
         this.shown.set(false);
