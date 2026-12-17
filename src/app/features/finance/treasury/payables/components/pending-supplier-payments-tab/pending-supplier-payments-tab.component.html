@@ -13,13 +13,14 @@
     </p>
   </div>
 } @else {
-  <div class="hidden md:block">
+  @if (!viewport.isMobile()) {
+  <div class="overflow-x-auto rounded-xl border border-surface-200 dark:border-surface-700">
     <p-table
       [value]="payments()"
       [stripedRows]="true"
       [paginator]="payments().length > 10"
       [rows]="10"
-      [tableStyle]="{ 'min-width': '100%' }"
+      [tableStyle]="{ 'min-width': '900px' }"
     >
       <ng-template #header>
         <tr>
@@ -78,8 +79,10 @@
       </ng-template>
     </p-table>
   </div>
+  }
 
-  <div class="space-y-3 md:hidden">
+  @if (viewport.isMobile()) {
+  <div class="space-y-3">
     @for (payment of payments(); track payment.id) {
       <div
         class="rounded-xl border border-surface-200 bg-surface-0 p-4 dark:border-surface-700 dark:bg-surface-800"
@@ -122,6 +125,7 @@
       </div>
     }
   </div>
+  }
 }
 
 <app-pending-supplier-payment-approve-dialog

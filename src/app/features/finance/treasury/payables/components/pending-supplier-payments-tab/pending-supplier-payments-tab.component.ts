@@ -1,3 +1,4 @@
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { LocalizedDatePipe, LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
@@ -43,6 +44,7 @@ export class PendingSupplierPaymentsTabComponent implements OnInit, OnDestroy {
   private readonly api = inject(PayablesApiService);
   private readonly payablesService = inject(PayablesApplicationService);
   private readonly destroy$ = new Subject<void>();
+  protected readonly viewport = inject(ViewportService);
 
   readonly payments = signal<SupplierPayment[]>([]);
   readonly loading = signal(false);

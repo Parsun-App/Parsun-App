@@ -1,7 +1,16 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
@@ -11,7 +20,7 @@ import { AppPermission } from '@features/platform/auth/permissions/app-permissio
 import { AuditTrailDialogService } from '@shared/services/audit-trail-dialog.service';
 import { AuditTrailRequest } from '@features/platform/audit/models';
 import { ButtonModule } from 'primeng/button';
-import { PopoverModule } from 'primeng/popover';
+import { Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 
 export interface ListAction {
@@ -39,6 +48,8 @@ export class ListActionButtonsComponent {
   private readonly authorization = inject(AuthorizationService);
   private readonly router = inject(Router);
   private readonly auditDialog = inject(AuditTrailDialogService);
+  private readonly injector = inject(Injector);
+  private readonly popover = viewChild<Popover>('actionsPopover');
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -48,6 +59,7 @@ export class ListActionButtonsComponent {
   );
   readonly actions = input.required<readonly ListAction[]>();
   readonly ariaLabel = input('Abrir acciones del registro');
+  readonly popoverMounted = signal(false);
   readonly orderedActions = computed(() => {
     const priorities = new Map([
       ['Ver detalle', 0],
@@ -64,6 +76,16 @@ export class ListActionButtonsComponent {
       )
       .map(({ action }) => action);
   });
+
+  togglePopover(event: Event): void {
+    const target = event.currentTarget as HTMLElement | null;
+    if (!this.popoverMounted()) {
+      this.popoverMounted.set(true);
+      afterNextRender(() => this.popover()?.toggle(event, target), { injector: this.injector });
+      return;
+    }
+    this.popover()?.toggle(event, target);
+  }
 
   execute(action: ListAction): void {
     if (action.disabled || !this.isAllowed(action)) return;

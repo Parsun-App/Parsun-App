@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { DocumentListAction } from '@shared/models/document-list-action';
-import { Observable, map, of, switchMap } from 'rxjs';
+import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
 import { ProductDetails } from '@features/catalog/products/models/interfaces/product-details.interface';
 import {
@@ -68,7 +68,21 @@ export class ProductApiService {
       switchMap((response) => {
         const content = response.content ?? [];
         if (response.last || content.length < 100) return of(content);
-        return this.loadAllSimple(page + 1).pipe(map((next) => [...content, ...next]));
+        const totalPages =
+          response.totalPages > 0
+            ? response.totalPages
+            : Math.ceil((response.totalElements ?? 0) / 100);
+        const remaining = Math.max(0, totalPages - page - 1);
+        if (remaining === 0) return of(content);
+        const pages = Array.from({ length: remaining }, (_, index) =>
+          this.getAll({ size: 100, active: true, page: page + 1 + index }),
+        );
+        return forkJoin(pages).pipe(
+          map((responses) => [
+            ...content,
+            ...responses.flatMap((pageResponse) => pageResponse.content ?? []),
+          ]),
+        );
       }),
     );
   }

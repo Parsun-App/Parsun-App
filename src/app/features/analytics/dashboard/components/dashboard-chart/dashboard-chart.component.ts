@@ -1,13 +1,36 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { BaseChartDirective, provideCharts } from 'ng2-charts';
 import type { ChartData, ChartOptions, ChartType } from 'chart.js';
+import {
+  ArcElement,
+  BarController,
+  BarElement,
+  CategoryScale,
+  DoughnutController,
+  Legend,
+  LinearScale,
+  Tooltip,
+} from 'chart.js';
 
 @Component({
   selector: 'app-dashboard-chart',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BaseChartDirective],
-  providers: [provideCharts(withDefaultRegisterables())],
+  providers: [
+    provideCharts({
+      registerables: [
+        BarController,
+        DoughnutController,
+        ArcElement,
+        BarElement,
+        CategoryScale,
+        LinearScale,
+        Tooltip,
+        Legend,
+      ],
+    }),
+  ],
   template: `<canvas baseChart [type]="type()" [data]="data()" [options]="options()"></canvas>`,
   host: { class: 'block h-full w-full' },
 })

@@ -1,3 +1,4 @@
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { LanguageService } from '@core/i18n/language.service';
 import { provideTranslatedConfirmation } from '@core/i18n/translated-feedback.service';
 import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
@@ -83,6 +84,7 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
   providers: [provideTranslatedConfirmation()],
 })
 export class DebitNoteListPageComponent implements OnInit {
+  protected readonly viewport = inject(ViewportService);
   private readonly deletion = inject(DeleteDialogService);
   readonly locale = inject(LanguageService).locale;
 

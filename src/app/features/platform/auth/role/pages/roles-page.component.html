@@ -63,7 +63,8 @@
               [message]="'platform.auth.role.startManagingRolesByAddingTheFirstOne' | translate"
           /></app-panel-card>
         } @else {
-          <app-list-container class="mt-4 hidden md:block">
+          @if (!viewport.isMobile()) {
+          <app-list-container class="mt-4">
             <div class="relative">
               @if (filteredItems().length === 0) {
                 <app-empty-state
@@ -146,6 +147,8 @@
               }
             </div>
           </app-list-container>
+          }
+          @if (viewport.isMobile()) {
           <div class="md:hidden mt-6 relative">
             @if (filteredItems().length === 0) {
               <app-panel-card
@@ -202,6 +205,7 @@
               </div>
             }
           </div>
+          }
         }
       </div>
     </div>

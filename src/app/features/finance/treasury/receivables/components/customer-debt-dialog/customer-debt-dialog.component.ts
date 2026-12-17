@@ -3,6 +3,7 @@ import { StatusVariant } from '@shared/models/status-variant';
 import { invoiceStatusVariant } from '@features/sales/invoices/invoices/models/invoice-status.presentation';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import { LanguageService } from '@core/i18n/language.service';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { UserPreferencesService } from '@core/preferences/user-preferences.service';
 import {
   ReceivableTone,
@@ -126,6 +127,7 @@ import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-d
 })
 export class CustomerDebtDialogComponent {
   readonly locale = inject(LanguageService).locale;
+  protected readonly viewport = inject(ViewportService);
   private readonly preferences = inject(UserPreferencesService);
 
   protected service = inject(ReceivablesApplicationService);

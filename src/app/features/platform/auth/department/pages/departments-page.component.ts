@@ -1,3 +1,4 @@
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
@@ -99,6 +100,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DepartmentsPageComponent {
+  protected readonly viewport = inject(ViewportService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly navigationHistory = inject(NavigationHistoryService);
   private readonly router = inject(Router);

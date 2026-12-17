@@ -1,3 +1,4 @@
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { LocalizedDatePipe, LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
@@ -46,6 +47,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
 export class PaymentHistoryDialogComponent {
   private apiService = inject(ReceivablesApiService);
   private readonly preferences = inject(UserPreferencesService);
+  protected readonly viewport = inject(ViewportService);
 
   readonly visible = input.required<boolean>();
   readonly customerId = input.required<string>();

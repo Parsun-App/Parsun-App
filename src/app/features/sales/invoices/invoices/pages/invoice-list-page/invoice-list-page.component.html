@@ -142,6 +142,7 @@
                   [tableStyle]="{ 'min-width': '1100px' }"
                   [customSort]="true"
                   (sortFunction)="onSort($event)"
+                  [rowTrackBy]="trackById"
                 >
                   <ng-template #header>
                     <tr>
@@ -203,22 +204,19 @@
                         <div class="font-medium">{{ invoice.customerName }}</div>
                       </td>
                       <td>
-                        <app-text-badge
-                          [label]="getPaymentTypeLabel(invoice.paymentType) | translate"
-                          variant="label"
-                        />
+                        <span [class]="labelBadgeClass">
+                          {{ getPaymentTypeLabel(invoice.paymentType) | translate }}
+                        </span>
                       </td>
                       <td>
                         <div class="flex gap-2 flex-wrap">
-                          <app-text-badge
-                            [label]="invoice.statusLabel | translate"
-                            [variant]="getStatusVariant(invoice.status)"
-                          />
+                          <span [class]="badgeClass(getStatusVariant(invoice.status))">
+                            {{ invoice.statusLabel | translate }}
+                          </span>
                           @if (invoice.returnStatus === 'PARTIAL') {
-                            <app-text-badge
-                              [label]="'finance.billing.invoices.partiallyReturned' | translate"
-                              variant="warning"
-                            />
+                            <span [class]="warningBadgeClass">
+                              {{ 'finance.billing.invoices.partiallyReturned' | translate }}
+                            </span>
                           }
                         </div>
                       </td>
@@ -234,11 +232,12 @@
                       </td>
                       <td class="whitespace-nowrap">
                         @if (invoice.overdue) {
-                          <app-text-badge
-                            [label]="'finance.billing.invoices.overdue' | translate"
-                            variant="danger"
-                            [tooltip]="invoice.dueDate | localizedDate: 'dd/MM/yyyy'"
-                          />
+                          <span
+                            [class]="dangerBadgeClass"
+                            [title]="invoice.dueDate | localizedDate: 'dd/MM/yyyy'"
+                          >
+                            {{ 'finance.billing.invoices.overdue' | translate }}
+                          </span>
                         } @else {
                           <div class="text-sm text-surface-500">
                             {{ invoice.dueDate | localizedDate: 'dd/MM/yyyy' }}
@@ -310,19 +309,16 @@
                         {{ pendingAmount(invoice) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                       </p>
                       <div class="flex flex-nowrap gap-2">
-                        <app-text-badge
-                          [label]="getPaymentTypeLabel(invoice.paymentType) | translate"
-                          variant="label"
-                        />
-                        <app-text-badge
-                          [label]="getStatusLabel(invoice.status) | translate"
-                          [variant]="getStatusVariant(invoice.status)"
-                        />
+                        <span [class]="labelBadgeClass">
+                          {{ getPaymentTypeLabel(invoice.paymentType) | translate }}
+                        </span>
+                        <span [class]="badgeClass(getStatusVariant(invoice.status))">
+                          {{ getStatusLabel(invoice.status) | translate }}
+                        </span>
                         @if (invoice.returnStatus === 'PARTIAL') {
-                          <app-text-badge
-                            [label]="'finance.billing.invoices.partiallyReturned' | translate"
-                            variant="warning"
-                          />
+                          <span [class]="warningBadgeClass">
+                            {{ 'finance.billing.invoices.partiallyReturned' | translate }}
+                          </span>
                         }
                       </div>
                       <div class="flex items-center gap-2 mt-2 text-xs">
@@ -330,11 +326,12 @@
                           {{ 'finance.billing.invoices.due2' | translate }}
                         </span>
                         @if (invoice.overdue) {
-                          <app-text-badge
-                            [label]="'finance.billing.invoices.overdue' | translate"
-                            variant="danger"
-                            [tooltip]="invoice.dueDate | localizedDate: 'dd/MM/yyyy'"
-                          />
+                          <span
+                            [class]="dangerBadgeClass"
+                            [title]="invoice.dueDate | localizedDate: 'dd/MM/yyyy'"
+                          >
+                            {{ 'finance.billing.invoices.overdue' | translate }}
+                          </span>
                         } @else {
                           <span class="text-surface-600 dark:text-surface-300">
                             {{ invoice.dueDate | localizedDate: 'dd/MM/yyyy' }}

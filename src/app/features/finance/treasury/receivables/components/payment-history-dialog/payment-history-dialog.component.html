@@ -2,6 +2,7 @@
   [visible]="visible()"
   [loading]="loading()"
   [style]="{ width: '90vw', maxWidth: '900px' }"
+  [breakpoints]="{ '640px': '100vw' }"
   [dismissableMask]="true"
   appendTo="body"
   (visibleChange)="onVisibleChange($event)"
@@ -93,8 +94,9 @@
         </div>
       </div>
 
+      @if (!viewport.isMobile()) {
       <div
-        class="hidden sm:block overflow-hidden rounded-xl border border-surface-200 dark:border-surface-700"
+        class="overflow-x-auto rounded-xl border border-surface-200 dark:border-surface-700"
       >
         <p-table
           [value]="payments()"
@@ -160,8 +162,10 @@
           </ng-template>
         </p-table>
       </div>
+      }
 
-      <div class="sm:hidden space-y-3">
+      @if (viewport.isMobile()) {
+      <div class="space-y-3">
         @for (payment of payments(); track payment.id) {
           <app-panel-card padding="p-5">
             <div class="flex items-start justify-between mb-3">
@@ -202,6 +206,7 @@
           styleClass="text-sm"
         />
       </div>
+      }
     }
   </div>
 

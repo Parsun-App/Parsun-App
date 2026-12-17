@@ -53,7 +53,6 @@ import {
   duplicateInvoiceAction,
   auditHistoryAction,
 } from '@shared/components/list';
-import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import { CancelInvoiceDialogComponent } from '@features/sales/invoices/invoices/components/cancel-invoice-dialog/cancel-invoice-dialog.component';
 import {
@@ -123,7 +122,6 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     SearchFieldComponent,
     ListContainerComponent,
     ListActionButtonsComponent,
-    TextBadgeComponent,
     CancelInvoiceDialogComponent,
     ConfirmInvoiceDialogComponent,
     DuplicateInvoiceDialogComponent,
@@ -147,6 +145,27 @@ export class InvoiceListPageComponent implements OnInit {
   readonly searchTerm = signal('');
   readonly first = signal(0);
   readonly rows = signal(10);
+  readonly trackById = (_index: number, row: { id: string }): string => row.id;
+
+  private static readonly BADGE_BASE =
+    'text-xs font-medium px-3 py-1.5 rounded-lg w-fit whitespace-nowrap';
+  private static readonly BADGE_CLASSES: Record<string, string> = {
+    default: 'bg-surface-900 dark:bg-surface-0 text-surface-0 dark:text-surface-900',
+    secondary: 'bg-surface-300 dark:bg-surface-700 text-surface-700 dark:text-surface-300',
+    info: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
+    success: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
+    warning: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300',
+    danger: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
+    label: 'bg-surface-200 dark:bg-surface-800 text-surface-600 dark:text-surface-400',
+  };
+  readonly labelBadgeClass = `${InvoiceListPageComponent.BADGE_BASE} ${InvoiceListPageComponent.BADGE_CLASSES['label']}`;
+  readonly warningBadgeClass = `${InvoiceListPageComponent.BADGE_BASE} ${InvoiceListPageComponent.BADGE_CLASSES['warning']}`;
+  readonly dangerBadgeClass = `${InvoiceListPageComponent.BADGE_BASE} ${InvoiceListPageComponent.BADGE_CLASSES['danger']}`;
+
+  badgeClass(variant: StatusVariant | string | undefined): string {
+    const key = variant && InvoiceListPageComponent.BADGE_CLASSES[variant] ? variant : 'label';
+    return `${InvoiceListPageComponent.BADGE_BASE} ${InvoiceListPageComponent.BADGE_CLASSES[key]}`;
+  }
   readonly selectedStatuses = signal<string[]>([]);
   readonly selectedReturnStatuses = signal<string[]>([]);
   readonly selectedDueStatus = signal('');
@@ -335,7 +354,11 @@ export class InvoiceListPageComponent implements OnInit {
     this.router.navigate(['/sales/invoices', invoice.id, 'edit']);
   }
 
+  private readonly actionsCache = new WeakMap<InvoiceList, ListAction[]>();
+
   actionsFor(invoice: InvoiceList): ListAction[] {
+    const cached = this.actionsCache.get(invoice);
+    if (cached) return cached;
     const actions: ListAction[] = [
       viewAction(() => this.onView(invoice)),
       pdfAction(() => this.onDownloadPdf(invoice)),
@@ -358,6 +381,7 @@ export class InvoiceListPageComponent implements OnInit {
         label: invoice.invoiceNumber,
       }),
     );
+    this.actionsCache.set(invoice, actions);
     return actions;
   }
 

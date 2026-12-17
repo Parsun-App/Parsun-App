@@ -1,3 +1,4 @@
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
@@ -75,6 +76,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
   templateUrl: './receivables-page.component.html',
 })
 export class ReceivablesPageComponent implements OnInit, OnDestroy {
+  protected readonly viewport = inject(ViewportService);
   readonly service = inject(ReceivablesApplicationService);
   private readonly pdfViewerService = inject(PdfViewerService);
   private readonly route = inject(ActivatedRoute);
@@ -194,8 +196,12 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
     return !!customer.oldestInvoiceDate && customer.oldestInvoiceDate < this.todayDate;
   }
 
+  private readonly actionsCache = new WeakMap<CustomerDebtList, ListAction[]>();
+
   customerActions(customer: CustomerDebtList): ListAction[] {
-    return [
+    const cached = this.actionsCache.get(customer);
+    if (cached) return cached;
+    const actions: ListAction[] = [
       listAction('Ver deuda', 'READ', 'eye', () => this.onViewCustomerDebt(customer)),
       listAction(
         'Pagar todo',
@@ -231,6 +237,8 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
         this.openBalanceAction(customer, 'advance'),
       ),
     ];
+    this.actionsCache.set(customer, actions);
+    return actions;
   }
 
   private openCustomerPayment(
@@ -251,7 +259,6 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
 
   onViewCustomerDebt(customer: CustomerDebtList): void {
     this.selectedCustomer.set(customer);
-    this.service.loadCustomerInvoices(customer.customerId, { page: 0, size: 10 }).subscribe();
     this.customerDebtVisible.set(true);
   }
 

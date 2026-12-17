@@ -42,8 +42,6 @@ import {
   listAction,
   auditHistoryAction,
 } from '@shared/components/list';
-import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-badge.component';
-import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import { CustomerApplicationService } from '@features/partners/customers/services/application/customer-application.service';
 import { CustomerFilters } from '@features/partners/customers/services/api/customer-api.service';
@@ -56,6 +54,7 @@ import { CUSTOMER_ERROR_MESSAGES } from '@features/partners/customers/messages/e
 import { CUSTOMER_SUCCESS_MESSAGES } from '@features/partners/customers/messages/success-messages';
 import { ChangePortalPasswordDialogComponent } from '@features/partners/customers/components/change-portal-password-dialog/change-portal-password-dialog.component';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
@@ -94,14 +93,19 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     SearchFieldComponent,
     ListContainerComponent,
     ListActionButtonsComponent,
-    StatusBadgeComponent,
-    TextBadgeComponent,
     ChangePortalPasswordDialogComponent,
   ],
   templateUrl: './customers-list-page.component.html',
   providers: [provideTranslatedConfirmation()],
 })
 export class CustomersListPageComponent implements OnInit {
+  protected readonly viewport = inject(ViewportService);
+  readonly trackById = (_index: number, row: { id: string }): string => row.id;
+
+  readonly badgeBase = 'text-xs font-medium px-3 py-1.5 rounded-lg w-fit whitespace-nowrap';
+  readonly labelBadgeClass = `${this.badgeBase} bg-surface-200 dark:bg-surface-800 text-surface-600 dark:text-surface-400`;
+  readonly activeBadgeClass = `${this.badgeBase} bg-surface-900 dark:bg-surface-0 text-surface-0 dark:text-surface-900`;
+  readonly inactiveBadgeClass = `${this.badgeBase} bg-surface-300 dark:bg-surface-700 text-surface-700 dark:text-surface-300`;
   private readonly deletion = inject(DeleteDialogService);
   private service = inject(CustomerApplicationService);
   private authService = inject(AuthService);
@@ -270,7 +274,11 @@ export class CustomersListPageComponent implements OnInit {
     this.router.navigate(['/partners/customers', customer.id, 'balance']);
   }
 
+  private readonly actionsCache = new WeakMap<CustomerList, ListAction[]>();
+
   actionsFor(customer: CustomerList): ListAction[] {
+    const cached = this.actionsCache.get(customer);
+    if (cached) return cached;
     const actions: ListAction[] = [
       viewAction(() => this.onView(customer)),
       editAction(() => this.onEdit(customer)),
@@ -302,6 +310,7 @@ export class CustomersListPageComponent implements OnInit {
       }),
     );
 
+    this.actionsCache.set(customer, actions);
     return actions;
   }
 

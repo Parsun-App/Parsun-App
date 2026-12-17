@@ -1,3 +1,4 @@
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
@@ -67,6 +68,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
   templateUrl: './payables-page.component.html',
 })
 export class PayablesPageComponent implements OnInit, OnDestroy {
+  protected readonly viewport = inject(ViewportService);
   readonly service = inject(PayablesApplicationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -182,8 +184,12 @@ export class PayablesPageComponent implements OnInit, OnDestroy {
 
   private readonly debtDialog = viewChild.required(SupplierDebtDialogComponent);
 
+  private readonly actionsCache = new WeakMap<SupplierDebtList, ListAction[]>();
+
   supplierActions(supplier: SupplierDebtList): ListAction[] {
-    return [
+    const cached = this.actionsCache.get(supplier);
+    if (cached) return cached;
+    const actions: ListAction[] = [
       listAction('Ver deuda', 'READ', 'eye', () => this.onViewSupplierDebt(supplier)),
       listAction(
         'Pagar todo',
@@ -213,6 +219,8 @@ export class PayablesPageComponent implements OnInit, OnDestroy {
         this.openBalanceAction(supplier, 'advance'),
       ),
     ];
+    this.actionsCache.set(supplier, actions);
+    return actions;
   }
 
   private openBalanceAction(supplier: SupplierDebtList, action: 'advance' | 'refund'): void {

@@ -70,7 +70,8 @@
         />
       </app-panel-card>
     } @else {
-      <app-list-container class="mt-4 hidden md:block">
+      @if (!viewport.isMobile()) {
+      <app-list-container class="mt-4">
         <div class="relative">
           @if (loading()) {
             <div
@@ -152,7 +153,9 @@
           }
         </div>
       </app-list-container>
+      }
 
+      @if (viewport.isMobile()) {
       <div class="md:hidden mt-6 relative">
         @if (loading()) {
           <div
@@ -212,6 +215,7 @@
           </div>
         }
       </div>
+      }
     }
   </div>
 </div>
