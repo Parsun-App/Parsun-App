@@ -14,7 +14,7 @@ export class PaginatorComponent {
   readonly first = input(0);
   readonly rows = input(10);
   readonly totalRecords = input(0);
-  readonly rowsPerPageOptions = input<number[]>([10, 25, 50]);
+  readonly rowsPerPageOptions = input<number[]>([10, 25, 50, 100, 200]);
   readonly showCurrentPageReport = input(true);
   readonly currentPageReportTemplate = input('');
   readonly styleClass = input('');

@@ -13,7 +13,7 @@ describe('PaginatorComponent', () => {
   it('uses the shared paginator defaults', () => {
     expect(component.first()).toBe(0);
     expect(component.rows()).toBe(10);
-    expect(component.rowsPerPageOptions()).toEqual([10, 25, 50]);
+    expect(component.rowsPerPageOptions()).toEqual([10, 25, 50, 100, 200]);
     expect(component.showCurrentPageReport()).toBe(true);
     expect(component.dropdownAppendTo()).toBe('body');
   });

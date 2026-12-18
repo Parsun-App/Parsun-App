@@ -100,7 +100,7 @@
             [value]="payments()"
             [paginator]="true"
             [rows]="10"
-            [rowsPerPageOptions]="[10, 20, 50]"
+            [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
             [stripedRows]="true"
             [tableStyle]="{ 'min-width': '40rem' }"
             sortField="createdAt"
@@ -201,7 +201,7 @@
             [first]="0"
             [rows]="10"
             [totalRecords]="payments().length"
-            [rowsPerPageOptions]="[10, 20, 50]"
+            [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
             styleClass="text-sm"
           />
         </div>
