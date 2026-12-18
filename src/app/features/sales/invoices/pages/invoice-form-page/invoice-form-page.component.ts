@@ -99,17 +99,10 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 import { BulkPaymentTypeDialogComponent } from '@features/sales/invoices/components/bulk-payment-type-dialog/bulk-payment-type-dialog.component';
 import { BulkStockIssue, bulkStockIssueFor } from '@shared/utils/bulk-stock';
-import {
-  NoteFormDialogComponent,
-  type NoteFormValue,
-} from '@shared/ui/note-form-dialog/note-form-dialog.component';
-import { CreditNoteApiService } from '@features/sales/invoices/services/api/credit-note-api.service';
-import { DebitNoteApiService } from '@features/sales/invoices/services/api/debit-note-api.service';
 @Component({
   selector: 'app-invoice-form-page',
   standalone: true,
   imports: [
-    NoteFormDialogComponent,
     BulkPaymentTypeDialogComponent,
     DateInputComponent,
     PickerTriggerComponent,
@@ -150,8 +143,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   private readonly selection = inject(RecordSelectionService);
   private readonly orderApi = inject(OrderApiService);
   private readonly quoteApi = inject(QuoteApiService);
-  private readonly creditNoteApi = inject(CreditNoteApiService);
-  private readonly debitNoteApi = inject(DebitNoteApiService);
   private readonly orderFormItemsCache = new Map<string, OrderItemFormData[]>();
   private readonly quoteFormItemsCache = new Map<string, OrderItemFormData[]>();
 
@@ -166,8 +157,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   readonly selectedCustomerLabel = signal<{ alias: string; legalName: string } | null>(null);
   readonly bulkMode = signal(false);
   readonly bulkCreationStarted = signal(false);
-  readonly pendingNotes = signal<NoteFormValue[]>([]);
-  readonly noteDialogVisible = signal(false);
   readonly bulkPaymentType = signal<PaymentType | null>(null);
   readonly bulkPaymentTypeDialogVisible = signal(false);
   readonly selectedCustomers = signal<CustomerList[]>([]);
@@ -374,7 +363,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
       items: this.items(),
       orderIds: this.sourceOrderIds(),
       quoteIds: this.sourceQuoteIds(),
-      pendingNotes: this.pendingNotes(),
     };
     const title = this.invoiceNumber()
       ? `Editar Factura ${this.invoiceNumber()}`
@@ -407,7 +395,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     this.updateSubmitTooltip();
     this.sourceOrderIds.set(tab.formData.orderIds ?? []);
     this.sourceQuoteIds.set(tab.formData.quoteIds ?? []);
-    this.pendingNotes.set(tab.formData.pendingNotes ?? []);
     this.isCreditPayment.set((tab.formData.paymentType ?? PaymentType.CASH) === PaymentType.CREDIT);
     if (tab.formData.customerId) {
       this.selectedCustomer.set({ id: tab.formData.customerId } as CustomerList);
@@ -996,7 +983,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
       this.selectedCustomers().length > 0;
 
     this.items.set([]);
-    this.pendingNotes.set([]);
     this.updateSubmitTooltip();
     this.orderFormItemsCache.clear();
     this.quoteFormItemsCache.clear();
@@ -1238,12 +1224,10 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     } else {
       this.invoiceService.create(baseData).subscribe({
         next: (inv) => {
-          this.registerPendingNotes(inv.id).subscribe(() => {
-            this.isSubmitting.set(false);
-            this.markAsSubmitted();
-            this.messageService.add(INVOICE_SUCCESS_MESSAGES.created);
-            this.router.navigate(['/sales/invoices', inv.id]);
-          });
+          this.isSubmitting.set(false);
+          this.markAsSubmitted();
+          this.messageService.add(INVOICE_SUCCESS_MESSAGES.created);
+          this.router.navigate(['/sales/invoices', inv.id]);
         },
         error: (err: unknown) => {
           this.isSubmitting.set(false);
@@ -1254,49 +1238,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
         },
       });
     }
-  }
-
-  openNoteDialog(): void {
-    if (this.isEditMode() || this.bulkMode()) return;
-    this.noteDialogVisible.set(true);
-  }
-
-  onPendingNoteAdded(note: NoteFormValue): void {
-    this.pendingNotes.update((notes) => [...notes, note]);
-    this.noteDialogVisible.set(false);
-    this.scheduleAutoSave();
-  }
-
-  onNoteDialogDismissed(): void {
-    this.noteDialogVisible.set(false);
-  }
-
-  removePendingNote(index: number): void {
-    this.pendingNotes.update((notes) => notes.filter((_, current) => current !== index));
-    this.scheduleAutoSave();
-  }
-
-  private registerPendingNotes(invoiceId: string): Observable<void> {
-    const notes = this.pendingNotes();
-    if (!notes.length) return of(undefined);
-    return forkJoin(
-      notes.map((note) =>
-        note.type === 'CREDIT'
-          ? this.creditNoteApi.create(invoiceId, { amount: note.amount, reason: note.reason })
-          : this.debitNoteApi.create(invoiceId, { amount: note.amount, reason: note.reason }),
-      ),
-    ).pipe(
-      map(() => undefined),
-      catchError(() => {
-        this.messageService.add({
-          severity: 'warn',
-          summary: 'Advertencia',
-          detail: 'La factura fue creada, pero no se pudieron registrar todas las notas.',
-          life: 6000,
-        });
-        return of(undefined);
-      }),
-    );
   }
 
   cancel(): void {
