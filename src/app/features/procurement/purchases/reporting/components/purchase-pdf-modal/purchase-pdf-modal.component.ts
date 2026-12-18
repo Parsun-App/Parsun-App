@@ -26,7 +26,6 @@ export interface PurchasesPdfFilters {
   statuses?: string[];
   productIds?: string[];
   categoryIds?: string[];
-  mode?: 'SIMPLE' | 'DETAILED';
 }
 
 interface SelectOption {
@@ -76,7 +75,6 @@ export class PurchasePdfModalComponent {
   readonly supplierIds = signal<string[]>([]);
   readonly productIds = signal<string[]>([]);
   readonly categoryIds = signal<string[]>([]);
-  readonly mode = signal<'SIMPLE' | 'DETAILED'>('SIMPLE');
 
   readonly loading = signal(false);
 
@@ -84,11 +82,6 @@ export class PurchasePdfModalComponent {
     { value: 'DRAFT', label: 'Borrador' },
     { value: 'CONFIRMED', label: 'Confirmado' },
     { value: 'CANCELLED', label: 'Cancelado' },
-  ];
-
-  readonly modeOptions: SelectOption[] = [
-    { value: 'SIMPLE', label: 'Simple' },
-    { value: 'DETAILED', label: 'Detallado' },
   ];
 
   onHide(): void {
@@ -103,7 +96,6 @@ export class PurchasePdfModalComponent {
       statuses: this.statuses().length > 0 ? this.statuses() : undefined,
       productIds: this.productIds().length > 0 ? this.productIds() : undefined,
       categoryIds: this.categoryIds().length > 0 ? this.categoryIds() : undefined,
-      mode: this.mode(),
     };
 
     this.onGeneratePdf.emit(filters);

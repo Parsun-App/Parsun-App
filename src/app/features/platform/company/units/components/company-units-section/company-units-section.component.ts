@@ -47,7 +47,7 @@ export class CompanyUnitsSectionComponent implements OnInit {
 
   readonly unitOptions = computed<UnitOptionView[]>(() =>
     this.service.availableUnits().map((unit) => ({
-      label: `${unit.label} (${unit.symbol})`,
+      label: unit.label,
       value: unit.code,
       disabled: unit.code === ALWAYS_ENABLED_UNIT,
     })),

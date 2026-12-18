@@ -23,6 +23,12 @@ import { ButtonModule } from 'primeng/button';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 
+const ACTION_PRIORITIES = new Map<string, number>([
+  ['Ver detalle', 0],
+  ['Editar', 1],
+  ['Eliminar', 2],
+]);
+
 export interface ListAction {
   label: string;
   module?: BusinessModule;
@@ -62,18 +68,14 @@ export class ListActionButtonsComponent {
   readonly ariaLabel = input('Abrir acciones del registro');
   readonly popoverMounted = signal(false);
   readonly orderedActions = computed(() => {
-    const priorities = new Map([
-      ['Ver detalle', 0],
-      ['Editar', 1],
-      ['Eliminar', 2],
-    ]);
+    const currentModule = moduleForUrl(this.currentUrl());
     return this.actions()
-      .filter((action) => this.isAllowed(action))
+      .filter((action) => this.isAllowed(action, currentModule))
       .map((action, index) => ({ action, index }))
       .sort(
         (left, right) =>
-          (priorities.get(left.action.label) ?? 3) - (priorities.get(right.action.label) ?? 3) ||
-          left.index - right.index,
+          (ACTION_PRIORITIES.get(left.action.label) ?? 3) -
+            (ACTION_PRIORITIES.get(right.action.label) ?? 3) || left.index - right.index,
       )
       .map(({ action }) => action);
   });
@@ -89,7 +91,7 @@ export class ListActionButtonsComponent {
   }
 
   execute(action: ListAction): void {
-    if (action.disabled || !this.isAllowed(action)) return;
+    if (action.disabled || !this.isAllowed(action, moduleForUrl(this.currentUrl()))) return;
     if (action.audit) {
       this.auditDialog.open(action.audit);
       return;
@@ -97,8 +99,8 @@ export class ListActionButtonsComponent {
     action.command();
   }
 
-  private isAllowed(action: ListAction): boolean {
-    const module = action.module ?? moduleForUrl(this.currentUrl());
+  private isAllowed(action: ListAction, currentModule = moduleForUrl(this.currentUrl())): boolean {
+    const module = action.module ?? currentModule;
     const hasModuleGate = !!action.requiredAction;
     const hasCodeGate = !!action.requiredPermissionCode;
     const hasAnyCodeGate = !!action.requiredAnyPermissionCodes?.length;

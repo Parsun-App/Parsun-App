@@ -28,10 +28,12 @@ export class SalesReportApiService {
 
     if (filters.dateFrom) params = params.set('dateFrom', filters.dateFrom);
     if (filters.dateTo) params = params.set('dateTo', filters.dateTo);
-    params = params.set('mode', filters.mode);
+    if (filters.limit && filters.limit > 0) {
+      params = params.set('limit', filters.limit);
+    }
 
     for (const customerId of filters.customerIds ?? []) {
-      params = params.append('customerIds', customerId);
+      params = params.append('customerIds[]', customerId);
     }
 
     return params;

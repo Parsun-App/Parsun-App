@@ -64,7 +64,6 @@ export class InvoicePdfModalComponent {
   readonly statuses = signal<string[]>([]);
   readonly productIds = signal<string[]>([]);
   readonly categoryIds = signal<string[]>([]);
-  readonly mode = signal<'SIMPLE' | 'DETAILED'>('SIMPLE');
 
   readonly loading = signal(false);
 
@@ -75,11 +74,6 @@ export class InvoicePdfModalComponent {
     { value: 'PARTIALLY_PAID', label: 'Parcialmente Pagada' },
     { value: 'PAID', label: 'Pagada' },
     { value: 'CANCELLED', label: 'Cancelada' },
-  ];
-
-  readonly modeOptions: SelectOption[] = [
-    { value: 'SIMPLE', label: 'Simple' },
-    { value: 'DETAILED', label: 'Detallado' },
   ];
 
   onHide(): void {
@@ -93,7 +87,6 @@ export class InvoicePdfModalComponent {
       statuses: this.statuses().length > 0 ? this.statuses() : undefined,
       productIds: this.productIds().length > 0 ? this.productIds() : undefined,
       categoryIds: this.categoryIds().length > 0 ? this.categoryIds() : undefined,
-      mode: this.mode(),
     };
 
     this.onGeneratePdf.emit(filters);

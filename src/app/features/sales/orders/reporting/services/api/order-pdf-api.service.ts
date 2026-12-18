@@ -10,7 +10,6 @@ export interface OrdersPdfFilters {
   statuses?: string[];
   productIds?: string[];
   categoryIds?: string[];
-  mode?: 'SIMPLE' | 'DETAILED';
 }
 
 @Injectable({
@@ -46,9 +45,6 @@ export class OrderPdfApiService {
     }
     for (const categoryId of filters.categoryIds ?? []) {
       params = params.append('categoryId', categoryId);
-    }
-    if (filters.mode) {
-      params = params.set('mode', filters.mode);
     }
 
     return this.http.get(`${this.baseUrl}/pdf`, {

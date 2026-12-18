@@ -8,25 +8,15 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { LanguageService } from '@core/i18n/language.service';
-import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
-import {
-  SalesReportFilters,
-  SalesReportMode,
-  SalesReportSelection,
-} from '@features/analytics/dashboard/reporting/models/interfaces/sales-report-filters.interface';
+import { SalesReportFilters } from '@features/analytics/dashboard/reporting/models/interfaces/sales-report-filters.interface';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
-import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
-
-interface SelectOption {
-  value: string;
-  label: string;
-}
 
 const CUSTOMER_ROUTE = '/partners/customers';
 
@@ -37,12 +27,11 @@ const CUSTOMER_ROUTE = '/partners/customers';
   imports: [
     DateInputComponent,
     ReportPdfModalComponent,
-    SelectComponent,
-    TranslateOptionsPipe,
     TranslatePipe,
     PermissionDirective,
     FormsModule,
     ButtonModule,
+    InputTextModule,
   ],
   templateUrl: './sales-report-modal.component.html',
 })
@@ -58,13 +47,8 @@ export class SalesReportModalComponent {
 
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
-  readonly mode = signal<SalesReportMode>('SIMPLE');
-  readonly customers = signal<SalesReportSelection[]>([]);
-
-  readonly modeOptions: SelectOption[] = [
-    { value: 'SIMPLE', label: 'analytics.dashboard.salesReportSimple' },
-    { value: 'DETAILED', label: 'analytics.dashboard.salesReportDetailed' },
-  ];
+  readonly limit = signal<number | null>(10);
+  readonly customers = signal<{ id: string; label: string }[]>([]);
 
   readonly dateFormat = computed(() => (this.locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'));
 
@@ -100,7 +84,7 @@ export class SalesReportModalComponent {
     return {
       dateFrom: this.dateFrom() ? this.formatDate(this.dateFrom()!) : undefined,
       dateTo: this.dateTo() ? this.formatDate(this.dateTo()!) : undefined,
-      mode: this.mode(),
+      limit: this.limit() && this.limit()! > 0 ? this.limit() : undefined,
       customerIds: this.customers().length
         ? this.customers().map((customer) => customer.id)
         : undefined,

@@ -35,16 +35,6 @@
       </div>
     </div>
 
-    <app-select
-      inputId="salesReportMode"
-      label="analytics.dashboard.salesReportMode"
-      [options]="modeOptions | translateOptions"
-      [(ngModel)]="mode"
-      optionLabel="label"
-      optionValue="value"
-      [ngModelOptions]="{ standalone: true }"
-    />
-
     <div class="flex flex-col gap-2">
       <span class="parsun-selection-label">
         {{ 'analytics.dashboard.salesReportCustomers' | translate }}
@@ -75,6 +65,22 @@
           }
         </div>
       }
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label for="salesReportLimit" class="parsun-selection-label">
+        {{ 'analytics.dashboard.salesReportLimit' | translate }}
+      </label>
+      <input
+        id="salesReportLimit"
+        pInputText
+        type="number"
+        min="1"
+        class="w-full"
+        [ngModel]="limit()"
+        (ngModelChange)="limit.set($event)"
+        [placeholder]="'analytics.dashboard.topProductsReportAll' | translate"
+        [ngModelOptions]="{ standalone: true }"
+      />
     </div>
   </div>
 

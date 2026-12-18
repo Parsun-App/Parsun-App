@@ -1,9 +1,7 @@
-export type SalesReportMode = 'SIMPLE' | 'DETAILED';
-
 export interface SalesReportFilters {
   dateFrom?: string;
   dateTo?: string;
-  mode: SalesReportMode;
+  limit?: number | null;
   customerIds?: string[];
 }
 

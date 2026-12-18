@@ -10,7 +10,7 @@ import { ReportActionService } from '@shared/services/report-action.service';
 import { SalesReportFilters } from '@features/analytics/dashboard/reporting/models/interfaces/sales-report-filters.interface';
 
 describe('SalesReportActionComponent', () => {
-  const filters: SalesReportFilters = { mode: 'SIMPLE', groupBy: 'CUSTOMER' };
+  const filters: SalesReportFilters = { limit: 5, customerIds: ['c1'] };
   const api = { downloadPdf: vi.fn(), downloadExcel: vi.fn() };
   const reports = { close: vi.fn() };
   const messages = { add: vi.fn() };

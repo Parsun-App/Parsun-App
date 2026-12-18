@@ -5,5 +5,4 @@ export interface InvoicesPdfFilters {
   statuses?: string[];
   productIds?: string[];
   categoryIds?: string[];
-  mode?: 'SIMPLE' | 'DETAILED';
 }

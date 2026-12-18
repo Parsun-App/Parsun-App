@@ -40,9 +40,6 @@ export class InvoicePdfApiService {
     for (const categoryId of filters.categoryIds ?? []) {
       params = params.append('categoryId', categoryId);
     }
-    if (filters.mode) {
-      params = params.set('mode', filters.mode);
-    }
 
     return this.http.get(`${this.baseUrl}/pdf`, {
       responseType: 'blob',

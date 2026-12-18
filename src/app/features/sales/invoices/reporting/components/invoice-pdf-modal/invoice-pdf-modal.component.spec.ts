@@ -80,10 +80,6 @@ describe('InvoicePdfModalComponent', () => {
     expect(component.categoryIds()).toEqual([]);
   });
 
-  it('should have default mode signal as SIMPLE', () => {
-    expect(component.mode()).toBe('SIMPLE');
-  });
-
   it('should have statusOptions with all statuses', () => {
     const values = component.statusOptions.map((o) => o.value);
     expect(values).toContain(null);
@@ -92,12 +88,6 @@ describe('InvoicePdfModalComponent', () => {
     expect(values).toContain('PARTIALLY_PAID');
     expect(values).toContain('PAID');
     expect(values).toContain('CANCELLED');
-  });
-
-  it('should have modeOptions with 2 options', () => {
-    expect(component.modeOptions).toHaveLength(2);
-    expect(component.modeOptions[0].value).toBe('SIMPLE');
-    expect(component.modeOptions[1].value).toBe('DETAILED');
   });
 });
 
@@ -126,7 +116,6 @@ describe('InvoicePdfModalComponent - with data', () => {
     component.statuses.set(['PAID']);
     component.productIds.set(['prod-1']);
     component.categoryIds.set(['cat-1']);
-    component.mode.set('DETAILED');
 
     component.generatePdf();
 
@@ -136,7 +125,6 @@ describe('InvoicePdfModalComponent - with data', () => {
       statuses: ['PAID'],
       productIds: ['prod-1'],
       categoryIds: ['cat-1'],
-      mode: 'DETAILED',
     });
   });
 
@@ -145,10 +133,9 @@ describe('InvoicePdfModalComponent - with data', () => {
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
       dateFrom: undefined,
       dateTo: undefined,
-      status: undefined,
+      statuses: undefined,
       productIds: undefined,
       categoryIds: undefined,
-      mode: 'SIMPLE',
     });
   });
 

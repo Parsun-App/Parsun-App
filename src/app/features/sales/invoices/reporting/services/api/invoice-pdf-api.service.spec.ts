@@ -96,16 +96,6 @@ describe('InvoicePdfApiService', () => {
       req.flush(mockBlob);
     });
 
-    it('should GET with mode filter', () => {
-      service.downloadInvoicesReportPdf({ mode: 'DETAILED' }).subscribe();
-
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/reports/invoices/pdf' && r.method === 'GET',
-      );
-      expect(req.request.params.get('mode')).toBe('DETAILED');
-      req.flush(mockBlob);
-    });
-
     it('should GET with all filters combined', () => {
       service
         .downloadInvoicesReportPdf({
@@ -115,7 +105,6 @@ describe('InvoicePdfApiService', () => {
           statuses: ['PAID'],
           productIds: ['prod-001'],
           categoryIds: ['cat-001'],
-          mode: 'SIMPLE',
         })
         .subscribe();
 
@@ -128,7 +117,6 @@ describe('InvoicePdfApiService', () => {
       expect(req.request.params.getAll('status')).toEqual(['PAID']);
       expect(req.request.params.getAll('productId')).toEqual(['prod-001']);
       expect(req.request.params.getAll('categoryId')).toEqual(['cat-001']);
-      expect(req.request.params.get('mode')).toBe('SIMPLE');
       req.flush(mockBlob);
     });
   });

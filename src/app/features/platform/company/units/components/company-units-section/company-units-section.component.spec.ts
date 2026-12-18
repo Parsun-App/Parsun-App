@@ -67,7 +67,7 @@ describe('CompanyUnitsSectionComponent', () => {
 
   it('builds the unit options with UNIT locked', () => {
     const options = component.unitOptions();
-    expect(options.find((item) => item.value === 'KG')?.label).toBe('Kilogramo (kg)');
+    expect(options.find((item) => item.value === 'KG')?.label).toBe('Kilogramo');
     expect(options.find((item) => item.value === 'UNIT')?.disabled).toBe(true);
   });
 });

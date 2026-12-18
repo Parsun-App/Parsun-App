@@ -5,7 +5,7 @@ import { catchError, concatMap, mergeMap, tap } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class IdlePreloadingStrategy implements PreloadingStrategy {
-  private static readonly DELAY_MS = 3000;
+  private static readonly DELAY_MS = 1200;
   private readonly queue = new Subject<() => Observable<unknown>>();
 
   constructor() {

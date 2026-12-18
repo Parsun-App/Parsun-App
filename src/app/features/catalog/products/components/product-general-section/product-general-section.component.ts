@@ -80,7 +80,7 @@ export class ProductGeneralSectionComponent implements OnInit {
   readonly unitOptions = computed(() =>
     this.companyUnits.enabledUnitOptions().map((unit) => ({
       value: unit.code,
-      label: `${unit.label} (${unit.symbol})`,
+      label: unit.label,
     })),
   );
 

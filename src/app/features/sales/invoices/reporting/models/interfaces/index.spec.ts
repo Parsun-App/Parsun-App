@@ -10,7 +10,6 @@ describe('InvoicesPdfFilters interface', () => {
       statuses: ['DRAFT'],
       productIds: ['prod-001'],
       categoryIds: ['cat-001'],
-      mode: 'DETAILED',
     };
 
     expect(filters.dateFrom).toBe('2025-01-01');
@@ -19,17 +18,11 @@ describe('InvoicesPdfFilters interface', () => {
     expect(filters.statuses).toEqual(['DRAFT']);
     expect(filters.productIds).toEqual(['prod-001']);
     expect(filters.categoryIds).toEqual(['cat-001']);
-    expect(filters.mode).toBe('DETAILED');
   });
 
   it('should allow empty object', () => {
     const filters: InvoicesPdfFilters = {};
     expect(filters).toEqual({});
-  });
-
-  it('should accept SIMPLE mode', () => {
-    const filters: InvoicesPdfFilters = { mode: 'SIMPLE' };
-    expect(filters.mode).toBe('SIMPLE');
   });
 
   it('should allow partial properties', () => {

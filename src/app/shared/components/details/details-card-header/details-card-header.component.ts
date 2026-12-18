@@ -1,11 +1,10 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-details-card-header',
   standalone: true,
-  imports: [TranslatePipe, CommonModule],
+  imports: [TranslatePipe],
   templateUrl: './details-card-header.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

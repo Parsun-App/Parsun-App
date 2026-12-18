@@ -41,7 +41,7 @@ describe('TopProductsReportApiService', () => {
     expect(req.request.responseType).toBe('blob');
     expect(req.request.params.get('dateFrom')).toBe('2026-01-01');
     expect(req.request.params.get('dateTo')).toBe('2026-12-31');
-    expect(req.request.params.getAll('categoryIds')).toEqual(['category-1', 'category-2']);
+    expect(req.request.params.getAll('categoryIds[]')).toEqual(['category-1', 'category-2']);
     expect(req.request.params.get('limit')).toBe('10');
     req.flush(mockBlob);
   });

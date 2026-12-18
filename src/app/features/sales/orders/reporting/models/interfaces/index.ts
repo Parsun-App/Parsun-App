@@ -6,9 +6,6 @@ export interface OrdersPdfFilters {
   productIds?: string[];
   categoryIds?: string[];
   createdBy?: string;
-  mode?: 'SIMPLE' | 'DETAILED' | 'simple' | 'detailed';
 }
 
-export interface OrderPdfFilters {
-  mode?: 'simple' | 'detailed';
-}
+export interface OrderPdfFilters {}
