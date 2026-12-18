@@ -161,8 +161,8 @@ describe('runtime language', () => {
     expect(service.t('Reporte de catálogo comercial')).toBe('Commercial catalog report');
     expect(service.t('Reporte de cuentas por cobrar')).toBe('Accounts receivable report');
     expect(service.t('Reporte de cuentas por pagar')).toBe('Accounts payable report');
-    expect(service.t('Ventas por cliente')).toBe('Sales by customer');
-    expect(service.t('Productos más vendidos')).toBe('Best-selling products');
+    expect(service.t('Reporte de ventas por cliente')).toBe('Sales by customer report');
+    expect(service.t('Reporte de productos más vendidos')).toBe('Best-selling products report');
   });
 
   it('formats numbers, currency and dates using the active language', () => {

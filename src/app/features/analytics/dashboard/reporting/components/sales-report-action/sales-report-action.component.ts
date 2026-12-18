@@ -25,7 +25,7 @@ export class SalesReportActionComponent {
   private readonly messages = inject(MessageService);
 
   generatePdf(filters: SalesReportFilters): void {
-    const title = this.translations.t('Ventas por cliente');
+    const title = this.translations.t('Reporte de ventas por cliente');
     this.viewer.showLoading(title);
     this.api
       .downloadPdf(filters)
@@ -40,7 +40,7 @@ export class SalesReportActionComponent {
   }
 
   generateExcel(filters: SalesReportFilters): void {
-    const title = this.translations.t('Ventas por cliente');
+    const title = this.translations.t('Reporte de ventas por cliente');
     this.api.downloadExcel(filters).subscribe({
       next: (blob) =>
         FileDownloadHelper.downloadFromBlob(blob, localizedReportFileName(title, 'xlsx')),

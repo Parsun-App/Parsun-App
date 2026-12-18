@@ -88,7 +88,10 @@ export function addListNavigationActions(
       ? ordered.filter((child) => child.label.startsWith('Reporte de listados'))
       : [];
     if (reports && downloads.length) {
-      reports.children = [...(reports.children ?? []), ...downloads];
+      const current = reports.children ?? [];
+      reports.children = current.length
+        ? [current[0], ...downloads, ...current.slice(1)]
+        : downloads;
     }
     return {
       ...group,

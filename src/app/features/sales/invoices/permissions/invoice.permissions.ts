@@ -9,6 +9,8 @@ export enum InvoicePermission {
   CONFIRM = 'SALES_INVOICES_INVOICES_CONFIRM',
   CANCEL = 'SALES_INVOICES_INVOICES_CANCEL',
   DUPLICATE = 'SALES_INVOICES_INVOICES_DUPLICATE',
+  REPORT_SALES = 'SALES_INVOICES_INVOICES_REPORT_SALES',
+  REPORT_TOP_PRODUCTS = 'SALES_INVOICES_INVOICES_REPORT_TOP_PRODUCTS',
 }
 
 export const INVOICE_PERMISSIONS = [
@@ -51,5 +53,13 @@ export const INVOICE_PERMISSIONS = [
   {
     code: InvoicePermission.DOWNLOAD_PDF,
     labelKey: 'platform.auth.permissions.sales_invoices_invoices.download_pdf',
+  },
+  {
+    code: InvoicePermission.REPORT_SALES,
+    labelKey: 'platform.auth.permissions.sales_invoices_invoices.report_sales',
+  },
+  {
+    code: InvoicePermission.REPORT_TOP_PRODUCTS,
+    labelKey: 'platform.auth.permissions.sales_invoices_invoices.report_top_products',
   },
 ] as const;

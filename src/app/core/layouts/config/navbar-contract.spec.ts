@@ -27,8 +27,8 @@ const REPORT_ACTIONS: ReadonlyArray<readonly [label: string, action: string]> = 
   ['Reporte de catálogo comercial', 'REPORT_COMMERCIAL_CATALOG'],
   ['Reporte de stock', 'REPORT_STOCK'],
   ['Reporte de movimientos', 'REPORT_MOVEMENTS'],
-  ['Ventas por cliente', 'REPORT_INVOICES'],
-  ['Productos más vendidos', 'REPORT_INVOICES'],
+  ['Reporte de ventas por cliente', 'REPORT_SALES'],
+  ['Reporte de productos más vendidos', 'REPORT_TOP_PRODUCTS'],
   ['Reporte de cuentas por cobrar', 'REPORT_RECEIVABLES'],
   ['Reporte de cuentas por pagar', 'REPORT_PAYABLES'],
 ];

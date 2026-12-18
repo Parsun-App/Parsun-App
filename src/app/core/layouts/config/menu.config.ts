@@ -64,8 +64,8 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           'Reporte de stock': 'REPORT_STOCK',
           'Reporte de movimientos': 'REPORT_MOVEMENTS',
           'Reporte de facturas': 'REPORT_INVOICES',
-          'Ventas por cliente': 'REPORT_INVOICES',
-          'Productos más vendidos': 'REPORT_INVOICES',
+          'Reporte de ventas por cliente': 'REPORT_SALES',
+          'Reporte de productos más vendidos': 'REPORT_TOP_PRODUCTS',
           'Reporte de cuentas por cobrar': 'REPORT_RECEIVABLES',
           'Reporte de cuentas por pagar': 'REPORT_PAYABLES',
         } as Record<
@@ -114,6 +114,18 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
               'Reporte de facturas',
               'pi pi-file-pdf',
               callbacks.openInvoicesPdfModal,
+              BusinessModule.SALES_INVOICES_INVOICES,
+            ),
+            report(
+              'Reporte de ventas por cliente',
+              'pi pi-chart-bar',
+              callbacks.openSalesReportModal,
+              BusinessModule.SALES_INVOICES_INVOICES,
+            ),
+            report(
+              'Reporte de productos más vendidos',
+              'pi pi-star',
+              callbacks.openTopProductsReportModal,
               BusinessModule.SALES_INVOICES_INVOICES,
             ),
           ),
@@ -237,20 +249,6 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
         ]),
         group('Análisis', 'pi pi-chart-line', [
           page('Dashboard', 'pi pi-chart-line', '/analytics/dashboard', BusinessModule.DASHBOARD),
-          group('Reportes', 'pi pi-chart-bar', [
-            report(
-              'Ventas por cliente',
-              'pi pi-chart-bar',
-              callbacks.openSalesReportModal,
-              BusinessModule.SALES_INVOICES_INVOICES,
-            ),
-            report(
-              'Productos más vendidos',
-              'pi pi-star',
-              callbacks.openTopProductsReportModal,
-              BusinessModule.SALES_INVOICES_INVOICES,
-            ),
-          ]),
         ]),
         group('Plataforma', 'pi pi-cog', [
           page('Usuarios', 'pi pi-user', '/platform/users', BusinessModule.USERS),

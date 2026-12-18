@@ -46,8 +46,8 @@ describe('SalesReportActionComponent', () => {
 
     component.generatePdf(filters);
 
-    expect(viewer.showLoading).toHaveBeenCalledWith('Ventas por cliente');
-    expect(viewer.open).toHaveBeenCalledWith(blob, 'Ventas por cliente');
+    expect(viewer.showLoading).toHaveBeenCalledWith('Reporte de ventas por cliente');
+    expect(viewer.open).toHaveBeenCalledWith(blob, 'Reporte de ventas por cliente');
   });
 
   it('shows a permission message and closes the viewer on 403', () => {

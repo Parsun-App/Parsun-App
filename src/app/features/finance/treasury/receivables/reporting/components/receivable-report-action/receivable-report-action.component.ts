@@ -21,7 +21,7 @@ export class ReceivableReportActionComponent {
   private readonly viewer = inject(PdfBlobViewerService);
 
   generate(filters: AccountsReceivableFilters): void {
-    const title = this.translations.t('Cuentas por Cobrar');
+    const title = this.translations.t('Reporte de cuentas por cobrar');
     this.viewer.showLoading(title);
     this.api
       .getAccountsReceivablePdf(filters)

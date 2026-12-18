@@ -21,7 +21,7 @@ export class PayableReportActionComponent {
   private readonly viewer = inject(PdfBlobViewerService);
 
   generate(filters: AccountsPayableFilters): void {
-    const title = this.translations.t('Cuentas por Pagar');
+    const title = this.translations.t('Reporte de cuentas por pagar');
     this.viewer.showLoading(title);
     this.api
       .getAccountsPayablePdf(filters)

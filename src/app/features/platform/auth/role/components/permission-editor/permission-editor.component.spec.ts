@@ -98,6 +98,8 @@ describe('Permission editor', () => {
         'SALES_INVOICES_CREDIT_NOTES_VIEW_LIST',
         'SALES_INVOICES_DEBIT_NOTES_CREATE',
         'SALES_INVOICES_RETURNS_DELETE',
+        'SALES_INVOICES_INVOICES_REPORT_SALES',
+        'SALES_INVOICES_INVOICES_REPORT_TOP_PRODUCTS',
       ]),
     );
     const salesModules = component.areas

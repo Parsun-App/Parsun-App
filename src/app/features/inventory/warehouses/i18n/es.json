@@ -88,7 +88,7 @@
   "inventory.warehouses.componentExit2": "Salida Componente",
   "inventory.warehouses.inStock": "Con Stock",
   "inventory.warehouses.outOfStock": "Sin Stock",
-  "inventory.warehouses.warehouseStock": "Stock de Almacenes",
+  "inventory.warehouses.warehouseStock": "Reporte de stock de almacenes",
   "inventory.warehouses.availability": "Disponibilidad",
   "inventory.warehouses.minimumStock": "Stock Mínimo",
   "inventory.warehouses.labels.showingFirstToLastOfTotalrecordsWarehouses": "Mostrando {first} a {last} de {totalRecords} almacenes",
@@ -154,5 +154,6 @@
   "inventory.warehouses.messages.warehouseDeactivatedSuccessfully": "Almacén desactivado exitosamente",
   "inventory.warehouses.viewExcel": "Ver Excel",
   "inventory.warehouses.stock": "Stock",
-  "inventory.warehouses.permissions.reportCommercialCatalog": "Reporte de catálogo comercial"
+  "inventory.warehouses.permissions.reportCommercialCatalog": "Reporte de catálogo comercial",
+  "inventory.warehouses.movementsReport": "Reporte de movimientos"
 }

@@ -57,6 +57,9 @@ const BUSINESS_MODULE_BY_CATALOG_KEY: Readonly<Record<string, string[]>> = {
   'navigation.labels.warehouses': ['INVENTORY_WAREHOUSES', 'WAREHOUSE'],
   'platform.auth.domains.sales_invoices_invoices': [
     'SALES_INVOICES_INVOICES',
+    'SALES_INVOICES_RETURNS',
+    'SALES_INVOICES_CREDIT_NOTES',
+    'SALES_INVOICES_DEBIT_NOTES',
     'FINANCE_BILLING_INVOICES',
     'FINANCE_INVOICES',
     'INVOICE',

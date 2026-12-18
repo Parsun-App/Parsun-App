@@ -88,7 +88,7 @@
   "inventory.warehouses.componentExit2": "Component exit",
   "inventory.warehouses.inStock": "In stock",
   "inventory.warehouses.outOfStock": "Out of stock",
-  "inventory.warehouses.warehouseStock": "Warehouse stock",
+  "inventory.warehouses.warehouseStock": "Warehouse stock report",
   "inventory.warehouses.availability": "Availability",
   "inventory.warehouses.minimumStock": "Minimum stock",
   "inventory.warehouses.labels.showingFirstToLastOfTotalrecordsWarehouses": "Showing {first} to {last} of {totalRecords} warehouses",
@@ -154,5 +154,6 @@
   "inventory.warehouses.messages.warehouseDeactivatedSuccessfully": "Warehouse deactivated successfully",
   "inventory.warehouses.viewExcel": "View Excel",
   "inventory.warehouses.stock": "Stock",
-  "inventory.warehouses.permissions.reportCommercialCatalog": "Commercial catalog report"
+  "inventory.warehouses.permissions.reportCommercialCatalog": "Commercial catalog report",
+  "inventory.warehouses.movementsReport": "Movements report"
 }

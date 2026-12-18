@@ -25,7 +25,7 @@ export class TopProductsReportActionComponent {
   private readonly messages = inject(MessageService);
 
   generatePdf(filters: TopProductsReportFilters): void {
-    const title = this.translations.t('Productos más vendidos');
+    const title = this.translations.t('Reporte de productos más vendidos');
     this.viewer.showLoading(title);
     this.api
       .downloadPdf(filters)
@@ -40,7 +40,7 @@ export class TopProductsReportActionComponent {
   }
 
   generateExcel(filters: TopProductsReportFilters): void {
-    const title = this.translations.t('Productos más vendidos');
+    const title = this.translations.t('Reporte de productos más vendidos');
     this.api.downloadExcel(filters).subscribe({
       next: (blob) =>
         FileDownloadHelper.downloadFromBlob(blob, localizedReportFileName(title, 'xlsx')),

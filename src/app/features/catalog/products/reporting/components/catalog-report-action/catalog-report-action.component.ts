@@ -22,7 +22,7 @@ export class CatalogReportActionComponent {
   private readonly viewer = inject(PdfBlobViewerService);
 
   commercial(filters: CommercialCatalogPdfFilters): void {
-    const title = this.translations.t('Catálogo Comercial');
+    const title = this.translations.t('Reporte de catálogo comercial');
     this.viewer.showLoading(title);
     this.commercialApi
       .downloadPdf(filters)

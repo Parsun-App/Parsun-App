@@ -195,14 +195,22 @@ describe('ERP navigation', () => {
     const menu = buildMenuItems(createCallbacks());
     const all = flatten(menu);
     const reportGroups = all.filter((item) => item.label === 'Reportes');
-    expect(reportGroups).toHaveLength(8);
+    expect(reportGroups).toHaveLength(7);
     expect(reportGroups.every((item) => !!item.children?.length)).toBe(true);
     expect(all.some((item) => item.routerLink === '/analytics/reports/inventory')).toBe(false);
 
     for (const [owner, reports] of [
       ['Presupuestos', ['Reporte de presupuestos']],
       ['Pedidos', ['Reporte de pedidos']],
-      ['Facturas', ['Reporte de facturas']],
+      [
+        'Facturas',
+        [
+          'Reporte de facturas',
+          'Reporte de listados de facturas',
+          'Reporte de ventas por cliente',
+          'Reporte de productos más vendidos',
+        ],
+      ],
       ['Compras', ['Reporte de compras']],
       [
         'Almacenes',
@@ -210,7 +218,6 @@ describe('ERP navigation', () => {
       ],
       ['Cuentas por cobrar', ['Reporte de cuentas por cobrar']],
       ['Cuentas por pagar', ['Reporte de cuentas por pagar']],
-      ['Análisis', ['Ventas por cliente', 'Productos más vendidos']],
     ] as const) {
       const sections = all.filter((item) => item.label === owner && item.children);
       const reportSection = sections
