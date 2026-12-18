@@ -10,11 +10,11 @@ export const RETURN_PERMISSIONS = [
     labelKey: 'platform.auth.permissions.sales_invoices_returns.view_list',
   },
   {
-    code: ReturnPermission.DELETE,
-    labelKey: 'platform.auth.permissions.sales_invoices_returns.delete',
-  },
-  {
     code: ReturnPermission.CREATE,
     labelKey: 'platform.auth.permissions.sales_invoices_returns.create',
+  },
+  {
+    code: ReturnPermission.DELETE,
+    labelKey: 'platform.auth.permissions.sales_invoices_returns.delete',
   },
 ] as const;

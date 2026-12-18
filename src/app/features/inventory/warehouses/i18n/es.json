@@ -145,13 +145,14 @@
   "inventory.warehouses.permissions.movementHistory": "Historial de movimientos",
   "inventory.warehouses.permissions.recordEntry": "Registrar entrada",
   "inventory.warehouses.permissions.recordExit": "Registrar salida",
-  "inventory.warehouses.permissions.reportStock": "Stock",
-  "inventory.warehouses.permissions.reportMovements": "Movimientos",
+  "inventory.warehouses.permissions.reportStock": "Reporte de stock",
+  "inventory.warehouses.permissions.reportMovements": "Reporte de movimientos",
   "inventory.warehouses.unableToCreateTheWarehouse": "Error al crear el almacén.",
   "inventory.warehouses.messages.entriesRecordedSuccessfully": "Entradas registradas exitosamente",
   "inventory.warehouses.messages.exitsRecordedSuccessfully": "Salidas registradas exitosamente",
   "inventory.warehouses.messages.warehouseActivatedSuccessfully": "Almacén activado exitosamente",
   "inventory.warehouses.messages.warehouseDeactivatedSuccessfully": "Almacén desactivado exitosamente",
   "inventory.warehouses.viewExcel": "Ver Excel",
-  "inventory.warehouses.stock": "Stock"
+  "inventory.warehouses.stock": "Stock",
+  "inventory.warehouses.permissions.reportCommercialCatalog": "Reporte de catálogo comercial"
 }

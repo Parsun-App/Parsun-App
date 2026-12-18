@@ -4,6 +4,10 @@ import { buildMenuItems, MenuCallbacks } from '@core/layouts/config/menu.config'
 import { MENU_AREA_ORDER } from '@core/layouts/config/menu-order.config';
 import { moduleForUrl } from '@features/platform/auth/authorization/models/permission-context';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
+import { LIST_NAVIGATION_DEFINITIONS } from '@core/layouts/config/list-navigation.config';
+import { legacyPermission } from '@features/platform/auth/authorization/models/legacy-permission';
+import { PERMISSION_CATALOG } from '@features/platform/auth/permissions/permission-catalog';
+import { AppPermission } from '@features/platform/auth/permissions/app-permission';
 
 const CONTRACT_AREAS = [
   'Ventas',
@@ -96,6 +100,64 @@ describe('navbar contract', () => {
   it('never gates reports on DOCUMENT_ADMIN', () => {
     for (const item of all) {
       expect(item.requiredPermissions ?? []).not.toContain('DOCUMENT_ADMIN:READ');
+    }
+  });
+
+  it('keeps every menubar action permission in the editor catalog', () => {
+    const catalogCodes = new Set(
+      PERMISSION_CATALOG.flatMap((area) =>
+        area.sections.flatMap((section) =>
+          section.modules.flatMap((module) =>
+            module.permissions.map((permission) => permission.code),
+          ),
+        ),
+      ),
+    );
+    const leaves = all.filter((item) => !item.children);
+    for (const leaf of leaves) {
+      const code =
+        leaf.requiredPermission ??
+        (leaf.requiredModule
+          ? legacyPermission(leaf.requiredModule, leaf.requiredAction ?? 'READ')
+          : undefined);
+      if (!code) continue;
+      expect(catalogCodes.has(code), `${leaf.label} -> ${code}`).toBe(true);
+    }
+  });
+
+  it('orders catalog permissions like their menubar actions', () => {
+    const catalogModules = PERMISSION_CATALOG.flatMap((area) =>
+      area.sections.flatMap((section) => section.modules),
+    );
+    for (const definition of LIST_NAVIGATION_DEFINITIONS) {
+      const module = moduleForUrl(definition.route);
+      const rootCode = module ? legacyPermission(module, 'READ') : undefined;
+      const catalogModule = catalogModules.find((entry) =>
+        entry.permissions.some((permission) => permission.code === rootCode),
+      );
+      if (!catalogModule) continue;
+      const group = all.find((item) =>
+        item.children?.some((child) => child.routerLink === definition.route),
+      );
+      if (!group) continue;
+
+      const catalogCodes = new Set(catalogModule.permissions.map((permission) => permission.code));
+      const menuCodes = flatten(group.children ?? [])
+        .filter((item) => !item.children && !item.requiredAnyPermissionCodes?.length)
+        .map(
+          (item) =>
+            item.requiredPermission ??
+            (item.requiredModule
+              ? legacyPermission(item.requiredModule, item.requiredAction ?? 'READ')
+              : undefined),
+        )
+        .filter((code): code is AppPermission => !!code && catalogCodes.has(code));
+      const expected = [...new Set(menuCodes)];
+      const actual = catalogModule.permissions
+        .map((permission) => permission.code)
+        .filter((code) => expected.includes(code));
+
+      expect(actual, definition.route).toEqual(expected);
     }
   });
 

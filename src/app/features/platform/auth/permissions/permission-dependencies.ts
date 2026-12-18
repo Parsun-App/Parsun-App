@@ -19,6 +19,27 @@ export function rootPermission(module: CatalogModule): AppPermission | undefined
   return module.permissions.find((permission) => isRootPermission(permission.code))?.code;
 }
 
+function modulePrefix(code: AppPermission): string | undefined {
+  if (code.endsWith('_VIEW_LIST')) return code.slice(0, -'_VIEW_LIST'.length);
+  if (code.endsWith('_VIEW')) return code.slice(0, -'_VIEW'.length);
+  return undefined;
+}
+
+export function rootForPermission(
+  modules: readonly CatalogModule[],
+  code: AppPermission,
+): AppPermission | undefined {
+  if (isRootPermission(code)) return code;
+  for (const module of modules) {
+    for (const permission of module.permissions) {
+      if (!isRootPermission(permission.code)) continue;
+      const prefix = modulePrefix(permission.code);
+      if (prefix && code.startsWith(`${prefix}_`)) return permission.code;
+    }
+  }
+  return undefined;
+}
+
 export function findPermissionModule(
   modules: readonly CatalogModule[],
   code: AppPermission,
@@ -38,13 +59,17 @@ export function togglePermission(
   const module = findPermissionModule(modules, code);
   if (!module) return [...selected];
 
-  const root = rootPermission(module);
+  const root = rootForPermission(modules, code) ?? rootPermission(module);
   const next = new Set(selected);
 
   if (!checked) {
     next.delete(code);
     if (code === root) {
-      for (const permission of module.permissions) next.delete(permission.code);
+      for (const current of modules) {
+        for (const permission of current.permissions) {
+          if (rootForPermission(modules, permission.code) === root) next.delete(permission.code);
+        }
+      }
     }
     return [...next];
   }
@@ -65,12 +90,9 @@ export function normalizePermissionSelection(
   canGrant: PermissionGrant = alwaysGrant,
 ): AppPermission[] {
   const next = new Set(selected);
-  for (const module of modules) {
-    const root = rootPermission(module);
-    if (!root || !canGrant(root)) continue;
-    if (module.permissions.some((permission) => next.has(permission.code))) {
-      next.add(root);
-    }
+  for (const code of [...next]) {
+    const root = rootForPermission(modules, code);
+    if (root && canGrant(root)) next.add(root);
   }
   for (const code of [...next]) {
     for (const required of requiredGrantPermissions(code)) {

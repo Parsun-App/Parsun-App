@@ -125,7 +125,7 @@ describe('ERP navigation', () => {
     ).toBe(true);
   });
 
-  it('orders every module as list, detail, edit, delete, other actions and reports', () => {
+  it('orders every module as list, detail, create, edit, other actions, delete, history and reports', () => {
     const all = flatten(buildMenuItems(createCallbacks()));
     for (const definition of LIST_NAVIGATION_DEFINITIONS) {
       const group = all.find((item) =>
@@ -137,9 +137,9 @@ describe('ERP navigation', () => {
         if (item.label === 'Reportes') return 7;
         if (item.label === 'Historial') return 6;
         if (/^Ver detalle|^Ver detalles|^Ver deuda/.test(item.label)) return 0;
-        if (item.requiredAction === 'UPDATE') return 1;
-        if (item.requiredAction === 'DELETE') return 2;
-        if (item.routerLink?.endsWith('/new')) return 3;
+        if (item.routerLink?.endsWith('/new')) return 1;
+        if (item.requiredAction === 'UPDATE') return 2;
+        if (item.requiredAction === 'DELETE') return 5;
         if (item.requiredAction === 'EXPORT' && !item.label.startsWith('Descargar PDF')) return 5;
         return 4;
       };
@@ -340,7 +340,7 @@ describe('ERP navigation', () => {
 
     expect(item?.routerLink).toBe('/inventory/warehouses/movements');
     expect(item?.requiredModule).toBe(BusinessModule.INVENTORY_WAREHOUSES);
-    expect(item?.requiredAction).toBe('READ');
+    expect(item?.requiredAction).toBe('MOVEMENT_HISTORY');
     expect(item?.command).toBeUndefined();
   });
 

@@ -21,24 +21,12 @@ export const INVOICE_PERMISSIONS = [
     labelKey: 'platform.auth.permissions.sales_invoices_invoices.view_detail',
   },
   {
-    code: InvoicePermission.EDIT,
-    labelKey: 'platform.auth.permissions.sales_invoices_invoices.edit',
-  },
-  {
-    code: InvoicePermission.DELETE,
-    labelKey: 'platform.auth.permissions.sales_invoices_invoices.delete',
-  },
-  {
     code: InvoicePermission.CREATE,
     labelKey: 'platform.auth.permissions.sales_invoices_invoices.create',
   },
   {
-    code: InvoicePermission.REPORT_PDF,
-    labelKey: 'platform.auth.permissions.sales_invoices_invoices.report_pdf',
-  },
-  {
-    code: InvoicePermission.DOWNLOAD_PDF,
-    labelKey: 'platform.auth.permissions.sales_invoices_invoices.download_pdf',
+    code: InvoicePermission.EDIT,
+    labelKey: 'platform.auth.permissions.sales_invoices_invoices.edit',
   },
   {
     code: InvoicePermission.CONFIRM,
@@ -51,5 +39,17 @@ export const INVOICE_PERMISSIONS = [
   {
     code: InvoicePermission.DUPLICATE,
     labelKey: 'platform.auth.permissions.sales_invoices_invoices.duplicate',
+  },
+  {
+    code: InvoicePermission.DELETE,
+    labelKey: 'platform.auth.permissions.sales_invoices_invoices.delete',
+  },
+  {
+    code: InvoicePermission.REPORT_PDF,
+    labelKey: 'platform.auth.permissions.sales_invoices_invoices.report_pdf',
+  },
+  {
+    code: InvoicePermission.DOWNLOAD_PDF,
+    labelKey: 'platform.auth.permissions.sales_invoices_invoices.download_pdf',
   },
 ] as const;

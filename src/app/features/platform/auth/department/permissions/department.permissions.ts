@@ -15,7 +15,7 @@ export const DEPARTMENT_PERMISSIONS = [
     code: DepartmentPermission.VIEW_DETAIL,
     labelKey: 'platform.auth.departments.permissions.viewDetail',
   },
+  { code: DepartmentPermission.CREATE, labelKey: 'platform.auth.departments.permissions.create' },
   { code: DepartmentPermission.EDIT, labelKey: 'platform.auth.departments.permissions.edit' },
   { code: DepartmentPermission.DELETE, labelKey: 'platform.auth.departments.permissions.delete' },
-  { code: DepartmentPermission.CREATE, labelKey: 'platform.auth.departments.permissions.create' },
 ] as const;

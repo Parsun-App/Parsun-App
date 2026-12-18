@@ -10,11 +10,11 @@ export const CREDIT_NOTE_PERMISSIONS = [
     labelKey: 'platform.auth.permissions.sales_invoices_credit_notes.view_list',
   },
   {
-    code: CreditNotePermission.DELETE,
-    labelKey: 'platform.auth.permissions.sales_invoices_credit_notes.delete',
-  },
-  {
     code: CreditNotePermission.CREATE,
     labelKey: 'platform.auth.permissions.sales_invoices_credit_notes.create',
+  },
+  {
+    code: CreditNotePermission.DELETE,
+    labelKey: 'platform.auth.permissions.sales_invoices_credit_notes.delete',
   },
 ] as const;

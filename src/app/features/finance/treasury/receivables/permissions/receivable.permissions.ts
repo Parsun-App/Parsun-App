@@ -23,10 +23,7 @@ export const RECEIVABLE_PERMISSIONS = [
     code: ReceivablePermission.VIEW_DEBT,
     labelKey: 'finance.treasury.receivables.permissions.viewDebt',
   },
-  {
-    code: ReceivablePermission.REPORT_PDF,
-    labelKey: 'finance.treasury.receivables.permissions.reportPdf',
-  },
+  { code: ReceivablePermission.EDIT, labelKey: 'finance.treasury.receivables.permissions.edit' },
   {
     code: ReceivablePermission.PAY_ALL,
     labelKey: 'finance.treasury.receivables.permissions.payAll',
@@ -59,9 +56,12 @@ export const RECEIVABLE_PERMISSIONS = [
     code: ReceivablePermission.REJECT_PAYMENT,
     labelKey: 'finance.treasury.receivables.permissions.rejectPayment',
   },
-  { code: ReceivablePermission.EDIT, labelKey: 'finance.treasury.receivables.permissions.edit' },
   {
     code: ReceivablePermission.DELETE,
     labelKey: 'finance.treasury.receivables.permissions.delete',
+  },
+  {
+    code: ReceivablePermission.REPORT_PDF,
+    labelKey: 'finance.treasury.receivables.permissions.reportPdf',
   },
 ] as const;

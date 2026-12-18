@@ -41,7 +41,9 @@
           icon="pi pi-receipt"
           module="finance"
         >
-          <span class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:gap-x-3 sm:gap-y-2">
+          <span
+            class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:gap-x-3 sm:gap-y-2"
+          >
             <span class="whitespace-nowrap">
               {{ monthlyExpenses() | localizedNumber: '1.2-2' }}$
             </span>
@@ -60,7 +62,9 @@
           module="finance"
           [tone]="receivablesAmount() > 0 ? 'positive' : 'default'"
         >
-          <span class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:gap-x-3 sm:gap-y-2">
+          <span
+            class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:gap-x-3 sm:gap-y-2"
+          >
             <span class="whitespace-nowrap">
               {{ receivablesAmount() | localizedNumber: '1.2-2' }}$
             </span>
@@ -95,7 +99,9 @@
           module="finance"
           [tone]="payablesAmount() > 0 ? 'negative' : 'default'"
         >
-          <span class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:gap-x-3 sm:gap-y-2">
+          <span
+            class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:gap-x-3 sm:gap-y-2"
+          >
             <span class="whitespace-nowrap">
               {{ payablesAmount() | localizedNumber: '1.2-2' }}$
             </span>

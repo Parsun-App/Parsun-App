@@ -29,6 +29,9 @@ const MODULE_PREFIXES: Record<BusinessModule, string> = {
 const ACTION_SUFFIXES: Partial<Record<PermissionAction, string>> = {
   READ: 'VIEW_LIST',
   DETAILS: 'VIEW_DETAIL',
+  VIEW_DEBT: 'VIEW_DEBT',
+  CONVERT_TO_ORDER: 'CONVERT_TO_ORDER',
+  CONVERT_TO_INVOICE: 'CONVERT_TO_INVOICE',
   CREATE: 'CREATE',
   UPDATE: 'EDIT',
   DELETE: 'DELETE',

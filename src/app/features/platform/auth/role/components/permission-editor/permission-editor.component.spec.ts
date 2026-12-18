@@ -110,11 +110,53 @@ describe('Permission editor', () => {
     ]);
   });
 
+  it('exposes purchase return permissions under purchases', () => {
+    const purchasesArea = component.areas.find(
+      (area) => area.areaKey === 'navigation.labels.purchases',
+    );
+    const returns = purchasesArea?.sections
+      .flatMap((section) => section.modules)
+      .find((module) => module.moduleKey === 'platform.auth.domains.purchases_returns');
+
+    expect(returns?.permissions.map((permission) => permission.code)).toEqual([
+      'PURCHASES_RETURNS_VIEW_LIST',
+      'PURCHASES_RETURNS_CREATE',
+      'PURCHASES_RETURNS_DELETE',
+    ]);
+  });
+
   it('does not expose view detail permissions for notes and returns', () => {
     const codes = component.allPermissions() as readonly string[];
     expect(codes).not.toContain('SALES_INVOICES_CREDIT_NOTES_VIEW_DETAIL');
     expect(codes).not.toContain('SALES_INVOICES_DEBIT_NOTES_VIEW_DETAIL');
     expect(codes).not.toContain('SALES_INVOICES_RETURNS_VIEW_DETAIL');
+    expect(codes).not.toContain('PURCHASES_RETURNS_VIEW_DETAIL');
+  });
+
+  it('moves the commercial catalog report permission from products to warehouses', () => {
+    const products = component.modules.find(
+      (module) => module.moduleKey === 'navigation.labels.products',
+    );
+    const warehouses = component.modules.find(
+      (module) => module.moduleKey === 'navigation.labels.warehouses',
+    );
+    expect(products?.permissions.map((permission) => permission.code)).not.toContain(
+      'CATALOG_PRODUCTS_COMMERCIAL_CATALOG_PDF',
+    );
+    expect(warehouses?.permissions.map((permission) => permission.code)).toEqual([
+      'INVENTORY_WAREHOUSES_VIEW_LIST',
+      'INVENTORY_WAREHOUSES_VIEW_DETAIL',
+      'INVENTORY_WAREHOUSES_CREATE',
+      'INVENTORY_WAREHOUSES_EDIT',
+      'INVENTORY_WAREHOUSES_VIEW_STOCK',
+      'INVENTORY_WAREHOUSES_MOVEMENT_HISTORY',
+      'INVENTORY_WAREHOUSES_RECORD_ENTRY',
+      'INVENTORY_WAREHOUSES_RECORD_EXIT',
+      'INVENTORY_WAREHOUSES_DELETE',
+      'INVENTORY_WAREHOUSES_REPORT_STOCK',
+      'INVENTORY_WAREHOUSES_REPORT_MOVEMENTS',
+      'CATALOG_PRODUCTS_COMMERCIAL_CATALOG_PDF',
+    ]);
   });
 
   it('keeps catalog product and warehouse permissions in their own areas', () => {

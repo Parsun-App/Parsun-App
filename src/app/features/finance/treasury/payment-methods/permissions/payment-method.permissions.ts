@@ -16,15 +16,15 @@ export const PAYMENT_METHOD_PERMISSIONS = [
     labelKey: 'finance.treasury.paymentMethods.permissions.viewDetail',
   },
   {
+    code: PaymentMethodPermission.CREATE,
+    labelKey: 'finance.treasury.paymentMethods.permissions.create',
+  },
+  {
     code: PaymentMethodPermission.EDIT,
     labelKey: 'finance.treasury.paymentMethods.permissions.edit',
   },
   {
     code: PaymentMethodPermission.DELETE,
     labelKey: 'finance.treasury.paymentMethods.permissions.delete',
-  },
-  {
-    code: PaymentMethodPermission.CREATE,
-    labelKey: 'finance.treasury.paymentMethods.permissions.create',
   },
 ] as const;

@@ -22,9 +22,9 @@ function actionOrder(item: MenuItem): number {
   if (item.label === 'Reportes') return 7;
   if (item.label === 'Historial') return 6;
   if (/^Ver detalle|^Ver detalles|^Ver deuda/.test(item.label)) return 0;
-  if (item.requiredAction === 'UPDATE') return 1;
-  if (item.requiredAction === 'DELETE') return 2;
-  if (item.routerLink?.endsWith('/new')) return 3;
+  if (item.routerLink?.endsWith('/new')) return 1;
+  if (item.requiredAction === 'UPDATE') return 2;
+  if (item.requiredAction === 'DELETE') return 5;
   if (item.requiredAction === 'EXPORT' && !item.label.startsWith('Descargar PDF')) return 5;
   return 4;
 }

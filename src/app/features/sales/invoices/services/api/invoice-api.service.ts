@@ -155,10 +155,10 @@ export class InvoiceApiService {
     if (filters?.action) params = params.set('action', filters.action);
     if (filters?.search) params = params.set('search', filters.search);
     if (filters?.statuses && filters.statuses.length > 0) {
-      filters.statuses.forEach((s) => (params = params.append('status', s)));
+      filters.statuses.forEach((s) => (params = params.append('status[]', s)));
     }
     if (filters?.returnStatus && filters.returnStatus.length > 0) {
-      filters.returnStatus.forEach((s) => (params = params.append('returnStatus', s)));
+      filters.returnStatus.forEach((s) => (params = params.append('returnStatus[]', s)));
     }
     if (filters?.customerId) params = params.set('customerId', filters.customerId);
     if (filters?.paymentType) params = params.set('paymentType', filters.paymentType);

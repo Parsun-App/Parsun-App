@@ -1,6 +1,9 @@
 import { QuotePermission } from '@features/sales/quotes/permissions';
 import { OrderPermission } from '@features/sales/orders/permissions';
-import { PurchasePermission } from '@features/procurement/purchases/permissions';
+import {
+  PurchasePermission,
+  PurchaseReturnPermission,
+} from '@features/procurement/purchases/permissions';
 import { ProductPermission } from '@features/catalog/products/permissions';
 import { CategoryPermission } from '@features/catalog/categories/permissions';
 import { PriceTypePermission } from '@features/catalog/price-types/permissions';
@@ -21,20 +24,12 @@ import { DepartmentPermission } from '@features/platform/auth/department/permiss
 import { CompanyPermission } from '@features/platform/company/permissions';
 import { AuditPermission } from '@features/platform/audit/permissions';
 import { SystemPermission } from '@features/platform/auth/permissions/system.permissions';
-import {
-  PortalDashboardPermission,
-  PortalInvoicePermission,
-  PortalOrderPermission,
-  PortalPaymentPermission,
-  PortalProductPermission,
-  PortalProfilePermission,
-  PortalQuotePermission,
-} from '@features/platform/portal/permissions';
 
 export type AppPermission =
   | QuotePermission
   | OrderPermission
   | PurchasePermission
+  | PurchaseReturnPermission
   | ProductPermission
   | CategoryPermission
   | PriceTypePermission
@@ -54,11 +49,4 @@ export type AppPermission =
   | DepartmentPermission
   | CompanyPermission
   | AuditPermission
-  | SystemPermission
-  | PortalDashboardPermission
-  | PortalProductPermission
-  | PortalQuotePermission
-  | PortalOrderPermission
-  | PortalInvoicePermission
-  | PortalPaymentPermission
-  | PortalProfilePermission;
+  | SystemPermission;

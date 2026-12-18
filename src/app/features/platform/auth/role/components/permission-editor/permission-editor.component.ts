@@ -25,6 +25,7 @@ import {
   isRootPermission,
   normalizePermissionSelection,
   replaceModulePermissions,
+  rootForPermission,
   rootPermission,
   togglePermission,
 } from '@features/platform/auth/permissions/permission-dependencies';
@@ -197,7 +198,8 @@ export class PermissionEditorComponent {
   canToggle(code: AppPermission): boolean {
     if (this.disabled() || this.protected() || !this.authorization.can(code)) return false;
     const module = findPermissionModule(this.modules, code);
-    const root = module ? rootPermission(module) : undefined;
+    const root =
+      rootForPermission(this.modules, code) ?? (module ? rootPermission(module) : undefined);
     return !root || root === code || this.authorization.can(root);
   }
 

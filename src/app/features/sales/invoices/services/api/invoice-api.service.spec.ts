@@ -187,7 +187,7 @@ describe('InvoiceApiService', () => {
       service.getAll(filters).subscribe();
 
       const req = httpMock.expectOne((r) => r.url === '/api/invoices' && r.method === 'GET');
-      expect(req.request.params.getAll('status')).toEqual(['DRAFT', 'PENDING_PAYMENT']);
+      expect(req.request.params.getAll('status[]')).toEqual(['DRAFT', 'PENDING_PAYMENT']);
       req.flush(paged());
     });
 

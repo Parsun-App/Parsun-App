@@ -97,7 +97,9 @@
           [class.dark:hover:bg-surface-700]="activeTab() !== 'customers'"
         >
           <i class="pi pi-users shrink-0 text-xs"></i>
-          <span class="truncate">{{ 'finance.treasury.receivables.customersWithDebt' | translate }}</span>
+          <span class="truncate">{{
+            'finance.treasury.receivables.customersWithDebt' | translate
+          }}</span>
         </button>
         <button
           type="button"
@@ -114,7 +116,9 @@
           [class.dark:hover:bg-surface-700]="activeTab() !== 'pending'"
         >
           <i class="pi pi-shield shrink-0 text-xs"></i>
-          <span class="truncate">{{ 'finance.treasury.receivables.paymentsAwaitingReview' | translate }}</span>
+          <span class="truncate">{{
+            'finance.treasury.receivables.paymentsAwaitingReview' | translate
+          }}</span>
         </button>
       </div>
 
@@ -153,296 +157,326 @@
             </div>
           } @else {
             @if (!viewport.isMobile()) {
-            <div
-              class="overflow-x-auto rounded-xl border border-surface-200 dark:border-surface-700"
-            >
-              <p-table
-                [value]="service.customers()"
-                [loading]="service.loading()"
-                [stripedRows]="true"
-                [tableStyle]="{ 'min-width': '900px' }"
+              <div
+                class="overflow-x-auto rounded-xl border border-surface-200 dark:border-surface-700"
               >
-                <ng-template #header>
-                  <tr>
-                    <th>
-                      <div
-                        class="flex items-center gap-2 cursor-pointer select-none"
-                        (click)="toggleSort('customerName')"
-                      >
-                        {{ 'shared.customer' | translate }}
-                        <i [class]="sortIcon('customerName')"></i>
-                      </div>
-                    </th>
-                    <th class="text-right">
-                      <div
-                        class="flex items-center gap-2 justify-end cursor-pointer select-none"
-                        (click)="toggleSort('totalDebt')"
-                      >
-                        {{ 'finance.treasury.receivables.totalDebt' | translate }}
-                        <i [class]="sortIcon('totalDebt')"></i>
-                      </div>
-                    </th>
-                    <th class="text-right">
-                      <div
-                        class="flex items-center gap-2 justify-end cursor-pointer select-none"
-                        (click)="toggleSort('creditLimit')"
-                      >
-                        {{ 'finance.treasury.receivables.creditLimit2' | translate }}
-                        <i [class]="sortIcon('creditLimit')"></i>
-                      </div>
-                    </th>
-                    <th class="text-right">
-                      <div
-                        class="flex items-center gap-2 justify-end cursor-pointer select-none"
-                        (click)="toggleSort('availableCredit')"
-                      >
-                        {{ 'finance.treasury.receivables.availableCredit' | translate }}
-                        <i [class]="sortIcon('availableCredit')"></i>
-                      </div>
-                    </th>
-                    <th class="text-right">
-                      <div class="font-semibold">
-                        {{ 'finance.billing.invoices.creditBalance' | translate }}
-                      </div>
-                    </th>
-                    <th class="text-center">
-                      <div
-                        class="flex items-center gap-2 justify-center cursor-pointer select-none"
-                        (click)="toggleSort('pendingInvoicesCount')"
-                      >
-                        {{ 'finance.treasury.receivables.outstandingInvoices' | translate }}
-                        <i [class]="sortIcon('pendingInvoicesCount')"></i>
-                      </div>
-                    </th>
-                    <th class="text-center">
-                      <div class="font-semibold">
-                        {{ 'shared.actions' | translate }}
-                      </div>
-                    </th>
-                  </tr>
-                </ng-template>
-                <ng-template #body let-customer>
-                  <tr
-                    class="transition-all duration-200 hover:bg-surface-50 dark:hover:bg-surface-700/30"
-                  >
-                    <td>
-                      <div class="flex items-center gap-3">
+                <p-table
+                  [value]="service.customers()"
+                  [loading]="service.loading()"
+                  [stripedRows]="true"
+                  [tableStyle]="{ 'min-width': '900px' }"
+                >
+                  <ng-template #header>
+                    <tr>
+                      <th>
                         <div
-                          class="flex items-center justify-center w-10 h-10 bg-surface-900 dark:bg-surface-100 rounded-lg text-surface-0 dark:text-surface-900 font-bold"
+                          class="flex items-center gap-2 cursor-pointer select-none"
+                          (click)="toggleSort('customerName')"
                         >
-                          {{ customer.customerName.charAt(0).toUpperCase() }}
+                          {{ 'shared.customer' | translate }}
+                          <i [class]="sortIcon('customerName')"></i>
                         </div>
-                        <div>
-                          <div class="font-semibold text-surface-900 dark:text-surface-0">
-                            {{ customer.customerName }}
-                          </div>
-                          <div class="flex items-center gap-2">
-                            <span class="font-mono text-xs text-surface-500">
-                              {{ customer.customerRif }}
-                            </span>
-                            @if (isOverdue(customer)) {
-                              <span
-                                class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                              >
-                                {{ 'finance.treasury.receivables.overdue' | translate }}
-                              </span>
-                            }
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="text-right">
-                      <span class="font-mono font-bold text-lg text-red-600 dark:text-red-400">
-                        {{ customer.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                      </span>
-                    </td>
-                    <td class="text-right">
-                      <span class="font-mono font-semibold text-surface-900 dark:text-surface-0">
-                        {{ customer.creditLimit | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                      </span>
-                    </td>
-                    <td class="text-right">
-                      @if (customer.availableCredit > 0) {
-                        <span class="font-mono font-semibold text-green-600 dark:text-green-400">
-                          {{
-                            customer.availableCredit | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                          }}
-                        </span>
-                      } @else {
-                        <span class="font-mono font-semibold text-red-600 dark:text-red-400">
-                          {{
-                            customer.availableCredit | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                          }}
-                        </span>
-                      }
-                    </td>
-                    <td class="text-right">
-                      @if (customer.customerBalance > 0) {
-                        <span class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400 sm:text-sm">
-                          {{
-                            customer.customerBalance | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                          }}
-                        </span>
-                      } @else {
-                        <span class="font-mono text-surface-400 dark:text-surface-500">$0.00</span>
-                      }
-                    </td>
-                    <td class="text-center">
-                      <span
-                        class="inline-flex items-center justify-center px-3 py-1 bg-surface-200 dark:bg-surface-800 text-surface-700 dark:text-surface-100 text-sm font-semibold rounded-full"
-                      >
-                        {{ customer.pendingInvoicesCount }}
-                      </span>
-                    </td>
-                    <td class="text-center">
-                      <app-list-action-buttons
-                        [actions]="customerActions(customer)"
-                        [ariaLabel]="'finance.treasury.receivables.openCustomerActions' | translate"
-                      />
-                    </td>
-                  </tr>
-                </ng-template>
-                <ng-template #emptymessage>
-                  <tr>
-                    <td colspan="6" class="py-16">
-                      <div class="flex flex-col items-center gap-4">
+                      </th>
+                      <th class="text-right">
                         <div
-                          class="w-20 h-20 bg-surface-100 dark:bg-surface-700 rounded-full flex items-center justify-center"
+                          class="flex items-center gap-2 justify-end cursor-pointer select-none"
+                          (click)="toggleSort('totalDebt')"
                         >
-                          <i class="pi pi-users text-4xl text-surface-400"></i>
+                          {{ 'finance.treasury.receivables.totalDebt' | translate }}
+                          <i [class]="sortIcon('totalDebt')"></i>
                         </div>
-                        <div class="text-center">
-                          <p
-                            class="text-lg font-semibold text-surface-700 dark:text-surface-200 mb-1"
+                      </th>
+                      <th class="text-right">
+                        <div
+                          class="flex items-center gap-2 justify-end cursor-pointer select-none"
+                          (click)="toggleSort('creditLimit')"
+                        >
+                          {{ 'finance.treasury.receivables.creditLimit2' | translate }}
+                          <i [class]="sortIcon('creditLimit')"></i>
+                        </div>
+                      </th>
+                      <th class="text-right">
+                        <div
+                          class="flex items-center gap-2 justify-end cursor-pointer select-none"
+                          (click)="toggleSort('availableCredit')"
+                        >
+                          {{ 'finance.treasury.receivables.availableCredit' | translate }}
+                          <i [class]="sortIcon('availableCredit')"></i>
+                        </div>
+                      </th>
+                      <th class="text-right">
+                        <div class="font-semibold">
+                          {{ 'finance.billing.invoices.creditBalance' | translate }}
+                        </div>
+                      </th>
+                      <th class="text-center">
+                        <div
+                          class="flex items-center gap-2 justify-center cursor-pointer select-none"
+                          (click)="toggleSort('pendingInvoicesCount')"
+                        >
+                          {{ 'finance.treasury.receivables.outstandingInvoices' | translate }}
+                          <i [class]="sortIcon('pendingInvoicesCount')"></i>
+                        </div>
+                      </th>
+                      <th class="text-center">
+                        <div class="font-semibold">
+                          {{ 'shared.actions' | translate }}
+                        </div>
+                      </th>
+                    </tr>
+                  </ng-template>
+                  <ng-template #body let-customer>
+                    <tr
+                      class="transition-all duration-200 hover:bg-surface-50 dark:hover:bg-surface-700/30"
+                    >
+                      <td>
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex items-center justify-center w-10 h-10 bg-surface-900 dark:bg-surface-100 rounded-lg text-surface-0 dark:text-surface-900 font-bold"
                           >
-                            {{ 'finance.treasury.receivables.noCustomersFound' | translate }}
-                          </p>
-                          <p class="text-sm text-surface-500 dark:text-surface-400">
-                            {{
-                              'finance.treasury.receivables.noCustomersRegisteredInTheSystem'
-                                | translate
-                            }}
-                          </p>
+                            {{ customer.customerName.charAt(0).toUpperCase() }}
+                          </div>
+                          <div>
+                            <div class="font-semibold text-surface-900 dark:text-surface-0">
+                              {{ customer.customerName }}
+                            </div>
+                            <div class="flex items-center gap-2">
+                              <span class="font-mono text-xs text-surface-500">
+                                {{ customer.customerRif }}
+                              </span>
+                              @if (isOverdue(customer)) {
+                                <span
+                                  class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                                >
+                                  {{ 'finance.treasury.receivables.overdue' | translate }}
+                                </span>
+                              }
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
-            </div>
-            }
-
-            @if (viewport.isMobile()) {
-            <div class="space-y-3">
-              @if (service.loading()) {
-                <div class="flex items-center justify-center py-12">
-                  <i
-                    class="pi pi-spin pi-spinner text-4xl text-surface-900 dark:text-surface-100"
-                  ></i>
-                </div>
-              } @else {
-                @for (customer of service.customers(); track customer.customerId) {
-                  <app-panel-card padding="p-4">
-                    <div class="mb-3 flex items-start gap-3">
-                      <div
-                        class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-surface-900 text-base font-bold text-surface-0 dark:bg-surface-100 dark:text-surface-900 sm:h-12 sm:w-12 sm:text-lg"
-                      >
-                        {{ customer.customerName.charAt(0).toUpperCase() }}
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <h3 class="mb-1 break-words text-sm font-bold text-surface-900 dark:text-surface-0 sm:text-base">
-                          {{ customer.customerName }}
-                        </h3>
-                        <span class="font-mono text-xs text-surface-500">
-                          {{ customer.customerRif }}
-                        </span>
-                      </div>
-                      @if (isOverdue(customer)) {
-                        <span
-                          class="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                        >
-                          {{ 'finance.treasury.receivables.overdue' | translate }}
-                        </span>
-                      }
-                    </div>
-                    <div class="mb-3 grid grid-cols-2 gap-2">
-                      <div
-                        class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:border-surface-600 dark:bg-surface-900/50 sm:p-3"
-                      >
-                        <span class="text-xs font-medium text-surface-600 dark:text-surface-400">{{
-                          'finance.treasury.receivables.totalDebt' | translate
-                        }}</span>
-                        <span class="font-mono text-xs font-bold text-red-600 dark:text-red-400 sm:text-sm">
+                      </td>
+                      <td class="text-right">
+                        <span class="font-mono font-bold text-lg text-red-600 dark:text-red-400">
                           {{ customer.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                         </span>
-                      </div>
-                      <div
-                        class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:bg-surface-900/50 sm:p-3"
-                      >
-                        <span class="text-xs font-medium text-surface-600 dark:text-surface-400">{{
-                          'finance.treasury.receivables.creditLimit2' | translate
-                        }}</span>
-                        <span class="font-mono text-xs font-semibold text-surface-900 dark:text-surface-0 sm:text-sm">
+                      </td>
+                      <td class="text-right">
+                        <span class="font-mono font-semibold text-surface-900 dark:text-surface-0">
                           {{ customer.creditLimit | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                         </span>
-                      </div>
-                      <div
-                        class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:border-surface-600 dark:bg-surface-900/50 sm:p-3"
-                      >
-                        <span class="text-xs font-medium text-surface-600 dark:text-surface-400">{{
-                          'finance.treasury.receivables.availableCredit' | translate
-                        }}</span>
-                        <span
-                          class="font-mono text-xs font-semibold sm:text-sm"
-                          [class.text-green-600]="customer.availableCredit > 0"
-                          [class.dark:text-green-400]="customer.availableCredit > 0"
-                          [class.text-red-600]="customer.availableCredit <= 0"
-                          [class.dark:text-red-400]="customer.availableCredit <= 0"
-                        >
-                          {{
-                            customer.availableCredit | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                          }}
-                        </span>
-                      </div>
-                      @if (customer.customerBalance > 0) {
-                        <div
-                          class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:border-surface-600 dark:bg-surface-900/50 sm:p-3"
-                        >
+                      </td>
+                      <td class="text-right">
+                        @if (customer.availableCredit > 0) {
+                          <span class="font-mono font-semibold text-green-600 dark:text-green-400">
+                            {{
+                              customer.availableCredit
+                                | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                            }}
+                          </span>
+                        } @else {
+                          <span class="font-mono font-semibold text-red-600 dark:text-red-400">
+                            {{
+                              customer.availableCredit
+                                | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                            }}
+                          </span>
+                        }
+                      </td>
+                      <td class="text-right">
+                        @if (customer.customerBalance > 0) {
                           <span
-                            class="text-xs font-medium text-surface-600 dark:text-surface-400"
-                            >{{ 'finance.billing.invoices.creditBalance' | translate }}</span
+                            class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400 sm:text-sm"
                           >
-                          <span class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400 sm:text-sm">
                             {{
                               customer.customerBalance
                                 | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                             }}
                           </span>
-                        </div>
-                      }
-                      <div
-                        class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:bg-surface-900/50 sm:p-3"
-                      >
-                        <span class="text-xs font-medium text-surface-600 dark:text-surface-400">{{
-                          'finance.treasury.receivables.outstandingInvoices' | translate
-                        }}</span>
+                        } @else {
+                          <span class="font-mono text-surface-400 dark:text-surface-500"
+                            >$0.00</span
+                          >
+                        }
+                      </td>
+                      <td class="text-center">
                         <span
-                          class="w-fit rounded-full bg-surface-200 px-2 py-0.5 text-xs font-semibold text-surface-700 dark:bg-surface-800 dark:text-surface-100"
+                          class="inline-flex items-center justify-center px-3 py-1 bg-surface-200 dark:bg-surface-800 text-surface-700 dark:text-surface-100 text-sm font-semibold rounded-full"
                         >
                           {{ customer.pendingInvoicesCount }}
                         </span>
+                      </td>
+                      <td class="text-center">
+                        <app-list-action-buttons
+                          [actions]="customerActions(customer)"
+                          [ariaLabel]="
+                            'finance.treasury.receivables.openCustomerActions' | translate
+                          "
+                        />
+                      </td>
+                    </tr>
+                  </ng-template>
+                  <ng-template #emptymessage>
+                    <tr>
+                      <td colspan="6" class="py-16">
+                        <div class="flex flex-col items-center gap-4">
+                          <div
+                            class="w-20 h-20 bg-surface-100 dark:bg-surface-700 rounded-full flex items-center justify-center"
+                          >
+                            <i class="pi pi-users text-4xl text-surface-400"></i>
+                          </div>
+                          <div class="text-center">
+                            <p
+                              class="text-lg font-semibold text-surface-700 dark:text-surface-200 mb-1"
+                            >
+                              {{ 'finance.treasury.receivables.noCustomersFound' | translate }}
+                            </p>
+                            <p class="text-sm text-surface-500 dark:text-surface-400">
+                              {{
+                                'finance.treasury.receivables.noCustomersRegisteredInTheSystem'
+                                  | translate
+                              }}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+            }
+
+            @if (viewport.isMobile()) {
+              <div class="space-y-3">
+                @if (service.loading()) {
+                  <div class="flex items-center justify-center py-12">
+                    <i
+                      class="pi pi-spin pi-spinner text-4xl text-surface-900 dark:text-surface-100"
+                    ></i>
+                  </div>
+                } @else {
+                  @for (customer of service.customers(); track customer.customerId) {
+                    <app-panel-card padding="p-4">
+                      <div class="mb-3 flex items-start gap-3">
+                        <div
+                          class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-surface-900 text-base font-bold text-surface-0 dark:bg-surface-100 dark:text-surface-900 sm:h-12 sm:w-12 sm:text-lg"
+                        >
+                          {{ customer.customerName.charAt(0).toUpperCase() }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <h3
+                            class="mb-1 break-words text-sm font-bold text-surface-900 dark:text-surface-0 sm:text-base"
+                          >
+                            {{ customer.customerName }}
+                          </h3>
+                          <span class="font-mono text-xs text-surface-500">
+                            {{ customer.customerRif }}
+                          </span>
+                        </div>
+                        @if (isOverdue(customer)) {
+                          <span
+                            class="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                          >
+                            {{ 'finance.treasury.receivables.overdue' | translate }}
+                          </span>
+                        }
                       </div>
-                    </div>
-                    <div class="flex justify-end border-t border-surface-200 pt-3 dark:border-surface-700">
-                      <app-list-action-buttons
-                        [actions]="customerActions(customer)"
-                        [ariaLabel]="'finance.treasury.receivables.openCustomerActions' | translate"
-                      />
-                    </div>
-                  </app-panel-card>
+                      <div class="mb-3 grid grid-cols-2 gap-2">
+                        <div
+                          class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:border-surface-600 dark:bg-surface-900/50 sm:p-3"
+                        >
+                          <span
+                            class="text-xs font-medium text-surface-600 dark:text-surface-400"
+                            >{{ 'finance.treasury.receivables.totalDebt' | translate }}</span
+                          >
+                          <span
+                            class="font-mono text-xs font-bold text-red-600 dark:text-red-400 sm:text-sm"
+                          >
+                            {{ customer.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                          </span>
+                        </div>
+                        <div
+                          class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:bg-surface-900/50 sm:p-3"
+                        >
+                          <span
+                            class="text-xs font-medium text-surface-600 dark:text-surface-400"
+                            >{{ 'finance.treasury.receivables.creditLimit2' | translate }}</span
+                          >
+                          <span
+                            class="font-mono text-xs font-semibold text-surface-900 dark:text-surface-0 sm:text-sm"
+                          >
+                            {{
+                              customer.creditLimit | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                            }}
+                          </span>
+                        </div>
+                        <div
+                          class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:border-surface-600 dark:bg-surface-900/50 sm:p-3"
+                        >
+                          <span
+                            class="text-xs font-medium text-surface-600 dark:text-surface-400"
+                            >{{ 'finance.treasury.receivables.availableCredit' | translate }}</span
+                          >
+                          <span
+                            class="font-mono text-xs font-semibold sm:text-sm"
+                            [class.text-green-600]="customer.availableCredit > 0"
+                            [class.dark:text-green-400]="customer.availableCredit > 0"
+                            [class.text-red-600]="customer.availableCredit <= 0"
+                            [class.dark:text-red-400]="customer.availableCredit <= 0"
+                          >
+                            {{
+                              customer.availableCredit
+                                | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                            }}
+                          </span>
+                        </div>
+                        @if (customer.customerBalance > 0) {
+                          <div
+                            class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:border-surface-600 dark:bg-surface-900/50 sm:p-3"
+                          >
+                            <span
+                              class="text-xs font-medium text-surface-600 dark:text-surface-400"
+                              >{{ 'finance.billing.invoices.creditBalance' | translate }}</span
+                            >
+                            <span
+                              class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400 sm:text-sm"
+                            >
+                              {{
+                                customer.customerBalance
+                                  | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                              }}
+                            </span>
+                          </div>
+                        }
+                        <div
+                          class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:bg-surface-900/50 sm:p-3"
+                        >
+                          <span
+                            class="text-xs font-medium text-surface-600 dark:text-surface-400"
+                            >{{
+                              'finance.treasury.receivables.outstandingInvoices' | translate
+                            }}</span
+                          >
+                          <span
+                            class="w-fit rounded-full bg-surface-200 px-2 py-0.5 text-xs font-semibold text-surface-700 dark:bg-surface-800 dark:text-surface-100"
+                          >
+                            {{ customer.pendingInvoicesCount }}
+                          </span>
+                        </div>
+                      </div>
+                      <div
+                        class="flex justify-end border-t border-surface-200 pt-3 dark:border-surface-700"
+                      >
+                        <app-list-action-buttons
+                          [actions]="customerActions(customer)"
+                          [ariaLabel]="
+                            'finance.treasury.receivables.openCustomerActions' | translate
+                          "
+                        />
+                      </div>
+                    </app-panel-card>
+                  }
                 }
-              }
-            </div>
+              </div>
             }
           }
         </div>

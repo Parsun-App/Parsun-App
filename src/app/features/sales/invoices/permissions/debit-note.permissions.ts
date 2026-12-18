@@ -10,11 +10,11 @@ export const DEBIT_NOTE_PERMISSIONS = [
     labelKey: 'platform.auth.permissions.sales_invoices_debit_notes.view_list',
   },
   {
-    code: DebitNotePermission.DELETE,
-    labelKey: 'platform.auth.permissions.sales_invoices_debit_notes.delete',
-  },
-  {
     code: DebitNotePermission.CREATE,
     labelKey: 'platform.auth.permissions.sales_invoices_debit_notes.create',
+  },
+  {
+    code: DebitNotePermission.DELETE,
+    labelKey: 'platform.auth.permissions.sales_invoices_debit_notes.delete',
   },
 ] as const;

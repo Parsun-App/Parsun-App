@@ -58,11 +58,11 @@ import { SupplierPurchaseDebt } from '@features/finance/treasury/payables/models
 import { PurchaseApiService } from '@features/procurement/purchases/services/api/purchase-api.service';
 import { PurchaseDetails } from '@features/procurement/purchases/models/interfaces/purchase-details.interface';
 import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchases/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
+import { PurchaseReturnPermission } from '@features/procurement/purchases/permissions';
 import {
   isPurchaseReturnable,
   PurchaseStatus,
 } from '@features/procurement/purchases/models/enums/purchase-status.enum';
-import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { listAction } from '@shared/components/list/list-action-builders';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
@@ -301,12 +301,13 @@ export class SupplierDebtDialogComponent {
       ),
     ];
     if (isPurchaseReturnable(purchase.status as PurchaseStatus)) {
-      actions.push(
-        listAction('Devolución', 'CREATE', 'undo', () => this.onPurchaseReturn(purchase), {
-          module: BusinessModule.PURCHASES,
-          disabled: this.loadingReturn(),
-        }),
-      );
+      actions.push({
+        label: 'Devolución',
+        icon: 'pi pi-undo',
+        requiredPermissionCode: PurchaseReturnPermission.CREATE,
+        disabled: this.loadingReturn(),
+        command: () => this.onPurchaseReturn(purchase),
+      });
     }
     if (purchase.balance > 0) {
       actions.push(

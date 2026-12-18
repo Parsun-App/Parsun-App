@@ -15,14 +15,14 @@ export const WAREHOUSE_LIST_NAVIGATION: ListNavigationDefinition = {
     destination(
       'Ver stock',
       '/inventory/warehouses/stock',
-      'READ',
+      'STOCK',
       'box',
       BusinessModule.INVENTORY_WAREHOUSES,
     ),
     destination(
       'Historial de movimientos',
       '/inventory/warehouses/movements',
-      'READ',
+      'MOVEMENT_HISTORY',
       'history',
       BusinessModule.INVENTORY_WAREHOUSES,
     ),
@@ -30,13 +30,13 @@ export const WAREHOUSE_LIST_NAVIGATION: ListNavigationDefinition = {
   actions: [
     listAction(
       'Registrar entrada',
-      'EXECUTE',
+      'RECORD_ENTRY',
       'arrow-circle-down',
       BusinessModule.INVENTORY_WAREHOUSES,
     ),
     listAction(
       'Registrar salida',
-      'EXECUTE',
+      'RECORD_EXIT',
       'arrow-circle-up',
       BusinessModule.INVENTORY_WAREHOUSES,
     ),

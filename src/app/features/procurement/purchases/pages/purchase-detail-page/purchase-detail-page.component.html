@@ -88,9 +88,9 @@
                     styleClass="w-full justify-start text-left text-sm"
                   />
                 }
-                @if (canReturn()) {
+                @if (canReturn() && canCreateReturn()) {
                   <p-button
-                    [appPermission]="'CREATE'"
+                    [appPermissionCode]="PurchaseReturnPermission.CREATE"
                     [label]="'procurement.purchases.registerReturn' | translate"
                     icon="pi pi-undo"
                     [link]="true"
@@ -236,7 +236,7 @@
           </app-panel-card>
         }
 
-        @if ((currentPurchase.returns ?? []).length > 0) {
+        @if ((currentPurchase.returns ?? []).length > 0 && canViewReturns()) {
           <app-panel-card [title]="'finance.billing.returns.returns' | translate" icon="pi-undo">
             <div class="flex flex-col gap-3">
               @for (ret of currentPurchase.returns ?? []; track ret.id) {
@@ -259,16 +259,18 @@
                       >
                         -{{ ret.total | localizedNumber: '1.2-2' }}
                       </span>
-                      <p-button
-                        [appPermission]="'DELETE'"
-                        icon="pi pi-trash"
-                        severity="danger"
-                        [text]="true"
-                        [rounded]="true"
-                        size="small"
-                        ariaLabel="Eliminar devolución de compra"
-                        (onClick)="deleteReturn(ret.id)"
-                      />
+                      @if (canDeleteReturn()) {
+                        <p-button
+                          [appPermissionCode]="PurchaseReturnPermission.DELETE"
+                          icon="pi pi-trash"
+                          severity="danger"
+                          [text]="true"
+                          [rounded]="true"
+                          size="small"
+                          ariaLabel="Eliminar devolución de compra"
+                          (onClick)="deleteReturn(ret.id)"
+                        />
+                      }
                     </div>
                   </div>
                   @if (ret.reason) {

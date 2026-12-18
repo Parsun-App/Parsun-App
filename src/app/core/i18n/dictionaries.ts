@@ -70,8 +70,6 @@ import esAudit from '@features/platform/audit/i18n/es.json';
 import enAudit from '@features/platform/audit/i18n/en.json';
 import esPayables from '@features/finance/treasury/payables/i18n/es.json';
 import enPayables from '@features/finance/treasury/payables/i18n/en.json';
-import esPortal from '@features/platform/portal/i18n/es.json';
-import enPortal from '@features/platform/portal/i18n/en.json';
 
 export const spanish: Readonly<Record<string, string>> = {
   ...esForms,
@@ -110,7 +108,6 @@ export const spanish: Readonly<Record<string, string>> = {
   ...esShared,
   ...esAudit,
   ...esPayables,
-  ...esPortal,
 };
 
 export const english: Readonly<Record<string, string>> = {
@@ -150,5 +147,4 @@ export const english: Readonly<Record<string, string>> = {
   ...enShared,
   ...enAudit,
   ...enPayables,
-  ...enPortal,
 };

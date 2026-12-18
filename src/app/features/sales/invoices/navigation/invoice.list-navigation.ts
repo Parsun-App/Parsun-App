@@ -26,14 +26,14 @@ export const INVOICE_LIST_NAVIGATION: ListNavigationDefinition = {
     listAction('Cancelar', 'CANCEL', 'times', BusinessModule.SALES_INVOICES_INVOICES),
     listAction('Duplicar', 'INVOICE_DUPLICATE', 'copy', BusinessModule.SALES_INVOICES_INVOICES),
     {
-      label: 'Agregar nota',
-      icon: 'pi pi-file-plus',
-      requiredAnyPermissionCodes: [CreditNotePermission.CREATE, DebitNotePermission.CREATE],
-    },
-    {
       label: 'Devolución',
       icon: 'pi pi-undo',
       requiredPermissionCode: ReturnPermission.CREATE,
+    },
+    {
+      label: 'Agregar nota',
+      icon: 'pi pi-file-plus',
+      requiredAnyPermissionCodes: [CreditNotePermission.CREATE, DebitNotePermission.CREATE],
     },
     remove(),
     history(),

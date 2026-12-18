@@ -24,8 +24,8 @@ export const PAYABLE_PERMISSIONS = [
     labelKey: 'finance.treasury.payables.permissions.viewDebt',
   },
   {
-    code: PayablePermission.REPORT_PDF,
-    labelKey: 'finance.treasury.payables.permissions.reportPdf',
+    code: PayablePermission.EDIT,
+    labelKey: 'finance.treasury.payables.permissions.edit',
   },
   {
     code: PayablePermission.PAY_ALL,
@@ -60,11 +60,11 @@ export const PAYABLE_PERMISSIONS = [
     labelKey: 'finance.treasury.payables.permissions.rejectPayment',
   },
   {
-    code: PayablePermission.EDIT,
-    labelKey: 'finance.treasury.payables.permissions.edit',
-  },
-  {
     code: PayablePermission.DELETE,
     labelKey: 'finance.treasury.payables.permissions.delete',
+  },
+  {
+    code: PayablePermission.REPORT_PDF,
+    labelKey: 'finance.treasury.payables.permissions.reportPdf',
   },
 ] as const;

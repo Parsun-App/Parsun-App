@@ -145,13 +145,14 @@
   "inventory.warehouses.permissions.movementHistory": "Movement history",
   "inventory.warehouses.permissions.recordEntry": "Record entry",
   "inventory.warehouses.permissions.recordExit": "Record exit",
-  "inventory.warehouses.permissions.reportStock": "Stock",
-  "inventory.warehouses.permissions.reportMovements": "Movements",
+  "inventory.warehouses.permissions.reportStock": "Stock report",
+  "inventory.warehouses.permissions.reportMovements": "Movements report",
   "inventory.warehouses.unableToCreateTheWarehouse": "Unable to create the warehouse.",
   "inventory.warehouses.messages.entriesRecordedSuccessfully": "Entries recorded successfully",
   "inventory.warehouses.messages.exitsRecordedSuccessfully": "Exits recorded successfully",
   "inventory.warehouses.messages.warehouseActivatedSuccessfully": "Warehouse activated successfully",
   "inventory.warehouses.messages.warehouseDeactivatedSuccessfully": "Warehouse deactivated successfully",
   "inventory.warehouses.viewExcel": "View Excel",
-  "inventory.warehouses.stock": "Stock"
+  "inventory.warehouses.stock": "Stock",
+  "inventory.warehouses.permissions.reportCommercialCatalog": "Commercial catalog report"
 }

@@ -55,6 +55,8 @@ import {
 } from '@features/procurement/purchases/components/confirm-purchase-dialog/confirm-purchase-dialog.component';
 import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchases/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
 import { PurchaseReturnApiService } from '@features/procurement/purchases/services/api/purchase-return-api.service';
+import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
+import { PurchaseReturnPermission } from '@features/procurement/purchases/permissions';
 @Component({
   selector: 'app-purchase-detail-page',
   standalone: true,
@@ -95,11 +97,13 @@ export class PurchaseDetailPageComponent implements OnInit {
   private readonly deletion = inject(DeleteDialogService);
   private readonly pdfViewerService = inject(PdfViewerService);
   private readonly purchaseReturnApi = inject(PurchaseReturnApiService);
+  private readonly authorization = inject(AuthorizationService);
 
   readonly purchase = this.purchaseService.currentPurchase;
   readonly loading = this.purchaseService.loading;
 
   readonly PurchaseStatus = PurchaseStatus;
+  readonly PurchaseReturnPermission = PurchaseReturnPermission;
   readonly confirmDialogVisible = signal(false);
   readonly returnDialogVisible = signal(false);
 
@@ -209,8 +213,20 @@ export class PurchaseDetailPageComponent implements OnInit {
     });
   }
 
+  canCreateReturn(): boolean {
+    return this.authorization.can(PurchaseReturnPermission.CREATE);
+  }
+
+  canViewReturns(): boolean {
+    return this.authorization.can(PurchaseReturnPermission.VIEW_LIST);
+  }
+
+  canDeleteReturn(): boolean {
+    return this.authorization.can(PurchaseReturnPermission.DELETE);
+  }
+
   onReturn(): void {
-    if (this.purchase()) this.returnDialogVisible.set(true);
+    if (this.purchase() && this.canCreateReturn()) this.returnDialogVisible.set(true);
   }
 
   onReturnDialogConfirmed(): void {
@@ -232,7 +248,7 @@ export class PurchaseDetailPageComponent implements OnInit {
 
   deleteReturn(returnId: string): void {
     const purchase = this.purchase();
-    if (!purchase) return;
+    if (!purchase || !this.canDeleteReturn()) return;
     this.confirmationService.confirm({
       message: '¿Está seguro de que desea eliminar esta devolución de compra?',
       header: 'Confirmar Eliminación',
