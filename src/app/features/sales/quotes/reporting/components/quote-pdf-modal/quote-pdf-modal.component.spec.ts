@@ -80,10 +80,6 @@ describe('QuotePdfModalComponent', () => {
     expect(component.categoryIds()).toEqual([]);
   });
 
-  it('should have default mode signal as SIMPLE', () => {
-    expect(component.mode()).toBe('SIMPLE');
-  });
-
   it('should have statusOptions with all statuses', () => {
     const values = component.statusOptions.map((o) => o.value);
     expect(values).toContain(null);
@@ -91,12 +87,6 @@ describe('QuotePdfModalComponent', () => {
     expect(values).toContain('CONVERTED_TO_ORDER');
     expect(values).toContain('CONVERTED_TO_INVOICE');
     expect(values).toContain('CANCELLED');
-  });
-
-  it('should have modeOptions with 2 options', () => {
-    expect(component.modeOptions).toHaveLength(2);
-    expect(component.modeOptions[0].value).toBe('SIMPLE');
-    expect(component.modeOptions[1].value).toBe('DETAILED');
   });
 });
 
@@ -125,7 +115,6 @@ describe('QuotePdfModalComponent - with data', () => {
     component.statuses.set(['DRAFT']);
     component.productIds.set(['prod-1']);
     component.categoryIds.set(['cat-1']);
-    component.mode.set('DETAILED');
 
     component.generatePdf();
 
@@ -135,7 +124,6 @@ describe('QuotePdfModalComponent - with data', () => {
       statuses: ['DRAFT'],
       productIds: ['prod-1'],
       categoryIds: ['cat-1'],
-      mode: 'DETAILED',
     });
   });
 
@@ -147,7 +135,6 @@ describe('QuotePdfModalComponent - with data', () => {
       statuses: undefined,
       productIds: undefined,
       categoryIds: undefined,
-      mode: 'SIMPLE',
     });
   });
 

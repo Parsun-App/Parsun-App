@@ -6,24 +6,12 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     provide: REPORT_ACTION_HANDLERS,
     multi: true,
     useValue: {
-      key: 'catalog',
-      inputs: { reportKey: 'catalog' },
-      load: () =>
-        import(
-          '@features/catalog/products/reporting/components/catalog-report-action/catalog-report-action.component'
-        ).then((module) => module.CatalogReportActionComponent),
-    },
-  },
-  {
-    provide: REPORT_ACTION_HANDLERS,
-    multi: true,
-    useValue: {
       key: 'commercialCatalog',
       inputs: { reportKey: 'commercialCatalog' },
       load: () =>
-        import(
-          '@features/catalog/products/reporting/components/catalog-report-action/catalog-report-action.component'
-        ).then((module) => module.CatalogReportActionComponent),
+        import('@features/catalog/products/reporting/components/catalog-report-action/catalog-report-action.component').then(
+          (module) => module.CatalogReportActionComponent,
+        ),
     },
   },
   {
@@ -33,9 +21,9 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
       key: 'stock',
       inputs: { reportKey: 'stock' },
       load: () =>
-        import(
-          '@features/inventory/warehouses/reporting/components/warehouse-report-action/warehouse-report-action.component'
-        ).then((module) => module.WarehouseReportActionComponent),
+        import('@features/inventory/warehouses/reporting/components/warehouse-report-action/warehouse-report-action.component').then(
+          (module) => module.WarehouseReportActionComponent,
+        ),
     },
   },
   {
@@ -45,9 +33,9 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
       key: 'movements',
       inputs: { reportKey: 'movements' },
       load: () =>
-        import(
-          '@features/inventory/warehouses/reporting/components/warehouse-report-action/warehouse-report-action.component'
-        ).then((module) => module.WarehouseReportActionComponent),
+        import('@features/inventory/warehouses/reporting/components/warehouse-report-action/warehouse-report-action.component').then(
+          (module) => module.WarehouseReportActionComponent,
+        ),
     },
   },
   {
@@ -56,9 +44,9 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     useValue: {
       key: 'orders',
       load: () =>
-        import(
-          '@features/sales/orders/reporting/components/order-report-action/order-report-action.component'
-        ).then((module) => module.OrderReportActionComponent),
+        import('@features/sales/orders/reporting/components/order-report-action/order-report-action.component').then(
+          (module) => module.OrderReportActionComponent,
+        ),
     },
   },
   {
@@ -67,9 +55,9 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     useValue: {
       key: 'quotes',
       load: () =>
-        import(
-          '@features/sales/quotes/reporting/components/quote-report-action/quote-report-action.component'
-        ).then((module) => module.QuoteReportActionComponent),
+        import('@features/sales/quotes/reporting/components/quote-report-action/quote-report-action.component').then(
+          (module) => module.QuoteReportActionComponent,
+        ),
     },
   },
   {
@@ -78,9 +66,9 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     useValue: {
       key: 'purchases',
       load: () =>
-        import(
-          '@features/procurement/purchases/reporting/components/purchase-report-action/purchase-report-action.component'
-        ).then((module) => module.PurchaseReportActionComponent),
+        import('@features/procurement/purchases/reporting/components/purchase-report-action/purchase-report-action.component').then(
+          (module) => module.PurchaseReportActionComponent,
+        ),
     },
   },
   {
@@ -89,9 +77,9 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     useValue: {
       key: 'purchaseInventory',
       load: () =>
-        import(
-          '@features/procurement/purchases/reporting/components/purchase-inventory-report-action/purchase-inventory-report-action.component'
-        ).then((module) => module.PurchaseInventoryReportActionComponent),
+        import('@features/procurement/purchases/reporting/components/purchase-inventory-report-action/purchase-inventory-report-action.component').then(
+          (module) => module.PurchaseInventoryReportActionComponent,
+        ),
     },
   },
   {
@@ -100,9 +88,9 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     useValue: {
       key: 'invoices',
       load: () =>
-        import(
-          '@features/sales/invoices/invoices/reporting/components/invoice-report-action/invoice-report-action.component'
-        ).then((module) => module.InvoiceReportActionComponent),
+        import('@features/sales/invoices/reporting/components/invoice-report-action/invoice-report-action.component').then(
+          (module) => module.InvoiceReportActionComponent,
+        ),
     },
   },
   {
@@ -111,9 +99,9 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     useValue: {
       key: 'accountsReceivable',
       load: () =>
-        import(
-          '@features/finance/treasury/receivables/reporting/components/receivable-report-action/receivable-report-action.component'
-        ).then((module) => module.ReceivableReportActionComponent),
+        import('@features/finance/treasury/receivables/reporting/components/receivable-report-action/receivable-report-action.component').then(
+          (module) => module.ReceivableReportActionComponent,
+        ),
     },
   },
   {
@@ -122,9 +110,9 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     useValue: {
       key: 'accountsPayable',
       load: () =>
-        import(
-          '@features/finance/treasury/payables/reporting/components/payable-report-action/payable-report-action.component'
-        ).then((module) => module.PayableReportActionComponent),
+        import('@features/finance/treasury/payables/reporting/components/payable-report-action/payable-report-action.component').then(
+          (module) => module.PayableReportActionComponent,
+        ),
     },
   },
   {
@@ -133,9 +121,9 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     useValue: {
       key: 'sales',
       load: () =>
-        import(
-          '@features/analytics/dashboard/reporting/components/sales-report-action/sales-report-action.component'
-        ).then((module) => module.SalesReportActionComponent),
+        import('@features/analytics/dashboard/reporting/components/sales-report-action/sales-report-action.component').then(
+          (module) => module.SalesReportActionComponent,
+        ),
     },
   },
   {
@@ -144,9 +132,9 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     useValue: {
       key: 'topProducts',
       load: () =>
-        import(
-          '@features/analytics/dashboard/reporting/components/top-products-report-action/top-products-report-action.component'
-        ).then((module) => module.TopProductsReportActionComponent),
+        import('@features/analytics/dashboard/reporting/components/top-products-report-action/top-products-report-action.component').then(
+          (module) => module.TopProductsReportActionComponent,
+        ),
     },
   },
 ];

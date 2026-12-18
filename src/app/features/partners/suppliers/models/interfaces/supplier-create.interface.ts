@@ -12,9 +12,6 @@ export interface SupplierCreateAddress {
   address: string;
   billing: boolean;
   active: boolean;
-  state?: string;
-  municipality?: string;
-  postalCode?: string;
 }
 
 export interface SupplierCreate {

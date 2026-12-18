@@ -95,6 +95,29 @@ describe('permission dependencies', () => {
     ]);
   });
 
+  it('adds the root of each permission domain inside grouped modules', () => {
+    const grouped: CatalogModule = {
+      moduleKey: 'grouped',
+      permissions: [
+        { code: 'SALES_INVOICES_INVOICES_VIEW_LIST', labelKey: 'invoices' },
+        { code: 'SALES_INVOICES_RETURNS_VIEW_LIST', labelKey: 'returns' },
+        { code: 'SALES_INVOICES_RETURNS_CREATE', labelKey: 'createReturn' },
+      ],
+    };
+    expect(togglePermission([grouped], [], 'SALES_INVOICES_RETURNS_CREATE', true)).toEqual([
+      'SALES_INVOICES_RETURNS_VIEW_LIST',
+      'SALES_INVOICES_RETURNS_CREATE',
+    ]);
+    expect(
+      togglePermission(
+        [grouped],
+        ['SALES_INVOICES_INVOICES_VIEW_LIST', 'SALES_INVOICES_RETURNS_VIEW_LIST'],
+        'SALES_INVOICES_INVOICES_VIEW_LIST',
+        false,
+      ),
+    ).toEqual(['SALES_INVOICES_RETURNS_VIEW_LIST']);
+  });
+
   it('replaces only the permissions of the selected module', () => {
     const selected: AppPermission[] = [
       'SALES_ORDERS_VIEW_LIST',

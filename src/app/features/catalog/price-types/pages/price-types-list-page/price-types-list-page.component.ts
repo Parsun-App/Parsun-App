@@ -1,3 +1,4 @@
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { provideTranslatedConfirmation } from '@core/i18n/translated-feedback.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { connectListNavigation } from '@shared/components/list/list-navigation.service';
@@ -75,6 +76,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
   providers: [provideTranslatedConfirmation()],
 })
 export class PriceTypesListPageComponent implements OnInit {
+  protected readonly viewport = inject(ViewportService);
   private readonly deletion = inject(DeleteDialogService);
   private service = inject(PriceTypeApplicationService);
   private router = inject(Router);

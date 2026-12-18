@@ -1,15 +1,20 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
+import { Observable, catchError, map, of } from 'rxjs';
 import { AuthService } from '@features/platform/auth/services/application/auth-application.service';
 
-export const authGuard: CanActivateFn = () => {
+export const authGuard: CanActivateFn = (): Observable<boolean | UrlTree> => {
   const authService = inject(AuthService);
   const router = inject(Router);
+  const loginTree = () => router.createUrlTree(['/platform/auth/login']);
 
-  if (authService.isAuthenticated()) {
-    return true;
-  }
+  if (!authService.isAuthenticated()) return of(loginTree());
 
-  router.navigate(['/platform/auth/login']);
-  return false;
+  return authService.ensureAccess().pipe(
+    map((access) => (access ? true : loginTree())),
+    catchError(() => {
+      authService.clearAuthState();
+      return of(loginTree());
+    }),
+  );
 };

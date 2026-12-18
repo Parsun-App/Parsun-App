@@ -13,9 +13,9 @@ export const RECEIVABLES_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            '@features/finance/treasury/receivables/pages/receivables-page/receivables-page.component'
-          ).then((m) => m.ReceivablesPageComponent),
+          import('@features/finance/treasury/receivables/pages/receivables-page/receivables-page.component').then(
+            (m) => m.ReceivablesPageComponent,
+          ),
         title: 'Cuentas por Cobrar',
       },
     ],

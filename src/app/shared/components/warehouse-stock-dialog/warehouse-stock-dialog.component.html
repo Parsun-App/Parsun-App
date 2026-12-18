@@ -35,8 +35,9 @@
           ]"
           optionLabel="label"
           optionValue="value"
-          styleClass="w-40"
+          class="w-40"
           size="small"
+          [ngModelOptions]="{ standalone: true }"
         />
       </div>
     }
@@ -96,7 +97,7 @@
             }
           </div>
           <div class="flex shrink-0 items-center gap-2">
-            <p-inputNumber
+            <p-inputnumber
               [locale]="locale()"
               [ngModel]="entry.allocated"
               (ngModelChange)="updateAllocation(i, $event ?? 0)"
@@ -109,6 +110,7 @@
               incrementButtonIcon="pi pi-plus"
               decrementButtonIcon="pi pi-minus"
               inputStyleClass="w-28 text-right text-sm font-mono"
+              [ngModelOptions]="{ standalone: true }"
             />
             @if (allocationMultiplier() > 1) {
               <span

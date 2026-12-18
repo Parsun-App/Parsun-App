@@ -1,8 +1,9 @@
-<span
-  [class]="badgeClass()"
-  [pTooltip]="tooltip() ?? ''"
-  [tooltipDisabled]="!tooltip()"
-  tooltipPosition="top"
->
-  {{ label() | translate }}
-</span>
+@if (tooltip()) {
+  <span [class]="badgeClass()" [pTooltip]="tooltip() ?? ''" tooltipPosition="top">
+    {{ label() | translate }}
+  </span>
+} @else {
+  <span [class]="badgeClass()">
+    {{ label() | translate }}
+  </span>
+}

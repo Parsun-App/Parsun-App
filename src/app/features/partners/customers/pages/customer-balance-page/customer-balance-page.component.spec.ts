@@ -8,16 +8,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CustomerBalancePageComponent } from '@features/partners/customers/pages/customer-balance-page/customer-balance-page.component';
 import { CustomerApiService } from '@features/partners/customers/services/api/customer-api.service';
 import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
-import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
+import { InvoiceApiService } from '@features/sales/invoices/services/api/invoice-api.service';
 import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
-import { CreditNoteApiService } from '@features/sales/invoices/credit-notes/services/api/credit-note-api.service';
-import { DebitNoteApiService } from '@features/sales/invoices/debit-notes/services/api/debit-note-api.service';
-import { ReturnApiService } from '@features/sales/invoices/returns/services/api/return-api.service';
-import { InvoiceStatus } from '@features/sales/invoices/invoices/models/enums/invoice-status.enum';
+import { InvoiceStatus } from '@features/sales/invoices/models/enums/invoice-status.enum';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import { CustomerType } from '@features/partners/customers/models/enums/customer-type.enum';
 import { CustomerBalanceResponse } from '@features/partners/customers/models/interfaces/customer-balance.interface';
-import { PaymentType } from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
+import { PaymentType } from '@features/sales/invoices/models/enums/payment-type.enum';
 
 describe('CustomerBalancePageComponent', () => {
   let fixture: ComponentFixture<CustomerBalancePageComponent>;
@@ -27,11 +24,11 @@ describe('CustomerBalancePageComponent', () => {
     getBalance: ReturnType<typeof vi.fn>;
     getTransactions: ReturnType<typeof vi.fn>;
   };
-  let invoiceApi: { getAll: ReturnType<typeof vi.fn> };
+  let invoiceApi: {
+    getAll: ReturnType<typeof vi.fn>;
+    getById: ReturnType<typeof vi.fn>;
+  };
   let receivablesApi: { getCustomerPaymentHistory: ReturnType<typeof vi.fn> };
-  let creditNoteApi: { getAll: ReturnType<typeof vi.fn> };
-  let debitNoteApi: { getAll: ReturnType<typeof vi.fn> };
-  let returnApi: { getAll: ReturnType<typeof vi.fn> };
   let selection: { open: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
@@ -46,11 +43,11 @@ describe('CustomerBalancePageComponent', () => {
       getBalance: vi.fn().mockReturnValue(NEVER),
       getTransactions: vi.fn().mockReturnValue(NEVER),
     };
-    invoiceApi = { getAll: vi.fn().mockReturnValue(NEVER) };
+    invoiceApi = {
+      getAll: vi.fn().mockReturnValue(NEVER),
+      getById: vi.fn().mockReturnValue(NEVER),
+    };
     receivablesApi = { getCustomerPaymentHistory: vi.fn().mockReturnValue(NEVER) };
-    creditNoteApi = { getAll: vi.fn().mockReturnValue(NEVER) };
-    debitNoteApi = { getAll: vi.fn().mockReturnValue(NEVER) };
-    returnApi = { getAll: vi.fn().mockReturnValue(NEVER) };
     selection = { open: vi.fn() };
 
     await TestBed.configureTestingModule({
@@ -62,9 +59,6 @@ describe('CustomerBalancePageComponent', () => {
         { provide: CustomerBalanceApiService, useValue: balanceApi },
         { provide: InvoiceApiService, useValue: invoiceApi },
         { provide: ReceivablesApiService, useValue: receivablesApi },
-        { provide: CreditNoteApiService, useValue: creditNoteApi },
-        { provide: DebitNoteApiService, useValue: debitNoteApi },
-        { provide: ReturnApiService, useValue: returnApi },
         { provide: RecordSelectionService, useValue: selection },
         {
           provide: ActivatedRoute,
@@ -122,9 +116,6 @@ describe('CustomerBalancePageComponent', () => {
     balanceApi.getTransactions.mockReturnValue(of({ content: [] }));
     invoiceApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
     receivablesApi.getCustomerPaymentHistory.mockReturnValue(of({ content: [] }));
-    creditNoteApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
-    debitNoteApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
-    returnApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
     fixture.detectChanges();
     const component = fixture.componentInstance;
     component.filterNumber.set('previous-filter');
@@ -168,7 +159,7 @@ describe('CustomerBalancePageComponent', () => {
 
     const filterPopover = fixture.debugElement.query(By.directive(Popover))
       .componentInstance as Popover;
-    expect(filterPopover.focusOnShow).toBe(false);
+    expect(filterPopover.focusOnShow()).toBe(false);
 
     const filterButton = Array.from<HTMLButtonElement>(
       fixture.nativeElement.querySelectorAll('button'),
@@ -202,9 +193,6 @@ describe('CustomerBalancePageComponent', () => {
     );
     invoiceApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
     receivablesApi.getCustomerPaymentHistory.mockReturnValue(of({ content: [], totalElements: 0 }));
-    creditNoteApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
-    debitNoteApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
-    returnApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
 
     fixture.detectChanges();
 
@@ -291,55 +279,40 @@ describe('CustomerBalancePageComponent', () => {
         totalElements: 1,
       }),
     );
-    creditNoteApi.getAll.mockReturnValue(
+    invoiceApi.getById.mockReturnValue(
       of({
-        content: [
+        id: 'invoice-1',
+        invoiceNumber: 'INV-001',
+        notesList: [
           {
             id: 'credit-1',
             noteNumber: 'CN-001',
-            customerName: 'Cliente con actividad',
-            invoiceNumber: 'INV-001',
+            type: 'CREDIT',
             amount: 100,
             reason: 'Ajuste',
-            createdByName: 'Admin',
-            createdAt: '2026-08-03T09:00:00',
+            applicationDate: '2026-08-03T09:00:00',
           },
-        ],
-        totalElements: 1,
-      }),
-    );
-    debitNoteApi.getAll.mockReturnValue(
-      of({
-        content: [
           {
             id: 'debit-1',
             noteNumber: 'DN-001',
-            customerId: 'customer-001',
-            customerName: 'Cliente con actividad',
-            invoiceNumber: 'INV-001',
+            type: 'DEBIT',
             amount: 50,
-            createdAt: '2026-08-04T09:00:00',
+            reason: 'Cargo',
+            applicationDate: '2026-08-04T09:00:00',
           },
         ],
-        totalElements: 1,
-      }),
-    );
-    returnApi.getAll.mockReturnValue(
-      of({
-        content: [
+        returns: [
           {
             id: 'return-1',
             returnNumber: 'DEV-001',
-            customerName: 'Cliente con actividad',
-            invoiceNumber: 'INV-001',
             returnType: 'MANUAL',
-            totalAmount: 25,
             reason: 'Devolución',
-            createdByName: 'Admin',
+            total: 25,
             createdAt: '2026-08-05T09:00:00',
+            createdByName: 'Admin',
+            lines: [],
           },
         ],
-        totalElements: 1,
       }),
     );
 
@@ -400,9 +373,6 @@ describe('CustomerBalancePageComponent', () => {
     );
     invoiceApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
     receivablesApi.getCustomerPaymentHistory.mockReturnValue(of({ content: [], totalElements: 0 }));
-    creditNoteApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
-    debitNoteApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
-    returnApi.getAll.mockReturnValue(of({ content: [], totalElements: 0 }));
 
     fixture.detectChanges();
 

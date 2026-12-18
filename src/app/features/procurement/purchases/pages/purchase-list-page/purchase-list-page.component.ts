@@ -62,7 +62,7 @@ import {
   PurchaseFilters,
 } from '@features/procurement/purchases/services/api/purchase-api.service';
 import { PurchaseDetails } from '@features/procurement/purchases/models/interfaces/purchase-details.interface';
-import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchase-returns/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
+import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchases/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
 import {
   PurchaseStatus,
   PURCHASE_STATUS_LABELS,
@@ -79,6 +79,8 @@ import {
 } from '@features/procurement/purchases/models/enums/purchase-status.enum';
 import { PurchaseList } from '@features/procurement/purchases/models/interfaces/purchase-list.interface';
 import { PdfViewerService } from '@core/pdf-viewer';
+import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
+import { PurchaseReturnPermission } from '@features/procurement/purchases/permissions';
 import { PURCHASE_SUCCESS_MESSAGES } from '@features/procurement/purchases/messages/success-messages';
 
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
@@ -137,6 +139,7 @@ export class PurchaseListPageComponent implements OnInit {
   private readonly cancellation = inject(CancelDialogService);
   private readonly purchaseService = inject(PurchaseApplicationService);
   private readonly purchaseApi = inject(PurchaseApiService);
+  private readonly authorization = inject(AuthorizationService);
   private readonly pdfViewerService = inject(PdfViewerService);
   private readonly router = inject(Router);
   private readonly confirmationService = inject(ConfirmationService);
@@ -314,8 +317,13 @@ export class PurchaseListPageComponent implements OnInit {
     if (isPurchaseCancellable(purchase.status)) {
       actions.push(cancelAction('Cancelar compra', () => this.onCancelPurchase(purchase)));
     }
-    if (isPurchaseReturnable(purchase.status)) {
-      actions.push(listAction('Devolución', 'CREATE', 'undo', () => this.onReturn(purchase)));
+    if (isPurchaseReturnable(purchase.status) && this.canCreateReturn()) {
+      actions.push({
+        label: 'Devolución',
+        icon: 'pi pi-undo',
+        requiredPermissionCode: PurchaseReturnPermission.CREATE,
+        command: () => this.onReturn(purchase),
+      });
     }
     if (isPurchaseEditable(purchase.status)) {
       actions.push(deleteAction(() => this.onDelete(purchase)));
@@ -404,7 +412,12 @@ export class PurchaseListPageComponent implements OnInit {
     });
   }
 
+  canCreateReturn(): boolean {
+    return this.authorization.can(PurchaseReturnPermission.CREATE);
+  }
+
   onReturn(purchase: PurchaseList): void {
+    if (!this.canCreateReturn()) return;
     this.purchaseApi.getById(purchase.id).subscribe({
       next: (details) => {
         this.returnPurchase.set(details);

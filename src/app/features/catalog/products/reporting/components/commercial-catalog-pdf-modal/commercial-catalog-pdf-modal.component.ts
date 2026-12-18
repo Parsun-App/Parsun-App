@@ -51,24 +51,17 @@ export class CommercialCatalogPdfModalComponent {
   readonly search = signal('');
   readonly categoryIds = signal<string[]>([]);
   readonly warehouseIds = signal<string[]>([]);
-  readonly showStock = signal<boolean>(true);
+  readonly showStock = signal<boolean>(false);
   readonly priceTypeId = signal<string | null>(null);
-  readonly active = signal<boolean>(true);
   readonly loading = signal(true);
 
   private readonly loadOnOpen = effect(() => {
     if (this.visible()) this.loadFilters();
   });
 
-  readonly activeOptions = [
-    { value: true, label: 'Solo activos' },
-    { value: false, label: 'Solo inactivos' },
-    { value: null, label: 'Todos' },
-  ];
-
   readonly showStockOptions = [
-    { value: true, label: 'Mostrar stock' },
-    { value: false, label: 'No mostrar stock' },
+    { value: true, label: 'Mostrar solo stock' },
+    { value: false, label: 'Todos' },
   ];
 
   readonly priceTypeOptions = computed(() => [
@@ -94,7 +87,6 @@ export class CommercialCatalogPdfModalComponent {
       warehouseIds: this.warehouseIds().length ? this.warehouseIds() : undefined,
       showStock: this.showStock(),
       priceTypeId: this.priceTypeId() ?? undefined,
-      active: this.active(),
     };
   }
 

@@ -6,7 +6,12 @@ import { modulePermissionGuard } from '@features/platform/auth/guards/module-per
 import { AuthService } from '@features/platform/auth/services/application/auth-application.service';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 describe('modulePermissionGuard', () => {
-  const auth = { isAuthenticated: vi.fn(), ensureAccess: vi.fn(), hasPermission: vi.fn() };
+  const auth = {
+    isAuthenticated: vi.fn(),
+    ensureAccess: vi.fn(),
+    hasPermission: vi.fn(),
+    clearAuthState: vi.fn(),
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
@@ -82,6 +87,12 @@ describe('modulePermissionGuard', () => {
     );
     expect(TestBed.inject(Router).serializeUrl(result as never)).toBe(
       '/platform/auth/configuration',
+    );
+  });
+  it('redirects to login when the current access cannot be resolved', async () => {
+    auth.ensureAccess.mockReturnValue(of(null));
+    expect(TestBed.inject(Router).serializeUrl((await run('')) as never)).toBe(
+      '/platform/auth/login',
     );
   });
 });

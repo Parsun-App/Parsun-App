@@ -8,6 +8,7 @@ interface NotificationDestination {
   collection: string;
   module: BusinessModule | null;
   permissionCode?: string;
+  detail?: boolean;
 }
 
 const DASHBOARD_ROUTE = '/analytics/dashboard';
@@ -22,14 +23,20 @@ const DESTINATIONS: Record<string, NotificationDestination> = {
   PRICE_TYPE: { collection: '/catalog/price-types', module: BusinessModule.CATALOG_PRICES },
   WAREHOUSE: { collection: '/inventory/warehouses', module: BusinessModule.INVENTORY_WAREHOUSES },
   INVOICE: { collection: '/sales/invoices', module: BusinessModule.SALES_INVOICES_INVOICES },
-  RETURN: { collection: '/sales/returns', module: BusinessModule.SALES_INVOICES_RETURNS },
+  RETURN: {
+    collection: '/sales/invoices',
+    module: BusinessModule.SALES_INVOICES_RETURNS,
+    detail: false,
+  },
   CREDIT_NOTE: {
-    collection: '/sales/credit-notes',
+    collection: '/sales/invoices',
     module: BusinessModule.SALES_INVOICES_CREDIT_NOTES,
+    detail: false,
   },
   DEBIT_NOTE: {
-    collection: '/sales/debit-notes',
+    collection: '/sales/invoices',
     module: BusinessModule.SALES_INVOICES_DEBIT_NOTES,
+    detail: false,
   },
   RECEIVABLE: { collection: RECEIVABLES_ROUTE, module: BusinessModule.FINANCE_RECEIVABLES },
   PAYMENT: { collection: RECEIVABLES_ROUTE, module: BusinessModule.FINANCE_RECEIVABLES },
@@ -68,7 +75,7 @@ export class NotificationDestinationResolver {
       return;
     }
 
-    if (!referenceId) {
+    if (!referenceId || destination.detail === false) {
       await this.navigateToCollection(destination.collection);
       return;
     }

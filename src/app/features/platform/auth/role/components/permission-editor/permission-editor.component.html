@@ -1,252 +1,363 @@
-<div class="p-4 sm:p-6 space-y-5">
-  <div class="space-y-4">
-    <div>
-      <h2 class="text-base font-semibold">
-        {{ 'platform.auth.role.accessByPermission' | translate }}
-      </h2>
-      <p class="text-sm text-surface-500 dark:text-surface-400 mt-1">
-        {{
-          'platform.auth.role.permissionAccessSummary'
-            | translate: { selected: selectedCount(), total: totalPermissions() }
-        }}
-      </p>
+<div class="flex flex-col gap-6">
+  <div
+    class="relative overflow-hidden rounded-2xl bg-surface-900 p-5 text-surface-0 dark:bg-surface-0 dark:text-surface-900 sm:p-6"
+  >
+    <div
+      class="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full border border-white/10 dark:border-surface-900/10"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none absolute -bottom-24 -right-6 h-56 w-56 rounded-full border border-white/5 dark:border-surface-900/5"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex items-start gap-4">
+        <span
+          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 dark:bg-surface-900/10"
+        >
+          <i class="pi pi-shield text-xl"></i>
+        </span>
+        <div class="min-w-0">
+          <h2 class="text-lg font-semibold tracking-tight">
+            {{ 'platform.auth.role.accessByPermission' | translate }}
+          </h2>
+          <p class="mt-1 max-w-md text-sm text-surface-0/70 dark:text-surface-900/70">
+            {{
+              'platform.auth.role.permissionAccessSummary'
+                | translate: { selected: selectedCount(), total: totalPermissions() }
+            }}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 sm:gap-5">
+        <div class="text-right">
+          <p class="text-3xl font-bold tracking-tight tabular-nums">
+            {{ selectedCount()
+            }}<span class="text-base font-medium text-surface-0/50 dark:text-surface-900/50"
+              >/{{ totalPermissions() }}</span
+            >
+          </p>
+          <p
+            class="text-[11px] font-medium uppercase tracking-[0.14em] text-surface-0/60 dark:text-surface-900/60"
+          >
+            {{ 'platform.auth.role.selectedPermissions' | translate }}
+          </p>
+        </div>
+        <div
+          class="hidden h-2 w-32 overflow-hidden rounded-full bg-white/15 dark:bg-surface-900/10 sm:block"
+          aria-hidden="true"
+        >
+          <div
+            class="h-full rounded-full bg-surface-0 transition-all duration-300 dark:bg-surface-900"
+            [style.width.%]="(selectedCount() * 100) / totalPermissions()"
+          ></div>
+        </div>
+      </div>
     </div>
-    @if (protected()) {
-      <p class="text-sm text-surface-500">
-        {{ 'platform.auth.role.protectedRoleItsPermissionsAreManagedByTheSystem' | translate }}
-      </p>
-    }
-    @if (disabled() && !protected()) {
-      <p class="text-sm text-surface-500">
+  </div>
+
+  @if (protected()) {
+    <div
+      class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
+    >
+      <i class="pi pi-lock mt-0.5 shrink-0 text-xs"></i>
+      <p>{{ 'platform.auth.role.protectedRoleItsPermissionsAreManagedByTheSystem' | translate }}</p>
+    </div>
+  }
+  @if (disabled() && !protected()) {
+    <div
+      class="flex items-start gap-3 rounded-xl border border-surface-200 bg-surface-50 px-4 py-3 text-sm text-surface-600 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-300"
+    >
+      <i class="pi pi-info-circle mt-0.5 shrink-0 text-xs"></i>
+      <p>
         {{
           'platform.auth.role.editingIsUnavailableWhileSavingOrIfYouDoNotHavePermissionToModifyThisRole'
             | translate
         }}
       </p>
-    }
-    <div class="flex flex-col xl:flex-row gap-3 xl:items-center xl:justify-between">
-      <app-search-field
-        class="w-full xl:max-w-sm"
-        [value]="search()"
-        [placeholder]="'platform.auth.role.searchModules2' | translate"
-        [ariaLabel]="'platform.auth.role.searchModules' | translate"
-        [inputType]="'search'"
-        [live]="true"
-        [showButton]="false"
-        (search)="search.set($event)"
-      />
-      <div class="flex flex-wrap gap-2 items-center">
-        <div class="hidden items-end gap-3 lg:flex">
-          <div class="grid">
-            <span
-              aria-hidden="true"
-              class="invisible col-start-1 row-start-1 whitespace-nowrap py-2 pr-[62px] pl-3 text-base"
-            >
-              {{ widestParentLabel() }}
-            </span>
-            <p-select
-              class="col-start-1 row-start-1 w-full"
-              [options]="parentOptions()"
-              [ngModel]="draftParentFilter()"
-              (onChange)="draftParentFilter.set($event.value); draftChildFilter.set('')"
-              optionLabel="label"
-              optionValue="value"
-              [placeholder]="'platform.auth.role.parentModule' | translate"
-              styleClass="w-full"
-            />
-          </div>
-          <div class="grid">
-            <span
-              aria-hidden="true"
-              class="invisible col-start-1 row-start-1 whitespace-nowrap py-2 pr-[62px] pl-3 text-base"
-            >
-              {{ widestChildLabel() }}
-            </span>
-            <p-select
-              class="col-start-1 row-start-1 w-full"
-              [options]="childOptions()"
-              [ngModel]="draftChildFilter()"
-              (onChange)="draftChildFilter.set($event.value)"
-              optionLabel="label"
-              optionValue="value"
-              [placeholder]="'platform.auth.role.childModule' | translate"
-              styleClass="w-full"
-            />
-          </div>
-          @if (filterActive()) {
-            <p-button
-              [label]="'platform.auth.role.clearFilters' | translate"
-              [text]="true"
-              size="small"
-              severity="secondary"
-              (onClick)="clearFilters()"
-            />
-          }
-        </div>
-        <div class="lg:hidden">
-          <app-list-filter
-            [activeCount]="filterActive() ? 1 : 0"
-            [shortcut]="null"
-            [clearLabelKey]="'platform.auth.role.clearFilters'"
-            (cleared)="clearFilters()"
-            (apply)="applyFilters()"
-          >
-            <p-select
-              [options]="parentOptions()"
-              [ngModel]="draftParentFilter()"
-              (onChange)="draftParentFilter.set($event.value); draftChildFilter.set('')"
-              optionLabel="label"
-              optionValue="value"
-              [placeholder]="'platform.auth.role.parentModule' | translate"
-              styleClass="w-full"
-            />
-            <p-select
-              [options]="childOptions()"
-              [ngModel]="draftChildFilter()"
-              (onChange)="draftChildFilter.set($event.value)"
-              optionLabel="label"
-              optionValue="value"
-              [placeholder]="'platform.auth.role.childModule' | translate"
-              styleClass="w-full"
-            />
-          </app-list-filter>
-        </div>
-        <p-button
-          [label]="'platform.auth.role.readOnlyForAll' | translate"
-          severity="secondary"
-          [outlined]="true"
-          size="small"
-          [disabled]="disabled() || protected()"
-          (onClick)="applyAll('read')"
-        />
-        <p-button
-          [label]="'platform.auth.role.allowAllAvailable' | translate"
-          severity="contrast"
-          size="small"
-          [disabled]="disabled() || protected()"
-          (onClick)="applyAll('all')"
-        />
-        <p-button
-          [label]="'platform.auth.role.removeAccess' | translate"
-          severity="secondary"
-          [text]="true"
-          size="small"
-          [disabled]="disabled() || protected()"
-          (onClick)="applyAll('none')"
+    </div>
+  }
+
+  <div
+    class="flex flex-col gap-4 rounded-2xl border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/50 sm:p-5"
+  >
+    <div
+      class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end"
+    >
+      <div class="flex min-w-0 flex-col gap-1.5">
+        <label class="parsun-selection-label">{{
+          'platform.auth.role.searchModules2' | translate
+        }}</label>
+        <app-search-field
+          class="w-full"
+          [value]="search()"
+          [placeholder]="'platform.auth.role.searchModules2' | translate"
+          [ariaLabel]="'platform.auth.role.searchModules' | translate"
+          [inputType]="'search'"
+          [live]="true"
+          [showButton]="false"
+          (search)="search.set($event)"
         />
       </div>
+
+      <app-multi-select
+        class="w-full min-w-0"
+        label="platform.auth.role.parentModule"
+        [options]="parentOptions()"
+        [ngModel]="draftParentFilter()"
+        (ngModelChange)="onParentFilterChange($event)"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="platform.auth.role.allParentModules"
+        selectedItemsLabel="platform.auth.role.selectedItemsLabel"
+        [maxSelectedLabels]="2"
+        [showClear]="true"
+        [ngModelOptions]="{ standalone: true }"
+      />
+
+      <app-multi-select
+        class="w-full min-w-0"
+        label="platform.auth.role.childModule"
+        [options]="childOptions()"
+        [ngModel]="draftChildFilter()"
+        (ngModelChange)="onChildFilterChange($event)"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="platform.auth.role.allChildModules"
+        selectedItemsLabel="platform.auth.role.selectedItemsLabel"
+        [maxSelectedLabels]="2"
+        [showClear]="true"
+        [ngModelOptions]="{ standalone: true }"
+      />
+
+      @if (filterActive()) {
+        <div class="flex items-end">
+          <p-button
+            [label]="'platform.auth.role.clearFilters' | translate"
+            icon="pi pi-filter-slash"
+            [text]="true"
+            size="small"
+            severity="secondary"
+            styleClass="w-full xl:w-auto"
+            (onClick)="clearFilters()"
+          />
+        </div>
+      }
+    </div>
+
+    <div
+      class="flex flex-wrap items-center gap-2 border-t border-surface-200 pt-4 dark:border-surface-700"
+    >
+      <span
+        class="mr-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-surface-400 dark:text-surface-500"
+        >{{ 'platform.auth.role.bulkActions' | translate }}</span
+      >
+      <p-button
+        [label]="'platform.auth.role.readOnlyForAll' | translate"
+        icon="pi pi-eye"
+        severity="secondary"
+        [outlined]="true"
+        size="small"
+        [disabled]="disabled() || protected()"
+        (onClick)="applyAll('read')"
+      />
+      <p-button
+        [label]="'platform.auth.role.allowAllAvailable' | translate"
+        icon="pi pi-check-circle"
+        severity="contrast"
+        size="small"
+        [disabled]="disabled() || protected()"
+        (onClick)="applyAll('all')"
+      />
+      <p-button
+        [label]="'platform.auth.role.removeAccess' | translate"
+        icon="pi pi-ban"
+        severity="secondary"
+        [text]="true"
+        size="small"
+        [disabled]="disabled() || protected()"
+        (onClick)="applyAll('none')"
+      />
     </div>
   </div>
 
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-6">
     @for (area of filteredCatalog(); track area.areaKey) {
-      <div class="space-y-3">
-        <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-200">
-          {{ area.areaKey | translate }}
-        </h3>
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center gap-2.5">
+          <span
+            class="h-5 w-1 rounded-full bg-surface-900 dark:bg-surface-0"
+            aria-hidden="true"
+          ></span>
+          <h3
+            class="text-sm font-semibold uppercase tracking-[0.12em] text-surface-600 dark:text-surface-300"
+          >
+            {{ area.areaKey | translate }}
+          </h3>
+        </div>
+
         @for (section of area.sections; track section.sectionKey) {
           @if (section.sectionKey) {
-            <h4 class="text-xs font-semibold text-surface-500 dark:text-surface-400">
+            <h4 class="ml-3 text-xs font-medium text-surface-400 dark:text-surface-500">
               {{ section.sectionKey | translate }}
             </h4>
           }
-          @for (module of section.modules; track module.moduleKey) {
-            <section
-              class="rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-900 p-4 sm:p-5"
-            >
-              <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                  <h3 class="font-semibold text-sm">{{ module.moduleKey | translate }}</h3>
-                  <p class="text-xs text-surface-500 mt-1">
-                    {{
-                      preset(module) === 'none'
-                        ? ('platform.auth.role.noAccess' | translate)
-                        : preset(module) === 'read'
-                          ? ('platform.auth.role.readOnly' | translate)
-                          : preset(module) === 'all'
-                            ? ('platform.auth.role.allModuleActions' | translate)
-                            : ('platform.auth.role.customAccess' | translate)
-                    }}
-                  </p>
-                </div>
+          <div class="flex flex-col gap-3">
+            @for (module of section.modules; track module.moduleKey) {
+              <section
+                class="overflow-hidden rounded-2xl border border-surface-200 bg-surface-0 transition-shadow hover:shadow-md dark:border-surface-700 dark:bg-surface-900"
+              >
                 <div
-                  class="flex flex-wrap gap-2"
-                  role="group"
-                  [attr.aria-label]="
-                    ('platform.auth.accessLevelFor' | translate) + (module.moduleKey | translate)
-                  "
+                  class="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between"
                 >
-                  @for (option of presetOptions; track option.value) {
+                  <div class="flex min-w-0 items-start gap-3">
                     <button
                       type="button"
-                      class="px-3 py-2 rounded-lg border text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                      [class]="
-                        preset(module) === option.value
-                          ? 'bg-surface-900 text-surface-0 border-surface-900 dark:bg-surface-0 dark:text-surface-900 dark:border-surface-0'
-                          : 'bg-surface-0 dark:bg-surface-900 border-surface-300 dark:border-surface-600'
-                      "
-                      [attr.aria-pressed]="preset(module) === option.value"
-                      [attr.aria-expanded]="option.value === 'custom' ? isExpanded(module) : null"
-                      [disabled]="!editable(module)"
-                      (click)="setPreset(module, option.value)"
+                      class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-surface-200 bg-surface-50 text-surface-500 transition-colors hover:bg-surface-100 dark:border-surface-700 dark:bg-surface-800 dark:text-surface-400 dark:hover:bg-surface-700"
+                      [attr.aria-expanded]="isExpanded(module)"
+                      [attr.aria-label]="module.moduleKey | translate"
+                      (click)="toggleExpanded(module)"
                     >
-                      {{ option.labelKey | translate }}
+                      <i
+                        class="pi text-xs"
+                        [class]="isExpanded(module) ? 'pi-chevron-down' : 'pi-chevron-right'"
+                      ></i>
                     </button>
-                  }
-                </div>
-              </div>
-              @if (isExpanded(module)) {
-                <div
-                  class="flex flex-col gap-2 mt-4 pt-4 border-t border-surface-200 dark:border-surface-700"
-                >
-                  @for (permission of module.permissions; track permission.code) {
-                    <label
-                      class="flex items-center gap-3 rounded-lg p-2 hover:bg-surface-100 dark:hover:bg-surface-800"
-                    >
-                      <p-checkbox
-                        [binary]="true"
-                        [ngModel]="selected(permission.code)"
-                        [ngModelOptions]="{ standalone: true }"
-                        [ariaLabel]="permission.labelKey | translate"
-                        [disabled]="!canToggle(permission.code)"
-                        (onChange)="toggle(permission.code)"
-                      />
-                      <span class="flex-1">
-                        <span class="block text-sm font-medium">{{
-                          permission.labelKey | translate
-                        }}</span>
-                      </span>
-                      @if (!allowed(permission.code)) {
-                        <span class="text-xs text-surface-500">{{
-                          'platform.auth.role.outsideYourScope' | translate
-                        }}</span>
-                      }
-                      <span
-                        class="text-xs font-medium"
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-sm font-semibold text-surface-900 dark:text-surface-0">
+                          {{ module.moduleKey | translate }}
+                        </h3>
+                        <span
+                          class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
+                          [class]="presetBadgeClass(module)"
+                        >
+                          {{ presetLabelKey(module) | translate }}
+                        </span>
+                      </div>
+                      <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
+                        {{
+                          'platform.auth.role.permissionCountSummary'
+                            | translate
+                              : {
+                                  selected: moduleSelectedCount(module),
+                                  total: module.permissions.length,
+                                }
+                        }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    class="flex w-fit flex-wrap gap-1 rounded-xl bg-surface-100 p-1 dark:bg-surface-800"
+                    role="group"
+                    [attr.aria-label]="
+                      ('platform.auth.accessLevelFor' | translate) + (module.moduleKey | translate)
+                    "
+                  >
+                    @for (option of presetOptions; track option.value) {
+                      <button
+                        type="button"
+                        class="rounded-lg px-3 py-1.5 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-40"
                         [class]="
-                          selected(permission.code)
-                            ? 'text-green-600 dark:text-green-400'
-                            : 'text-surface-400'
+                          preset(module) === option.value
+                            ? 'bg-surface-0 text-surface-900 shadow-sm dark:bg-surface-900 dark:text-surface-0'
+                            : 'text-surface-500 hover:text-surface-900 dark:text-surface-400 dark:hover:text-surface-0'
                         "
-                        >{{
-                          (selected(permission.code)
-                            ? 'platform.auth.permissions.allowed'
-                            : 'platform.auth.permissions.denied'
-                          ) | translate
-                        }}</span
+                        [attr.aria-pressed]="preset(module) === option.value"
+                        [attr.aria-expanded]="option.value === 'custom' ? isExpanded(module) : null"
+                        [disabled]="!editable(module)"
+                        (click)="setPreset(module, option.value)"
                       >
-                    </label>
-                  }
+                        {{ option.labelKey | translate }}
+                      </button>
+                    }
+                  </div>
                 </div>
-              }
-            </section>
-          }
+
+                @if (isExpanded(module)) {
+                  <div
+                    class="border-t border-surface-200 bg-surface-50/60 p-4 dark:border-surface-700 dark:bg-surface-950/40 sm:p-5"
+                  >
+                    <div class="grid grid-cols-1 gap-2">
+                      @for (permission of module.permissions; track permission.code) {
+                        <label
+                          class="flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors"
+                          [class]="
+                            selected(permission.code)
+                              ? 'border-surface-300 bg-surface-0 shadow-sm dark:border-surface-600 dark:bg-surface-900'
+                              : 'border-transparent hover:bg-surface-100/70 dark:hover:bg-surface-800/60'
+                          "
+                          [class.opacity-60]="!canToggle(permission.code)"
+                        >
+                          <p-checkbox
+                            [binary]="true"
+                            [ngModel]="selected(permission.code)"
+                            [ngModelOptions]="{ standalone: true }"
+                            [ariaLabel]="permission.labelKey | translate"
+                            [disabled]="!canToggle(permission.code)"
+                            (onChange)="toggle(permission.code)"
+                          />
+                          <span class="min-w-0 flex-1">
+                            <span
+                              class="block text-sm font-medium text-surface-800 dark:text-surface-100"
+                              >{{ permission.labelKey | translate }}</span
+                            >
+                            @if (!allowed(permission.code)) {
+                              <span
+                                class="mt-0.5 block text-xs text-surface-400 dark:text-surface-500"
+                                >{{ 'platform.auth.role.outsideYourScope' | translate }}</span
+                              >
+                            }
+                          </span>
+                          <span
+                            class="mt-0.5 inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium"
+                            [class]="
+                              selected(permission.code)
+                                ? 'text-green-600 dark:text-green-400'
+                                : 'text-surface-400 dark:text-surface-500'
+                            "
+                          >
+                            <span
+                              class="h-1.5 w-1.5 rounded-full"
+                              [class]="
+                                selected(permission.code)
+                                  ? 'bg-green-500'
+                                  : 'bg-surface-300 dark:bg-surface-600'
+                              "
+                            ></span>
+                            {{
+                              (selected(permission.code)
+                                ? 'platform.auth.permissions.allowed'
+                                : 'platform.auth.permissions.denied'
+                              ) | translate
+                            }}
+                          </span>
+                        </label>
+                      }
+                    </div>
+                  </div>
+                }
+              </section>
+            }
+          </div>
         }
-      </div>
+      </section>
     } @empty {
-      <p class="text-sm text-surface-500 py-6 text-center">
-        {{ 'platform.auth.role.noModulesMatchTheSearch' | translate }}
-      </p>
+      <div
+        class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-surface-300 px-6 py-12 text-center dark:border-surface-700"
+      >
+        <span
+          class="flex h-11 w-11 items-center justify-center rounded-full bg-surface-100 text-surface-400 dark:bg-surface-800 dark:text-surface-500"
+        >
+          <i class="pi pi-search"></i>
+        </span>
+        <p class="text-sm font-medium text-surface-600 dark:text-surface-300">
+          {{ 'platform.auth.role.noModulesMatchTheSearch' | translate }}
+        </p>
+      </div>
     }
   </div>
 </div>

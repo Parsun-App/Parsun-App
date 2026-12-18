@@ -24,12 +24,12 @@ describe('SalesReportApiService', () => {
     httpMock.verify();
   });
 
-  it('requests the PDF report with dates, mode and customers', () => {
+  it('requests the PDF report with dates, limit and customers', () => {
     service
       .downloadPdf({
         dateFrom: '2026-01-01',
         dateTo: '2026-12-31',
-        mode: 'DETAILED',
+        limit: 5,
         customerIds: ['customer-1', 'customer-2'],
       })
       .subscribe((result) => expect(result).toBeInstanceOf(Blob));
@@ -39,24 +39,21 @@ describe('SalesReportApiService', () => {
     expect(req.request.responseType).toBe('blob');
     expect(req.request.params.get('dateFrom')).toBe('2026-01-01');
     expect(req.request.params.get('dateTo')).toBe('2026-12-31');
-    expect(req.request.params.get('mode')).toBe('DETAILED');
-    expect(req.request.params.getAll('customerIds')).toEqual(['customer-1', 'customer-2']);
-    expect(req.request.params.has('groupBy')).toBe(false);
-    expect(req.request.params.has('productIds')).toBe(false);
-    expect(req.request.params.has('categoryIds')).toBe(false);
+    expect(req.request.params.get('limit')).toBe('5');
+    expect(req.request.params.getAll('customerIds[]')).toEqual(['customer-1', 'customer-2']);
+    expect(req.request.params.has('mode')).toBe(false);
     req.flush(mockBlob);
   });
 
   it('requests the Excel report with the shared filters', () => {
-    service
-      .downloadExcel({ mode: 'SIMPLE' })
-      .subscribe((result) => expect(result).toBeInstanceOf(Blob));
+    service.downloadExcel({ limit: 10 }).subscribe((result) => expect(result).toBeInstanceOf(Blob));
 
     const req = httpMock.expectOne((request) => request.url === '/api/reports/sales/excel');
     expect(req.request.method).toBe('GET');
     expect(req.request.responseType).toBe('blob');
-    expect(req.request.params.get('mode')).toBe('SIMPLE');
-    expect(req.request.params.has('customerIds')).toBe(false);
+    expect(req.request.params.get('limit')).toBe('10');
+    expect(req.request.params.has('mode')).toBe(false);
+    expect(req.request.params.has('customerIds[]')).toBe(false);
     req.flush(mockBlob);
   });
 });

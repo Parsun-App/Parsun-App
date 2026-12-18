@@ -11,11 +11,10 @@ import { PriceTypeApplicationService } from '@features/catalog/price-types/servi
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { ProductDetails } from '@features/catalog/products/models/interfaces/product-details.interface';
 import { PendingTabsService } from '@core/pending-tabs';
-import { CatalogPdfApiService } from '@features/catalog/products/reporting/services/api/catalog-pdf-api.service';
 import { StockPdfApiService } from '@features/inventory/warehouses/reporting/services/api/stock-pdf-api.service';
 import { MovementsPdfApiService } from '@features/inventory/warehouses/reporting/services/api/movements-pdf-api.service';
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
-import { InvoicePdfApiService } from '@features/sales/invoices/invoices/reporting/services/api/invoice-pdf-api.service';
+import { InvoicePdfApiService } from '@features/sales/invoices/reporting/services/api/invoice-pdf-api.service';
 import { QuotePdfApiService } from '@features/sales/quotes/reporting/services/api/quote-pdf-api.service';
 import { CompanyUnitsService } from '@core/units/company-units.service';
 import { companyUnitsMock } from '@core/units/testing/company-units.mock';
@@ -48,7 +47,6 @@ describe('ProductsFormPageComponent', () => {
   };
 
   const pdfMocks = [
-    { provide: CatalogPdfApiService, useValue: { downloadPdf: vi.fn() } },
     { provide: StockPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: MovementsPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: OrderPdfApiService, useValue: { downloadOrdersReportPdf: vi.fn() } },

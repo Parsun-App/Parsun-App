@@ -6,6 +6,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -18,11 +19,17 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { MessageService } from 'primeng/api';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
-import { CreditNoteApiService } from '@features/sales/invoices/credit-notes/services/api/credit-note-api.service';
-import { DebitNoteApiService } from '@features/sales/invoices/debit-notes/services/api/debit-note-api.service';
-import { InvoiceDetails } from '@features/sales/invoices/invoices/models/interfaces/invoice-details.interface';
+import { CreditNoteApiService } from '@features/sales/invoices/services/api/credit-note-api.service';
+import { DebitNoteApiService } from '@features/sales/invoices/services/api/debit-note-api.service';
+import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
 
 type NoteType = 'CREDIT' | 'DEBIT';
+
+export interface NoteFormValue {
+  type: NoteType;
+  amount: number;
+  reason: string;
+}
 
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
@@ -51,9 +58,13 @@ export class NoteFormDialogComponent {
   private readonly messageService = inject(MessageService);
 
   readonly visible = input(false);
-  readonly invoice = input.required<InvoiceDetails>();
+  readonly invoice = input<InvoiceDetails | null>(null);
+  readonly localMode = input(false);
+  readonly canCreateCreditNote = input(true);
+  readonly canCreateDebitNote = input(true);
 
   readonly confirmed = output<void>();
+  readonly noteAdded = output<NoteFormValue>();
   readonly cancelled = output<void>();
 
   readonly noteType = signal<NoteType>('CREDIT');
@@ -62,23 +73,38 @@ export class NoteFormDialogComponent {
   readonly isSubmitting = signal(false);
   readonly formAttempted = signal(false);
 
-  readonly noteTypeOptions = [
-    { label: 'Nota de Crédito', value: 'CREDIT' as NoteType },
-    { label: 'Nota de Débito', value: 'DEBIT' as NoteType },
-  ];
+  readonly noteTypeOptions = computed(() => [
+    ...(this.canCreateCreditNote()
+      ? [{ label: 'Nota de Crédito', value: 'CREDIT' as NoteType }]
+      : []),
+    ...(this.canCreateDebitNote() ? [{ label: 'Nota de Débito', value: 'DEBIT' as NoteType }] : []),
+  ]);
 
   readonly headerLabel = computed(() => {
-    const invoiceNumber = this.invoice().invoiceNumber;
-    return this.noteType() === 'CREDIT'
-      ? `Nueva Nota de Crédito — #${invoiceNumber}`
-      : `Nueva Nota de Débito — #${invoiceNumber}`;
+    const invoiceNumber = this.invoice()?.invoiceNumber;
+    const base = this.noteType() === 'CREDIT' ? 'Nueva Nota de Crédito' : 'Nueva Nota de Débito';
+    return invoiceNumber ? `${base} — #${invoiceNumber}` : base;
   });
 
   readonly submitLabel = computed(() =>
     this.noteType() === 'CREDIT' ? 'Guardar Nota de Crédito' : 'Guardar Nota de Débito',
   );
 
-  readonly canSubmit = computed(() => this.amount() > 0 && this.reason().trim().length > 0);
+  readonly canSubmit = computed(
+    () =>
+      this.amount() > 0 &&
+      this.reason().trim().length > 0 &&
+      this.noteTypeOptions().some((option) => option.value === this.noteType()),
+  );
+
+  constructor() {
+    effect(() => {
+      const options = this.noteTypeOptions();
+      if (options.length > 0 && !options.some((option) => option.value === this.noteType())) {
+        this.noteType.set(options[0].value);
+      }
+    });
+  }
 
   submit(): void {
     this.formAttempted.set(true);
@@ -92,19 +118,32 @@ export class NoteFormDialogComponent {
       return;
     }
 
+    if (this.localMode()) {
+      this.noteAdded.emit({
+        type: this.noteType(),
+        amount: this.amount(),
+        reason: this.reason().trim(),
+      });
+      this.resetForm();
+      this.cancelled.emit();
+      return;
+    }
+
     this.isSubmitting.set(true);
     const invoice = this.invoice();
+    if (!invoice) {
+      this.isSubmitting.set(false);
+      return;
+    }
     const request = {
-      customerId: invoice.customerId,
-      invoiceId: invoice.id,
       amount: this.amount(),
       reason: this.reason().trim(),
     };
 
     const creation$ =
       this.noteType() === 'CREDIT'
-        ? this.creditNoteApi.create(request)
-        : this.debitNoteApi.create(request);
+        ? this.creditNoteApi.create(invoice.id, request)
+        : this.debitNoteApi.create(invoice.id, request);
 
     const isCredit = this.noteType() === 'CREDIT';
 
@@ -138,10 +177,14 @@ export class NoteFormDialogComponent {
   }
 
   onCancel(): void {
+    this.resetForm();
+    this.cancelled.emit();
+  }
+
+  private resetForm(): void {
     this.noteType.set('CREDIT');
     this.amount.set(0);
     this.reason.set('');
     this.formAttempted.set(false);
-    this.cancelled.emit();
   }
 }

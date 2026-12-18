@@ -211,7 +211,7 @@ describe('WarehouseMovementsPageComponent', () => {
       page: 0,
       size: 10,
     });
-    expect((component.warehouseIds()[0] ?? null)).toBeNull();
+    expect(component.warehouseIds()[0] ?? null).toBeNull();
     expect(component.warehouseName()).toBe('Todos los almacenes');
     expect(component.activeFilterCount()).toBe(0);
     expect(component.hasFilters()).toBe(false);
@@ -225,7 +225,7 @@ describe('WarehouseMovementsPageComponent', () => {
     expect(api.getOverview).toHaveBeenCalledWith(
       expect.objectContaining({ groupBy: 'PRODUCT', warehouseIds: [], page: 0 }),
     );
-    expect((component.warehouseIds()[0] ?? null)).toBeNull();
+    expect(component.warehouseIds()[0] ?? null).toBeNull();
     expect(component.warehouseName()).toBe('Todos los almacenes');
   });
 
@@ -352,7 +352,7 @@ describe('WarehouseMovementsPageComponent', () => {
     component.onMovementTypeChange(['EXIT']);
     component.onMovementTypeChange(null);
 
-    expect((component.movementTypes()[0] ?? '')).toBe('');
+    expect(component.movementTypes()[0] ?? '').toBe('');
     expect(api.getOverview).toHaveBeenLastCalledWith(
       expect.objectContaining({ movementTypes: [] }),
     );
@@ -378,9 +378,9 @@ describe('WarehouseMovementsPageComponent', () => {
       page: 0,
       size: 10,
     });
-    expect((component.warehouseIds()[0] ?? null)).toBeNull();
-    expect((component.productIds()[0] ?? null)).toBeNull();
-    expect((component.movementTypes()[0] ?? '')).toBe('');
+    expect(component.warehouseIds()[0] ?? null).toBeNull();
+    expect(component.productIds()[0] ?? null).toBeNull();
+    expect(component.movementTypes()[0] ?? '').toBe('');
     expect(component.search()).toBe('');
     expect(component.groupBy()).toBe('PRODUCT');
     expect(component.activeFilterCount()).toBe(0);
@@ -398,13 +398,13 @@ describe('WarehouseMovementsPageComponent', () => {
   it('drops the warehouse filter when the optional query parameter disappears', () => {
     params.next(convertToParamMap({ warehouseId: 'wh-2' }));
     fixture.detectChanges();
-    expect((component.warehouseIds()[0] ?? null)).toBe('wh-2');
+    expect(component.warehouseIds()[0] ?? null).toBe('wh-2');
 
     component.onWarehouseChange([]);
     component.applyFilters();
     fixture.detectChanges();
 
-    expect((component.warehouseIds()[0] ?? null)).toBeNull();
+    expect(component.warehouseIds()[0] ?? null).toBeNull();
     expect(api.getOverview).toHaveBeenLastCalledWith(
       expect.objectContaining({ warehouseIds: [], page: 0 }),
     );

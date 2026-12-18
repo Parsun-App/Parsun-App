@@ -22,9 +22,9 @@ function actionOrder(item: MenuItem): number {
   if (item.label === 'Reportes') return 7;
   if (item.label === 'Historial') return 6;
   if (/^Ver detalle|^Ver detalles|^Ver deuda/.test(item.label)) return 0;
-  if (item.requiredAction === 'UPDATE') return 1;
-  if (item.requiredAction === 'DELETE') return 2;
-  if (item.routerLink?.endsWith('/new')) return 3;
+  if (item.routerLink?.endsWith('/new')) return 1;
+  if (item.requiredAction === 'UPDATE') return 2;
+  if (item.requiredAction === 'DELETE') return 5;
   if (item.requiredAction === 'EXPORT' && !item.label.startsWith('Descargar PDF')) return 5;
   return 4;
 }
@@ -61,25 +61,23 @@ export function addListNavigationActions(
         : []),
       ...(children ?? []),
       ...(definition.destinations ?? []),
-      ...definition.actions.map(
-        (entry): MenuItem => ({
-          label: actionLabel(entry.label, definition.singular),
-          icon: entry.icon,
-          requiredModule: entry.requiredAction ? (entry.module ?? module) : undefined,
-          requiredAction: entry.requiredAction,
-          requiredPermissions: entry.requiredPermissions,
-          requiredPermission: entry.requiredPermissionCode,
-          command:
-            definition.route === '/partners/customers' && entry.label === 'Editar'
-              ? callbacks.openCustomerEditPicker
-              : definition.route === '/partners/customers' && entry.label === 'Ver saldo'
-                ? callbacks.openCustomerBalancePicker
-                : definition.route === '/partners/suppliers' && entry.label === 'Ver saldo'
-                  ? callbacks.openSupplierBalancePicker
-                  : () =>
-                      callbacks.openListAction(definition.route, entry.label, entry.queryParams),
-        }),
-      ),
+      ...definition.actions.map((entry): MenuItem => ({
+        label: actionLabel(entry.label, definition.singular),
+        icon: entry.icon,
+        requiredModule: entry.requiredAction ? (entry.module ?? module) : undefined,
+        requiredAction: entry.requiredAction,
+        requiredPermissions: entry.requiredPermissions,
+        requiredPermission: entry.requiredPermissionCode,
+        requiredAnyPermissionCodes: entry.requiredAnyPermissionCodes,
+        command:
+          definition.route === '/partners/customers' && entry.label === 'Editar'
+            ? callbacks.openCustomerEditPicker
+            : definition.route === '/partners/customers' && entry.label === 'Ver saldo'
+              ? callbacks.openCustomerBalancePicker
+              : definition.route === '/partners/suppliers' && entry.label === 'Ver saldo'
+                ? callbacks.openSupplierBalancePicker
+                : () => callbacks.openListAction(definition.route, entry.label, entry.queryParams),
+      })),
     ]
       .map((child, index) => ({ child, order: index === 0 ? -1 : actionOrder(child) }))
       .sort((left, right) => left.order - right.order)
@@ -90,15 +88,15 @@ export function addListNavigationActions(
       ? ordered.filter((child) => child.label.startsWith('Reporte de listados'))
       : [];
     if (reports && downloads.length) {
-      reports.children = [...(reports.children ?? []), ...downloads];
+      const current = reports.children ?? [];
+      reports.children = current.length
+        ? [current[0], ...downloads, ...current.slice(1)]
+        : downloads;
     }
     return {
       ...group,
       requiredModule: module,
-      children: downloads.length
-        ? ordered.filter((child) => !downloads.includes(child))
-        : ordered,
+      children: downloads.length ? ordered.filter((child) => !downloads.includes(child)) : ordered,
     };
   });
 }
-

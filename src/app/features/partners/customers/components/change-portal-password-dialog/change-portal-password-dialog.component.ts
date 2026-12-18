@@ -9,10 +9,10 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageService } from 'primeng/api';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { CustomerApplicationService } from '@features/partners/customers/services/application/customer-application.service';
 
 const PASSWORD_MIN_LENGTH = 8;
@@ -25,7 +25,7 @@ const SPECIAL_CHAR_PATTERN = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/;
 @Component({
   selector: 'app-change-portal-password-dialog',
   standalone: true,
-  imports: [FormsModule, ButtonModule, DialogModule, InputTextModule, TranslatePipe],
+  imports: [FormsModule, ButtonModule, InputTextModule, TranslatePipe, ModalComponent],
   templateUrl: './change-portal-password-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

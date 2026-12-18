@@ -19,6 +19,7 @@
         [(ngModel)]="warehouseIds"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-lookup-multi-select
@@ -29,6 +30,7 @@
         [(ngModel)]="categoryIds"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-select
@@ -37,6 +39,7 @@
         [(ngModel)]="withStock"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-select
@@ -45,6 +48,16 @@
         [(ngModel)]="lowStock"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
+      />
+
+      <app-select
+        label="inventory.warehouses.groupBy"
+        [options]="groupByOptions"
+        [(ngModel)]="groupBy"
+        optionLabel="label"
+        optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
     </div>
   }

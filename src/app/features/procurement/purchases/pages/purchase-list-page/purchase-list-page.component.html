@@ -33,6 +33,7 @@
                   optionValue="value"
                   placeholder="procurement.purchases.selectStatus"
                   [maxSelectedLabels]="2"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="shared.dateFrom">
@@ -42,6 +43,7 @@
                   [showClear]="true"
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'shared.dateFrom' | translate"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="shared.dateTo">
@@ -51,6 +53,7 @@
                   [showClear]="true"
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'shared.dateTo' | translate"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -104,46 +107,46 @@
               <div class="overflow-x-auto rounded-t-2xl">
                 <p-table
                   [value]="purchases()"
-                  styleClass="p-datatable-striped"
+                  [stripedRows]="true"
                   [customSort]="true"
                   [tableStyle]="{ 'min-width': '960px' }"
                   (sortFunction)="onSort($event)"
                 >
-                  <ng-template pTemplate="header">
+                  <ng-template #header>
                     <tr>
                       <th pSortableColumn="purchaseNumber" class="w-32">
                         <div class="font-semibold whitespace-nowrap">
                           {{ 'analytics.dashboard.number' | translate }}
-                          <p-sortIcon field="purchaseNumber" />
+                          <p-sorticon field="purchaseNumber" />
                         </div>
                       </th>
                       <th pSortableColumn="supplierName" class="w-auto">
                         <div class="font-semibold whitespace-nowrap">
                           {{ 'procurement.purchases.supplier2' | translate }}
-                          <p-sortIcon field="supplierName" />
+                          <p-sorticon field="supplierName" />
                         </div>
                       </th>
                       <th pSortableColumn="paymentType" class="w-36">
                         <div class="font-semibold whitespace-nowrap">
                           {{ 'procurement.purchases.paymentType' | translate }}
-                          <p-sortIcon field="paymentType" />
+                          <p-sorticon field="paymentType" />
                         </div>
                       </th>
                       <th pSortableColumn="status" class="w-32">
                         <div class="font-semibold whitespace-nowrap">
                           {{ 'finance.billing.invoices.status' | translate }}
-                          <p-sortIcon field="status" />
+                          <p-sorticon field="status" />
                         </div>
                       </th>
                       <th pSortableColumn="subtotal" class="w-32 text-right">
                         <div class="font-semibold whitespace-nowrap">
-                          {{ 'shared.total' | translate }} <p-sortIcon field="subtotal" />
+                          {{ 'shared.total' | translate }} <p-sorticon field="subtotal" />
                         </div>
                       </th>
                       <th pSortableColumn="createdAt" class="w-32 hidden lg:table-cell">
                         <div class="font-semibold whitespace-nowrap">
                           {{ 'finance.billing.invoices.date' | translate }}
-                          <p-sortIcon field="createdAt" />
+                          <p-sorticon field="createdAt" />
                         </div>
                       </th>
                       <th class="w-28 text-center">
@@ -153,7 +156,7 @@
                       </th>
                     </tr>
                   </ng-template>
-                  <ng-template pTemplate="body" let-purchase>
+                  <ng-template #body let-purchase>
                     <tr class="transition-colors duration-150">
                       <td>
                         <span class="whitespace-nowrap text-sm font-mono text-surface-500"
@@ -203,7 +206,7 @@
                   [first]="first()"
                   [rows]="rows()"
                   [totalRecords]="totalElements()"
-                  [rowsPerPageOptions]="[10, 25, 50, 100]"
+                  [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
                   [showCurrentPageReport]="true"
                   [currentPageReportTemplate]="
                     'procurement.purchases.showingFirstToLastOfTotalrecordsPurchases' | translate
@@ -283,7 +286,7 @@
                 [first]="first()"
                 [rows]="rows()"
                 [totalRecords]="totalElements()"
-                [rowsPerPageOptions]="[10, 25, 50, 100]"
+                [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
                 [showCurrentPageReport]="true"
                 [currentPageReportTemplate]="
                   'procurement.purchases.showingFirstToLastOfTotalrecordsPurchases' | translate
@@ -315,4 +318,4 @@
   />
 }
 
-<p-confirmDialog styleClass="max-w-md" />
+<p-confirmdialog styleClass="max-w-md" />

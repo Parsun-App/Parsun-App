@@ -21,7 +21,6 @@ const contractCallbacks: MenuCallbacks = {
   openCustomerEditPicker: noop,
   openCustomerBalancePicker: noop,
   openSupplierBalancePicker: noop,
-  openCatalogModal: noop,
   openCommercialCatalogModal: noop,
   openStockModal: noop,
   openMovementsModal: noop,

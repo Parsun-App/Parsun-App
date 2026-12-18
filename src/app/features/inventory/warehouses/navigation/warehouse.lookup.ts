@@ -12,8 +12,6 @@ const ACTIVE_OPTIONS = [lookupOption('Activos', 'true'), lookupOption('Inactivos
 
 const WAREHOUSE_COLUMNS: readonly LookupColumn[] = [
   { key: 'name', label: 'finance.treasury.paymentmethods.name', emphasis: true },
-  { key: 'state', label: 'finance.billing.invoices.status' },
-  { key: 'municipality', label: 'inventory.warehouses.municipality' },
   { key: 'active', label: 'inventory.warehouses.active', width: '7rem' },
 ];
 
@@ -38,12 +36,10 @@ export const WAREHOUSE_LOOKUP: LookupDefinition = {
           pageLookupResult(response, (item) => ({
             id: item.id,
             label: item.name,
-            description: [item.state, item.municipality].filter(Boolean).join(' · '),
+            description: '',
             data: item,
             cells: {
               name: item.name,
-              state: item.state,
-              municipality: item.municipality,
               active: item.active ? 'Activo' : 'Inactivo',
             },
           })),

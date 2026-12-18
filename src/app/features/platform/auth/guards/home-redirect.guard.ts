@@ -19,7 +19,14 @@ export const homeRedirectGuard: CanActivateFn = (route) => {
     .reverse()
     .find(Boolean) as string | undefined;
   return authService.ensureAccess().pipe(
-    map(() => router.createUrlTree([authorizedDestination(authService, area)])),
-    catchError(() => of(router.createUrlTree(['/platform/auth/login']))),
+    map((access) =>
+      access
+        ? router.createUrlTree([authorizedDestination(authService, area)])
+        : router.createUrlTree(['/platform/auth/login']),
+    ),
+    catchError(() => {
+      authService.clearAuthState();
+      return of(router.createUrlTree(['/platform/auth/login']));
+    }),
   );
 };

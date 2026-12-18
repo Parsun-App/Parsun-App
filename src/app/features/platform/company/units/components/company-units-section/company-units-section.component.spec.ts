@@ -22,10 +22,7 @@ describe('CompanyUnitsSectionComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [CompanyUnitsSectionComponent],
-      providers: [
-        MessageService,
-        { provide: CompanyUnitsService, useValue: service },
-      ],
+      providers: [MessageService, { provide: CompanyUnitsService, useValue: service }],
     });
     const fixture = TestBed.createComponent(CompanyUnitsSectionComponent);
     component = fixture.componentInstance;
@@ -70,7 +67,7 @@ describe('CompanyUnitsSectionComponent', () => {
 
   it('builds the unit options with UNIT locked', () => {
     const options = component.unitOptions();
-    expect(options.find((item) => item.value === 'KG')?.label).toBe('Kilogramo (kg)');
+    expect(options.find((item) => item.value === 'KG')?.label).toBe('Kilogramo');
     expect(options.find((item) => item.value === 'UNIT')?.disabled).toBe(true);
   });
 });

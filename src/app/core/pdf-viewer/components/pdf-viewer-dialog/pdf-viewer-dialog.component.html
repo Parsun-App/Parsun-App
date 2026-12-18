@@ -18,7 +18,7 @@
         [class.text-base]="isMobile()"
         [class.text-lg]="!isMobile()"
       >
-        {{ pdfService.config()?.title | translate }}
+        {{ $safeNavigationMigration(pdfService.config()?.title) | translate }}
       </span>
 
       <div class="flex gap-1 sm:gap-2 flex-shrink-0">

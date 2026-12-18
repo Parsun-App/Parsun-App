@@ -20,8 +20,8 @@ export class MetricCardComponent {
 
   readonly metricClass = computed(() =>
     [
-      'dashboard-metric dashboard-widget h-full rounded-[1.75rem] border border-surface-200',
-      'dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-5 sm:p-6',
+      'dashboard-metric dashboard-widget h-full rounded-2xl border border-surface-200',
+      'dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-3.5 sm:rounded-[1.75rem] sm:p-6',
       this.primary() ? 'dashboard-metric-primary' : '',
     ]
       .filter(Boolean)
@@ -30,6 +30,6 @@ export class MetricCardComponent {
 
   readonly valueClass = computed(
     () =>
-      'dashboard-metric-value mt-7 text-[clamp(1.25rem,1.6vw,1.75rem)] font-bold tracking-tight tabular-nums',
+      'dashboard-metric-value mt-4 min-w-0 break-words text-[clamp(0.98rem,3.4vw,1.25rem)] font-bold leading-tight tracking-tight tabular-nums sm:mt-7 sm:text-[clamp(1.25rem,1.6vw,1.75rem)]',
   );
 }

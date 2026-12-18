@@ -213,17 +213,6 @@
                     <i class="pi pi-map-marker text-surface-400 text-sm mt-0.5"></i>
                     <div class="flex-1">
                       <p class="text-sm">{{ address.address }}</p>
-                      @if (address.state || address.municipality || address.postalCode) {
-                        <p class="text-xs text-surface-500 mt-1">
-                          {{
-                            getAddressLocation(
-                              address.state,
-                              address.municipality,
-                              address.postalCode
-                            )
-                          }}
-                        </p>
-                      }
                       <div class="flex gap-2 mt-1">
                         @if (address.billing) {
                           <span

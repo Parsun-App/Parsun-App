@@ -169,15 +169,20 @@ export class ListNavigationService {
     if (!action) return false;
     const hasModuleGate = !!action.requiredAction;
     const hasCodeGate = !!action.requiredPermissionCode;
+    const hasAnyCodeGate = !!action.requiredAnyPermissionCodes?.length;
     const actionModule = action.module ?? module;
     const moduleAllowed = hasModuleGate
       ? !!actionModule && this.authorization.can(actionModule, action.requiredAction!)
       : true;
     const codeAllowed = hasCodeGate ? this.authorization.can(action.requiredPermissionCode!) : true;
+    const anyCodeAllowed =
+      !hasAnyCodeGate ||
+      action.requiredAnyPermissionCodes!.some((code) => this.authorization.can(code));
     return (
-      (hasModuleGate || hasCodeGate) &&
+      (hasModuleGate || hasCodeGate || hasAnyCodeGate) &&
       moduleAllowed &&
       codeAllowed &&
+      anyCodeAllowed &&
       (action.requiredPermissions ?? []).every((grant) => {
         const [owner, permission] = grant.split(':');
         return this.authorization.can(owner as BusinessModule, permission as PermissionAction);

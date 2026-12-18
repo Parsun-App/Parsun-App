@@ -1,7 +1,11 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, inject, signal, effect } from '@angular/core';
 import { UserPreferencesService } from '@core/preferences/user-preferences.service';
-import { KEYBOARD_ACTION_SHORTCUTS, ShortcutAction, ShortcutBinding } from '@core/shortcuts/shortcut-reference';
+import {
+  KEYBOARD_ACTION_SHORTCUTS,
+  ShortcutAction,
+  ShortcutBinding,
+} from '@core/shortcuts/shortcut-reference';
 
 interface ShortcutRegistration {
   element: HTMLElement;
@@ -221,7 +225,9 @@ export class KeyboardShortcutService {
         .filter(
           (element) =>
             this.available(element, false) &&
-            !element.closest('.p-popover, .p-select-overlay, .p-multiselect-overlay, .p-autocomplete-overlay, .p-datepicker-panel') &&
+            !element.closest(
+              '.p-popover, .p-select-overlay, .p-multiselect-overlay, .p-autocomplete-overlay, .p-datepicker-panel',
+            ) &&
             !(element.matches('p-dialog') && element.childElementCount === 0),
         )
         .at(-1) ?? null

@@ -4,12 +4,12 @@ This document describes the architecture, project structure, and design patterns
 
 ## 🏗️ Application Overview
 
-Parsun is a B2B business management system built with Angular 21, following modern best practices and clean architecture principles.
+Parsun is a B2B business management system built with Angular 22, following modern best practices and clean architecture principles.
 
 ### Technology Stack
 
-- **Frontend Framework**: Angular 21 (standalone components)
-- **UI Library**: PrimeNG 21
+- **Frontend Framework**: Angular 22 (standalone components)
+- **UI Library**: PrimeNG 22
 - **Language**: TypeScript 5.8
 - **State Management**: Signals + RxJS Observables
 - **HTTP Client**: Angular HttpClient
@@ -209,7 +209,7 @@ export const routes: Routes = [
 
 ### 3. Standalone Components
 
-Angular 21 standalone components with modern syntax:
+Angular 22 standalone components with modern syntax:
 
 Authenticated feature pages render inside a persistent `MainLayoutComponent` route shell. Feature templates contain only page content and must not wrap themselves in `<app-main-layout>`. This keeps the menu, notification connection, pending tabs, and shared overlays alive while child routes change. Heavy report dialogs in the shell use `@defer` and load only when a report action opens them.
 

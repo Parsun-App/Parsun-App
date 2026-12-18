@@ -42,7 +42,7 @@ describe('StockPdfApiService', () => {
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/inventory/stock/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.getAll('warehouseIds')).toEqual(['wh-001']);
+      expect(req.request.params.get('warehouseId')).toBe('wh-001');
       req.flush(mockBlob);
     });
 
@@ -52,7 +52,7 @@ describe('StockPdfApiService', () => {
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/inventory/stock/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.getAll('categoryIds')).toEqual(['cat-001']);
+      expect(req.request.params.get('categoryId')).toBe('cat-001');
       req.flush(mockBlob);
     });
 
@@ -79,20 +79,22 @@ describe('StockPdfApiService', () => {
     it('should GET with all filters combined', () => {
       service
         .getPdf({
-          warehouseIds: ['wh-001'],
-          categoryIds: ['cat-002'],
+          warehouseIds: ['wh-001', 'wh-002'],
+          categoryIds: ['cat-002', 'cat-003'],
           withStock: false,
           lowStock: true,
+          groupBy: 'product',
         })
         .subscribe();
 
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/inventory/stock/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.getAll('warehouseIds')).toEqual(['wh-001']);
-      expect(req.request.params.getAll('categoryIds')).toEqual(['cat-002']);
+      expect(req.request.params.get('warehouseId')).toBe('wh-001,wh-002');
+      expect(req.request.params.get('categoryId')).toBe('cat-002,cat-003');
       expect(req.request.params.get('withStock')).toBe('false');
       expect(req.request.params.get('lowStock')).toBe('true');
+      expect(req.request.params.get('groupBy')).toBe('product');
       req.flush(mockBlob);
     });
   });

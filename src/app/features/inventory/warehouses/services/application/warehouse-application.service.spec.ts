@@ -38,16 +38,12 @@ describe('WarehouseApplicationService', () => {
   const mockListItem: WarehouseList = {
     id: 'wh-001',
     name: 'Almacén Central',
-    state: 'Distrito Capital',
-    municipality: 'Libertador',
     active: true,
   };
 
   const mockDetails: WarehouseDetails = {
     id: 'wh-001',
     name: 'Almacén Central',
-    state: 'Distrito Capital',
-    municipality: 'Libertador',
     address: 'Av. Principal',
     description: 'Test',
     active: true,
@@ -191,8 +187,6 @@ describe('WarehouseApplicationService', () => {
 
       const createData: WarehouseCreate = {
         name: 'Nuevo Almacén',
-        state: 'Carabobo',
-        municipality: 'Valencia',
       };
 
       service.create(createData).subscribe();
@@ -205,8 +199,6 @@ describe('WarehouseApplicationService', () => {
 
       const createData: WarehouseCreate = {
         name: 'Nuevo Almacén',
-        state: 'Carabobo',
-        municipality: 'Valencia',
       };
 
       service.create(createData).subscribe({
@@ -229,8 +221,6 @@ describe('WarehouseApplicationService', () => {
 
       const updateData: WarehouseUpdate = {
         name: 'Almacén Actualizado',
-        state: 'Distrito Capital',
-        municipality: 'Libertador',
       };
 
       service.update('wh-001', updateData).subscribe(() => {
@@ -250,8 +240,6 @@ describe('WarehouseApplicationService', () => {
 
       const updateData: WarehouseUpdate = {
         name: 'Updated Name',
-        state: 'Distrito Capital',
-        municipality: 'Libertador',
       };
 
       service.update('wh-001', updateData).subscribe(() => {

@@ -42,7 +42,7 @@ describe('CompanyUnitsService', () => {
 
     expect(service.units()).toEqual(units);
     expect(service.enabledUnitOptions().map((unit) => unit.code)).toEqual(['UNIT', 'KG']);
-    expect(service.displayLabel('KG')).toBe('Kilogramo (kg)');
+    expect(service.displayLabel('KG')).toBe('Kilogramo');
     expect(service.allowsDecimals('UNIT')).toBe(false);
     expect(service.allowsDecimals('KG')).toBe(true);
   });

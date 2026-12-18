@@ -91,6 +91,7 @@
                 optionValue="value"
                 [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
                 (ngModelChange)="changeField(field, $event)"
+                [ngModelOptions]="{ standalone: true }"
               />
             }
             @case ('date') {
@@ -99,6 +100,7 @@
                 [dateFormat]="dateFormat()"
                 [placeholder]="field.placeholderKey ?? ''"
                 (ngModelChange)="changeDate(field, $event)"
+                [ngModelOptions]="{ standalone: true }"
               />
             }
             @case ('number') {
@@ -109,6 +111,7 @@
                 [ngModel]="fieldValue(field)"
                 [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
                 (ngModelChange)="onTextChange(field, $event)"
+                [ngModelOptions]="{ standalone: true }"
               />
             }
             @default {
@@ -119,6 +122,7 @@
                 [ngModel]="fieldValue(field)"
                 [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
                 (ngModelChange)="onTextChange(field, $event)"
+                [ngModelOptions]="{ standalone: true }"
               />
             }
           }

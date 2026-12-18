@@ -115,6 +115,24 @@ interface PurchaseDetailApiResponse {
       available: number;
     }[];
   }[];
+  returns?: {
+    id: string;
+    returnNumber: string;
+    returnType: string;
+    reason: string;
+    total: number;
+    createdBy: string;
+    createdByName: string;
+    createdAt: string;
+    lines: {
+      purchaseLineId: string;
+      productId: string;
+      quantity: number;
+      unitCost: number;
+      subtotal: number;
+      allocations: { warehouseId: string; allocated: number }[];
+    }[];
+  }[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -288,6 +306,27 @@ export class PurchaseApiService {
           quantity: s.quantity,
           reserved: s.reserved,
           available: s.available,
+        })),
+      })),
+      returns: (r.returns ?? []).map((ret) => ({
+        id: ret.id,
+        returnNumber: ret.returnNumber,
+        returnType: ret.returnType === 'AUTOMATIC' ? 'AUTOMATIC' : 'MANUAL',
+        reason: ret.reason,
+        total: ret.total,
+        createdBy: ret.createdBy,
+        createdByName: ret.createdByName,
+        createdAt: ret.createdAt,
+        lines: (ret.lines ?? []).map((line) => ({
+          purchaseLineId: line.purchaseLineId,
+          productId: line.productId,
+          quantity: line.quantity,
+          unitCost: line.unitCost,
+          subtotal: line.subtotal,
+          allocations: (line.allocations ?? []).map((allocation) => ({
+            warehouseId: allocation.warehouseId,
+            allocated: allocation.allocated,
+          })),
         })),
       })),
       createdAt: r.createdAt,

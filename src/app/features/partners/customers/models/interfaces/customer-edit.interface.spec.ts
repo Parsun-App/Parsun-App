@@ -70,14 +70,10 @@ describe('CustomerEditAddress interface', () => {
       address: 'Av. Principal',
       billing: true,
       active: true,
-      state: 'Zulia',
-      municipality: 'Maracaibo',
-      postalCode: '4002',
     };
 
     expect(address.id).toBe('addr-001');
     expect(address.customerId).toBe('cust-001');
-    expect(address.state).toBe('Zulia');
   });
 });
 

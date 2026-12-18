@@ -134,6 +134,7 @@ export class FileInputComponent {
     this.previewLoadErrorSignal.set(false);
     this.selectedPreviewUrl.set(URL.createObjectURL(file));
     this.selectedFileSignal.set(file);
+    this.control().markAsDirty();
     this.control().setValue(file);
     this.control().markAsTouched();
     this.fileSelected.emit(file);
@@ -165,6 +166,7 @@ export class FileInputComponent {
     this.revokePreview();
     this.selectedFileSignal.set(null);
     this.previewLoadErrorSignal.set(false);
+    this.control().markAsDirty();
     this.control().setValue(null);
     this.control().markAsTouched();
     this.fileRemoved.emit();

@@ -14,15 +14,15 @@ export enum OrderPermission {
 export const ORDER_PERMISSIONS = [
   { code: OrderPermission.VIEW_LIST, labelKey: 'sales.orders.permissions.viewList' },
   { code: OrderPermission.VIEW_DETAIL, labelKey: 'sales.orders.permissions.viewDetail' },
-  { code: OrderPermission.EDIT, labelKey: 'sales.orders.permissions.edit' },
-  { code: OrderPermission.DELETE, labelKey: 'sales.orders.permissions.delete' },
   { code: OrderPermission.CREATE, labelKey: 'sales.orders.permissions.create' },
-  { code: OrderPermission.REPORT_PDF, labelKey: 'sales.orders.permissions.reportPdf' },
-  { code: OrderPermission.DOWNLOAD_PDF, labelKey: 'sales.orders.permissions.downloadPdf' },
+  { code: OrderPermission.EDIT, labelKey: 'sales.orders.permissions.edit' },
   { code: OrderPermission.CONFIRM, labelKey: 'sales.orders.permissions.confirm' },
   {
     code: OrderPermission.CONVERT_TO_INVOICE,
     labelKey: 'sales.orders.permissions.convertToInvoice',
   },
   { code: OrderPermission.CANCEL, labelKey: 'sales.orders.permissions.cancel' },
+  { code: OrderPermission.DELETE, labelKey: 'sales.orders.permissions.delete' },
+  { code: OrderPermission.REPORT_PDF, labelKey: 'sales.orders.permissions.reportPdf' },
+  { code: OrderPermission.DOWNLOAD_PDF, labelKey: 'sales.orders.permissions.downloadPdf' },
 ] as const;

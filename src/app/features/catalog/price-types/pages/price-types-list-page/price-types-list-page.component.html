@@ -42,76 +42,141 @@
         />
       </app-panel-card>
     } @else {
-      <app-list-container class="mt-4 hidden md:block">
-        <div class="relative">
+      @if (!viewport.isMobile()) {
+        <app-list-container class="mt-4">
+          <div class="relative">
+            @if (isLoading()) {
+              <div
+                class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl"
+              >
+                <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
+              </div>
+            }
+            @if (hasFilteredResults()) {
+              <app-empty-state
+                icon="pi-search"
+                [title]="'finance.billing.creditnotes.noResultsFound' | translate"
+                [message]="'catalog.pricetypes.noPriceTypesMatchYourSearch' | translate"
+                [buttonLabel]="'catalog.pricetypes.newPriceType' | translate"
+                (buttonClick)="onCreate()"
+              />
+            } @else {
+              <div class="overflow-x-auto rounded-t-2xl">
+                <p-table
+                  [value]="priceTypes()"
+                  [stripedRows]="true"
+                  [customSort]="true"
+                  (sortFunction)="onSort($event)"
+                >
+                  <ng-template #header>
+                    <tr>
+                      <th pSortableColumn="name" class="w-auto">
+                        <div class="font-semibold">
+                          {{ 'finance.treasury.paymentmethods.name' | translate }}
+                          <p-sorticon field="name" />
+                        </div>
+                      </th>
+                      <th class="w-24">
+                        <div class="font-semibold">
+                          {{ 'finance.billing.invoices.status' | translate }}
+                        </div>
+                      </th>
+                      <th class="w-36">
+                        <div class="font-semibold text-center">
+                          {{ 'shared.actions' | translate }}
+                        </div>
+                      </th>
+                    </tr>
+                  </ng-template>
+                  <ng-template #body let-priceType>
+                    <tr class="transition-colors duration-150">
+                      <td>
+                        <div class="font-medium">{{ priceType.name }}</div>
+                      </td>
+                      <td>
+                        <app-status-badge
+                          [active]="priceType.active"
+                          activeLabel="Activo"
+                          inactiveLabel="Inactivo"
+                        />
+                      </td>
+                      <td>
+                        <app-list-action-buttons [actions]="actionsFor(priceType)" />
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+              <div class="px-4 sm:px-6 py-3">
+                <app-paginator
+                  [first]="first()"
+                  [rows]="rows()"
+                  [totalRecords]="totalElements()"
+                  [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
+                  [showCurrentPageReport]="true"
+                  [currentPageReportTemplate]="
+                    'catalog.pricetypes.labels.showingFirstToLastOfTotalrecordsPriceTypes'
+                      | translate
+                  "
+                  (pageChange)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? 10 })"
+                />
+              </div>
+            }
+          </div>
+        </app-list-container>
+      }
+
+      @if (viewport.isMobile()) {
+        <div class="md:hidden mt-6 relative">
           @if (isLoading()) {
             <div
-              class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl"
+              class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl min-h-[200px]"
             >
               <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
             </div>
           }
           @if (hasFilteredResults()) {
-            <app-empty-state
-              icon="pi-search"
-              [title]="'finance.billing.creditnotes.noResultsFound' | translate"
-              [message]="'catalog.pricetypes.noPriceTypesMatchYourSearch' | translate"
-              [buttonLabel]="'catalog.pricetypes.newPriceType' | translate"
-              (buttonClick)="onCreate()"
-            />
+            <app-panel-card>
+              <app-empty-state
+                icon="pi-search"
+                [title]="'finance.billing.creditnotes.noResultsFound' | translate"
+                [message]="'catalog.pricetypes.noPriceTypesMatchYourSearch' | translate"
+                [buttonLabel]="'catalog.pricetypes.newPriceType' | translate"
+                (buttonClick)="onCreate()"
+              />
+            </app-panel-card>
           } @else {
-            <div class="overflow-x-auto rounded-t-2xl">
-              <p-table
-                [value]="priceTypes()"
-                styleClass="p-datatable-striped"
-                [customSort]="true"
-                (sortFunction)="onSort($event)"
-              >
-                <ng-template pTemplate="header">
-                  <tr>
-                    <th pSortableColumn="name" class="w-auto">
-                      <div class="font-semibold">
-                        {{ 'finance.treasury.paymentmethods.name' | translate }}
-                        <p-sortIcon field="name" />
+            <div class="flex flex-col gap-4">
+              @for (priceType of priceTypes(); track priceType.id) {
+                <app-panel-card padding="p-5">
+                  <div class="flex justify-between items-start mb-3">
+                    <div class="flex-1">
+                      <h3 class="font-bold text-base text-surface-900 dark:text-surface-0 mb-2">
+                        {{ priceType.name }}
+                      </h3>
+                      <div class="flex gap-2">
+                        <app-status-badge
+                          [active]="priceType.active"
+                          activeLabel="Activo"
+                          inactiveLabel="Inactivo"
+                        />
                       </div>
-                    </th>
-                    <th class="w-24">
-                      <div class="font-semibold">
-                        {{ 'finance.billing.invoices.status' | translate }}
-                      </div>
-                    </th>
-                    <th class="w-36">
-                      <div class="font-semibold text-center">
-                        {{ 'shared.actions' | translate }}
-                      </div>
-                    </th>
-                  </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-priceType>
-                  <tr class="transition-colors duration-150">
-                    <td>
-                      <div class="font-medium">{{ priceType.name }}</div>
-                    </td>
-                    <td>
-                      <app-status-badge
-                        [active]="priceType.active"
-                        activeLabel="Activo"
-                        inactiveLabel="Inactivo"
-                      />
-                    </td>
-                    <td>
-                      <app-list-action-buttons [actions]="actionsFor(priceType)" />
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
+                    </div>
+                  </div>
+                  <div
+                    class="flex gap-1 justify-end pt-3 border-t border-surface-200 dark:border-surface-700"
+                  >
+                    <app-list-action-buttons [actions]="actionsFor(priceType)" />
+                  </div>
+                </app-panel-card>
+              }
             </div>
-            <div class="px-4 sm:px-6 py-3">
+            <div class="px-4 py-3 mt-2">
               <app-paginator
                 [first]="first()"
                 [rows]="rows()"
                 [totalRecords]="totalElements()"
-                [rowsPerPageOptions]="[10, 25, 50]"
+                [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
                 [showCurrentPageReport]="true"
                 [currentPageReportTemplate]="
                   'catalog.pricetypes.labels.showingFirstToLastOfTotalrecordsPriceTypes' | translate
@@ -121,67 +186,7 @@
             </div>
           }
         </div>
-      </app-list-container>
-
-      <div class="md:hidden mt-6 relative">
-        @if (isLoading()) {
-          <div
-            class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl min-h-[200px]"
-          >
-            <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
-          </div>
-        }
-        @if (hasFilteredResults()) {
-          <app-panel-card>
-            <app-empty-state
-              icon="pi-search"
-              [title]="'finance.billing.creditnotes.noResultsFound' | translate"
-              [message]="'catalog.pricetypes.noPriceTypesMatchYourSearch' | translate"
-              [buttonLabel]="'catalog.pricetypes.newPriceType' | translate"
-              (buttonClick)="onCreate()"
-            />
-          </app-panel-card>
-        } @else {
-          <div class="flex flex-col gap-4">
-            @for (priceType of priceTypes(); track priceType.id) {
-              <app-panel-card padding="p-5">
-                <div class="flex justify-between items-start mb-3">
-                  <div class="flex-1">
-                    <h3 class="font-bold text-base text-surface-900 dark:text-surface-0 mb-2">
-                      {{ priceType.name }}
-                    </h3>
-                    <div class="flex gap-2">
-                      <app-status-badge
-                        [active]="priceType.active"
-                        activeLabel="Activo"
-                        inactiveLabel="Inactivo"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div
-                  class="flex gap-1 justify-end pt-3 border-t border-surface-200 dark:border-surface-700"
-                >
-                  <app-list-action-buttons [actions]="actionsFor(priceType)" />
-                </div>
-              </app-panel-card>
-            }
-          </div>
-          <div class="px-4 py-3 mt-2">
-            <app-paginator
-              [first]="first()"
-              [rows]="rows()"
-              [totalRecords]="totalElements()"
-              [rowsPerPageOptions]="[10, 25, 50]"
-              [showCurrentPageReport]="true"
-              [currentPageReportTemplate]="
-                'catalog.pricetypes.labels.showingFirstToLastOfTotalrecordsPriceTypes' | translate
-              "
-              (pageChange)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? 10 })"
-            />
-          </div>
-        }
-      </div>
+      }
     }
   </div>
 </div>

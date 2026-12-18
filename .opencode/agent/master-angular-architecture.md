@@ -116,13 +116,13 @@ src/app/features/<module>/
 
 **MANDATORY**: Every module MUST expose the **same action set** in its list page, its details page, and its menubar entry. The canonical action set is:
 
-| Action     | Spanish label   | Icon (PrimeNG)      | Route / Behavior                      | Permission |
-| ---------- | --------------- | ------------------- | ------------------------------------- | ---------- |
-| List       | Ver listado     | `pi pi-list`        | `/<module>` (list page)               | `READ`     |
-| Details    | Ver detalle     | `pi pi-eye`         | `/<module>/:id` (details page)        | `READ`     |
-| New        | Crear / Nuevo   | `pi pi-plus`        | `/<module>/new` (form page, create)   | `CREATE`   |
-| Edit       | Editar          | `pi pi-pencil`      | `/<module>/:id/edit` (form page, edit) | `UPDATE`  |
-| Delete     | Eliminar        | `pi pi-trash`       | `DELETE /<module>/:id`                | `DELETE`   |
+| Action  | Spanish label | Icon (PrimeNG) | Route / Behavior                       | Permission |
+| ------- | ------------- | -------------- | -------------------------------------- | ---------- |
+| List    | Ver listado   | `pi pi-list`   | `/<module>` (list page)                | `READ`     |
+| Details | Ver detalle   | `pi pi-eye`    | `/<module>/:id` (details page)         | `READ`     |
+| New     | Crear / Nuevo | `pi pi-plus`   | `/<module>/new` (form page, create)    | `CREATE`   |
+| Edit    | Editar        | `pi pi-pencil` | `/<module>/:id/edit` (form page, edit) | `UPDATE`   |
+| Delete  | Eliminar      | `pi pi-trash`  | `DELETE /<module>/:id`                 | `DELETE`   |
 
 Rules:
 

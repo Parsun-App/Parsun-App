@@ -107,16 +107,6 @@ describe('QuotePdfApiService', () => {
       req.flush(mockBlob);
     });
 
-    it('should GET with mode filter', () => {
-      service.downloadQuotesReportPdf({ mode: 'DETAILED' }).subscribe();
-
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/reports/quotes/pdf' && r.method === 'GET',
-      );
-      expect(req.request.params.get('mode')).toBe('DETAILED');
-      req.flush(mockBlob);
-    });
-
     it('should GET with all filters combined', () => {
       service
         .downloadQuotesReportPdf({
@@ -126,7 +116,6 @@ describe('QuotePdfApiService', () => {
           statuses: ['SENT'],
           productIds: ['prod-001'],
           categoryIds: ['cat-001'],
-          mode: 'SIMPLE',
         })
         .subscribe();
 
@@ -139,7 +128,6 @@ describe('QuotePdfApiService', () => {
       expect(req.request.params.get('status')).toBe('SENT');
       expect(req.request.params.getAll('productId')).toEqual(['prod-001']);
       expect(req.request.params.getAll('categoryId')).toEqual(['cat-001']);
-      expect(req.request.params.get('mode')).toBe('SIMPLE');
       req.flush(mockBlob);
     });
   });

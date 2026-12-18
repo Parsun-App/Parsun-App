@@ -32,6 +32,7 @@
                 optionValue="id"
                 [ngModel]="warehouseIds()"
                 (ngModelChange)="onWarehouseChange($event)"
+                [ngModelOptions]="{ standalone: true }"
               />
               <app-lookup-multi-select
                 route="/catalog/products"
@@ -43,6 +44,7 @@
                 optionValue="id"
                 [ngModel]="productIds()"
                 (ngModelChange)="onProductChange($event)"
+                [ngModelOptions]="{ standalone: true }"
               />
               <app-lookup-multi-select
                 route="/catalog/categories"
@@ -54,6 +56,7 @@
                 optionValue="id"
                 [ngModel]="categoryIds()"
                 (ngModelChange)="onCategoryChange($event)"
+                [ngModelOptions]="{ standalone: true }"
               />
               <div
                 class="flex flex-col gap-2 border-t border-surface-200 pt-3 dark:border-surface-700"
@@ -69,6 +72,7 @@
                   optionValue="value"
                   [ngModel]="groupBy()"
                   (ngModelChange)="onGroupByChange($event)"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </div>
             </app-list-filter>
@@ -182,7 +186,9 @@
                         {{
                           group.quantity
                             | stockQuantity
-                              : (displayedGroupBy() === 'PRODUCT' ? unitOfCode(group.productCode) : null)
+                              : (displayedGroupBy() === 'PRODUCT'
+                                  ? unitOfCode(group.productCode)
+                                  : null)
                         }}
                       </dd>
                     </div>
@@ -194,7 +200,9 @@
                         {{
                           group.reserved
                             | stockQuantity
-                              : (displayedGroupBy() === 'PRODUCT' ? unitOfCode(group.productCode) : null)
+                              : (displayedGroupBy() === 'PRODUCT'
+                                  ? unitOfCode(group.productCode)
+                                  : null)
                         }}
                       </dd>
                     </div>
@@ -209,7 +217,9 @@
                         {{
                           group.available
                             | stockQuantity
-                              : (displayedGroupBy() === 'PRODUCT' ? unitOfCode(group.productCode) : null)
+                              : (displayedGroupBy() === 'PRODUCT'
+                                  ? unitOfCode(group.productCode)
+                                  : null)
                         }}
                       </dd>
                     </div>
@@ -515,7 +525,7 @@
               [first]="page() * rows()"
               [rows]="rows()"
               [totalRecords]="totalElements()"
-              [rowsPerPageOptions]="[10, 25, 50]"
+              [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
               [showCurrentPageReport]="true"
               [currentPageReportTemplate]="paginationLabel()"
               (pageChange)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? rows() })"

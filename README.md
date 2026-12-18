@@ -32,12 +32,12 @@ Routes, source paths, and per-module references are in the [documentation index]
 
 | Concern               | Technology                             |
 | --------------------- | -------------------------------------- |
-| Framework             | Angular 21 with standalone components  |
-| Language              | TypeScript 5.9 in strict mode          |
-| UI                    | PrimeNG 21, PrimeIcons, Tailwind CSS 4 |
+| Framework             | Angular 22 with standalone components  |
+| Language              | TypeScript 6.0 in strict mode          |
+| UI                    | PrimeNG 22, PrimeIcons, Tailwind CSS 4 |
 | State and async flows | Angular Signals and RxJS               |
 | Charts                | Chart.js and ng2-charts                |
-| Package manager       | Bun 1.3.3                              |
+| Package manager       | Bun 1.4.5                              |
 | Testing               | Vitest with jsdom                      |
 | Runtime               | Docker Compose or Angular CLI          |
 

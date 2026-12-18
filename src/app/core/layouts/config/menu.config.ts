@@ -10,7 +10,6 @@ export interface MenuCallbacks {
   openCustomerEditPicker: () => void;
   openCustomerBalancePicker: () => void;
   openSupplierBalancePicker: () => void;
-  openCatalogModal: () => void;
   openCommercialCatalogModal: () => void;
   openStockModal: () => void;
   openMovementsModal: () => void;
@@ -23,43 +22,6 @@ export interface MenuCallbacks {
   openAccountsPayablePdfModal: () => void;
   openPurchasesPdfModal: () => void;
   openPurchaseInventoryReportModal: () => void;
-}
-
-const INVOICE_FOLDER_ROUTES = [
-  '/sales/invoices',
-  '/sales/credit-notes',
-  '/sales/debit-notes',
-  '/sales/returns',
-];
-
-function menuRoute(item: MenuItem): string | undefined {
-  return item.routerLink ?? item.children?.find((child) => child.routerLink)?.routerLink;
-}
-
-function groupInvoiceDocuments(items: MenuItem[]): MenuItem[] {
-  return items.map((item) => {
-    if (item.label !== 'Ventas' || !item.children) return item;
-    const documents = INVOICE_FOLDER_ROUTES.map((route) =>
-      item.children!.find((child) => menuRoute(child) === route),
-    ).filter((child): child is MenuItem => child !== undefined);
-    if (!documents.length) return item;
-    const invoicesIndex = item.children.findIndex(
-      (child) => menuRoute(child) === '/sales/invoices',
-    );
-    const remaining = item.children.filter((child) => !documents.includes(child));
-    const folder: MenuItem = {
-      label: 'Facturas',
-      icon: 'pi pi-file',
-      allowedRoles: documents[0].allowedRoles,
-      children: documents.map((document) => ({
-        ...document,
-        label: document.label,
-        icon: document.icon,
-      })),
-    };
-    remaining.splice(Math.min(Math.max(invoicesIndex, 0), remaining.length), 0, folder);
-    return { ...item, children: remaining };
-  });
 }
 
 export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
@@ -98,13 +60,12 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           'Reporte de pedidos': 'REPORT_ORDERS',
           'Reporte de compras': 'REPORT_PURCHASES',
           'Reporte de inventario de compras': 'REPORT_PURCHASES',
-          'Reporte de productos': 'REPORT_PRODUCTS',
           'Reporte de catálogo comercial': 'REPORT_COMMERCIAL_CATALOG',
           'Reporte de stock': 'REPORT_STOCK',
           'Reporte de movimientos': 'REPORT_MOVEMENTS',
           'Reporte de facturas': 'REPORT_INVOICES',
-          'Ventas por cliente': 'REPORT_SALES',
-          'Productos más vendidos': 'REPORT_TOP_PRODUCTS',
+          'Reporte de ventas por cliente': 'REPORT_SALES',
+          'Reporte de productos más vendidos': 'REPORT_TOP_PRODUCTS',
           'Reporte de cuentas por cobrar': 'REPORT_RECEIVABLES',
           'Reporte de cuentas por pagar': 'REPORT_PAYABLES',
         } as Record<
@@ -120,7 +81,7 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
     children: reports.length ? [group('Reportes', 'pi pi-chart-bar', reports)] : [],
   });
 
-  return groupInvoiceDocuments(
+  return placeInventoryPurchaseReportLast(
     addListNavigationActions(
       [
         group('Ventas', 'pi pi-shopping-bag', [
@@ -155,24 +116,18 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
               callbacks.openInvoicesPdfModal,
               BusinessModule.SALES_INVOICES_INVOICES,
             ),
-          ),
-          page(
-            'Notas de débito',
-            'pi pi-minus-circle',
-            '/sales/debit-notes',
-            BusinessModule.SALES_INVOICES_DEBIT_NOTES,
-          ),
-          page(
-            'Notas de crédito',
-            'pi pi-file-plus',
-            '/sales/credit-notes',
-            BusinessModule.SALES_INVOICES_CREDIT_NOTES,
-          ),
-          page(
-            'Devoluciones',
-            'pi pi-undo',
-            '/sales/returns',
-            BusinessModule.SALES_INVOICES_RETURNS,
+            report(
+              'Reporte de ventas por cliente',
+              'pi pi-chart-bar',
+              callbacks.openSalesReportModal,
+              BusinessModule.SALES_INVOICES_INVOICES,
+            ),
+            report(
+              'Reporte de productos más vendidos',
+              'pi pi-star',
+              callbacks.openTopProductsReportModal,
+              BusinessModule.SALES_INVOICES_INVOICES,
+            ),
           ),
         ]),
         group('Compras', 'pi pi-shopping-cart', [
@@ -196,29 +151,9 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
               BusinessModule.PURCHASES,
             ),
           ),
-          page(
-            'Devoluciones de compra',
-            'pi pi-undo',
-            '/procurement/purchase-returns',
-            BusinessModule.PURCHASES,
-          ),
         ]),
         group('Catálogo', 'pi pi-list', [
-          withReports(
-            page('Productos', 'pi pi-box', '/catalog/products', BusinessModule.CATALOG_PRODUCTS),
-            report(
-              'Reporte de productos',
-              'pi pi-table',
-              callbacks.openCatalogModal,
-              BusinessModule.CATALOG_PRODUCTS,
-            ),
-            report(
-              'Reporte de catálogo comercial',
-              'pi pi-book',
-              callbacks.openCommercialCatalogModal,
-              BusinessModule.CATALOG_PRODUCTS,
-            ),
-          ),
+          page('Productos', 'pi pi-box', '/catalog/products', BusinessModule.CATALOG_PRODUCTS),
           page(
             'Categorías',
             'pi pi-tags',
@@ -251,6 +186,12 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
               'pi pi-arrow-right-arrow-left',
               callbacks.openMovementsModal,
               BusinessModule.INVENTORY_WAREHOUSES,
+            ),
+            report(
+              'Reporte de catálogo comercial',
+              'pi pi-book',
+              callbacks.openCommercialCatalogModal,
+              BusinessModule.CATALOG_PRODUCTS,
             ),
           ),
         ]),
@@ -308,20 +249,6 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
         ]),
         group('Análisis', 'pi pi-chart-line', [
           page('Dashboard', 'pi pi-chart-line', '/analytics/dashboard', BusinessModule.DASHBOARD),
-          group('Reportes', 'pi pi-chart-bar', [
-            report(
-              'Ventas por cliente',
-              'pi pi-chart-bar',
-              callbacks.openSalesReportModal,
-              BusinessModule.SALES_INVOICES_INVOICES,
-            ),
-            report(
-              'Productos más vendidos',
-              'pi pi-star',
-              callbacks.openTopProductsReportModal,
-              BusinessModule.SALES_INVOICES_INVOICES,
-            ),
-          ]),
         ]),
         group('Plataforma', 'pi pi-cog', [
           page('Usuarios', 'pi pi-user', '/platform/users', BusinessModule.USERS),
@@ -360,4 +287,22 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
       callbacks,
     ),
   );
+}
+
+function placeInventoryPurchaseReportLast(items: MenuItem[]): MenuItem[] {
+  return items.map((item) => {
+    if (!item.children) return item;
+    const children = placeInventoryPurchaseReportLast(item.children);
+    const inventoryIndex = children.findIndex(
+      (child) => child.label === 'Reporte de inventario de compras',
+    );
+    if (inventoryIndex < 0 || inventoryIndex === children.length - 1) {
+      return { ...item, children };
+    }
+    const inventoryReport = children[inventoryIndex];
+    return {
+      ...item,
+      children: [...children.filter((_, index) => index !== inventoryIndex), inventoryReport],
+    };
+  });
 }

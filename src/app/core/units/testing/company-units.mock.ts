@@ -74,7 +74,7 @@ export function companyUnitsMock(
       units().availableUnits.find((option) => option.code === code)?.symbol ?? code ?? '',
     displayLabel: (code: string | null | undefined) => {
       const unit = units().availableUnits.find((option) => option.code === code);
-      return unit ? `${unit.label} (${unit.symbol})` : (code ?? '');
+      return unit ? unit.label : (code ?? '');
     },
     allowsDecimals,
     normalizeCodes,

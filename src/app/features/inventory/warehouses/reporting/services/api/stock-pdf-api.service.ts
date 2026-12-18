@@ -10,15 +10,14 @@ export class StockPdfApiService {
 
   getPdf(filters: StockPdfFilters): Observable<Blob> {
     let params = new HttpParams();
-    for (const warehouseId of filters.warehouseIds ?? []) {
-      params = params.append('warehouseIds', warehouseId);
-    }
-    for (const categoryId of filters.categoryIds ?? []) {
-      params = params.append('categoryIds', categoryId);
-    }
+    if (filters.warehouseIds?.length)
+      params = params.set('warehouseId', filters.warehouseIds.join(','));
+    if (filters.categoryIds?.length)
+      params = params.set('categoryId', filters.categoryIds.join(','));
     if (filters.withStock !== undefined)
       params = params.set('withStock', String(filters.withStock));
     if (filters.lowStock !== undefined) params = params.set('lowStock', String(filters.lowStock));
+    if (filters.groupBy) params = params.set('groupBy', filters.groupBy);
     return this.http.get(this.baseUrl, { params, responseType: 'blob' });
   }
 }

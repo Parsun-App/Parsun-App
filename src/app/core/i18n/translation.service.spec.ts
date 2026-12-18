@@ -148,6 +148,23 @@ describe('runtime language', () => {
     expect(service.t('Pago de luz')).toBe('Pago de luz');
   });
 
+  it('translates every report name in English', () => {
+    const service = TestBed.inject(TranslationService);
+    TestBed.inject(LanguageService).setLanguage('en');
+    expect(service.t('Reporte de presupuestos')).toBe('Quotes report');
+    expect(service.t('Reporte de pedidos')).toBe('Orders report');
+    expect(service.t('Reporte de facturas')).toBe('Invoices report');
+    expect(service.t('Reporte de compras')).toBe('Purchases report');
+    expect(service.t('Reporte de inventario de compras')).toBe('Purchases inventory report');
+    expect(service.t('Reporte de stock')).toBe('Stock report');
+    expect(service.t('Reporte de movimientos')).toBe('Movements report');
+    expect(service.t('Reporte de catálogo comercial')).toBe('Commercial catalog report');
+    expect(service.t('Reporte de cuentas por cobrar')).toBe('Accounts receivable report');
+    expect(service.t('Reporte de cuentas por pagar')).toBe('Accounts payable report');
+    expect(service.t('Reporte de ventas por cliente')).toBe('Sales by customer report');
+    expect(service.t('Reporte de productos más vendidos')).toBe('Best-selling products report');
+  });
+
   it('formats numbers, currency and dates using the active language', () => {
     const language = TestBed.inject(LanguageService);
     const number = TestBed.runInInjectionContext(() => new LocalizedNumberPipe());

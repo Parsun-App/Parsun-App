@@ -74,7 +74,7 @@
   "catalog.products.activeOnly": "Solo activos",
   "catalog.products.inactiveOnly": "Solo inactivos",
   "catalog.products.noPrice": "Sin precio",
-  "catalog.products.commercialCatalog": "Catálogo Comercial",
+  "catalog.products.commercialCatalog": "Reporte de catálogo comercial",
   "catalog.products.priceType": "Tipo de Precio",
   "catalog.products.optionalIfNoneIsSelectedTheCatalogWillNotShowPrices": "Opcional. Si no selecciona, el catálogo no mostrará precios.",
   "catalog.products.labels.showingFirstToLastOfTotalrecordsProducts": "Mostrando {first} a {last} de {totalRecords} productos",
@@ -88,8 +88,8 @@
   "catalog.products.permissions.edit": "Editar producto",
   "catalog.products.permissions.delete": "Eliminar producto",
   "catalog.products.permissions.create": "Crear producto",
-  "catalog.products.permissions.commercialCatalogPdf": "Catálogo Comercial PDF",
-  "catalog.products.pve": "PVE",
+  "catalog.products.permissions.commercialCatalogPdf": "Reporte de catálogo comercial",
+  "catalog.products.pve": "Precio de Venta",
   "catalog.products.minimumStock": "Existencia mínima",
   "catalog.products.minimumStockByWarehouse": "Existencias mínimas por almacén",
   "catalog.products.minimumStockByWarehouseHint": "Define la existencia mínima por almacén. Se avisará cuando el stock llegue a ese valor.",
@@ -116,5 +116,6 @@
   "catalog.products.byUnit": "Por unidad",
   "catalog.products.byLot": "Por lote",
   "catalog.products.packagingHint": "Para vender bultos o cajas, crea el producto como compuesto y define su contenido en la pestaña Composición. Ejemplo: 1 bulto = 4 unidades.",
-  "catalog.products.compositionHint": "Indica la cantidad necesaria de cada componente en su propia unidad. Ejemplo: 1 bulto = 4 unidades o 2 kilogramos."
+  "catalog.products.compositionHint": "Indica la cantidad necesaria de cada componente en su propia unidad. Ejemplo: 1 bulto = 4 unidades o 2 kilogramos.",
+  "catalog.products.groupBy": "Agrupar por"
 }

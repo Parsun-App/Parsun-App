@@ -1,0 +1,90 @@
+<app-report-pdf-modal
+  titleKey="finance.billing.invoices.invoiceReportPdf"
+  width="500px"
+  [visible]="visible()"
+  [loading]="loading()"
+  (visibleChange)="onHide()"
+>
+  @if (loading()) {
+    <div class="flex justify-center py-10">
+      <app-loading-spinner />
+    </div>
+  } @else {
+    <div class="flex flex-col gap-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="dateFrom" class="parsun-selection-label">
+            {{ 'finance.billing.invoices.from' | translate }}
+          </label>
+          <app-date-input
+            inputId="dateFrom"
+            [(ngModel)]="dateFrom"
+            [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
+            [placeholder]="'finance.billing.invoices.startDate' | translate"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="dateTo" class="parsun-selection-label">
+            {{ 'finance.billing.invoices.to' | translate }}
+          </label>
+          <app-date-input
+            inputId="dateTo"
+            [(ngModel)]="dateTo"
+            [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
+            [placeholder]="'finance.billing.invoices.endDate' | translate"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </div>
+      </div>
+
+      <app-multi-select
+        inputId="status"
+        label="finance.billing.invoices.invoiceStatus"
+        [options]="statusOptions | translateOptions"
+        [(ngModel)]="statuses"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="finance.billing.invoices.allStatuses"
+        [maxSelectedLabels]="2"
+        [ngModelOptions]="{ standalone: true }"
+      />
+
+      <app-lookup-multi-select
+        route="/catalog/products"
+        title="finance.billing.returns.product"
+        label="finance.billing.returns.product"
+        icon="pi pi-box"
+        [(ngModel)]="productIds"
+        optionLabel="label"
+        optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
+      />
+
+      <app-lookup-multi-select
+        route="/catalog/categories"
+        title="finance.billing.invoices.category"
+        label="finance.billing.invoices.category"
+        icon="pi pi-tags"
+        [(ngModel)]="categoryIds"
+        optionLabel="label"
+        optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
+      />
+    </div>
+  }
+
+  <ng-container reportFooter>
+    <div class="flex justify-end gap-2">
+      <app-cancel-button icon="" (cancelled)="onHide()" />
+      <p-button
+        [appPermissionModule]="'SALES_INVOICES_INVOICES'"
+        [appPermission]="'EXPORT'"
+        [label]="'finance.billing.invoices.generatePdf' | translate"
+        icon="pi pi-file-pdf"
+        (onClick)="generatePdf()"
+      />
+    </div>
+  </ng-container>
+</app-report-pdf-modal>

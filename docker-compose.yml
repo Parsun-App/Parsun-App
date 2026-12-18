@@ -12,10 +12,10 @@ services:
       - /app/node_modules
     environment:
       - NODE_ENV=development
-      - BACKEND_URL=http://parsun-api-app:8080
+      - BACKEND_URL=http://parsun-api-rust:8080
     profiles:
       - dev
-    restart: "no"
+    restart: 'no'
     networks:
       - parsun-network
     healthcheck:
@@ -38,7 +38,7 @@ services:
       - PORT=4200
     profiles:
       - prod
-    restart: "no"
+    restart: 'no'
 
   parsun-app-test:
     build:

@@ -13,33 +13,33 @@ export const PRODUCT_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            '@features/catalog/products/pages/products-list-page/products-list-page.component'
-          ).then((m) => m.ProductsListPageComponent),
+          import('@features/catalog/products/pages/products-list-page/products-list-page.component').then(
+            (m) => m.ProductsListPageComponent,
+          ),
         title: 'Productos',
       },
       {
         path: 'new',
         loadComponent: () =>
-          import(
-            '@features/catalog/products/pages/products-form-page/products-form-page.component'
-          ).then((m) => m.ProductsFormPageComponent),
+          import('@features/catalog/products/pages/products-form-page/products-form-page.component').then(
+            (m) => m.ProductsFormPageComponent,
+          ),
         title: 'Nuevo Producto',
       },
       {
         path: ':id',
         loadComponent: () =>
-          import(
-            '@features/catalog/products/pages/products-details-page/products-details-page.component'
-          ).then((m) => m.ProductsDetailsPageComponent),
+          import('@features/catalog/products/pages/products-details-page/products-details-page.component').then(
+            (m) => m.ProductsDetailsPageComponent,
+          ),
         title: 'Detalles de Producto',
       },
       {
         path: ':id/edit',
         loadComponent: () =>
-          import(
-            '@features/catalog/products/pages/products-form-page/products-form-page.component'
-          ).then((m) => m.ProductsFormPageComponent),
+          import('@features/catalog/products/pages/products-form-page/products-form-page.component').then(
+            (m) => m.ProductsFormPageComponent,
+          ),
         title: 'Editar Producto',
       },
     ],

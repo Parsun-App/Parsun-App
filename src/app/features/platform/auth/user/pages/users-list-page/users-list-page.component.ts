@@ -1,3 +1,4 @@
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { provideTranslatedConfirmation } from '@core/i18n/translated-feedback.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
@@ -101,6 +102,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
   providers: [provideTranslatedConfirmation()],
 })
 export class UsersListPageComponent implements OnInit {
+  protected readonly viewport = inject(ViewportService);
   private readonly deletion = inject(DeleteDialogService);
   readonly authorization = inject(AuthorizationService);
   readonly canFilterRoles = computed(

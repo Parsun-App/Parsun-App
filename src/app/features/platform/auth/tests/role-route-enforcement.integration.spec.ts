@@ -11,10 +11,7 @@ import { PermissionAction } from '@features/platform/auth/authorization/models/a
 import { CATEGORY_ROUTES } from '@features/catalog/categories/routing/category.routes';
 import { PRICE_TYPE_ROUTES } from '@features/catalog/price-types/routing/price-type.routes';
 import { PRODUCT_ROUTES } from '@features/catalog/products/routing/product.routes';
-import { CREDIT_NOTE_ROUTES } from '@features/sales/invoices/credit-notes/routing/credit-notes.routes';
-import { DEBIT_NOTE_ROUTES } from '@features/sales/invoices/debit-notes/routing/debit-notes.routes';
-import { INVOICE_ROUTES } from '@features/sales/invoices/invoices/routing/invoices.routes';
-import { RETURN_ROUTES } from '@features/sales/invoices/returns/routing/returns.routes';
+import { INVOICE_ROUTES } from '@features/sales/invoices/routing/invoices.routes';
 import { PAYMENT_METHOD_ROUTES } from '@features/finance/treasury/payment-methods/routing/payment-methods.routes';
 import { RECEIVABLES_ROUTES } from '@features/finance/treasury/receivables/routing/receivables.routes';
 import { WAREHOUSE_ROUTES } from '@features/inventory/warehouses/routing/warehouse.routes';
@@ -42,10 +39,7 @@ const modules: Routes[] = [
   CATEGORY_ROUTES,
   PRICE_TYPE_ROUTES,
   PRODUCT_ROUTES,
-  CREDIT_NOTE_ROUTES,
-  DEBIT_NOTE_ROUTES,
   INVOICE_ROUTES,
-  RETURN_ROUTES,
   PAYMENT_METHOD_ROUTES,
   RECEIVABLES_ROUTES,
   WAREHOUSE_ROUTES,

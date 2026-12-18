@@ -9,7 +9,7 @@ export enum SupplierPermission {
 export const SUPPLIER_PERMISSIONS = [
   { code: SupplierPermission.VIEW_LIST, labelKey: 'partners.suppliers.permissions.viewList' },
   { code: SupplierPermission.VIEW_DETAIL, labelKey: 'partners.suppliers.permissions.viewDetail' },
+  { code: SupplierPermission.CREATE, labelKey: 'partners.suppliers.permissions.create' },
   { code: SupplierPermission.EDIT, labelKey: 'partners.suppliers.permissions.edit' },
   { code: SupplierPermission.DELETE, labelKey: 'partners.suppliers.permissions.delete' },
-  { code: SupplierPermission.CREATE, labelKey: 'partners.suppliers.permissions.create' },
 ] as const;

@@ -14,33 +14,33 @@ export const USER_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            '@features/platform/auth/user/pages/users-list-page/users-list-page.component'
-          ).then((m) => m.UsersListPageComponent),
+          import('@features/platform/auth/user/pages/users-list-page/users-list-page.component').then(
+            (m) => m.UsersListPageComponent,
+          ),
         title: 'Usuarios',
       },
       {
         path: 'new',
         loadComponent: () =>
-          import(
-            '@features/platform/auth/user/pages/users-form-page/users-form-page.component'
-          ).then((m) => m.UsersFormPageComponent),
+          import('@features/platform/auth/user/pages/users-form-page/users-form-page.component').then(
+            (m) => m.UsersFormPageComponent,
+          ),
         title: 'Nuevo Usuario',
       },
       {
         path: ':id',
         loadComponent: () =>
-          import(
-            '@features/platform/auth/user/pages/users-details-page/users-details-page.component'
-          ).then((m) => m.UsersDetailsPageComponent),
+          import('@features/platform/auth/user/pages/users-details-page/users-details-page.component').then(
+            (m) => m.UsersDetailsPageComponent,
+          ),
         title: 'Detalles del Usuario',
       },
       {
         path: ':id/edit',
         loadComponent: () =>
-          import(
-            '@features/platform/auth/user/pages/users-form-page/users-form-page.component'
-          ).then((m) => m.UsersFormPageComponent),
+          import('@features/platform/auth/user/pages/users-form-page/users-form-page.component').then(
+            (m) => m.UsersFormPageComponent,
+          ),
         title: 'Editar Usuario',
       },
     ],

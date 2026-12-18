@@ -2,9 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CreditNoteApiService } from '@features/sales/invoices/credit-notes/services/api/credit-note-api.service';
-import { DebitNoteApiService } from '@features/sales/invoices/debit-notes/services/api/debit-note-api.service';
-import { InvoiceDetails } from '@features/sales/invoices/invoices/models/interfaces/invoice-details.interface';
+import { CreditNoteApiService } from '@features/sales/invoices/services/api/credit-note-api.service';
+import { DebitNoteApiService } from '@features/sales/invoices/services/api/debit-note-api.service';
+import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
 import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-dialog.component';
 
 describe('NoteFormDialogComponent', () => {
@@ -73,6 +73,29 @@ describe('NoteFormDialogComponent', () => {
       }),
     );
     expect(fixture.componentInstance.isSubmitting()).toBe(false);
+  });
+
+  it('shows only note types the user can create', () => {
+    fixture.componentRef.setInput('canCreateCreditNote', false);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.noteTypeOptions().map((option) => option.value)).toEqual([
+      'DEBIT',
+    ]);
+    expect(fixture.componentInstance.noteType()).toBe('DEBIT');
+  });
+
+  it('blocks submission when no note type can be created', () => {
+    fixture.componentRef.setInput('canCreateCreditNote', false);
+    fixture.componentRef.setInput('canCreateDebitNote', false);
+    fixture.componentInstance.amount.set(10);
+    fixture.componentInstance.reason.set('Motivo');
+    fixture.detectChanges();
+
+    fixture.componentInstance.submit();
+
+    expect(creditNoteApi.create).not.toHaveBeenCalled();
+    expect(debitNoteApi.create).not.toHaveBeenCalled();
   });
 });
 

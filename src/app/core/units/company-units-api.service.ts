@@ -1,11 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import {
-  CompanyUnits,
-  UnitPreset,
-  UpdateCompanyUnits,
-} from '@core/units/models/unit.models';
+import { CompanyUnits, UnitPreset, UpdateCompanyUnits } from '@core/units/models/unit.models';
 
 @Injectable({ providedIn: 'root' })
 export class CompanyUnitsApiService {

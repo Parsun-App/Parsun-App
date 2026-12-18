@@ -26,8 +26,6 @@ describe('WarehouseApiService', () => {
     {
       id: 'wh-001',
       name: 'Almacén Central',
-      state: 'Distrito Capital',
-      municipality: 'Libertador',
       active: true,
     },
   ];
@@ -35,8 +33,6 @@ describe('WarehouseApiService', () => {
   const mockDetails: WarehouseDetails = {
     id: 'wh-001',
     name: 'Almacén Central',
-    state: 'Distrito Capital',
-    municipality: 'Libertador',
     address: 'Av. Principal #123',
     description: 'Almacén principal',
     active: true,
@@ -115,16 +111,6 @@ describe('WarehouseApiService', () => {
       expect(req.request.params.get('orderDir')).toBe('asc');
       req.flush(mockPagedResponse(mockList));
     });
-
-    it('should include state filter', () => {
-      const filters: WarehouseFilters = { state: 'Zulia' };
-
-      service.getAll(filters).subscribe();
-
-      const req = httpMock.expectOne((r) => r.url === '/api/warehouses' && r.method === 'GET');
-      expect(req.request.params.get('state')).toBe('Zulia');
-      req.flush(mockPagedResponse([]));
-    });
   });
 
   describe('getOptions()', () => {
@@ -157,8 +143,6 @@ describe('WarehouseApiService', () => {
       const bare = {
         id: 'wh-001',
         name: 'Test',
-        state: 'X',
-        municipality: 'Y',
         active: true,
         createdAt: '',
         updatedAt: '',
@@ -178,8 +162,6 @@ describe('WarehouseApiService', () => {
     it('should POST /api/warehouses with data and return details', () => {
       const createData: WarehouseCreate = {
         name: 'Nuevo Almacén',
-        state: 'Carabobo',
-        municipality: 'Valencia',
         address: 'Calle 123',
         description: 'Test',
       };
@@ -199,8 +181,6 @@ describe('WarehouseApiService', () => {
     it('should PUT /api/warehouses/:id with data and return details', () => {
       const updateData: WarehouseUpdate = {
         name: 'Almacén Actualizado',
-        state: 'Carabobo',
-        municipality: 'Valencia',
       };
 
       service.update('wh-001', updateData).subscribe((result) => {

@@ -29,7 +29,7 @@ export class TopProductsReportApiService {
     if (filters.dateFrom) params = params.set('dateFrom', filters.dateFrom);
     if (filters.dateTo) params = params.set('dateTo', filters.dateTo);
     for (const categoryId of filters.categoryIds ?? []) {
-      params = params.append('categoryIds', categoryId);
+      params = params.append('categoryIds[]', categoryId);
     }
     if (filters.limit && filters.limit > 0) {
       params = params.set('limit', filters.limit);

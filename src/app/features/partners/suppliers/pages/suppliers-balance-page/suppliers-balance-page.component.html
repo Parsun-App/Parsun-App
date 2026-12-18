@@ -29,6 +29,7 @@
                 (ngModelChange)="filterDateFrom.set($event)"
                 dateFormat="dd/mm/yy"
                 [placeholder]="'finance.billing.invoices.startDate' | translate"
+                [ngModelOptions]="{ standalone: true }"
               />
             </div>
             <div class="flex flex-col gap-1">
@@ -41,6 +42,7 @@
                 (ngModelChange)="filterDateTo.set($event)"
                 dateFormat="dd/mm/yy"
                 [placeholder]="'finance.billing.invoices.endDate' | translate"
+                [ngModelOptions]="{ standalone: true }"
               />
             </div>
           </div>
@@ -59,6 +61,7 @@
               placeholder="finance.billing.invoices.allTypes"
               [showClear]="true"
               [maxSelectedLabels]="2"
+              [ngModelOptions]="{ standalone: true }"
             />
           </div>
 
@@ -74,6 +77,7 @@
                 [ngModel]="filterNumber()"
                 (ngModelChange)="filterNumber.set($event)"
                 [placeholder]="'partners.customers.eGInv001' | translate"
+                [ngModelOptions]="{ standalone: true }"
               />
             </div>
             <div class="flex flex-col gap-1">
@@ -87,6 +91,7 @@
                 [ngModel]="filterReference()"
                 (ngModelChange)="filterReference.set($event)"
                 [placeholder]="'partners.customers.searchReference' | translate"
+                [ngModelOptions]="{ standalone: true }"
               />
             </div>
           </div>
@@ -103,8 +108,9 @@
               currency="USD"
               locale="en-US"
               placeholder="$0.00"
-              styleClass="w-full"
+              class="w-full"
               inputStyleClass="w-full"
+              [ngModelOptions]="{ standalone: true }"
             />
           </div>
         </app-list-filter>

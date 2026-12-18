@@ -32,15 +32,10 @@
         {{ 'core.pendingtabs.pendingTabs' | translate }}
       </h3>
       @if (tabs().length > 0) {
-        <button
-          (click)="clearAllTabs()"
-          pButton
-          [label]="'core.pendingtabs.clearAll' | translate"
-          icon="pi pi-trash"
-          severity="danger"
-          [text]="true"
-          size="small"
-        ></button>
+        <button (click)="clearAllTabs()" pButton severity="danger" [text]="true" size="small">
+          <i class="pi pi-trash"></i>
+          <span>{{ 'core.pendingtabs.clearAll' | translate }}</span>
+        </button>
       }
     </div>
 
@@ -82,13 +77,14 @@
               <button
                 (click)="removeTab(tab.id)"
                 pButton
-                icon="pi pi-times"
                 [text]="true"
                 [rounded]="true"
                 size="small"
                 severity="danger"
                 [pTooltip]="'finance.billing.creditnotes.delete' | translate"
-              ></button>
+              >
+                <i class="pi pi-times"></i>
+              </button>
             </div>
           </div>
         }

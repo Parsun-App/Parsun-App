@@ -33,6 +33,7 @@
                   optionValue="value"
                   placeholder="finance.billing.invoices.allStatuses"
                   [maxSelectedLabels]="2"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="shared.dateFrom">
@@ -42,6 +43,7 @@
                   [showClear]="true"
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'shared.dateFrom' | translate"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="shared.dateTo">
@@ -51,6 +53,7 @@
                   [showClear]="true"
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'shared.dateTo' | translate"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -80,109 +83,182 @@
       </app-panel-card>
     } @else {
       @if (!viewport.isMobile()) {
-      <app-list-container class="mt-4 hidden md:block">
-        <div class="relative">
+        <app-list-container class="mt-4 hidden md:block">
+          <div class="relative">
+            @if (loading()) {
+              <div
+                class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl"
+              >
+                <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
+              </div>
+            }
+            @if (hasFilteredResults()) {
+              <app-empty-state
+                icon="pi-search"
+                [title]="'finance.billing.creditnotes.noResultsFound' | translate"
+                [message]="
+                  'sales.orders.noOrdersMatchYourSearchTryOtherTermsOrCreateANewOrder' | translate
+                "
+              />
+            } @else {
+              <div class="overflow-x-auto rounded-t-2xl">
+                <p-table
+                  [value]="orders()"
+                  [stripedRows]="true"
+                  [customSort]="true"
+                  (sortFunction)="onSort($event)"
+                >
+                  <ng-template #header>
+                    <tr>
+                      <th pSortableColumn="orderNumber" class="w-28">
+                        <div class="font-semibold">
+                          {{ 'analytics.dashboard.number' | translate }}
+                          <p-sorticon field="orderNumber" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="customerName" class="w-auto">
+                        <div class="font-semibold">
+                          {{ 'shared.customer' | translate }} <p-sorticon field="customerName" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="status" class="w-32">
+                        <div class="font-semibold">
+                          {{ 'finance.billing.invoices.status' | translate }}
+                          <p-sorticon field="status" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="subtotal" class="w-32 text-right">
+                        <div class="font-semibold">
+                          {{ 'shared.total' | translate }} <p-sorticon field="subtotal" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="createdAt" class="w-32 hidden lg:table-cell">
+                        <div class="font-semibold">
+                          {{ 'finance.billing.invoices.date' | translate }}
+                          <p-sorticon field="createdAt" />
+                        </div>
+                      </th>
+                      <th class="w-28">
+                        <div class="font-semibold text-center">
+                          {{ 'shared.actions' | translate }}
+                        </div>
+                      </th>
+                    </tr>
+                  </ng-template>
+                  <ng-template #body let-order>
+                    <tr class="transition-colors duration-150">
+                      <td>
+                        <span class="text-sm font-mono text-surface-500"
+                          >#{{ order.orderNumber }}</span
+                        >
+                      </td>
+                      <td>
+                        <div class="font-medium">{{ order.customerAlias }}</div>
+                      </td>
+                      <td>
+                        <app-text-badge
+                          [label]="getStatusLabel(order.status) | translate"
+                          [variant]="getStatusVariant(order.status)"
+                        />
+                      </td>
+                      <td class="text-right">
+                        <span class="text-sm font-medium">{{
+                          order.totalAmount | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                        }}</span>
+                      </td>
+                      <td class="hidden lg:table-cell">
+                        <div class="text-sm text-surface-500">
+                          {{ order.createdAt | localizedDate: 'dd/MM/yyyy' }}
+                        </div>
+                      </td>
+                      <td>
+                        <div class="flex justify-center">
+                          <app-list-action-buttons [actions]="actionsFor(order)" />
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+              <div class="px-4 sm:px-6 py-3">
+                <app-paginator
+                  [first]="first()"
+                  [rows]="rows()"
+                  [totalRecords]="totalElements()"
+                  [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
+                  [showCurrentPageReport]="true"
+                  [currentPageReportTemplate]="
+                    'sales.orders.showingFirstToLastOfTotalrecordsOrders' | translate
+                  "
+                  (pageChange)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? 10 })"
+                />
+              </div>
+            }
+          </div>
+        </app-list-container>
+      }
+
+      @if (viewport.isMobile()) {
+        <div class="md:hidden mt-6 relative">
           @if (loading()) {
             <div
-              class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl"
+              class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl min-h-[200px]"
             >
               <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
             </div>
           }
           @if (hasFilteredResults()) {
-            <app-empty-state
-              icon="pi-search"
-              [title]="'finance.billing.creditnotes.noResultsFound' | translate"
-              [message]="
-                'sales.orders.noOrdersMatchYourSearchTryOtherTermsOrCreateANewOrder' | translate
-              "
-            />
+            <app-panel-card>
+              <app-empty-state
+                icon="pi-search"
+                [title]="'finance.billing.creditnotes.noResultsFound' | translate"
+                [message]="
+                  'sales.orders.noOrdersMatchYourSearchTryOtherTermsOrCreateANewOrder' | translate
+                "
+              />
+            </app-panel-card>
           } @else {
-            <div class="overflow-x-auto rounded-t-2xl">
-              <p-table
-                [value]="orders()"
-                styleClass="p-datatable-striped"
-                [customSort]="true"
-                (sortFunction)="onSort($event)"
-              >
-                <ng-template pTemplate="header">
-                  <tr>
-                    <th pSortableColumn="orderNumber" class="w-28">
-                      <div class="font-semibold">
-                        {{ 'analytics.dashboard.number' | translate }}
-                        <p-sortIcon field="orderNumber" />
+            <div class="flex flex-col gap-4">
+              @for (order of orders(); track order.id) {
+                <app-panel-card padding="p-5">
+                  <div class="flex justify-between items-start mb-3">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xs font-mono text-surface-400"
+                          >#{{ order.orderNumber }}</span
+                        >
                       </div>
-                    </th>
-                    <th pSortableColumn="customerName" class="w-auto">
-                      <div class="font-semibold">
-                        {{ 'shared.customer' | translate }} <p-sortIcon field="customerName" />
+                      <h3 class="font-bold text-base text-surface-900 dark:text-surface-0 mb-1">
+                        {{ order.customerAlias }}
+                      </h3>
+                      <p class="text-sm font-medium mb-2">
+                        {{ order.totalAmount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                      </p>
+                      <div class="flex flex-wrap gap-2">
+                        <app-text-badge
+                          [label]="getStatusLabel(order.status) | translate"
+                          [variant]="getStatusVariant(order.status)"
+                        />
                       </div>
-                    </th>
-                    <th pSortableColumn="status" class="w-32">
-                      <div class="font-semibold">
-                        {{ 'finance.billing.invoices.status' | translate }}
-                        <p-sortIcon field="status" />
-                      </div>
-                    </th>
-                    <th pSortableColumn="subtotal" class="w-32 text-right">
-                      <div class="font-semibold">
-                        {{ 'shared.total' | translate }} <p-sortIcon field="subtotal" />
-                      </div>
-                    </th>
-                    <th pSortableColumn="createdAt" class="w-32 hidden lg:table-cell">
-                      <div class="font-semibold">
-                        {{ 'finance.billing.invoices.date' | translate }}
-                        <p-sortIcon field="createdAt" />
-                      </div>
-                    </th>
-                    <th class="w-28">
-                      <div class="font-semibold text-center">
-                        {{ 'shared.actions' | translate }}
-                      </div>
-                    </th>
-                  </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-order>
-                  <tr class="transition-colors duration-150">
-                    <td>
-                      <span class="text-sm font-mono text-surface-500"
-                        >#{{ order.orderNumber }}</span
-                      >
-                    </td>
-                    <td>
-                      <div class="font-medium">{{ order.customerAlias }}</div>
-                    </td>
-                    <td>
-                      <app-text-badge
-                        [label]="getStatusLabel(order.status) | translate"
-                        [variant]="getStatusVariant(order.status)"
-                      />
-                    </td>
-                    <td class="text-right">
-                      <span class="text-sm font-medium">{{
-                        order.totalAmount | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                      }}</span>
-                    </td>
-                    <td class="hidden lg:table-cell">
-                      <div class="text-sm text-surface-500">
-                        {{ order.createdAt | localizedDate: 'dd/MM/yyyy' }}
-                      </div>
-                    </td>
-                    <td>
-                      <div class="flex justify-center">
-                        <app-list-action-buttons [actions]="actionsFor(order)" />
-                      </div>
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
+                    </div>
+                    <div class="text-xs text-surface-400 ml-2">
+                      {{ order.createdAt | localizedDate: 'dd/MM/yyyy' }}
+                    </div>
+                  </div>
+                  <div
+                    class="flex gap-1 justify-end pt-3 border-t border-surface-200 dark:border-surface-700"
+                  >
+                    <app-list-action-buttons [actions]="actionsFor(order)" />
+                  </div>
+                </app-panel-card>
+              }
             </div>
-            <div class="px-4 sm:px-6 py-3">
+            <div class="px-4 py-3 mt-2">
               <app-paginator
                 [first]="first()"
                 [rows]="rows()"
                 [totalRecords]="totalElements()"
-                [rowsPerPageOptions]="[10, 25, 50, 100]"
+                [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
                 [showCurrentPageReport]="true"
                 [currentPageReportTemplate]="
                   'sales.orders.showingFirstToLastOfTotalrecordsOrders' | translate
@@ -192,109 +268,36 @@
             </div>
           }
         </div>
-      </app-list-container>
-      }
-
-      @if (viewport.isMobile()) {
-      <div class="md:hidden mt-6 relative">
-        @if (loading()) {
-          <div
-            class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl min-h-[200px]"
-          >
-            <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
-          </div>
-        }
-        @if (hasFilteredResults()) {
-          <app-panel-card>
-            <app-empty-state
-              icon="pi-search"
-              [title]="'finance.billing.creditnotes.noResultsFound' | translate"
-              [message]="
-                'sales.orders.noOrdersMatchYourSearchTryOtherTermsOrCreateANewOrder' | translate
-              "
-            />
-          </app-panel-card>
-        } @else {
-          <div class="flex flex-col gap-4">
-            @for (order of orders(); track order.id) {
-              <app-panel-card padding="p-5">
-                <div class="flex justify-between items-start mb-3">
-                  <div class="flex-1">
-                    <div class="flex items-center gap-2 mb-1">
-                      <span class="text-xs font-mono text-surface-400"
-                        >#{{ order.orderNumber }}</span
-                      >
-                    </div>
-                    <h3 class="font-bold text-base text-surface-900 dark:text-surface-0 mb-1">
-                      {{ order.customerAlias }}
-                    </h3>
-                    <p class="text-sm font-medium mb-2">
-                      {{ order.totalAmount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                    </p>
-                    <div class="flex flex-wrap gap-2">
-                      <app-text-badge
-                        [label]="getStatusLabel(order.status) | translate"
-                        [variant]="getStatusVariant(order.status)"
-                      />
-                    </div>
-                  </div>
-                  <div class="text-xs text-surface-400 ml-2">
-                    {{ order.createdAt | localizedDate: 'dd/MM/yyyy' }}
-                  </div>
-                </div>
-                <div
-                  class="flex gap-1 justify-end pt-3 border-t border-surface-200 dark:border-surface-700"
-                >
-                  <app-list-action-buttons [actions]="actionsFor(order)" />
-                </div>
-              </app-panel-card>
-            }
-          </div>
-          <div class="px-4 py-3 mt-2">
-            <app-paginator
-              [first]="first()"
-              [rows]="rows()"
-              [totalRecords]="totalElements()"
-              [rowsPerPageOptions]="[10, 25, 50, 100]"
-              [showCurrentPageReport]="true"
-              [currentPageReportTemplate]="
-                'sales.orders.showingFirstToLastOfTotalrecordsOrders' | translate
-              "
-              (pageChange)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? 10 })"
-            />
-          </div>
-        }
-      </div>
       }
     }
   </div>
 </div>
 @if (cancelDialogVisible()) {
-<app-cancel-order-dialog
-  [visible]="cancelDialogVisible()"
-  [order]="orderToCancel()"
-  (confirmed)="onCancelDialogConfirmed($event)"
-  (cancelled)="onCancelDialogDismissed()"
-/>
+  <app-cancel-order-dialog
+    [visible]="cancelDialogVisible()"
+    [order]="orderToCancel()"
+    (confirmed)="onCancelDialogConfirmed($event)"
+    (cancelled)="onCancelDialogDismissed()"
+  />
 }
 @if (invoiceDialogVisible()) {
-<app-convert-order-to-invoice-dialog
-  [visible]="invoiceDialogVisible()"
-  [orderId]="orderToInvoice()?.id ?? null"
-  [orderNumber]="orderToInvoice()?.orderNumber ?? ''"
-  [customerName]="orderToInvoice()?.customerAlias ?? ''"
-  [totalAmount]="orderToInvoice()?.totalAmount ?? 0"
-  [customerId]="orderToInvoice()?.customerId ?? ''"
-  (confirmed)="onInvoiceDialogConfirmed($event)"
-  (cancelled)="onInvoiceDialogDismissed()"
-/>
+  <app-convert-order-to-invoice-dialog
+    [visible]="invoiceDialogVisible()"
+    [orderId]="orderToInvoice()?.id ?? null"
+    [orderNumber]="orderToInvoice()?.orderNumber ?? ''"
+    [customerName]="orderToInvoice()?.customerAlias ?? ''"
+    [totalAmount]="orderToInvoice()?.totalAmount ?? 0"
+    [customerId]="orderToInvoice()?.customerId ?? ''"
+    (confirmed)="onInvoiceDialogConfirmed($event)"
+    (cancelled)="onInvoiceDialogDismissed()"
+  />
 }
 
 @if (confirmOrderId()) {
-<app-confirm-order-dialog
-  [visible]="!!confirmOrderId()"
-  [orderId]="confirmOrderId()"
-  (confirmed)="onOrderConfirmed($event)"
-  (cancelled)="confirmOrderId.set(null)"
-/>
+  <app-confirm-order-dialog
+    [visible]="!!confirmOrderId()"
+    [orderId]="confirmOrderId()"
+    (confirmed)="onOrderConfirmed($event)"
+    (cancelled)="confirmOrderId.set(null)"
+  />
 }

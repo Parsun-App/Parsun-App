@@ -83,7 +83,6 @@ describe('CommercialCatalogPdfModalComponent', () => {
     component.search.set('test');
     component.categoryIds.set(['cat-1']);
     component.priceTypeId.set('pt-1');
-    component.active.set(false);
 
     component.generatePdf();
 
@@ -91,9 +90,8 @@ describe('CommercialCatalogPdfModalComponent', () => {
       search: 'test',
       categoryIds: ['cat-1'],
       warehouseIds: undefined,
-      showStock: true,
+      showStock: false,
       priceTypeId: 'pt-1',
-      active: false,
     });
   });
 
@@ -103,9 +101,8 @@ describe('CommercialCatalogPdfModalComponent', () => {
       search: undefined,
       categoryIds: undefined,
       warehouseIds: undefined,
-      showStock: true,
+      showStock: false,
       priceTypeId: undefined,
-      active: true,
     });
   });
 

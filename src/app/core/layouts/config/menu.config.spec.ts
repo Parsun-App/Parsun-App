@@ -11,7 +11,6 @@ function createCallbacks(): MenuCallbacks {
     openCustomerEditPicker: vi.fn(),
     openCustomerBalancePicker: vi.fn(),
     openSupplierBalancePicker: vi.fn(),
-    openCatalogModal: vi.fn(),
     openCommercialCatalogModal: vi.fn(),
     openStockModal: vi.fn(),
     openMovementsModal: vi.fn(),
@@ -55,15 +54,12 @@ describe('ERP navigation', () => {
     expect(
       menu.find((item) => item.label === 'Ventas')?.children?.map((item) => item.label),
     ).toEqual(['Presupuestos', 'Pedidos', 'Facturas']);
-    const invoices = menu
+    const invoiceEntry = menu
       .find((item) => item.label === 'Ventas')
       ?.children?.find((item) => item.label === 'Facturas');
-    expect(invoices?.children?.map((item) => item.label)).toEqual(
-      expect.arrayContaining(['Notas de débito', 'Notas de crédito', 'Devoluciones']),
-    );
-    const invoiceEntry = invoices?.children?.find((item) => item.label === 'Facturas');
     expect(invoiceEntry?.children?.map((item) => item.label)).toEqual(
       expect.arrayContaining([
+        'Ver facturas',
         'Ver detalle de factura',
         'Editar factura',
         'Eliminar factura',
@@ -93,21 +89,16 @@ describe('ERP navigation', () => {
     flatten(folder?.children ?? [])
       .filter((item) => item.command)
       .forEach((item) => item.command?.());
-    const documentRoutes = [
-      '/sales/invoices',
-      '/sales/returns',
-      '/sales/credit-notes',
-      '/sales/debit-notes',
-    ];
+    const documentRoutes = ['/sales/invoices'];
     for (const definition of LIST_NAVIGATION_DEFINITIONS.filter((entry) =>
       documentRoutes.includes(entry.route),
     )) {
-      const document = folder?.children?.find((item) =>
-        item.children?.some((child) => child.routerLink === definition.route),
-      );
-      expect(document, definition.route).toBeDefined();
       expect(
-        document?.children?.some((child) => child.routerLink === `${definition.route}/new`),
+        folder?.children?.some((child) => child.routerLink === definition.route),
+        definition.route,
+      ).toBe(true);
+      expect(
+        folder?.children?.some((child) => child.routerLink === `${definition.route}/new`),
       ).toBe(true);
       for (const action of definition.actions) {
         expect(callbacks.openListAction).toHaveBeenCalledWith(
@@ -134,7 +125,7 @@ describe('ERP navigation', () => {
     ).toBe(true);
   });
 
-  it('orders every module as list, detail, edit, delete, other actions and reports', () => {
+  it('orders every module as list, detail, create, edit, other actions, delete, history and reports', () => {
     const all = flatten(buildMenuItems(createCallbacks()));
     for (const definition of LIST_NAVIGATION_DEFINITIONS) {
       const group = all.find((item) =>
@@ -146,9 +137,9 @@ describe('ERP navigation', () => {
         if (item.label === 'Reportes') return 7;
         if (item.label === 'Historial') return 6;
         if (/^Ver detalle|^Ver detalles|^Ver deuda/.test(item.label)) return 0;
-        if (item.requiredAction === 'UPDATE') return 1;
-        if (item.requiredAction === 'DELETE') return 2;
-        if (item.routerLink?.endsWith('/new')) return 3;
+        if (item.routerLink?.endsWith('/new')) return 1;
+        if (item.requiredAction === 'UPDATE') return 2;
+        if (item.requiredAction === 'DELETE') return 5;
         if (item.requiredAction === 'EXPORT' && !item.label.startsWith('Descargar PDF')) return 5;
         return 4;
       };
@@ -171,7 +162,6 @@ describe('ERP navigation', () => {
         '/catalog/price-types',
         '/partners/suppliers',
         '/procurement/purchases',
-        '/procurement/purchase-returns',
         '/catalog/products',
         '/catalog/categories',
         '/inventory/warehouses',
@@ -179,9 +169,6 @@ describe('ERP navigation', () => {
         '/inventory/warehouses/movements',
         '/finance/treasury/receivables',
         '/finance/treasury/payables',
-        '/sales/credit-notes',
-        '/sales/debit-notes',
-        '/sales/returns',
         '/finance/treasury/payment-methods',
         '/platform/users',
         '/platform/roles',
@@ -208,20 +195,29 @@ describe('ERP navigation', () => {
     const menu = buildMenuItems(createCallbacks());
     const all = flatten(menu);
     const reportGroups = all.filter((item) => item.label === 'Reportes');
-    expect(reportGroups).toHaveLength(9);
+    expect(reportGroups).toHaveLength(7);
     expect(reportGroups.every((item) => !!item.children?.length)).toBe(true);
     expect(all.some((item) => item.routerLink === '/analytics/reports/inventory')).toBe(false);
 
     for (const [owner, reports] of [
       ['Presupuestos', ['Reporte de presupuestos']],
       ['Pedidos', ['Reporte de pedidos']],
-      ['Facturas', ['Reporte de facturas']],
+      [
+        'Facturas',
+        [
+          'Reporte de facturas',
+          'Reporte de listados de facturas',
+          'Reporte de ventas por cliente',
+          'Reporte de productos más vendidos',
+        ],
+      ],
       ['Compras', ['Reporte de compras']],
-      ['Productos', ['Reporte de productos', 'Reporte de catálogo comercial']],
-      ['Almacenes', ['Reporte de stock', 'Reporte de movimientos']],
+      [
+        'Almacenes',
+        ['Reporte de stock', 'Reporte de movimientos', 'Reporte de catálogo comercial'],
+      ],
       ['Cuentas por cobrar', ['Reporte de cuentas por cobrar']],
       ['Cuentas por pagar', ['Reporte de cuentas por pagar']],
-      ['Análisis', ['Ventas por cliente', 'Productos más vendidos']],
     ] as const) {
       const sections = all.filter((item) => item.label === owner && item.children);
       const reportSection = sections
@@ -234,6 +230,20 @@ describe('ERP navigation', () => {
         true,
       );
     }
+  });
+
+  it('places the inventory purchase report last inside the Compras report submenu', () => {
+    const all = flatten(buildMenuItems(createCallbacks()));
+    const compras = all.find(
+      (item) =>
+        item.label === 'Compras' && item.children?.some((child) => child.label === 'Reportes'),
+    );
+    const reports = compras?.children?.find((item) => item.label === 'Reportes');
+    expect(reports?.children?.map((item) => item.label)).toEqual([
+      'Reporte de compras',
+      'Reporte de listados de compras',
+      'Reporte de inventario de compras',
+    ]);
   });
 
   it('keeps the unit document PDFs inside their module Reportes submenu', () => {
@@ -269,7 +279,7 @@ describe('ERP navigation', () => {
     const actions = flatten(buildMenuItems(callbacks)).filter((item) =>
       Object.values(reports).some((callback) => callback === item.command),
     );
-    expect(actions).toHaveLength(12);
+    expect(actions).toHaveLength(11);
     actions.forEach((item) => item.command?.());
     Object.values(reports).forEach((callback) => expect(callback).toHaveBeenCalledOnce());
   });
@@ -337,7 +347,7 @@ describe('ERP navigation', () => {
 
     expect(item?.routerLink).toBe('/inventory/warehouses/movements');
     expect(item?.requiredModule).toBe(BusinessModule.INVENTORY_WAREHOUSES);
-    expect(item?.requiredAction).toBe('READ');
+    expect(item?.requiredAction).toBe('MOVEMENT_HISTORY');
     expect(item?.command).toBeUndefined();
   });
 
@@ -371,14 +381,19 @@ describe('ERP navigation', () => {
     }
   });
 
-  it('uses catalog reports module for the product catalog report and the commercial catalog', () => {
+  it('moves only the commercial catalog report to inventory and keeps catalog pages in catalog', () => {
     const callbacks = createCallbacks();
-    const items = flatten(buildMenuItems(callbacks));
-    expect(items.find((item) => item.command === callbacks.openCatalogModal)?.requiredModule).toBe(
-      BusinessModule.CATALOG_PRODUCTS,
+    const menu = buildMenuItems(callbacks);
+    const catalog = flatten(menu.find((item) => item.label === 'Catálogo')?.children ?? []);
+    const inventory = flatten(menu.find((item) => item.label === 'Inventario')?.children ?? []);
+    expect(catalog.some((item) => item.routerLink === '/catalog/products')).toBe(true);
+    expect(catalog.some((item) => item.label === 'Reporte de productos')).toBe(false);
+    expect(catalog.some((item) => item.command === callbacks.openCommercialCatalogModal)).toBe(
+      false,
     );
     expect(
-      items.find((item) => item.command === callbacks.openCommercialCatalogModal)?.requiredModule,
+      inventory.find((item) => item.command === callbacks.openCommercialCatalogModal)
+        ?.requiredModule,
     ).toBe(BusinessModule.CATALOG_PRODUCTS);
   });
 });

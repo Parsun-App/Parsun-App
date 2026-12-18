@@ -19,6 +19,7 @@
         [(ngModel)]="supplierIds"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <div class="flex items-center gap-2">
@@ -27,6 +28,7 @@
           [(ngModel)]="overdueOnly"
           [binary]="true"
           inputId="overdueOnly"
+          [ngModelOptions]="{ standalone: true }"
         />
         <label for="overdueOnly" class="cursor-pointer text-sm font-medium">
           {{ 'finance.treasury.payables.overdueOnly' | translate }}

@@ -1,5 +1,5 @@
 <app-report-pdf-modal
-  titleKey="inventory.warehouses.movementHistory2"
+  titleKey="inventory.warehouses.movementsReport"
   width="500px"
   [visible]="visible()"
   [loading]="loading()"
@@ -19,6 +19,7 @@
         [(ngModel)]="warehouseIds"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-lookup-multi-select
@@ -29,6 +30,7 @@
         [(ngModel)]="categoryIds"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-multi-select
@@ -40,6 +42,7 @@
         optionValue="value"
         placeholder="finance.billing.invoices.allTypes"
         [maxSelectedLabels]="2"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -52,6 +55,7 @@
             [(ngModel)]="from"
             dateFormat="dd/mm/yy"
             [placeholder]="'finance.treasury.cashregister.selectStartDate' | translate"
+            [ngModelOptions]="{ standalone: true }"
           />
         </div>
 
@@ -64,6 +68,7 @@
             [(ngModel)]="to"
             dateFormat="dd/mm/yy"
             [placeholder]="'finance.treasury.cashregister.selectEndDate' | translate"
+            [ngModelOptions]="{ standalone: true }"
           />
         </div>
       </div>

@@ -8,6 +8,7 @@ import { AuditTrailRequest } from '@features/platform/audit/models';
 export interface ListActionOptions {
   module?: BusinessModule;
   requiredPermissionCode?: AppPermission;
+  requiredAnyPermissionCodes?: AppPermission[];
   requiredPermissions?: string[];
   danger?: boolean;
   disabled?: boolean;

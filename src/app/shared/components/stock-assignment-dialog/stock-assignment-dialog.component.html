@@ -1,13 +1,14 @@
 <p-dialog
   [visible]="true"
   [modal]="true"
+  [focusOnShow]="false"
   [closable]="true"
   appendTo="body"
   [style]="{ width: '44rem', maxHeight: '92vh' }"
   [breakpoints]="{ '640px': '96vw' }"
   (onHide)="close()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #header>
     <app-dialog-header
       icon="pi pi-warehouse"
       title="sales.stockAssignment.title"
@@ -84,7 +85,7 @@
                         }
                       </p>
                     </div>
-                    <p-inputNumber
+                    <p-inputnumber
                       [locale]="locale()"
                       [ngModel]="entry.allocated"
                       (ngModelChange)="updateAllocation(li, ei, $event)"
@@ -96,6 +97,7 @@
                       incrementButtonIcon="pi pi-plus"
                       decrementButtonIcon="pi pi-minus"
                       inputStyleClass="w-24 text-right text-sm font-mono"
+                      [ngModelOptions]="{ standalone: true }"
                     />
                   </div>
                 }
@@ -118,7 +120,7 @@
     }
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #footer>
     <div class="flex justify-end gap-2">
       <p-button
         type="button"

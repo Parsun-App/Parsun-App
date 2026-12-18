@@ -36,6 +36,7 @@
           optionValue="value"
           placeholder="platform.company.selectCompanyType"
           [disabled]="!editable() || service.saving()"
+          [ngModelOptions]="{ standalone: true }"
         />
         <div class="min-h-[20px] mt-1.5"></div>
       </div>
@@ -58,6 +59,7 @@
           display="chip"
           [maxSelectedLabels]="6"
           [disabled]="!editable() || service.saving()"
+          [ngModelOptions]="{ standalone: true }"
         />
         <div class="min-h-[20px] mt-1.5"></div>
       </div>

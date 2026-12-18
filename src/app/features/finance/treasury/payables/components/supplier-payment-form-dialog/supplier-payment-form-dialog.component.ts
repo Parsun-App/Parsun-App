@@ -26,14 +26,17 @@ import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
+import { FileUploadModule, FileSelectEvent } from 'primeng/fileupload';
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { PaymentMethodApiService } from '@features/finance/treasury/payment-methods/services/api/payment-method-api.service';
+import { PayablePermission } from '@features/finance/treasury/payables/permissions';
 import { SupplierPurchaseDebt } from '@features/finance/treasury/payables/models/interfaces/supplier-purchase-debt.interface';
 import { PayPurchaseRequest } from '@features/finance/treasury/payables/models/interfaces/payment-request.interface';
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
+import { referenceOrProofValidator } from '@shared/validators/reference-or-proof.validator';
 
 export type PaymentFormMode = 'single' | 'all' | 'partial' | 'validation';
 
@@ -61,6 +64,7 @@ export interface PaymentMethodOption {
     InputNumberModule,
     SelectModule,
     InputTextModule,
+    FileUploadModule,
     FormsModule,
     ReactiveFormsModule,
   ],
@@ -85,6 +89,7 @@ export class SupplierPaymentFormDialogComponent implements OnInit {
 
   protected readonly loading = signal(false);
   protected readonly paymentMethods = signal<PaymentMethodOption[]>([]);
+  protected readonly justificanteFile = signal<File | null>(null);
   protected readonly maxDate = new Date();
 
   protected form!: FormGroup;
@@ -125,6 +130,19 @@ export class SupplierPaymentFormDialogComponent implements OnInit {
     () => this.mode() === 'single' || this.mode() === 'partial' || this.mode() === 'validation',
   );
 
+  protected readonly submitPermissionCode = computed<PayablePermission>(() => {
+    switch (this.mode()) {
+      case 'single':
+        return PayablePermission.PAY_DIRECT;
+      case 'all':
+        return PayablePermission.PAY_ALL;
+      case 'partial':
+        return PayablePermission.PARTIAL_PAYMENT;
+      case 'validation':
+        return PayablePermission.PAY_WITH_VALIDATION;
+    }
+  });
+
   constructor() {
     effect(() => {
       if (!this.visible()) return;
@@ -144,8 +162,10 @@ export class SupplierPaymentFormDialogComponent implements OnInit {
         paymentDate: today,
         referenceNumber: '',
         notes: '',
+        justificante: null,
         paymentMethodId: this.form.get('paymentMethodId')?.value || methods[0]?.value || '',
       });
+      this.justificanteFile.set(null);
       this.loading.set(false);
     });
 
@@ -191,7 +211,8 @@ export class SupplierPaymentFormDialogComponent implements OnInit {
       amount: value.amount,
       referenceNumber: value.referenceNumber || undefined,
       paymentDate: this.formatDate(value.paymentDate),
-      notes: value.notes || undefined,
+      notes: value.notes?.trim() || undefined,
+      justificante: value.justificante || undefined,
     };
 
     if (this.mode() === 'all') {
@@ -203,7 +224,8 @@ export class SupplierPaymentFormDialogComponent implements OnInit {
 
   protected onCancel(): void {
     if (this.loading()) return;
-    this.form.patchValue({ referenceNumber: '', notes: '' });
+    this.form.patchValue({ referenceNumber: '', notes: '', justificante: null });
+    this.justificanteFile.set(null);
     this.loading.set(false);
     this.submitting.emit(false);
     this.close.emit();
@@ -215,19 +237,40 @@ export class SupplierPaymentFormDialogComponent implements OnInit {
     }
   }
 
+  protected onJustificanteSelect(event: FileSelectEvent): void {
+    this.setJustificante(event.files[0] ?? null);
+  }
+
+  protected removeJustificante(): void {
+    this.setJustificante(null);
+  }
+
+  private setJustificante(file: File | null): void {
+    const control = this.form.get('justificante');
+    control?.markAsDirty();
+    control?.setValue(file);
+    control?.markAsTouched();
+    control?.updateValueAndValidity();
+    this.justificanteFile.set(file);
+  }
+
   private initForm(): void {
     const defaultAmount =
       this.mode() === 'single' ? (this.purchase()?.balance ?? 0) : this.totalDebt();
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    this.form = this.fb.group({
-      amount: [defaultAmount, [Validators.required, Validators.min(0.01)]],
-      paymentDate: [today, [Validators.required]],
-      paymentMethodId: ['', Validators.required],
-      referenceNumber: ['', [Validators.required, Validators.maxLength(100)]],
-      notes: [''],
-    });
+    this.form = this.fb.group(
+      {
+        amount: [defaultAmount, [Validators.required, Validators.min(0.01)]],
+        paymentDate: [today, [Validators.required]],
+        paymentMethodId: ['', Validators.required],
+        referenceNumber: ['', [Validators.maxLength(100)]],
+        notes: [''],
+        justificante: [null as File | null],
+      },
+      { validators: referenceOrProofValidator },
+    );
 
     if (this.mode() === 'all') {
       this.form.get('amount')?.disable();

@@ -1,11 +1,8 @@
-FROM node:22-alpine
+FROM oven/bun:1.4.5-alpine
 
 WORKDIR /app
 
 RUN apk add --no-cache git wget unzip bash curl
-
-RUN wget -qO- https://bun.sh/install | bash -s "bun-v1.3.3"
-ENV PATH="/root/.bun/bin:${PATH}"
 
 COPY package.json bunfig.toml bun.lock ./
 
@@ -19,4 +16,4 @@ RUN chmod +x /usr/local/bin/wait-for-backend.sh
 EXPOSE 4200
 
 ENTRYPOINT ["wait-for-backend.sh"]
-CMD ["./node_modules/.bin/ng", "serve", "--host", "0.0.0.0", "--poll", "2000"]
+CMD ["bunx", "ng", "serve", "--host", "0.0.0.0", "--poll", "2000"]

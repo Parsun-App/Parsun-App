@@ -25,7 +25,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import {
   PaymentType,
   PAYMENT_TYPE_LABELS,
-} from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
+} from '@features/sales/invoices/models/enums/payment-type.enum';
 import { QuoteApiService } from '@features/sales/quotes/services/api/quote-api.service';
 import { QuoteDetails } from '@features/sales/quotes/models/interfaces/quote-details.interface';
 import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';

@@ -1,3 +1,4 @@
+import { PayablePermission } from '@features/finance/treasury/payables/permissions';
 import { StatusVariant } from '@shared/models/status-variant';
 import { LanguageService } from '@core/i18n/language.service';
 import { UserPreferencesService } from '@core/preferences/user-preferences.service';
@@ -57,12 +58,12 @@ import { PayablesSearchParams } from '@features/finance/treasury/payables/servic
 import { SupplierPurchaseDebt } from '@features/finance/treasury/payables/models/interfaces/supplier-purchase-debt.interface';
 import { PurchaseApiService } from '@features/procurement/purchases/services/api/purchase-api.service';
 import { PurchaseDetails } from '@features/procurement/purchases/models/interfaces/purchase-details.interface';
-import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchase-returns/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
+import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchases/components/purchase-return-form-dialog/purchase-return-form-dialog.component';
+import { PurchaseReturnPermission } from '@features/procurement/purchases/permissions';
 import {
   isPurchaseReturnable,
   PurchaseStatus,
 } from '@features/procurement/purchases/models/enums/purchase-status.enum';
-import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { listAction } from '@shared/components/list/list-action-builders';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
@@ -118,6 +119,8 @@ interface StatusFilterOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SupplierDebtDialogComponent {
+  protected readonly PayablePermission = PayablePermission;
+
   readonly locale = inject(LanguageService).locale;
   private readonly preferences = inject(UserPreferencesService);
   private readonly fb = inject(FormBuilder);
@@ -140,6 +143,24 @@ export class SupplierDebtDialogComponent {
   protected readonly supplier = computed(() => this.service.currentSupplier());
   protected readonly purchases = computed(() => this.service.supplierPurchases());
   protected readonly loading = computed(() => this.service.loading());
+
+  protected readonly allDebtPendingValidation = computed(() => {
+    const supplier = this.supplier();
+    return (
+      !!supplier &&
+      supplier.pendingPaymentsAmount > 0 &&
+      supplier.pendingPaymentsAmount >= supplier.totalDebt - 0.01
+    );
+  });
+
+  protected readonly hasPendingValidation = computed(() => {
+    const supplier = this.supplier();
+    return (
+      (supplier?.pendingPaymentsCount ?? 0) > 0 ||
+      (supplier?.pendingPaymentsAmount ?? 0) > 0 ||
+      this.purchases().some((purchase) => purchase.pendingPaymentId !== null)
+    );
+  });
 
   protected readonly initialLoadComplete = signal(false);
   protected readonly loadingPurchases = signal(false);
@@ -301,14 +322,15 @@ export class SupplierDebtDialogComponent {
       ),
     ];
     if (isPurchaseReturnable(purchase.status as PurchaseStatus)) {
-      actions.push(
-        listAction('Devolución', 'CREATE', 'undo', () => this.onPurchaseReturn(purchase), {
-          module: BusinessModule.PURCHASES,
-          disabled: this.loadingReturn(),
-        }),
-      );
+      actions.push({
+        label: 'Devolución',
+        icon: 'pi pi-undo',
+        requiredPermissionCode: PurchaseReturnPermission.CREATE,
+        disabled: this.loadingReturn(),
+        command: () => this.onPurchaseReturn(purchase),
+      });
     }
-    if (purchase.balance > 0) {
+    if (purchase.balance > 0 && !purchase.pendingPaymentId && !this.hasPendingValidation()) {
       actions.push(
         listAction('Registrar pago', 'EXECUTE', 'dollar', () => this.onPayPurchase(purchase)),
       );

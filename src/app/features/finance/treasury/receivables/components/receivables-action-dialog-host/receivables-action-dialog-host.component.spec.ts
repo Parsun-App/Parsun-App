@@ -9,7 +9,7 @@ import { LanguageService } from '@core/i18n/language.service';
 import { TranslationService } from '@core/i18n/translation.service';
 import { UserPreferencesService } from '@core/preferences/user-preferences.service';
 import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
-import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
+import { InvoiceApiService } from '@features/sales/invoices/services/api/invoice-api.service';
 import { PaymentMethodApiService } from '@features/finance/treasury/payment-methods/services/api/payment-method-api.service';
 import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { ReceivablesApplicationService } from '@features/finance/treasury/receivables/services/application/receivables-application.service';
@@ -196,6 +196,59 @@ describe('ReceivablesActionDialogHostComponent', () => {
     expect(component.paymentFormMode()).toBe('partial');
     expect(component.paymentCustomerName()).toBe('Acme');
     expect(component.paymentTotalDebt()).toBe(150);
+  });
+
+  it('opens pay-all with only the remaining debt when part is pending validation', () => {
+    receivableService.loadCustomerDebt.mockImplementation(() => {
+      const detail = { ...customerDebt, pendingPaymentsAmount: 50, pendingPaymentsCount: 1 };
+      currentCustomer.set(detail);
+      return of(detail);
+    });
+
+    actions.open({ customerId: 'customer-1', customerName: 'Acme', action: 'pay_all' });
+    fixture.detectChanges();
+
+    expect(component.paymentFormVisible()).toBe(true);
+    expect(component.paymentFormMode()).toBe('all');
+    expect(component.paymentTotalDebt()).toBe(100);
+  });
+
+  it('opens validation payment with only the remaining debt when part is pending validation', () => {
+    receivableService.loadCustomerDebt.mockImplementation(() => {
+      const detail = { ...customerDebt, pendingPaymentsAmount: 50, pendingPaymentsCount: 1 };
+      currentCustomer.set(detail);
+      return of(detail);
+    });
+
+    actions.open({ customerId: 'customer-1', customerName: 'Acme', action: 'pay_with_validation' });
+    fixture.detectChanges();
+
+    expect(component.paymentFormVisible()).toBe(true);
+    expect(component.paymentFormMode()).toBe('validation');
+    expect(component.paymentTotalDebt()).toBe(100);
+  });
+
+  it('opens single invoice payment with the real balance after pending validation', () => {
+    const partiallyPending: CustomerInvoiceDebt = {
+      ...invoice,
+      balance: 100,
+      realBalance: 60,
+      displayStatus: 'PARTIAL_PENDING_APPROVAL',
+      pendingPayment: {
+        id: 'pending-1',
+        amount: 40,
+        status: 'PENDING',
+        registeredAt: '2026-12-18T10:00:00',
+      },
+    };
+    actions.open({ customerId: 'customer-1', customerName: 'Acme', action: 'view' });
+    fixture.detectChanges();
+
+    component.onPayInvoice(partiallyPending);
+
+    expect(component.paymentFormVisible()).toBe(true);
+    expect(component.paymentFormMode()).toBe('single');
+    expect(component.paymentTotalDebt()).toBe(60);
   });
 
   it('opens the payment form in single mode from the debt dialog pay invoice output', () => {

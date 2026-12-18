@@ -11,15 +11,6 @@
     </div>
   } @else {
     <div class="flex flex-col gap-4">
-      <app-select
-        inputId="mode"
-        label="finance.billing.invoices.reportMode"
-        [options]="modeOptions | translateOptions"
-        [(ngModel)]="mode"
-        optionLabel="label"
-        optionValue="value"
-      />
-
       <div class="grid grid-cols-2 gap-4">
         <div class="flex flex-col gap-1.5">
           <label for="dateFrom" class="parsun-selection-label">
@@ -30,6 +21,7 @@
             [(ngModel)]="dateFrom"
             [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
             [placeholder]="'finance.billing.invoices.startDate' | translate"
+            [ngModelOptions]="{ standalone: true }"
           />
         </div>
 
@@ -42,6 +34,7 @@
             [(ngModel)]="dateTo"
             [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
             [placeholder]="'finance.billing.invoices.endDate' | translate"
+            [ngModelOptions]="{ standalone: true }"
           />
         </div>
       </div>
@@ -54,6 +47,7 @@
         [(ngModel)]="supplierIds"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-multi-select
@@ -65,6 +59,7 @@
         optionValue="value"
         placeholder="finance.billing.invoices.allStatuses"
         [maxSelectedLabels]="2"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-lookup-multi-select
@@ -75,6 +70,7 @@
         [(ngModel)]="productIds"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-lookup-multi-select
@@ -85,6 +81,7 @@
         [(ngModel)]="categoryIds"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
     </div>
   }

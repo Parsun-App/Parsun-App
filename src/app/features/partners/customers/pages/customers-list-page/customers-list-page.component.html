@@ -33,6 +33,7 @@
                   optionValue="value"
                   placeholder="finance.billing.invoices.allTypes"
                   [maxSelectedLabels]="2"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.status">
@@ -43,6 +44,7 @@
                   optionLabel="label"
                   optionValue="value"
                   placeholder="finance.treasury.paymentmethods.all"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
               <app-filter-field labelKey="partners.customers.portal.filterLabel">
@@ -53,31 +55,7 @@
                   optionLabel="label"
                   optionValue="value"
                   placeholder="finance.treasury.paymentmethods.all"
-                />
-              </app-filter-field>
-              <app-filter-field labelKey="partners.suppliers.venezuelanState">
-                <app-multi-select
-                  [options]="stateOptions"
-                  [ngModel]="filterStates()"
-                  (ngModelChange)="onStateFilterChange($event)"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="finance.billing.invoices.allStatuses"
-                  filterPlaceholder="partners.customers.labels.searchStates"
-                  [maxSelectedLabels]="2"
-                />
-              </app-filter-field>
-              <app-filter-field labelKey="inventory.warehouses.municipality">
-                <app-multi-select
-                  [options]="municipalityOptions()"
-                  [ngModel]="filterMunicipalities()"
-                  (ngModelChange)="onMunicipalityFilterChange($event)"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="partners.suppliers.allMunicipalities"
-                  filterPlaceholder="partners.customers.labels.searchMunicipalities"
-                  [maxSelectedLabels]="2"
-                  [disabled]="filterStates().length === 0"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -106,130 +84,219 @@
         />
       </app-panel-card>
     } @else {
-      <app-list-container class="mt-4 hidden md:block">
-        <div class="relative">
+      @if (!viewport.isMobile()) {
+        <app-list-container class="mt-4">
+          <div class="relative">
+            @if (loading()) {
+              <div
+                class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl"
+              >
+                <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
+              </div>
+            }
+            @if (hasFilteredResults()) {
+              <app-empty-state
+                icon="pi-search"
+                [title]="'finance.billing.creditnotes.noResultsFound' | translate"
+                [message]="
+                  'partners.customers.noCustomersMatchYourSearchTryOtherTermsOrCreateANewCustomer'
+                    | translate
+                "
+              />
+            } @else {
+              <div class="overflow-x-auto rounded-t-2xl">
+                <p-table
+                  [value]="customers()"
+                  [customSort]="true"
+                  (sortFunction)="onSort($event)"
+                  [stripedRows]="true"
+                  [rowTrackBy]="trackById"
+                >
+                  <ng-template #header>
+                    <tr>
+                      <th pSortableColumn="code" class="w-20">
+                        <div class="flex items-center gap-2 font-semibold">
+                          {{ 'finance.treasury.paymentmethods.code' | translate }}
+                          <p-sorticon field="code" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="legalName" class="w-auto">
+                        <div class="flex items-center gap-2 font-semibold">
+                          {{ 'partners.suppliers.legalName' | translate }}
+                          <p-sorticon field="legalName" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="alias" class="w-auto hidden lg:table-cell">
+                        <div class="flex items-center gap-2 font-semibold">
+                          {{ 'partners.suppliers.alias' | translate }}
+                          <p-sorticon field="alias" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="rif" class="w-auto hidden lg:table-cell">
+                        <div class="flex items-center gap-2 font-semibold">
+                          RIF
+                          <p-sorticon field="rif" />
+                        </div>
+                      </th>
+                      <th pSortableColumn="type" class="w-32">
+                        <div class="flex items-center gap-2 font-semibold">
+                          {{ 'shared.type' | translate }}
+                          <p-sorticon field="type" />
+                        </div>
+                      </th>
+                      <th class="w-24">
+                        <div class="font-semibold">
+                          {{ 'finance.billing.invoices.status' | translate }}
+                        </div>
+                      </th>
+                      <th class="w-28">
+                        <div class="font-semibold">
+                          {{ 'partners.customers.portal.column' | translate }}
+                        </div>
+                      </th>
+                      <th class="w-20">
+                        <div class="font-semibold text-center">
+                          {{ 'shared.actions' | translate }}
+                        </div>
+                      </th>
+                    </tr>
+                  </ng-template>
+                  <ng-template #body let-customer>
+                    <tr class="transition-colors duration-150">
+                      <td>
+                        <span class="text-sm font-mono text-surface-500">#{{ customer.code }}</span>
+                      </td>
+                      <td>
+                        <div class="font-medium">{{ customer.legalName }}</div>
+                      </td>
+                      <td class="hidden lg:table-cell">
+                        <div class="text-sm text-surface-600 dark:text-surface-400">
+                          {{ customer.alias }}
+                        </div>
+                      </td>
+                      <td class="hidden lg:table-cell">
+                        <div class="text-sm font-mono">{{ customer.rif }}</div>
+                      </td>
+                      <td>
+                        <span [class]="labelBadgeClass">{{
+                          getTypeLabel(customer.type) | translate
+                        }}</span>
+                      </td>
+                      <td>
+                        <span [class]="customer.active ? activeBadgeClass : inactiveBadgeClass">
+                          {{ (customer.active ? 'Activo' : 'Inactivo') | translate }}
+                        </span>
+                      </td>
+                      <td>
+                        <span
+                          [class]="customer.portalAccess ? activeBadgeClass : inactiveBadgeClass"
+                        >
+                          {{ (customer.portalAccess ? 'Activo' : 'Sin acceso') | translate }}
+                        </span>
+                      </td>
+                      <td>
+                        <div class="flex justify-center">
+                          <app-list-action-buttons
+                            [actions]="actionsFor(customer)"
+                            [ariaLabel]="
+                              'finance.treasury.receivables.openCustomerActions' | translate
+                            "
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+              <div class="px-4 sm:px-6 py-3">
+                <app-paginator
+                  [first]="first()"
+                  [rows]="rows()"
+                  [totalRecords]="totalElements()"
+                  [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
+                  [showCurrentPageReport]="true"
+                  [currentPageReportTemplate]="
+                    'partners.customers.labels.showingFirstToLastOfTotalrecordsCustomers'
+                      | translate
+                  "
+                  (pageChange)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? 10 })"
+                />
+              </div>
+            }
+          </div>
+        </app-list-container>
+      }
+
+      @if (viewport.isMobile()) {
+        <div class="mt-6 relative">
           @if (loading()) {
             <div
-              class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl"
+              class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl min-h-[200px]"
             >
               <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
             </div>
           }
           @if (hasFilteredResults()) {
-            <app-empty-state
-              icon="pi-search"
-              [title]="'finance.billing.creditnotes.noResultsFound' | translate"
-              [message]="
-                'partners.customers.noCustomersMatchYourSearchTryOtherTermsOrCreateANewCustomer'
-                  | translate
-              "
-            />
+            <app-panel-card>
+              <app-empty-state
+                icon="pi-search"
+                [title]="'finance.billing.creditnotes.noResultsFound' | translate"
+                [message]="
+                  'partners.customers.noCustomersMatchYourSearchTryOtherTermsOrCreateANewCustomer'
+                    | translate
+                "
+              />
+            </app-panel-card>
           } @else {
-            <div class="overflow-x-auto rounded-t-2xl">
-              <p-table
-                [value]="customers()"
-                [customSort]="true"
-                (sortFunction)="onSort($event)"
-                styleClass="p-datatable-striped"
-              >
-                <ng-template pTemplate="header">
-                  <tr>
-                    <th pSortableColumn="code" class="w-20">
-                      <div class="flex items-center gap-2 font-semibold">
-                        {{ 'finance.treasury.paymentmethods.code' | translate }}
-                        <p-sortIcon field="code" />
+            <div class="flex flex-col gap-4">
+              @for (customer of customers(); track customer.id) {
+                <app-panel-card padding="p-5">
+                  <div class="flex justify-between items-start mb-3">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xs font-mono text-surface-400">#{{ customer.code }}</span>
                       </div>
-                    </th>
-                    <th pSortableColumn="legalName" class="w-auto">
-                      <div class="flex items-center gap-2 font-semibold">
-                        {{ 'partners.suppliers.legalName' | translate }}
-                        <p-sortIcon field="legalName" />
+                      <h3 class="font-bold text-base text-surface-900 dark:text-surface-0 mb-1">
+                        {{ customer.legalName }}
+                      </h3>
+                      @if (customer.alias) {
+                        <p class="text-sm text-surface-600 dark:text-surface-400 mb-1">
+                          {{ customer.alias }}
+                        </p>
+                      }
+                      <p class="text-sm font-mono text-surface-500 mb-2">{{ customer.rif }}</p>
+                      <div class="flex flex-wrap gap-2">
+                        <span [class]="labelBadgeClass">{{
+                          getTypeLabel(customer.type) | translate
+                        }}</span>
+                        <span [class]="customer.active ? activeBadgeClass : inactiveBadgeClass">
+                          {{ (customer.active ? 'Activo' : 'Inactivo') | translate }}
+                        </span>
+                        <span
+                          [class]="customer.portalAccess ? activeBadgeClass : inactiveBadgeClass"
+                        >
+                          {{ (customer.portalAccess ? 'Portal activo' : 'Sin portal') | translate }}
+                        </span>
                       </div>
-                    </th>
-                    <th pSortableColumn="alias" class="w-auto hidden lg:table-cell">
-                      <div class="flex items-center gap-2 font-semibold">
-                        {{ 'partners.suppliers.alias' | translate }}
-                        <p-sortIcon field="alias" />
-                      </div>
-                    </th>
-                    <th pSortableColumn="rif" class="w-auto hidden lg:table-cell">
-                      <div class="flex items-center gap-2 font-semibold">
-                        RIF
-                        <p-sortIcon field="rif" />
-                      </div>
-                    </th>
-                    <th pSortableColumn="type" class="w-32">
-                      <div class="flex items-center gap-2 font-semibold">
-                        {{ 'shared.type' | translate }}
-                        <p-sortIcon field="type" />
-                      </div>
-                    </th>
-                    <th class="w-24">
-                      <div class="font-semibold">
-                        {{ 'finance.billing.invoices.status' | translate }}
-                      </div>
-                    </th>
-                    <th class="w-28">
-                      <div class="font-semibold">
-                        {{ 'partners.customers.portal.column' | translate }}
-                      </div>
-                    </th>
-                    <th class="w-20">
-                      <div class="font-semibold text-center">
-                        {{ 'shared.actions' | translate }}
-                      </div>
-                    </th>
-                  </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-customer>
-                  <tr class="transition-colors duration-150">
-                    <td>
-                      <span class="text-sm font-mono text-surface-500">#{{ customer.code }}</span>
-                    </td>
-                    <td>
-                      <div class="font-medium">{{ customer.legalName }}</div>
-                    </td>
-                    <td class="hidden lg:table-cell">
-                      <div class="text-sm text-surface-600 dark:text-surface-400">
-                        {{ customer.alias }}
-                      </div>
-                    </td>
-                    <td class="hidden lg:table-cell">
-                      <div class="text-sm font-mono">{{ customer.rif }}</div>
-                    </td>
-                    <td>
-                      <app-text-badge [label]="getTypeLabel(customer.type)" variant="label" />
-                    </td>
-                    <td>
-                      <app-status-badge [active]="customer.active" />
-                    </td>
-                    <td>
-                      <app-status-badge
-                        [active]="customer.portalAccess"
-                        activeLabel="Activo"
-                        inactiveLabel="Sin acceso"
-                      />
-                    </td>
-                    <td>
-                      <div class="flex justify-center">
-                        <app-list-action-buttons
-                          [actions]="actionsFor(customer)"
-                          [ariaLabel]="
-                            'finance.treasury.receivables.openCustomerActions' | translate
-                          "
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
+                    </div>
+                  </div>
+                  <div
+                    class="flex justify-end pt-3 border-t border-surface-200 dark:border-surface-700"
+                  >
+                    <app-list-action-buttons
+                      [actions]="actionsFor(customer)"
+                      [ariaLabel]="'finance.treasury.receivables.openCustomerActions' | translate"
+                    />
+                  </div>
+                </app-panel-card>
+              }
             </div>
-            <div class="px-4 sm:px-6 py-3">
+            <div class="px-4 py-3 mt-2">
               <app-paginator
                 [first]="first()"
                 [rows]="rows()"
                 [totalRecords]="totalElements()"
-                [rowsPerPageOptions]="[10, 25, 50, 100]"
+                [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
                 [showCurrentPageReport]="true"
                 [currentPageReportTemplate]="
                   'partners.customers.labels.showingFirstToLastOfTotalrecordsCustomers' | translate
@@ -239,82 +306,7 @@
             </div>
           }
         </div>
-      </app-list-container>
-
-      <div class="md:hidden mt-6 relative">
-        @if (loading()) {
-          <div
-            class="absolute inset-0 bg-surface-0/70 dark:bg-surface-800/70 z-10 flex items-center justify-center rounded-2xl min-h-[200px]"
-          >
-            <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
-          </div>
-        }
-        @if (hasFilteredResults()) {
-          <app-panel-card>
-            <app-empty-state
-              icon="pi-search"
-              [title]="'finance.billing.creditnotes.noResultsFound' | translate"
-              [message]="
-                'partners.customers.noCustomersMatchYourSearchTryOtherTermsOrCreateANewCustomer'
-                  | translate
-              "
-            />
-          </app-panel-card>
-        } @else {
-          <div class="flex flex-col gap-4">
-            @for (customer of customers(); track customer.id) {
-              <app-panel-card padding="p-5">
-                <div class="flex justify-between items-start mb-3">
-                  <div class="flex-1">
-                    <div class="flex items-center gap-2 mb-1">
-                      <span class="text-xs font-mono text-surface-400">#{{ customer.code }}</span>
-                    </div>
-                    <h3 class="font-bold text-base text-surface-900 dark:text-surface-0 mb-1">
-                      {{ customer.legalName }}
-                    </h3>
-                    @if (customer.alias) {
-                      <p class="text-sm text-surface-600 dark:text-surface-400 mb-1">
-                        {{ customer.alias }}
-                      </p>
-                    }
-                    <p class="text-sm font-mono text-surface-500 mb-2">{{ customer.rif }}</p>
-                    <div class="flex flex-wrap gap-2">
-                      <app-text-badge [label]="getTypeLabel(customer.type)" variant="label" />
-                      <app-status-badge [active]="customer.active" />
-                      <app-status-badge
-                        [active]="customer.portalAccess"
-                        activeLabel="Portal activo"
-                        inactiveLabel="Sin portal"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div
-                  class="flex justify-end pt-3 border-t border-surface-200 dark:border-surface-700"
-                >
-                  <app-list-action-buttons
-                    [actions]="actionsFor(customer)"
-                    [ariaLabel]="'finance.treasury.receivables.openCustomerActions' | translate"
-                  />
-                </div>
-              </app-panel-card>
-            }
-          </div>
-          <div class="px-4 py-3 mt-2">
-            <app-paginator
-              [first]="first()"
-              [rows]="rows()"
-              [totalRecords]="totalElements()"
-              [rowsPerPageOptions]="[10, 25, 50, 100]"
-              [showCurrentPageReport]="true"
-              [currentPageReportTemplate]="
-                'partners.customers.labels.showingFirstToLastOfTotalrecordsCustomers' | translate
-              "
-              (pageChange)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? 10 })"
-            />
-          </div>
-        }
-      </div>
+      }
     }
   </div>
 </div>

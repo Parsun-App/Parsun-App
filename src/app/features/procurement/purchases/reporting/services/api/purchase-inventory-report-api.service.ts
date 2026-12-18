@@ -6,6 +6,7 @@ export interface PurchaseInventoryReportFilters {
   warehouseIds?: string[];
   categoryIds?: string[];
   search?: string;
+  groupBy?: 'warehouse' | 'product';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -29,13 +30,14 @@ export class PurchaseInventoryReportApiService {
 
   private toParams(filters: PurchaseInventoryReportFilters): HttpParams {
     let params = new HttpParams();
-    for (const warehouseId of filters.warehouseIds ?? []) {
-      params = params.append('warehouseId', warehouseId);
+    if (filters.warehouseIds?.length) {
+      params = params.set('warehouseId', filters.warehouseIds.join(','));
     }
-    for (const categoryId of filters.categoryIds ?? []) {
-      params = params.append('categoryId', categoryId);
+    if (filters.categoryIds?.length) {
+      params = params.set('categoryId', filters.categoryIds.join(','));
     }
     if (filters.search) params = params.set('search', filters.search);
+    if (filters.groupBy) params = params.set('groupBy', filters.groupBy);
     return params;
   }
 }

@@ -4,6 +4,7 @@ export interface PayPurchaseRequest {
   referenceNumber?: string;
   paymentDate: string;
   notes?: string;
+  justificante?: File;
 }
 
 export interface PaySupplierDebtRequest {
@@ -12,6 +13,7 @@ export interface PaySupplierDebtRequest {
   referenceNumber?: string;
   paymentDate: string;
   notes?: string;
+  justificante?: File;
 }
 
 export interface PayPartialDebtRequest {
@@ -20,6 +22,7 @@ export interface PayPartialDebtRequest {
   referenceNumber?: string;
   paymentDate: string;
   notes?: string;
+  justificante?: File;
 }
 
 export interface CreateSupplierPaymentRequest {
@@ -30,6 +33,7 @@ export interface CreateSupplierPaymentRequest {
   referenceNumber?: string;
   paymentDate: string;
   notes?: string;
+  justificante?: File;
 }
 
 export interface CreatedSupplierPaymentResponse {

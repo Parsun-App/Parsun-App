@@ -17,14 +17,10 @@ describe('WarehouseList interface', () => {
     const item: WarehouseList = {
       id: 'wh-001',
       name: 'Almacén Central',
-      state: 'Distrito Capital',
-      municipality: 'Libertador',
       active: true,
     };
     expect(item.id).toBe('wh-001');
     expect(item.name).toBe('Almacén Central');
-    expect(item.state).toBe('Distrito Capital');
-    expect(item.municipality).toBe('Libertador');
     expect(item.active).toBe(true);
   });
 });
@@ -104,8 +100,6 @@ describe('WarehouseDetails interface', () => {
     const details: WarehouseDetails = {
       id: 'wh-001',
       name: 'Almacén Central',
-      state: 'Distrito Capital',
-      municipality: 'Libertador',
       active: true,
       stock: [],
       recentMovements: [],
@@ -120,8 +114,6 @@ describe('WarehouseDetails interface', () => {
     const details: WarehouseDetails = {
       id: 'wh-001',
       name: 'Almacén Central',
-      state: 'Distrito Capital',
-      municipality: 'Libertador',
       address: 'Av. Principal',
       description: 'Test',
       active: true,
@@ -139,8 +131,6 @@ describe('WarehouseCreate interface', () => {
   it('should have required fields', () => {
     const data: WarehouseCreate = {
       name: 'Nuevo Almacén',
-      state: 'Carabobo',
-      municipality: 'Valencia',
     };
     expect(data.name).toBe('Nuevo Almacén');
   });
@@ -148,8 +138,6 @@ describe('WarehouseCreate interface', () => {
   it('should support optional fields', () => {
     const data: WarehouseCreate = {
       name: 'Nuevo Almacén',
-      state: 'Carabobo',
-      municipality: 'Valencia',
       address: 'Calle 123',
       description: 'Test',
     };
@@ -162,8 +150,6 @@ describe('WarehouseUpdate interface', () => {
   it('should have required fields', () => {
     const data: WarehouseUpdate = {
       name: 'Almacén Actualizado',
-      state: 'Carabobo',
-      municipality: 'Valencia',
     };
     expect(data.name).toBe('Almacén Actualizado');
   });

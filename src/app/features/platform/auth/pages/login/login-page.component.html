@@ -65,10 +65,10 @@
         <img
           [ngSrc]="logoSrc()"
           alt="Logo Parsun"
-          width="1264"
-          height="578"
+          width="923"
+          height="130"
           priority
-          class="h-9 w-auto object-contain"
+          class="h-auto w-44 object-contain sm:w-64"
         />
       } @else {
         <span class="text-3xl font-bold">{{ 'platform.auth.parsun' | translate }}</span>
@@ -189,7 +189,7 @@
               autocomplete="current-password"
               [toggleMask]="true"
               [feedback]="false"
-              styleClass="w-full"
+              class="w-full"
               inputStyleClass="w-full"
             />
             @if (form.controls.password.invalid && form.controls.password.touched) {

@@ -29,9 +29,11 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
+import { FileUploadModule, FileSelectEvent } from 'primeng/fileupload';
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { PaymentMethodApiService } from '@features/finance/treasury/payment-methods/services/api/payment-method-api.service';
+import { ReceivablePermission } from '@features/finance/treasury/receivables/permissions';
 import { CustomerInvoiceDebt } from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
 import { PayInvoiceRequest } from '@features/finance/treasury/receivables/models/interfaces/payment-request.interface';
 
@@ -49,6 +51,7 @@ export interface PaymentMethodOption {
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
+import { referenceOrProofValidator } from '@shared/validators/reference-or-proof.validator';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-payment-form-dialog',
@@ -65,6 +68,7 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     SelectModule,
     InputTextModule,
     RadioButtonModule,
+    FileUploadModule,
     FormsModule,
     ReactiveFormsModule,
   ],
@@ -103,6 +107,7 @@ export class PaymentFormDialogComponent implements OnInit {
   protected loading = signal(false);
   protected paymentMethods = signal<PaymentMethodOption[]>([]);
   protected useBalance = signal(false);
+  protected readonly justificanteFile = signal<File | null>(null);
 
   protected form!: FormGroup;
   protected maxDate = new Date();
@@ -135,15 +140,22 @@ export class PaymentFormDialogComponent implements OnInit {
     }
   });
 
+  protected invoiceAvailableBalance(invoice: CustomerInvoiceDebt | null | undefined): number {
+    const raw = Number(invoice?.realBalance ?? invoice?.balance ?? 0);
+    return Number.isFinite(raw) ? Math.max(raw, 0) : 0;
+  }
+
   protected balanceApplied = computed(() => {
     if (!this.useBalance()) return 0;
     const balance = this.customerBalance();
-    const total = this.mode() === 'single' ? this.invoice()?.balance || 0 : this.totalDebt();
+    const total =
+      this.mode() === 'single' ? this.invoiceAvailableBalance(this.invoice()) : this.totalDebt();
     return Math.min(balance, total);
   });
 
   protected remainingAfterBalance = computed(() => {
-    const total = this.mode() === 'single' ? this.invoice()?.balance || 0 : this.totalDebt();
+    const total =
+      this.mode() === 'single' ? this.invoiceAvailableBalance(this.invoice()) : this.totalDebt();
     return Math.max(0, total - this.balanceApplied());
   });
 
@@ -156,13 +168,8 @@ export class PaymentFormDialogComponent implements OnInit {
       return this.remainingAfterBalance();
     }
     switch (this.mode()) {
-      case 'single': {
-        const inv = this.invoice();
-        if (inv?.displayStatus === 'PARTIAL_PENDING_APPROVAL') {
-          return inv.realBalance || 0;
-        }
-        return inv?.balance || 0;
-      }
+      case 'single':
+        return this.invoiceAvailableBalance(this.invoice());
       case 'all':
         return this.totalDebt();
       case 'partial':
@@ -183,6 +190,19 @@ export class PaymentFormDialogComponent implements OnInit {
 
   protected balanceAllowed = computed(() => this.mode() !== 'validation');
 
+  protected readonly submitPermissionCode = computed<ReceivablePermission>(() => {
+    switch (this.mode()) {
+      case 'single':
+        return ReceivablePermission.PAY_DIRECT;
+      case 'all':
+        return ReceivablePermission.PAY_ALL;
+      case 'partial':
+        return ReceivablePermission.PARTIAL_PAYMENT;
+      case 'validation':
+        return ReceivablePermission.PAY_WITH_VALIDATION;
+    }
+  });
+
   constructor() {
     effect(() => {
       const isVisible = this.visible();
@@ -190,17 +210,10 @@ export class PaymentFormDialogComponent implements OnInit {
       untracked(() => this.loadPaymentMethods());
       if (this.form) {
         const currentMode = this.mode();
-        const referenceCtrl = this.form.get('referenceNumber');
-        referenceCtrl?.setValidators(
-          currentMode === 'validation'
-            ? [Validators.maxLength(100)]
-            : [Validators.required, Validators.maxLength(100)],
-        );
-        referenceCtrl?.updateValueAndValidity({ emitEvent: false });
         const inv = this.invoice();
         const defaultAmount =
           currentMode === 'single'
-            ? inv?.balance || 0
+            ? this.invoiceAvailableBalance(inv)
             : currentMode === 'partial' || currentMode === 'validation'
               ? this.totalDebt()
               : 0;
@@ -211,8 +224,11 @@ export class PaymentFormDialogComponent implements OnInit {
           amount: defaultAmount,
           paymentDate: today,
           referenceNumber: '',
+          notes: '',
+          justificante: null,
           useBalance: false,
         };
+        this.justificanteFile.set(null);
         const pm = this.form.get('paymentMethodId')?.value;
         if (!pm) {
           const methods = this.paymentMethods();
@@ -229,7 +245,14 @@ export class PaymentFormDialogComponent implements OnInit {
       if (!this.form) return;
       const isLoading = this.loading();
       const fullyCovered = this.isFullyCoveredByBalance();
-      const controls = ['amount', 'paymentDate', 'paymentMethodId', 'referenceNumber'];
+      const controls = [
+        'amount',
+        'paymentDate',
+        'paymentMethodId',
+        'referenceNumber',
+        'notes',
+        'justificante',
+      ];
       controls.forEach((name) => {
         const ctrl = this.form.get(name);
         if (!ctrl) return;
@@ -264,7 +287,7 @@ export class PaymentFormDialogComponent implements OnInit {
         const inv = this.invoice();
         const defaultAmount =
           currentMode === 'single'
-            ? inv?.balance || 0
+            ? this.invoiceAvailableBalance(inv)
             : currentMode === 'partial' || currentMode === 'validation'
               ? this.totalDebt()
               : 0;
@@ -302,13 +325,17 @@ export class PaymentFormDialogComponent implements OnInit {
         paymentMethodId: formValue.paymentMethodId,
         referenceNumber: formValue.referenceNumber || undefined,
         paymentDate: this.formatDate(formValue.paymentDate),
+        notes: formValue.notes?.trim() || undefined,
+        justificante: formValue.justificante || undefined,
         useBalance: this.mode() === 'validation' ? false : this.useBalance(),
         balanceAmount: this.balanceApplied(),
       };
 
       if (this.mode() === 'single' || this.mode() === 'partial' || this.mode() === 'validation') {
         const totalBeforeBalance =
-          this.mode() === 'single' ? this.invoice()?.balance || 0 : this.totalDebt();
+          this.mode() === 'single'
+            ? this.invoiceAvailableBalance(this.invoice())
+            : this.totalDebt();
         request.amount = this.useBalance() ? totalBeforeBalance : formValue.amount;
       }
 
@@ -320,7 +347,8 @@ export class PaymentFormDialogComponent implements OnInit {
 
   protected onCancel(): void {
     if (!this.loading()) {
-      this.form.patchValue({ referenceNumber: '' });
+      this.form.patchValue({ referenceNumber: '', notes: '', justificante: null });
+      this.justificanteFile.set(null);
       this.loading.set(false);
       this.submitting.emit(false);
       this.close.emit();
@@ -333,28 +361,45 @@ export class PaymentFormDialogComponent implements OnInit {
     }
   }
 
+  protected onJustificanteSelect(event: FileSelectEvent): void {
+    this.setJustificante(event.files[0] ?? null);
+  }
+
+  protected removeJustificante(): void {
+    this.setJustificante(null);
+  }
+
+  private setJustificante(file: File | null): void {
+    const control = this.form.get('justificante');
+    control?.markAsDirty();
+    control?.setValue(file);
+    control?.markAsTouched();
+    control?.updateValueAndValidity();
+    this.justificanteFile.set(file);
+  }
+
   private initForm(): void {
     const inv = this.invoice();
     const defaultAmount =
       this.mode() === 'single'
-        ? inv?.balance || 0
+        ? this.invoiceAvailableBalance(inv)
         : this.mode() === 'partial' || this.mode() === 'validation'
           ? this.maxAmount()
           : 0;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    this.form = this.fb.group({
-      amount: [defaultAmount, [Validators.required, Validators.min(0.01)]],
-      paymentDate: [today, [Validators.required]],
-      paymentMethodId: ['', Validators.required],
-      referenceNumber: [
-        '',
-        this.mode() === 'validation'
-          ? [Validators.maxLength(100)]
-          : [Validators.required, Validators.maxLength(100)],
-      ],
-    });
+    this.form = this.fb.group(
+      {
+        amount: [defaultAmount, [Validators.required, Validators.min(0.01)]],
+        paymentDate: [today, [Validators.required]],
+        paymentMethodId: ['', Validators.required],
+        referenceNumber: ['', [Validators.maxLength(100)]],
+        notes: [''],
+        justificante: [null as File | null],
+      },
+      { validators: referenceOrProofValidator },
+    );
 
     if (this.mode() === 'all') {
       this.form.get('amount')?.disable();

@@ -10,7 +10,9 @@
       {{ 'finance.treasury.payables.youAreAboutToApprovePayment' | translate }}
       <strong>{{ payment()?.paymentNumber }}</strong>
       {{ 'finance.treasury.payables.for' | translate }}
-      <strong>{{ payment()?.amount | localizedCurrency: 'USD' : 'symbol' }}</strong
+      <strong>{{
+        $safeNavigationMigration(payment()?.amount) | localizedCurrency: 'USD' : 'symbol'
+      }}</strong
       >.
     </p>
     @if (payment(); as payment) {
@@ -82,6 +84,7 @@
         [placeholder]="'finance.treasury.payables.reasonForApproval' | translate"
         class="w-full"
         [disabled]="submitting()"
+        [ngModelOptions]="{ standalone: true }"
       ></textarea>
     </div>
   </div>
@@ -93,8 +96,7 @@
       (cancelled)="visible.set(false)"
     />
     <p-button
-      [appPermissionModule]="'FINANCE_PAYABLES'"
-      [appPermission]="'EXECUTE'"
+      [appPermissionCode]="PayablePermission.APPROVE_PAYMENT"
       severity="contrast"
       [label]="'finance.treasury.payables.approve' | translate"
       icon="pi pi-check"

@@ -29,7 +29,10 @@ const payment: PendingPayment = {
 describe('PendingPaymentsTabComponent', () => {
   let fixture: ComponentFixture<PendingPaymentsTabComponent>;
   let component: PendingPaymentsTabComponent;
-  let api: { listPendingPayments: ReturnType<typeof vi.fn> };
+  let api: {
+    listPendingPayments: ReturnType<typeof vi.fn>;
+    loadVoucher: ReturnType<typeof vi.fn>;
+  };
   let application: {
     pendingPaymentsChange: Subject<void>;
     customerDebtChange: Subject<void>;
@@ -38,7 +41,10 @@ describe('PendingPaymentsTabComponent', () => {
   beforeEach(async () => {
     TestBed.resetTestingModule();
     vi.clearAllMocks();
-    api = { listPendingPayments: vi.fn(() => of([payment])) };
+    api = {
+      listPendingPayments: vi.fn(() => of([payment])),
+      loadVoucher: vi.fn(() => of(new Blob(['voucher']))),
+    };
     application = {
       pendingPaymentsChange: new Subject<void>(),
       customerDebtChange: new Subject<void>(),
@@ -112,12 +118,11 @@ describe('PendingPaymentsTabComponent', () => {
     expect(api.listPendingPayments.mock.calls.length).toBe(calls + 1);
   });
 
-  it('should render the voucher button disabled when voucherUrl is null', () => {
+  it('should clearly show that there is no proof when voucherUrl is null', () => {
     fixture.detectChanges();
 
-    const button = fixture.nativeElement.querySelector('p-button[icon="pi pi-paperclip"] button');
-
-    expect(button.disabled).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Sin justificante');
+    expect(fixture.nativeElement.querySelector('p-button[icon="pi pi-paperclip"]')).toBeNull();
   });
 
   it('should render the voucher button enabled and open the image viewer for an image voucherUrl', () => {
@@ -136,6 +141,22 @@ describe('PendingPaymentsTabComponent', () => {
 
     expect(component.voucherViewerVisible()).toBe(true);
     expect(component.voucherViewerUrl()).toBe(paymentWithVoucher.voucherUrl);
+  });
+
+  it('loads a backend voucher as an authenticated blob before opening the viewer', () => {
+    const createSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:voucher');
+    const paymentWithVoucher: PendingPayment = {
+      ...payment,
+      voucherUrl: '/api/files/payments/justificantes/payment-1.png',
+    };
+
+    component.openVoucher(paymentWithVoucher);
+
+    expect(api.loadVoucher).toHaveBeenCalledWith(paymentWithVoucher.voucherUrl);
+    expect(createSpy).toHaveBeenCalled();
+    expect(component.voucherViewerVisible()).toBe(true);
+    expect(component.voucherViewerUrl()).toBe('blob:voucher');
+    createSpy.mockRestore();
   });
 
   it('should open a non-image voucherUrl directly in a new tab', () => {

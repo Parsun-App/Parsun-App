@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { Dialog, DialogModule } from 'primeng/dialog';
+import { AppendTo, CSSProperties } from 'primeng/types/shared';
 import { ModalLoadingOverlayComponent } from '@shared/components/ui/modal-loading-overlay/modal-loading-overlay.component';
 
 @Component({
@@ -29,22 +30,21 @@ export class ModalComponent {
   readonly visible = input(false);
   readonly loading = input(false);
   readonly header = input<string | null | undefined>(null);
-  readonly style = input<Record<string, string> | string | null>(null);
+  readonly style = input<CSSProperties>(undefined);
   readonly styleClass = input<string | undefined>(undefined);
-  readonly contentStyle = input<Record<string, string> | string | null>(null);
+  readonly contentStyle = input<CSSProperties>(undefined);
   readonly contentStyleClass = input<string | undefined>(undefined);
-  readonly breakpoints = input<Record<string, string> | null>(null);
+  readonly breakpoints = input<Record<string, string> | undefined>(undefined);
   readonly dismissableMask = input(false);
   readonly closable = input(true);
   readonly closeOnEscape = input(true);
   readonly maximizable = input(true);
   readonly draggable = input(false);
   readonly resizable = input(false);
-  readonly appendTo = input<string | null>(null);
+  readonly appendTo = input<AppendTo>(undefined);
   readonly showHeader = input(true);
   readonly closeAriaLabel = input<string | undefined>(undefined);
   readonly maskStyleClass = input<string | undefined>(undefined);
-  readonly focusOnShow = input(true);
 
   readonly visibleChange = output<boolean>();
   readonly onShow = output<void>();
@@ -60,8 +60,11 @@ export class ModalComponent {
   private readonly ready = signal(false);
   private readonly closing = signal(false);
   private readonly shown = signal(false);
+  readonly mounted = signal(false);
 
   readonly dialog = viewChild<Dialog>('dialog');
+
+  readonly headerText = computed(() => this.header());
 
   readonly dialogVisible = computed(
     () => this.visible() && this.ready() && !this.closing() && (this.shown() || !this.loading()),
@@ -73,6 +76,7 @@ export class ModalComponent {
     afterNextRender(() => this.ready.set(true));
     effect(() => {
       if (this.visible()) {
+        this.mounted.set(true);
         this.closing.set(false);
       } else {
         this.shown.set(false);
@@ -104,7 +108,7 @@ export class ModalComponent {
 
   onDialogShow(): void {
     this.shown.set(true);
-    if (!this.focusOnShow() && this.document.activeElement instanceof HTMLElement) {
+    if (this.document.activeElement instanceof HTMLElement) {
       this.document.activeElement.blur();
     }
     this.onShow.emit();

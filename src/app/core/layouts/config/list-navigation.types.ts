@@ -9,6 +9,7 @@ export interface NavigationActionDefinition {
   label: string;
   requiredAction?: PermissionAction;
   requiredPermissionCode?: AppPermission;
+  requiredAnyPermissionCodes?: AppPermission[];
   icon: string;
   module?: BusinessModule;
   requiredPermissions?: string[];

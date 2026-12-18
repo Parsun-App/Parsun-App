@@ -7,21 +7,23 @@
     [ariaLabel]="ariaLabel() | translate"
     [pTooltip]="'shared.actions' | translate"
     tooltipPosition="top"
-    (onClick)="actionsPopover.toggle($event)"
+    (onClick)="togglePopover($event)"
   />
-  <p-popover #actionsPopover appendTo="body">
-    <div class="flex min-w-52 flex-col gap-1 p-1">
-      @for (action of orderedActions(); track action.label) {
-        <p-button
-          [label]="action.label | translate"
-          [icon]="action.icon"
-          [link]="true"
-          [severity]="action.danger ? 'danger' : 'secondary'"
-          [disabled]="action.disabled"
-          (onClick)="actionsPopover.hide(); execute(action)"
-          styleClass="w-full justify-start text-left text-sm"
-        />
-      }
-    </div>
-  </p-popover>
+  @if (popoverMounted()) {
+    <p-popover #actionsPopover appendTo="body">
+      <div class="flex min-w-52 flex-col gap-1 p-1">
+        @for (action of orderedActions(); track action.label) {
+          <p-button
+            [label]="action.label | translate"
+            [icon]="action.icon"
+            [link]="true"
+            [severity]="action.danger ? 'danger' : 'secondary'"
+            [disabled]="action.disabled"
+            (onClick)="actionsPopover.hide(); execute(action)"
+            styleClass="w-full justify-start text-left text-sm"
+          />
+        }
+      </div>
+    </p-popover>
+  }
 }

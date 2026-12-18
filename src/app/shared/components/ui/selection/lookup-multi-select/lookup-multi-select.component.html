@@ -15,7 +15,7 @@
     (onClick)="openPicker()"
   />
 
-  @if (selectedItems().length) {
+  @if (showSelectedItems() && selectedItems().length) {
     <div
       class="flex max-h-32 flex-wrap gap-2 overflow-y-auto pr-1"
       data-testid="selected-lookup-items"

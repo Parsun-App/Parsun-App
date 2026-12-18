@@ -1,3 +1,4 @@
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { provideTranslatedConfirmation } from '@core/i18n/translated-feedback.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
@@ -93,6 +94,7 @@ import { SelectComponent } from '@shared/components/ui/selection/select/select.c
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WarehousesListPageComponent implements OnInit {
+  protected readonly viewport = inject(ViewportService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly service = inject(WarehouseApplicationService);
   private readonly router = inject(Router);
@@ -125,7 +127,6 @@ export class WarehousesListPageComponent implements OnInit {
     search: (term) => this.onSearch(term),
     paginate: (event) => this.onPageChange(event),
     label: (record) => record.name,
-    description: (record) => `${record.state} · ${record.municipality}`,
     refresh: () => this.loadWithFilters(),
     acceptsAction: (label) =>
       !['Registrar entrada', 'Registrar salida', 'Historial de movimientos'].includes(label),

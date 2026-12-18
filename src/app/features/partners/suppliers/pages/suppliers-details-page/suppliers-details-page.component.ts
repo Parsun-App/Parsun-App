@@ -138,12 +138,4 @@ export class SuppliersDetailsPageComponent implements OnInit {
   getTypeLabel(type: string): string {
     return getSupplierTypeLabel(type as Parameters<typeof getSupplierTypeLabel>[0]);
   }
-
-  getAddressLocation(
-    state: string | undefined,
-    municipality: string | undefined,
-    postalCode: string | undefined,
-  ): string {
-    return [state, municipality, postalCode].filter((v): v is string => !!v).join(' · ');
-  }
 }

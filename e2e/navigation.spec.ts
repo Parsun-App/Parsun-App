@@ -186,18 +186,6 @@ const destinations = [
     path: '/sales/invoices',
   },
   {
-    labels: ['Ventas', 'Facturas', 'Devoluciones', 'Ver devoluciones'],
-    path: '/sales/returns',
-  },
-  {
-    labels: ['Ventas', 'Facturas', 'Notas de crédito', 'Ver notas de crédito'],
-    path: '/sales/credit-notes',
-  },
-  {
-    labels: ['Ventas', 'Facturas', 'Notas de débito', 'Ver notas de débito'],
-    path: '/sales/debit-notes',
-  },
-  {
     labels: ['Finanzas', 'Tesorería', 'Cuentas por cobrar'],
     path: '/finance/treasury/receivables',
   },

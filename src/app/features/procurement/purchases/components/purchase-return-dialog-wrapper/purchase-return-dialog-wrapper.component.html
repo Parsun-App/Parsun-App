@@ -1,0 +1,8 @@
+@if (purchase(); as currentPurchase) {
+  <app-purchase-return-form-dialog
+    [visible]="visible()"
+    [purchase]="currentPurchase"
+    (confirmed)="onConfirmed()"
+    (cancelled)="close()"
+  />
+}

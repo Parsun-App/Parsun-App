@@ -25,6 +25,7 @@ import {
   isRootPermission,
   normalizePermissionSelection,
   replaceModulePermissions,
+  rootForPermission,
   rootPermission,
   togglePermission,
 } from '@features/platform/auth/permissions/permission-dependencies';
@@ -32,14 +33,14 @@ import { AuthorizationService } from '@features/platform/auth/authorization/serv
 
 export type PermissionPreset = 'none' | 'read' | 'custom' | 'all';
 
-import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 @Component({
   selector: 'app-permission-editor',
   standalone: true,
   imports: [
     SearchFieldComponent,
-    ListFilterComponent,
+    MultiSelectComponent,
     TranslatePipe,
     FormsModule,
     ButtonModule,
@@ -71,10 +72,10 @@ export class PermissionEditorComponent {
     area.sections.flatMap((section) => section.modules),
   );
   readonly search = signal('');
-  readonly parentFilter = signal('');
-  readonly childFilter = signal('');
-  readonly draftParentFilter = signal('');
-  readonly draftChildFilter = signal('');
+  readonly parentFilter = signal<string[]>([]);
+  readonly childFilter = signal<string[]>([]);
+  readonly draftParentFilter = signal<string[]>([]);
+  readonly draftChildFilter = signal<string[]>([]);
   readonly expanded = signal<Record<string, boolean>>({});
 
   readonly allPermissions = computed(() =>
@@ -89,7 +90,9 @@ export class PermissionEditorComponent {
 
   readonly totalPermissions = computed(() => this.allPermissions().length);
   readonly selectedCount = computed(() => this.permissions().length);
-  readonly filterActive = computed(() => !!this.parentFilter() || !!this.childFilter());
+  readonly filterActive = computed(
+    () => this.parentFilter().length > 0 || this.childFilter().length > 0,
+  );
 
   readonly parentOptions = computed(() =>
     this.areas.map((area) => ({
@@ -98,9 +101,10 @@ export class PermissionEditorComponent {
     })),
   );
 
-  readonly childOptions = computed(() =>
-    this.areas
-      .filter((area) => !this.draftParentFilter() || area.areaKey === this.draftParentFilter())
+  readonly childOptions = computed(() => {
+    const parents = this.draftParentFilter();
+    return this.areas
+      .filter((area) => !parents.length || parents.includes(area.areaKey))
       .flatMap((area) =>
         area.sections.flatMap((section) =>
           section.modules.map((module) => ({
@@ -108,8 +112,8 @@ export class PermissionEditorComponent {
             value: module.moduleKey,
           })),
         ),
-      ),
-  );
+      );
+  });
 
   readonly allChildOptions = computed(() =>
     this.modules.map((module) => ({
@@ -137,7 +141,7 @@ export class PermissionEditorComponent {
     const parent = this.parentFilter();
     const child = this.childFilter();
     return this.areas
-      .filter((area) => !parent || area.areaKey === parent)
+      .filter((area) => !parent.length || parent.includes(area.areaKey))
       .map((area) => ({
         ...area,
         sections: area.sections
@@ -145,7 +149,7 @@ export class PermissionEditorComponent {
             ...section,
             modules: section.modules.filter(
               (module) =>
-                (!child || module.moduleKey === child) &&
+                (!child.length || child.includes(module.moduleKey)) &&
                 (!term ||
                   this.normalize(this.translations.t(area.areaKey)).includes(term) ||
                   (section.sectionKey &&
@@ -162,15 +166,29 @@ export class PermissionEditorComponent {
   });
 
   applyFilters(): void {
-    this.parentFilter.set(this.draftParentFilter());
-    this.childFilter.set(this.draftChildFilter());
+    this.parentFilter.set([...this.draftParentFilter()]);
+    this.childFilter.set([...this.draftChildFilter()]);
+  }
+
+  onParentFilterChange(values: string[] | null): void {
+    const next = values ?? [];
+    this.draftParentFilter.set(next);
+    this.parentFilter.set(next);
+    this.draftChildFilter.set([]);
+    this.childFilter.set([]);
+  }
+
+  onChildFilterChange(values: string[] | null): void {
+    const next = values ?? [];
+    this.draftChildFilter.set(next);
+    this.childFilter.set(next);
   }
 
   clearFilters(): void {
-    this.parentFilter.set('');
-    this.childFilter.set('');
-    this.draftParentFilter.set('');
-    this.draftChildFilter.set('');
+    this.parentFilter.set([]);
+    this.childFilter.set([]);
+    this.draftParentFilter.set([]);
+    this.draftChildFilter.set([]);
   }
 
   selected(code: AppPermission): boolean {
@@ -180,7 +198,8 @@ export class PermissionEditorComponent {
   canToggle(code: AppPermission): boolean {
     if (this.disabled() || this.protected() || !this.authorization.can(code)) return false;
     const module = findPermissionModule(this.modules, code);
-    const root = module ? rootPermission(module) : undefined;
+    const root =
+      rootForPermission(this.modules, code) ?? (module ? rootPermission(module) : undefined);
     return !root || root === code || this.authorization.can(root);
   }
 
@@ -207,7 +226,47 @@ export class PermissionEditorComponent {
   }
 
   isExpanded(module: CatalogModule): boolean {
-    return this.expanded()[module.moduleKey] ?? true;
+    return (
+      this.expanded()[module.moduleKey] ??
+      module.permissions.some((permission) => this.selected(permission.code))
+    );
+  }
+
+  toggleExpanded(module: CatalogModule): void {
+    this.expanded.update((value) => ({
+      ...value,
+      [module.moduleKey]: !this.isExpanded(module),
+    }));
+  }
+
+  moduleSelectedCount(module: CatalogModule): number {
+    return module.permissions.filter((permission) => this.selected(permission.code)).length;
+  }
+
+  presetLabelKey(module: CatalogModule): string {
+    switch (this.preset(module)) {
+      case 'none':
+        return 'platform.auth.role.noAccess';
+      case 'read':
+        return 'platform.auth.role.readOnly';
+      case 'all':
+        return 'platform.auth.role.allModuleActions';
+      default:
+        return 'platform.auth.role.customAccess';
+    }
+  }
+
+  presetBadgeClass(module: CatalogModule): string {
+    switch (this.preset(module)) {
+      case 'none':
+        return 'bg-surface-100 text-surface-500 dark:bg-surface-800 dark:text-surface-400';
+      case 'read':
+        return 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300';
+      case 'all':
+        return 'bg-green-50 text-green-700 dark:bg-green-950/50 dark:text-green-300';
+      default:
+        return 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300';
+    }
   }
 
   setPreset(module: CatalogModule, preset: PermissionPreset): void {

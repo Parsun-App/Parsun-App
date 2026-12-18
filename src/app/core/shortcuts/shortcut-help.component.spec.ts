@@ -83,5 +83,4 @@ describe('contextual shortcut help', () => {
     expect(root.querySelector('[aria-label="Atajos de esta pantalla"]')).not.toBeNull();
     expect(root.textContent).toContain('Quitar foco del campo');
   });
-
 });

@@ -42,8 +42,6 @@ import {
   listAction,
   auditHistoryAction,
 } from '@shared/components/list';
-import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-badge.component';
-import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import { CustomerApplicationService } from '@features/partners/customers/services/application/customer-application.service';
 import { CustomerFilters } from '@features/partners/customers/services/api/customer-api.service';
@@ -52,14 +50,11 @@ import {
   getCustomerTypeLabel,
   CUSTOMER_TYPES,
 } from '@features/partners/customers/models/enums/customer-type.enum';
-import {
-  VENEZUELA_STATE_NAMES,
-  getMunicipalitiesForState,
-} from '@features/partners/customers/data/venezuela-geo.data';
 import { CUSTOMER_ERROR_MESSAGES } from '@features/partners/customers/messages/error-messages';
 import { CUSTOMER_SUCCESS_MESSAGES } from '@features/partners/customers/messages/success-messages';
 import { ChangePortalPasswordDialogComponent } from '@features/partners/customers/components/change-portal-password-dialog/change-portal-password-dialog.component';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
@@ -98,14 +93,19 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     SearchFieldComponent,
     ListContainerComponent,
     ListActionButtonsComponent,
-    StatusBadgeComponent,
-    TextBadgeComponent,
     ChangePortalPasswordDialogComponent,
   ],
   templateUrl: './customers-list-page.component.html',
   providers: [provideTranslatedConfirmation()],
 })
 export class CustomersListPageComponent implements OnInit {
+  protected readonly viewport = inject(ViewportService);
+  readonly trackById = (_index: number, row: { id: string }): string => row.id;
+
+  readonly badgeBase = 'text-xs font-medium px-3 py-1.5 rounded-lg w-fit whitespace-nowrap';
+  readonly labelBadgeClass = `${this.badgeBase} bg-surface-200 dark:bg-surface-800 text-surface-600 dark:text-surface-400`;
+  readonly activeBadgeClass = `${this.badgeBase} bg-surface-900 dark:bg-surface-0 text-surface-0 dark:text-surface-900`;
+  readonly inactiveBadgeClass = `${this.badgeBase} bg-surface-300 dark:bg-surface-700 text-surface-700 dark:text-surface-300`;
   private readonly deletion = inject(DeleteDialogService);
   private service = inject(CustomerApplicationService);
   private authService = inject(AuthService);
@@ -126,26 +126,13 @@ export class CustomersListPageComponent implements OnInit {
   filterTypes = signal<string[]>([]);
   filterActive = signal<string>('true');
   filterPortalAccess = signal<string>('');
-  filterStates = signal<string[]>([]);
-  filterMunicipalities = signal<string[]>([]);
 
   activeFilterCount = computed(() => {
     let count = 0;
     if (this.filterTypes().length > 0) count++;
     if (this.filterActive() !== 'true') count++;
     if (this.filterPortalAccess()) count++;
-    if (this.filterStates().length > 0) count++;
-    if (this.filterMunicipalities().length > 0) count++;
     return count;
-  });
-
-  municipalityOptions = computed(() => {
-    const states = this.filterStates();
-    const municipalities = new Set(states.flatMap((state) => getMunicipalitiesForState(state)));
-    return [...municipalities].map((municipality) => ({
-      label: municipality,
-      value: municipality,
-    }));
   });
 
   customerTypeOptions = CUSTOMER_TYPES.map((type) => ({
@@ -163,8 +150,6 @@ export class CustomersListPageComponent implements OnInit {
     { label: 'navigation.options.portalEnabled', value: 'true' },
     { label: 'navigation.options.portalDisabled', value: 'false' },
   ];
-
-  stateOptions = VENEZUELA_STATE_NAMES.map((state) => ({ label: state, value: state }));
 
   showInitialLoading = computed(() => this.loading() && (this.customers()?.length ?? 0) === 0);
   isEmptyDatabase = computed(
@@ -194,8 +179,6 @@ export class CustomersListPageComponent implements OnInit {
       this.filterActive.set('');
       this.filterPortalAccess.set('');
       this.filterTypes.set([]);
-      this.filterStates.set([]);
-      this.filterMunicipalities.set([]);
       this.onSearch(term);
     },
     paginate: (event) => this.onPageChange(event),
@@ -252,25 +235,10 @@ export class CustomersListPageComponent implements OnInit {
     this.filterActive.set(normalized);
   }
 
-  onStateFilterChange(value: string[] | null): void {
-    const normalized = value ?? [];
-    if (normalized.join(',') === this.filterStates().join(',')) return;
-    this.filterStates.set(normalized);
-    this.filterMunicipalities.set([]);
-  }
-
-  onMunicipalityFilterChange(value: string[] | null): void {
-    const normalized = value ?? [];
-    if (normalized.join(',') === this.filterMunicipalities().join(',')) return;
-    this.filterMunicipalities.set(normalized);
-  }
-
   clearFilters(): void {
     this.filterTypes.set([]);
     this.filterActive.set('true');
     this.filterPortalAccess.set('');
-    this.filterStates.set([]);
-    this.filterMunicipalities.set([]);
     this.first.set(0);
     this.loadWithFilters();
   }
@@ -286,9 +254,6 @@ export class CustomersListPageComponent implements OnInit {
     if (this.filterTypes().length > 0) filters.types = this.filterTypes();
     if (this.filterActive()) filters.active = this.filterActive() === 'true';
     if (this.filterPortalAccess()) filters.portalAccess = this.filterPortalAccess() === 'true';
-    if (this.filterStates().length > 0) filters.states = this.filterStates();
-    if (this.filterMunicipalities().length > 0)
-      filters.municipalities = this.filterMunicipalities();
     this.service.loadAll(filters).subscribe();
   }
 
@@ -309,7 +274,11 @@ export class CustomersListPageComponent implements OnInit {
     this.router.navigate(['/partners/customers', customer.id, 'balance']);
   }
 
+  private readonly actionsCache = new WeakMap<CustomerList, ListAction[]>();
+
   actionsFor(customer: CustomerList): ListAction[] {
+    const cached = this.actionsCache.get(customer);
+    if (cached) return cached;
     const actions: ListAction[] = [
       viewAction(() => this.onView(customer)),
       editAction(() => this.onEdit(customer)),
@@ -341,6 +310,7 @@ export class CustomersListPageComponent implements OnInit {
       }),
     );
 
+    this.actionsCache.set(customer, actions);
     return actions;
   }
 

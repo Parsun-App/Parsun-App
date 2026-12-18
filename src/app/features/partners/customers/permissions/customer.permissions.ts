@@ -11,9 +11,9 @@ export enum CustomerPermission {
 export const CUSTOMER_PERMISSIONS = [
   { code: CustomerPermission.VIEW_LIST, labelKey: 'partners.customers.permissions.viewList' },
   { code: CustomerPermission.VIEW_DETAIL, labelKey: 'partners.customers.permissions.viewDetail' },
-  { code: CustomerPermission.EDIT, labelKey: 'partners.customers.permissions.edit' },
-  { code: CustomerPermission.DELETE, labelKey: 'partners.customers.permissions.delete' },
   { code: CustomerPermission.CREATE, labelKey: 'partners.customers.permissions.create' },
+  { code: CustomerPermission.EDIT, labelKey: 'partners.customers.permissions.edit' },
   { code: CustomerPermission.VIEW_BALANCE, labelKey: 'partners.customers.permissions.viewBalance' },
   { code: CustomerPermission.BALANCE, labelKey: 'partners.customers.permissions.balance' },
+  { code: CustomerPermission.DELETE, labelKey: 'partners.customers.permissions.delete' },
 ] as const;

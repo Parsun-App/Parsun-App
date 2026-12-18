@@ -45,8 +45,9 @@
                   optionValue="value"
                   [ngModel]="field.value"
                   [ariaLabel]="field.labelKey | translate"
-                  styleClass="w-full"
+                  class="w-full"
                   (onChange)="onFilterChange({ key: field.key, value: $event.value })"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </div>
             </div>

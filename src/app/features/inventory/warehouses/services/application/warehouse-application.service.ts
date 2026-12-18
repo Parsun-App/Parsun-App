@@ -82,8 +82,6 @@ export class WarehouseApplicationService {
                 ? {
                     ...w,
                     name: warehouse.name,
-                    state: warehouse.state,
-                    municipality: warehouse.municipality,
                   }
                 : w,
             ),

@@ -1,3 +1,4 @@
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { LocalizedDatePipe, LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
@@ -21,6 +22,9 @@ import { PayablesApplicationService } from '@features/finance/treasury/payables/
 import { SupplierPayment } from '@features/finance/treasury/payables/models/interfaces/supplier-payment.interface';
 import { PendingSupplierPaymentApproveDialogComponent } from '@features/finance/treasury/payables/components/pending-supplier-payment-approve-dialog/pending-supplier-payment-approve-dialog.component';
 import { PendingSupplierPaymentRejectDialogComponent } from '@features/finance/treasury/payables/components/pending-supplier-payment-reject-dialog/pending-supplier-payment-reject-dialog.component';
+import { ImageViewerDialogComponent } from '@shared/components/ui/image-viewer-dialog/image-viewer-dialog.component';
+
+const IMAGE_EXTENSION_PATTERN = /\.(png|jpe?g|gif|webp|svg|bmp)(\?.*)?$/i;
 
 @Component({
   selector: 'app-pending-supplier-payments-tab',
@@ -33,6 +37,7 @@ import { PendingSupplierPaymentRejectDialogComponent } from '@features/finance/t
     TableModule,
     ButtonModule,
     TooltipModule,
+    ImageViewerDialogComponent,
     PendingSupplierPaymentApproveDialogComponent,
     PendingSupplierPaymentRejectDialogComponent,
   ],
@@ -43,6 +48,7 @@ export class PendingSupplierPaymentsTabComponent implements OnInit, OnDestroy {
   private readonly api = inject(PayablesApiService);
   private readonly payablesService = inject(PayablesApplicationService);
   private readonly destroy$ = new Subject<void>();
+  protected readonly viewport = inject(ViewportService);
 
   readonly payments = signal<SupplierPayment[]>([]);
   readonly loading = signal(false);
@@ -53,7 +59,10 @@ export class PendingSupplierPaymentsTabComponent implements OnInit, OnDestroy {
   readonly approveDialogVisible = signal(false);
   readonly rejectDialogVisible = signal(false);
   readonly selectedPayment = signal<SupplierPayment | null>(null);
+  readonly voucherViewerVisible = signal(false);
+  readonly voucherViewerUrl = signal<string | null>(null);
   private readonly handledFocusId = signal<string | null>(null);
+  private voucherObjectUrl: string | null = null;
 
   constructor() {
     effect(() => {
@@ -75,6 +84,7 @@ export class PendingSupplierPaymentsTabComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.revokeVoucherUrl();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -110,5 +120,55 @@ export class PendingSupplierPaymentsTabComponent implements OnInit, OnDestroy {
 
   formatSupplier(payment: SupplierPayment): string {
     return payment.supplierName || payment.createdByName || 'Automático';
+  }
+
+  openVoucher(payment: SupplierPayment): void {
+    const url = payment.voucherUrl;
+    if (!url) return;
+    if (/^https?:\/\//i.test(url)) {
+      this.openExternalVoucher(url);
+      return;
+    }
+    this.api
+      .loadVoucher(url)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (blob) => this.openVoucherObjectUrl(url, URL.createObjectURL(blob)),
+        error: () => undefined,
+      });
+  }
+
+  onVoucherViewerVisibleChange(visible: boolean): void {
+    if (!visible) this.revokeVoucherUrl();
+    this.voucherViewerVisible.set(visible);
+  }
+
+  private openExternalVoucher(url: string): void {
+    if (IMAGE_EXTENSION_PATTERN.test(url)) {
+      this.revokeVoucherUrl();
+      this.voucherViewerUrl.set(url);
+      this.voucherViewerVisible.set(true);
+      return;
+    }
+    window.open(url, '_blank');
+  }
+
+  private openVoucherObjectUrl(sourceUrl: string, objectUrl: string): void {
+    if (IMAGE_EXTENSION_PATTERN.test(sourceUrl)) {
+      this.revokeVoucherUrl();
+      this.voucherObjectUrl = objectUrl;
+      this.voucherViewerUrl.set(objectUrl);
+      this.voucherViewerVisible.set(true);
+      return;
+    }
+    window.open(objectUrl, '_blank');
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+  }
+
+  private revokeVoucherUrl(): void {
+    if (this.voucherObjectUrl) {
+      URL.revokeObjectURL(this.voucherObjectUrl);
+      this.voucherObjectUrl = null;
+    }
   }
 }

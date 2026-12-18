@@ -10,7 +10,9 @@
       {{ 'finance.treasury.receivables.youAreAboutToApprovePayment' | translate }}
       <strong>{{ payment()?.paymentNumber }}</strong>
       {{ 'finance.treasury.receivables.for' | translate }}
-      <strong>{{ payment()?.amount | localizedCurrency: 'USD' : 'symbol' }}</strong
+      <strong>{{
+        $safeNavigationMigration(payment()?.amount) | localizedCurrency: 'USD' : 'symbol'
+      }}</strong
       >.
     </p>
     @if (payment(); as payment) {
@@ -23,12 +25,14 @@
             payment.customerName || '-'
           }}</span>
         </div>
-        <div>
-          <span class="block text-xs text-surface-500">{{ 'shared.invoice' | translate }}</span>
-          <span class="font-mono font-medium text-surface-900 dark:text-surface-0">{{
-            payment.invoiceNumber || ('finance.treasury.receivables.withoutInvoice' | translate)
-          }}</span>
-        </div>
+        @if ((payment.invoiceCount ?? 1) <= 1) {
+          <div>
+            <span class="block text-xs text-surface-500">{{ 'shared.invoice' | translate }}</span>
+            <span class="font-mono font-medium text-surface-900 dark:text-surface-0">{{
+              payment.invoiceNumber || ('finance.treasury.receivables.withoutInvoice' | translate)
+            }}</span>
+          </div>
+        }
         <div>
           <span class="block text-xs text-surface-500">{{
             'finance.treasury.receivables.paymentMethod' | translate
@@ -86,6 +90,7 @@
         [placeholder]="'finance.treasury.receivables.reasonForApproval' | translate"
         class="w-full"
         [disabled]="submitting()"
+        [ngModelOptions]="{ standalone: true }"
       ></textarea>
     </div>
   </div>
@@ -97,8 +102,7 @@
       (cancelled)="visible.set(false)"
     />
     <p-button
-      [appPermissionModule]="'FINANCE_RECEIVABLES'"
-      [appPermission]="'EXECUTE'"
+      [appPermissionCode]="ReceivablePermission.APPROVE_PAYMENT"
       severity="contrast"
       [label]="'finance.treasury.receivables.approve' | translate"
       icon="pi pi-check"

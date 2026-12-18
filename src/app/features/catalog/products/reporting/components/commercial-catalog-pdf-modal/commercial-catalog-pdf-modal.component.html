@@ -14,6 +14,7 @@
       <div class="flex flex-col gap-1.5">
         <label class="parsun-selection-label">{{ 'catalog.products.search' | translate }}</label>
         <app-search-field
+          [live]="true"
           [value]="search()"
           [placeholder]="'catalog.products.searchProducts' | translate"
           (search)="search.set($event)"
@@ -28,16 +29,7 @@
         [(ngModel)]="categoryIds"
         optionLabel="label"
         optionValue="value"
-      />
-
-      <app-select
-        label="catalog.products.priceType"
-        hint="catalog.products.optionalIfNoneIsSelectedTheCatalogWillNotShowPrices"
-        [options]="priceTypeOptions()"
-        [(ngModel)]="priceTypeId"
-        optionLabel="label"
-        optionValue="value"
-        placeholder="catalog.products.noPrice"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-lookup-multi-select
@@ -48,6 +40,18 @@
         [(ngModel)]="warehouseIds"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
+      />
+
+      <app-select
+        label="catalog.products.priceType"
+        hint="catalog.products.optionalIfNoneIsSelectedTheCatalogWillNotShowPrices"
+        [options]="priceTypeOptions()"
+        [(ngModel)]="priceTypeId"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="catalog.products.noPrice"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-select
@@ -56,14 +60,7 @@
         [(ngModel)]="showStock"
         optionLabel="label"
         optionValue="value"
-      />
-
-      <app-select
-        label="inventory.warehouses.available"
-        [options]="activeOptions"
-        [(ngModel)]="active"
-        optionLabel="label"
-        optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
     </div>
   }

@@ -57,7 +57,7 @@
             {{ 'shared.amount' | translate }}
             <span class="text-red-500">*</span>
           </label>
-          <p-inputNumber
+          <p-inputnumber
             inputId="amount"
             formControlName="amount"
             mode="currency"
@@ -140,7 +140,7 @@
           optionValue="value"
           [placeholder]="'finance.treasury.payables.selectAPaymentMethod' | translate"
           appendTo="body"
-          styleClass="w-full"
+          class="w-full"
           [class.ng-invalid]="
             form.get('paymentMethodId')?.invalid && form.get('paymentMethodId')?.touched
           "
@@ -158,7 +158,6 @@
           class="block text-sm font-semibold text-surface-900 dark:text-surface-0"
         >
           {{ 'finance.treasury.payables.reference' | translate }}
-          <span class="text-red-500">*</span>
         </label>
         <input
           id="reference"
@@ -171,17 +170,58 @@
             form.get('referenceNumber')?.invalid && form.get('referenceNumber')?.touched
           "
         />
-        @if (form.get('referenceNumber')?.invalid && form.get('referenceNumber')?.touched) {
+        @if (form.get('referenceNumber')?.errors?.['maxlength']) {
           <small class="mt-1 block text-xs text-red-500">
-            @if (form.get('referenceNumber')?.errors?.['required']) {
-              {{ 'finance.treasury.payables.referenceRequired' | translate }}
-            }
-            @if (form.get('referenceNumber')?.errors?.['maxlength']) {
-              {{ 'finance.treasury.payables.referenceLengthLimit' | translate }}
-            }
+            {{ 'finance.treasury.payables.referenceLengthLimit' | translate }}
           </small>
         }
       </div>
+
+      <div class="space-y-2">
+        <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
+          {{ 'finance.treasury.payables.proofOfPayment' | translate }}
+        </label>
+        @if (justificanteFile(); as file) {
+          <div
+            class="flex items-center justify-between gap-2 rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 dark:border-surface-700 dark:bg-surface-900"
+          >
+            <span
+              class="flex min-w-0 items-center gap-2 text-sm text-surface-700 dark:text-surface-200"
+            >
+              <i class="pi pi-paperclip"></i>
+              <span class="truncate">{{ file.name }}</span>
+            </span>
+            <p-button
+              icon="pi pi-times"
+              [text]="true"
+              [rounded]="true"
+              severity="secondary"
+              [ariaLabel]="'finance.treasury.payables.removeProof' | translate"
+              (onClick)="removeJustificante()"
+            />
+          </div>
+        } @else {
+          <p-fileupload
+            mode="basic"
+            accept="image/*,.pdf"
+            [maxFileSize]="10000000"
+            [auto]="false"
+            chooseIcon="pi pi-paperclip"
+            [chooseLabel]="'finance.treasury.payables.attachProof' | translate"
+            styleClass="w-full"
+            (onSelect)="onJustificanteSelect($event)"
+          />
+        }
+      </div>
+
+      @if (
+        form.hasError('referenceOrProofRequired') &&
+        (form.get('referenceNumber')?.touched || form.get('justificante')?.touched)
+      ) {
+        <small class="block text-xs text-red-500">
+          {{ 'finance.treasury.payables.referenceOrProofRequired' | translate }}
+        </small>
+      }
 
       <div class="space-y-2">
         <label for="notes" class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
@@ -208,8 +248,7 @@
         (cancelled)="onCancel()"
       />
       <app-submit-button
-        [permissionModule]="'FINANCE_PAYABLES'"
-        [permission]="'EXECUTE'"
+        [permissionCode]="submitPermissionCode()"
         labelKey="finance.treasury.payables.recordPayment"
         (action)="onSubmit()"
         [disabled]="form.invalid || loading()"

@@ -15,16 +15,23 @@ describe('ThemeService', () => {
     setThemeMode.mockClear();
     document.documentElement.classList.remove('my-app-dark');
     removeEventListener = vi.fn();
-    vi.stubGlobal('matchMedia', vi.fn(() => ({
-      matches: false,
-      addEventListener: vi.fn((_name, callback) => { listener = callback; }),
-      removeEventListener,
-    })));
-    TestBed.configureTestingModule({ providers: [
-      ThemeService,
-      { provide: PLATFORM_ID, useValue: 'browser' },
-      { provide: UserPreferencesService, useValue: { themeMode, setThemeMode } },
-    ] });
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({
+        matches: false,
+        addEventListener: vi.fn((_name, callback) => {
+          listener = callback;
+        }),
+        removeEventListener,
+      })),
+    );
+    TestBed.configureTestingModule({
+      providers: [
+        ThemeService,
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        { provide: UserPreferencesService, useValue: { themeMode, setThemeMode } },
+      ],
+    });
   });
 
   function create(): ThemeService {

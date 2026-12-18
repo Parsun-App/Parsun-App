@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, forwardRef, input } from '@angular/core';
 import { FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { AppendTo } from 'primeng/types/shared';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { SelectionValueAccessor } from '@shared/components/ui/selection/selection-value-accessor';
 
@@ -38,7 +39,7 @@ export class MultiSelectComponent extends SelectionValueAccessor<unknown[]> {
   readonly display = input<'chip' | 'comma'>('chip');
   readonly maxSelectedLabels = input(3);
   readonly selectedItemsLabel = input('{0} seleccionados');
-  readonly appendTo = input('body');
+  readonly appendTo = input<AppendTo>('body');
   readonly inputId = input<string | undefined>(undefined);
   readonly emptyMessage = input('');
   readonly disabled = input(false);

@@ -48,19 +48,9 @@ describe('NotificationDestinationResolver', () => {
       ['/sales/invoices', 'invoice-1'],
       BusinessModule.SALES_INVOICES_INVOICES,
     ],
-    ['RETURN', 'return-1', ['/sales/returns', 'return-1'], BusinessModule.SALES_INVOICES_RETURNS],
-    [
-      'CREDIT_NOTE',
-      'credit-1',
-      ['/sales/credit-notes', 'credit-1'],
-      BusinessModule.SALES_INVOICES_CREDIT_NOTES,
-    ],
-    [
-      'DEBIT_NOTE',
-      'debit-1',
-      ['/sales/debit-notes', 'debit-1'],
-      BusinessModule.SALES_INVOICES_DEBIT_NOTES,
-    ],
+    ['RETURN', 'return-1', ['/sales/invoices'], BusinessModule.SALES_INVOICES_RETURNS],
+    ['CREDIT_NOTE', 'credit-1', ['/sales/invoices'], BusinessModule.SALES_INVOICES_CREDIT_NOTES],
+    ['DEBIT_NOTE', 'debit-1', ['/sales/invoices'], BusinessModule.SALES_INVOICES_DEBIT_NOTES],
     [
       'PAYMENT_METHOD',
       'method-1',

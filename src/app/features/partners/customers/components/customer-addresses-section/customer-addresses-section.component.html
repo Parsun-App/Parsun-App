@@ -44,47 +44,6 @@
             {{ 'partners.suppliers.anAddressIsRequiredMaximum500Characters' | translate }}
           </small>
         }
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
-          <div class="flex flex-col gap-1">
-            <label class="text-xs text-surface-500 dark:text-surface-400">{{
-              'finance.billing.invoices.status' | translate
-            }}</label>
-            <p-select
-              formControlName="state"
-              [options]="stateOptions($index)"
-              [placeholder]="'partners.suppliers.selectTheState' | translate"
-              [filter]="true"
-              [filterPlaceholder]="'partners.customers.labels.searchStates' | translate"
-              styleClass="w-full"
-              (onChange)="onStateChange($index)"
-            />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-xs text-surface-500 dark:text-surface-400">{{
-              'inventory.warehouses.municipality' | translate
-            }}</label>
-            <p-select
-              formControlName="municipality"
-              [options]="municipalityOptions($index)"
-              [placeholder]="'partners.suppliers.selectTheMunicipality' | translate"
-              [filter]="true"
-              [filterPlaceholder]="'partners.customers.labels.searchMunicipalities' | translate"
-              styleClass="w-full"
-              [disabled]="!addressGroup($index).get('state')?.value"
-            />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-xs text-surface-500 dark:text-surface-400">{{
-              'partners.suppliers.postalCode' | translate
-            }}</label>
-            <input
-              pInputText
-              formControlName="postalCode"
-              [placeholder]="'partners.suppliers.eG1060' | translate"
-              class="w-full"
-            />
-          </div>
-        </div>
         <div class="flex gap-6 mt-3">
           <div class="flex items-center gap-2">
             <p-checkbox

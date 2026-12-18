@@ -8,11 +8,10 @@ import { MessageService } from 'primeng/api';
 import { CategoriesDetailsPageComponent } from '@features/catalog/categories/pages/categories-details-page/categories-details-page.component';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { CategoryDetails } from '@features/catalog/categories/models/interfaces/category-details.interface';
-import { CatalogPdfApiService } from '@features/catalog/products/reporting/services/api/catalog-pdf-api.service';
 import { StockPdfApiService } from '@features/inventory/warehouses/reporting/services/api/stock-pdf-api.service';
 import { MovementsPdfApiService } from '@features/inventory/warehouses/reporting/services/api/movements-pdf-api.service';
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
-import { InvoicePdfApiService } from '@features/sales/invoices/invoices/reporting/services/api/invoice-pdf-api.service';
+import { InvoicePdfApiService } from '@features/sales/invoices/reporting/services/api/invoice-pdf-api.service';
 import { QuotePdfApiService } from '@features/sales/quotes/reporting/services/api/quote-pdf-api.service';
 
 describe('CategoriesDetailsPageComponent', () => {
@@ -32,7 +31,6 @@ describe('CategoriesDetailsPageComponent', () => {
   };
 
   const pdfMocks = [
-    { provide: CatalogPdfApiService, useValue: { downloadPdf: vi.fn() } },
     { provide: StockPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: MovementsPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: OrderPdfApiService, useValue: { downloadOrdersReportPdf: vi.fn() } },

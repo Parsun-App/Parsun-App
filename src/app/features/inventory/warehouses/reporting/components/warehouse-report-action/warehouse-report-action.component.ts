@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { TranslationService } from '@core/i18n/translation.service';
 import { finalize } from 'rxjs';
 import { StockPdfModalComponent } from '@features/inventory/warehouses/reporting/components/stock-pdf-modal/stock-pdf-modal.component';
 import { MovementsPdfModalComponent } from '@features/inventory/warehouses/reporting/components/movements-pdf-modal/movements-pdf-modal.component';
@@ -11,6 +12,7 @@ import { MovementsPdfFilters } from '@features/inventory/warehouses/reporting/mo
 import { FileDownloadHelper } from '@shared/utils/file-download.helper';
 import { PdfBlobViewerService } from '@shared/services/pdf-blob-viewer.service';
 import { ReportActionService } from '@shared/services/report-action.service';
+import { localizedReportFileName } from '@shared/utils/report-file-name.helper';
 
 @Component({
   selector: 'app-warehouse-report-action',
@@ -20,6 +22,7 @@ import { ReportActionService } from '@shared/services/report-action.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WarehouseReportActionComponent {
+  private readonly translations = inject(TranslationService);
   readonly reportKey = input.required<string>();
   private readonly stockPdfApi = inject(StockPdfApiService);
   private readonly stockExcelApi = inject(StockExcelApiService);
@@ -29,32 +32,38 @@ export class WarehouseReportActionComponent {
   private readonly viewer = inject(PdfBlobViewerService);
 
   stockPdf(filters: StockPdfFilters): void {
-    this.viewer.showLoading('Stock de Almacenes');
+    const title = this.translations.t('Reporte de stock de almacenes');
+    this.viewer.showLoading(title);
     this.stockPdfApi
       .getPdf(filters)
       .pipe(finalize(() => this.viewer.loading.set(false)))
-      .subscribe({ next: (blob) => this.viewer.open(blob, 'Stock de Almacenes') });
+      .subscribe({ next: (blob) => this.viewer.open(blob, title) });
   }
 
   stockExcel(filters: StockPdfFilters): void {
+    const title = this.translations.t('Reporte de stock de almacenes');
     this.stockExcelApi.getExcel(filters).subscribe({
-      next: (blob) => FileDownloadHelper.downloadFromBlob(blob, 'stock-almacenes.xlsx'),
+      next: (blob) =>
+        FileDownloadHelper.downloadFromBlob(blob, localizedReportFileName(title, 'xlsx')),
     });
   }
 
   movementsPdf(filters: MovementsPdfFilters): void {
-    this.viewer.showLoading('Historial de Movimientos');
+    const title = this.translations.t('Reporte de movimientos');
+    this.viewer.showLoading(title);
     this.movementsPdfApi
       .getPdf(filters)
       .pipe(finalize(() => this.viewer.loading.set(false)))
       .subscribe({
-        next: (blob) => this.viewer.open(blob, 'Historial de Movimientos'),
+        next: (blob) => this.viewer.open(blob, title),
       });
   }
 
   movementsExcel(filters: MovementsPdfFilters): void {
+    const title = this.translations.t('Reporte de movimientos');
     this.movementsExcelApi.getExcel(filters).subscribe({
-      next: (blob) => FileDownloadHelper.downloadFromBlob(blob, 'historial-movimientos.xlsx'),
+      next: (blob) =>
+        FileDownloadHelper.downloadFromBlob(blob, localizedReportFileName(title, 'xlsx')),
     });
   }
 

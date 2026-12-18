@@ -17,6 +17,7 @@
           [(ngModel)]="dateFrom"
           [dateFormat]="dateFormat()"
           [placeholder]="'analytics.dashboard.salesReportStartDate' | translate"
+          [ngModelOptions]="{ standalone: true }"
         />
       </div>
 
@@ -29,18 +30,10 @@
           [(ngModel)]="dateTo"
           [dateFormat]="dateFormat()"
           [placeholder]="'analytics.dashboard.salesReportEndDate' | translate"
+          [ngModelOptions]="{ standalone: true }"
         />
       </div>
     </div>
-
-    <app-select
-      inputId="salesReportMode"
-      label="analytics.dashboard.salesReportMode"
-      [options]="modeOptions | translateOptions"
-      [(ngModel)]="mode"
-      optionLabel="label"
-      optionValue="value"
-    />
 
     <div class="flex flex-col gap-2">
       <span class="parsun-selection-label">
@@ -73,12 +66,28 @@
         </div>
       }
     </div>
+    <div class="flex flex-col gap-1.5">
+      <label for="salesReportLimit" class="parsun-selection-label">
+        {{ 'analytics.dashboard.salesReportLimit' | translate }}
+      </label>
+      <input
+        id="salesReportLimit"
+        pInputText
+        type="number"
+        min="1"
+        class="w-full"
+        [ngModel]="limit()"
+        (ngModelChange)="limit.set($event)"
+        [placeholder]="'analytics.dashboard.topProductsReportAll' | translate"
+        [ngModelOptions]="{ standalone: true }"
+      />
+    </div>
   </div>
 
   <ng-container reportFooter>
     <p-button
       [appPermissionModule]="'SALES_INVOICES_INVOICES'"
-      [appPermission]="'REPORT_SALES'"
+      [appPermission]="'REPORT_INVOICES'"
       [label]="'inventory.warehouses.viewExcel' | translate"
       icon="pi pi-file-excel"
       (onClick)="generateExcel()"
@@ -87,7 +96,7 @@
     />
     <p-button
       [appPermissionModule]="'SALES_INVOICES_INVOICES'"
-      [appPermission]="'REPORT_SALES'"
+      [appPermission]="'REPORT_INVOICES'"
       [label]="'inventory.warehouses.viewPdf' | translate"
       icon="pi pi-file-pdf"
       (onClick)="generatePdf()"

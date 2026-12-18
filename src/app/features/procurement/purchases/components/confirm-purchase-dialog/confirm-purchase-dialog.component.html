@@ -22,6 +22,7 @@
         [ngModel]="confirmationPassword()"
         (ngModelChange)="confirmationPassword.set($event)"
         [placeholder]="'procurement.purchases.enterYourPasswordToConfirm' | translate"
+        [ngModelOptions]="{ standalone: true }"
       />
       <small class="text-xs text-surface-500">
         {{

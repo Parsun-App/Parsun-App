@@ -31,14 +31,22 @@ import { BalanceTransactionResponse } from '@features/partners/customers/models/
 import { BalanceSummaryCardComponent } from '@features/partners/customers/components/balance-summary-card/balance-summary-card.component';
 import { BalanceTransactionsTableComponent } from '@features/partners/customers/components/balance-transactions-table/balance-transactions-table.component';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
-import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
+import { InvoiceApiService } from '@features/sales/invoices/services/api/invoice-api.service';
+import { InvoiceList } from '@features/sales/invoices/models/interfaces/invoice-list.interface';
+import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
 import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { PendingPayment } from '@features/finance/treasury/receivables/models/interfaces/pending-payment.interface';
-import { CreditNoteApiService } from '@features/sales/invoices/credit-notes/services/api/credit-note-api.service';
-import { DebitNoteApiService } from '@features/sales/invoices/debit-notes/services/api/debit-note-api.service';
-import { ReturnApiService } from '@features/sales/invoices/returns/services/api/return-api.service';
-import { InvoiceStatus } from '@features/sales/invoices/invoices/models/enums/invoice-status.enum';
-import { catchError, distinctUntilChanged, forkJoin, map, of, Subscription } from 'rxjs';
+import { InvoiceStatus } from '@features/sales/invoices/models/enums/invoice-status.enum';
+import {
+  catchError,
+  distinctUntilChanged,
+  forkJoin,
+  map,
+  of,
+  shareReplay,
+  Subscription,
+  switchMap,
+} from 'rxjs';
 
 interface BalanceTransactionFilters {
   dateFrom: Date | null;
@@ -99,9 +107,6 @@ export class CustomerBalancePageComponent implements OnInit {
   private readonly customerApi = inject(CustomerApiService);
   private readonly invoiceApi = inject(InvoiceApiService);
   private readonly receivablesApi = inject(ReceivablesApiService);
-  private readonly creditNoteApi = inject(CreditNoteApiService);
-  private readonly debitNoteApi = inject(DebitNoteApiService);
-  private readonly returnApi = inject(ReturnApiService);
   private readonly messageService = inject(MessageService);
 
   readonly customerName = signal('');
@@ -235,40 +240,42 @@ export class CustomerBalancePageComponent implements OnInit {
 
   private loadAccountStatement(id: string): Subscription {
     this.transactionsLoading.set(true);
+    const invoices$ = this.invoiceApi.getAll({ customerId: id, page: 0, size: 100 }).pipe(
+      map((response) => response.content),
+      catchError(() => of([])),
+      shareReplay(1),
+    );
+    const invoiceDetails$ = invoices$.pipe(
+      switchMap((invoices) =>
+        invoices.length
+          ? forkJoin(
+              invoices.map((invoice) =>
+                this.invoiceApi.getById(invoice.id).pipe(
+                  map((details) => ({ invoice, details })),
+                  catchError(() => of(null)),
+                ),
+              ),
+            )
+          : of([]),
+      ),
+      map((items) =>
+        items.filter(
+          (item): item is { invoice: InvoiceList; details: InvoiceDetails } => item !== null,
+        ),
+      ),
+    );
     return forkJoin({
       balance: this.balanceApi.getBalance(id).pipe(catchError(() => of(null))),
       balanceTransactions: this.balanceApi
         .getTransactions(id, 0, 100)
         .pipe(catchError(() => of(this.emptyPage<BalanceTransactionResponse>()))),
-      invoices: this.invoiceApi.getAll({ customerId: id, page: 0, size: 100 }).pipe(
-        map((response) => response.content),
-        catchError(() => of([])),
-      ),
+      invoices: invoices$,
+      invoiceDetails: invoiceDetails$,
       payments: this.receivablesApi
         .getCustomerPaymentHistory(id, { page: 0, size: 100 })
         .pipe(catchError(() => of(this.emptyPage<PendingPayment>()))),
-      creditNotes: this.creditNoteApi.getAll({ customerId: id, page: 0, size: 100 }).pipe(
-        map((response) => response.content),
-        catchError(() => of([])),
-      ),
-      debitNotes: this.debitNoteApi.getAll({ customerId: id, page: 0, size: 100 }).pipe(
-        map((response) => response.content),
-        catchError(() => of([])),
-      ),
-      returns: this.returnApi.getAll({ customerId: id, page: 0, size: 100 }).pipe(
-        map((response) => response.content),
-        catchError(() => of([])),
-      ),
     }).subscribe({
-      next: ({
-        balance,
-        balanceTransactions,
-        invoices,
-        payments,
-        creditNotes,
-        debitNotes,
-        returns,
-      }) => {
+      next: ({ balance, balanceTransactions, invoices, invoiceDetails, payments }) => {
         this.balance.set(balance);
         this.pendingBalance.set(
           invoices
@@ -313,44 +320,57 @@ export class CustomerBalancePageComponent implements OnInit {
             createdAt: payment.createdAt,
           }));
 
-        const creditNoteMovements: BalanceTransactionResponse[] = creditNotes.map((note) => ({
-          id: note.id,
-          customerId: id,
-          type: 'CREDIT_NOTE',
-          amount: -Math.abs(note.amount),
-          referenceType: 'CREDIT_NOTE',
-          referenceId: note.id,
-          number: note.noteNumber,
-          referenceNumber: note.invoiceNumber,
-          createdBy: '',
-          createdAt: note.createdAt,
-        }));
+        const flatNotes = invoiceDetails.flatMap(({ invoice, details }) =>
+          (details.notesList ?? [])
+            .filter((note) => note.type === 'CREDIT' || note.type === 'DEBIT')
+            .map((note) => ({ note, invoiceNumber: invoice.invoiceNumber })),
+        );
 
-        const debitNoteMovements: BalanceTransactionResponse[] = debitNotes.map((note) => ({
-          id: note.id,
-          customerId: id,
-          type: 'DEBIT_NOTE',
-          amount: Math.abs(note.amount),
-          referenceType: 'DEBIT_NOTE',
-          referenceId: note.id,
-          number: note.noteNumber,
-          referenceNumber: note.invoiceNumber,
-          createdBy: '',
-          createdAt: note.createdAt,
-        }));
+        const creditNoteMovements: BalanceTransactionResponse[] = flatNotes
+          .filter(({ note }) => note.type === 'CREDIT')
+          .map(({ note, invoiceNumber }) => ({
+            id: note.id,
+            customerId: id,
+            type: 'CREDIT_NOTE',
+            amount: -Math.abs(note.amount),
+            referenceType: 'CREDIT_NOTE',
+            referenceId: note.id,
+            number: note.noteNumber,
+            referenceNumber: invoiceNumber,
+            createdBy: '',
+            createdAt: note.applicationDate,
+          }));
 
-        const returnMovements: BalanceTransactionResponse[] = returns.map((customerReturn) => ({
-          id: customerReturn.id,
-          customerId: id,
-          type: 'RETURNS',
-          amount: -Math.abs(customerReturn.totalAmount),
-          referenceType: 'RETURNS',
-          referenceId: customerReturn.id,
-          number: customerReturn.returnNumber,
-          referenceNumber: customerReturn.invoiceNumber,
-          createdBy: '',
-          createdAt: customerReturn.createdAt,
-        }));
+        const debitNoteMovements: BalanceTransactionResponse[] = flatNotes
+          .filter(({ note }) => note.type === 'DEBIT')
+          .map(({ note, invoiceNumber }) => ({
+            id: note.id,
+            customerId: id,
+            type: 'DEBIT_NOTE',
+            amount: Math.abs(note.amount),
+            referenceType: 'DEBIT_NOTE',
+            referenceId: note.id,
+            number: note.noteNumber,
+            referenceNumber: invoiceNumber,
+            createdBy: '',
+            createdAt: note.applicationDate,
+          }));
+
+        const returnMovements: BalanceTransactionResponse[] = invoiceDetails.flatMap(
+          ({ invoice, details }) =>
+            (details.returns ?? []).map((customerReturn) => ({
+              id: customerReturn.id,
+              customerId: id,
+              type: 'RETURNS',
+              amount: -Math.abs(customerReturn.total),
+              referenceType: 'RETURNS',
+              referenceId: customerReturn.id,
+              number: customerReturn.returnNumber,
+              referenceNumber: invoice.invoiceNumber,
+              createdBy: '',
+              createdAt: customerReturn.createdAt,
+            })),
+        );
 
         const independentBalanceMovements = balanceTransactions.content.filter(
           (transaction) => transaction.type === 'ADVANCED' || transaction.type === 'REFUND',

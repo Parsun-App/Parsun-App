@@ -11,6 +11,18 @@
     </div>
   } @else {
     <div class="flex flex-col gap-4 pt-2">
+      <div class="flex flex-col gap-1.5">
+        <label class="parsun-selection-label">{{
+          'procurement.purchases.searchLabel' | translate
+        }}</label>
+        <app-search-field
+          [live]="true"
+          [value]="search()"
+          [placeholder]="'procurement.purchases.searchProduct' | translate"
+          (search)="search.set($event)"
+        />
+      </div>
+
       <app-lookup-multi-select
         route="/inventory/warehouses"
         title="inventory.warehouses.warehouse"
@@ -20,6 +32,7 @@
         (ngModelChange)="warehouseIds.set($event)"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
       <app-lookup-multi-select
@@ -31,21 +44,18 @@
         (ngModelChange)="categoryIds.set($event)"
         optionLabel="label"
         optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
       />
 
-      <div class="flex flex-col gap-1.5">
-        <label for="search" class="parsun-selection-label">
-          {{ 'procurement.purchases.searchProduct' | translate }}
-        </label>
-        <input
-          id="search"
-          pInputText
-          class="w-full"
-          [ngModel]="search()"
-          (ngModelChange)="search.set($event)"
-          [placeholder]="'procurement.purchases.searchProduct' | translate"
-        />
-      </div>
+      <app-select
+        label="procurement.purchases.groupBy"
+        [options]="groupByOptions"
+        [ngModel]="groupBy()"
+        (ngModelChange)="groupBy.set($event)"
+        optionLabel="label"
+        optionValue="value"
+        [ngModelOptions]="{ standalone: true }"
+      />
     </div>
   }
 

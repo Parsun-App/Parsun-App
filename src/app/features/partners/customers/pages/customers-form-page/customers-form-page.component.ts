@@ -34,9 +34,6 @@ import { PriceTypeApplicationService } from '@features/catalog/price-types/servi
 
 interface CustomerAddressFormData {
   address: string;
-  state: string;
-  municipality: string;
-  postalCode: string;
   billing: boolean;
   active: boolean;
 }
@@ -470,9 +467,6 @@ export class CustomersFormPageComponent extends BaseFormComponent<CustomerFormDa
   private createAddressGroup(data?: Partial<CustomerAddressFormData>) {
     return this.fb.group({
       address: [data?.address ?? '', [Validators.required, CustomerValidators.address()]],
-      state: [data?.state ?? ''],
-      municipality: [data?.municipality ?? ''],
-      postalCode: [data?.postalCode ?? ''],
       billing: [data?.billing ?? false],
       active: [data?.active ?? true],
     });

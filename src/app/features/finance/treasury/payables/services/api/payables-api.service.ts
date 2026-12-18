@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import { environment } from '@env/environment';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
+import { paymentPayload } from '@shared/utils/payment-form-data';
 import { GlobalPayableSummary } from '@features/finance/treasury/payables/models/interfaces/global-payable-summary.interface';
 import { SupplierDebtList } from '@features/finance/treasury/payables/models/interfaces/supplier-debt-list.interface';
 import { SupplierDebtSummary } from '@features/finance/treasury/payables/models/interfaces/supplier-debt-summary.interface';
@@ -29,7 +30,7 @@ export interface PayablesSearchParams {
   dateFrom?: string;
   dateTo?: string;
   purchaseId?: string;
-  action?: 'PAY_ALL' | 'PAY_PARTIAL' | 'REFUND';
+  action?: 'PAY_ALL' | 'PAY_PARTIAL' | 'PAY_WITH_VALIDATION' | 'REFUND';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -86,13 +87,16 @@ export class PayablesApiService {
   }
 
   createPayment(request: CreateSupplierPaymentRequest): Observable<CreatedSupplierPaymentResponse> {
-    return this.http.post<CreatedSupplierPaymentResponse>(this.paymentsBaseUrl, request);
+    return this.http.post<CreatedSupplierPaymentResponse>(
+      this.paymentsBaseUrl,
+      paymentPayload(request),
+    );
   }
 
   payPurchase(purchaseId: string, request: PayPurchaseRequest): Observable<PaymentResult> {
     return this.http.post<PaymentResult>(
       `${this.paymentsBaseUrl}/purchases/${purchaseId}/pay`,
-      request,
+      paymentPayload(request),
     );
   }
 
@@ -102,14 +106,14 @@ export class PayablesApiService {
   ): Observable<PaymentResult> {
     return this.http.post<PaymentResult>(
       `${this.paymentsBaseUrl}/suppliers/${supplierId}/pay-all`,
-      request,
+      paymentPayload(request),
     );
   }
 
   payPartialDebt(supplierId: string, request: PayPartialDebtRequest): Observable<PaymentResult> {
     return this.http.post<PaymentResult>(
       `${this.paymentsBaseUrl}/suppliers/${supplierId}/pay-partial`,
-      request,
+      paymentPayload(request),
     );
   }
 
@@ -135,11 +139,16 @@ export class PayablesApiService {
                 ...detail,
                 referenceNumber: payment.referenceNumber ?? detail.referenceNumber,
                 notes: payment.notes ?? detail.notes,
+                voucherUrl: payment.voucherUrl ?? detail.voucherUrl ?? null,
               }
             : payment;
         });
       }),
     );
+  }
+
+  loadVoucher(voucherUrl: string): Observable<Blob> {
+    return this.http.get(voucherUrl, { responseType: 'blob' });
   }
 
   approvePayment(id: string, reason: string): Observable<void> {

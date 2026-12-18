@@ -12,6 +12,7 @@ export interface NavigationActionHandlerRegistration {
   execute: (record: NavigationActionRecord) => void;
 }
 
-export const NAVIGATION_ACTION_HANDLERS = new InjectionToken<
-  NavigationActionHandlerRegistration[]
->('NAVIGATION_ACTION_HANDLERS', { factory: () => [] });
+export const NAVIGATION_ACTION_HANDLERS = new InjectionToken<NavigationActionHandlerRegistration[]>(
+  'NAVIGATION_ACTION_HANDLERS',
+  { factory: () => [] },
+);

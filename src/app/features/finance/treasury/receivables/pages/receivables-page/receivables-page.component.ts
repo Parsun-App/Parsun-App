@@ -1,3 +1,4 @@
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
@@ -75,6 +76,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
   templateUrl: './receivables-page.component.html',
 })
 export class ReceivablesPageComponent implements OnInit, OnDestroy {
+  protected readonly viewport = inject(ViewportService);
   readonly service = inject(ReceivablesApplicationService);
   private readonly pdfViewerService = inject(PdfViewerService);
   private readonly route = inject(ActivatedRoute);
@@ -194,49 +196,69 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
     return !!customer.oldestInvoiceDate && customer.oldestInvoiceDate < this.todayDate;
   }
 
+  isFullyPendingValidation(customer: CustomerDebtList): boolean {
+    return (
+      customer.pendingPaymentsAmount > 0 &&
+      customer.pendingPaymentsAmount >= customer.totalDebt - 0.01
+    );
+  }
+
+  private remainingDebt(customer: { totalDebt: number; pendingPaymentsAmount: number }): number {
+    const total = Number(customer.totalDebt ?? 0);
+    const pending = Number(customer.pendingPaymentsAmount ?? 0);
+    return Math.max(total - pending, 0);
+  }
+
+  private selectedCustomerRemainingDebt(): number {
+    const detail = this.service.currentCustomer();
+    const selected = this.selectedCustomer();
+    if (detail) {
+      return this.remainingDebt({
+        totalDebt: detail.totalDebt,
+        pendingPaymentsAmount: detail.pendingPaymentsAmount,
+      });
+    }
+    return selected ? this.remainingDebt(selected) : 0;
+  }
+
+  private readonly actionsCache = new WeakMap<CustomerDebtList, ListAction[]>();
+
   customerActions(customer: CustomerDebtList): ListAction[] {
-    return [
+    const cached = this.actionsCache.get(customer);
+    if (cached) return cached;
+    const actions: ListAction[] = [
       listAction('Ver deuda', 'READ', 'eye', () => this.onViewCustomerDebt(customer)),
-      listAction(
-        'Pagar todo',
-        'EXECUTE',
-        'check-circle',
-        () => this.openCustomerPayment(customer, 'all'),
-        {
-          disabled: customer.totalDebt <= 0,
-        },
-      ),
-      listAction(
-        'Pago parcial',
-        'EXECUTE',
-        'percentage',
-        () => this.openCustomerPayment(customer, 'partial'),
-        {
-          disabled: customer.totalDebt <= 0,
-        },
-      ),
-      listAction(
-        'Pagar con validación',
-        'PAY_WITH_VALIDATION',
-        'shield',
-        () => this.openCustomerPayment(customer, 'validation'),
-        {
-          disabled: customer.totalDebt <= 0,
-        },
-      ),
+    ];
+    if (this.remainingDebt(customer) > 0.01) {
+      actions.push(
+        listAction('Pagar todo', 'EXECUTE', 'check-circle', () =>
+          this.openCustomerPayment(customer, 'all'),
+        ),
+        listAction('Pago parcial', 'EXECUTE', 'percentage', () =>
+          this.openCustomerPayment(customer, 'partial'),
+        ),
+        listAction('Pagar con validación', 'PAY_WITH_VALIDATION', 'shield', () =>
+          this.openCustomerPayment(customer, 'validation'),
+        ),
+      );
+    }
+    actions.push(
       listAction('Reintegro', 'EXECUTE', 'undo', () => this.openBalanceAction(customer, 'refund'), {
         disabled: customer.customerBalance <= 0,
       }),
       listAction('Generar anticipo', 'EXECUTE', 'plus-circle', () =>
         this.openBalanceAction(customer, 'advance'),
       ),
-    ];
+    );
+    this.actionsCache.set(customer, actions);
+    return actions;
   }
 
   private openCustomerPayment(
     customer: CustomerDebtList,
     mode: 'all' | 'partial' | 'validation',
   ): void {
+    if (this.remainingDebt(customer) <= 0.01) return;
     this.selectedCustomer.set(customer);
     if (mode === 'all') this.onCustomerDebtPayAll();
     else if (mode === 'partial') this.onCustomerDebtPayPartial();
@@ -251,7 +273,6 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
 
   onViewCustomerDebt(customer: CustomerDebtList): void {
     this.selectedCustomer.set(customer);
-    this.service.loadCustomerInvoices(customer.customerId, { page: 0, size: 10 }).subscribe();
     this.customerDebtVisible.set(true);
   }
 
@@ -265,34 +286,41 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
     this.paymentInvoice.set(invoice);
     this.paymentFormMode.set('single');
     this.paymentCustomerName.set(this.selectedCustomer()?.customerName ?? '');
-    this.paymentTotalDebt.set(invoice.balance);
+    const invoiceBalance = Number(invoice.realBalance ?? invoice.balance ?? 0);
+    this.paymentTotalDebt.set(Number.isFinite(invoiceBalance) ? Math.max(invoiceBalance, 0) : 0);
     this.paymentFormVisible.set(true);
   }
 
   onCustomerDebtPayAll(): void {
     const customer = this.selectedCustomer();
     if (!customer) return;
+    const remaining = this.selectedCustomerRemainingDebt();
+    if (remaining <= 0.01) return;
     this.paymentFormMode.set('all');
     this.paymentCustomerName.set(customer.customerName);
-    this.paymentTotalDebt.set(customer.totalDebt);
+    this.paymentTotalDebt.set(remaining);
     this.paymentFormVisible.set(true);
   }
 
   onCustomerDebtPayPartial(): void {
     const customer = this.selectedCustomer();
     if (!customer) return;
+    const remaining = this.selectedCustomerRemainingDebt();
+    if (remaining <= 0.01) return;
     this.paymentFormMode.set('partial');
     this.paymentCustomerName.set(customer.customerName);
-    this.paymentTotalDebt.set(customer.totalDebt);
+    this.paymentTotalDebt.set(remaining);
     this.paymentFormVisible.set(true);
   }
 
   onCustomerDebtPayWithValidation(): void {
     const customer = this.selectedCustomer();
     if (!customer) return;
+    const remaining = this.selectedCustomerRemainingDebt();
+    if (remaining <= 0.01) return;
     this.paymentFormMode.set('validation');
     this.paymentCustomerName.set(customer.customerName);
-    this.paymentTotalDebt.set(customer.totalDebt);
+    this.paymentTotalDebt.set(remaining);
     this.paymentFormVisible.set(true);
   }
 

@@ -4,21 +4,21 @@
     <app-panel-card>
       <p-tabs [(value)]="activeTab">
         <p-tablist>
-          <p-tab value="0" styleClass="text-sm md:text-base">
+          <p-tab value="0" class="text-sm md:text-base">
             <i class="pi pi-box mr-2"></i>
             <span>{{ 'catalog.products.generalInformation' | translate }}</span>
           </p-tab>
           @if (isComposite()) {
-            <p-tab value="1" styleClass="text-sm md:text-base">
+            <p-tab value="1" class="text-sm md:text-base">
               <i class="pi pi-sitemap mr-2"></i>
               <span>{{ 'catalog.products.composition' | translate }}</span>
             </p-tab>
           }
-          <p-tab value="2" styleClass="text-sm md:text-base">
+          <p-tab value="2" class="text-sm md:text-base">
             <i class="pi pi-warehouse mr-2"></i>
             <span>{{ 'catalog.products.minimumStockTab' | translate }}</span>
           </p-tab>
-          <p-tab value="3" styleClass="text-sm md:text-base">
+          <p-tab value="3" class="text-sm md:text-base">
             <i class="pi pi-dollar mr-2"></i>
             <span>{{ 'catalog.products.pricesTab' | translate }}</span>
           </p-tab>

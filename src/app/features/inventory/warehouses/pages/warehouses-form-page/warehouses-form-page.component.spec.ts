@@ -7,11 +7,10 @@ import { MessageService } from 'primeng/api';
 import { WarehousesFormPageComponent } from '@features/inventory/warehouses/pages/warehouses-form-page/warehouses-form-page.component';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { WarehouseDetails } from '@features/inventory/warehouses/models/interfaces/warehouse.interfaces';
-import { CatalogPdfApiService } from '@features/catalog/products/reporting/services/api/catalog-pdf-api.service';
 import { StockPdfApiService } from '@features/inventory/warehouses/reporting/services/api/stock-pdf-api.service';
 import { MovementsPdfApiService } from '@features/inventory/warehouses/reporting/services/api/movements-pdf-api.service';
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
-import { InvoicePdfApiService } from '@features/sales/invoices/invoices/reporting/services/api/invoice-pdf-api.service';
+import { InvoicePdfApiService } from '@features/sales/invoices/reporting/services/api/invoice-pdf-api.service';
 import { QuotePdfApiService } from '@features/sales/quotes/reporting/services/api/quote-pdf-api.service';
 import { FormMode } from '@core/forms/enums/form-mode.enum';
 import { PendingTabsService } from '@core/pending-tabs';
@@ -27,8 +26,6 @@ describe('WarehousesFormPageComponent', () => {
   const mockWarehouse: WarehouseDetails = {
     id: 'wh-001',
     name: 'Almacén Central',
-    state: 'Distrito Capital',
-    municipality: 'Libertador',
     address: 'Av. Principal #123',
     description: 'Almacén principal',
     active: true,
@@ -39,7 +36,6 @@ describe('WarehousesFormPageComponent', () => {
   };
 
   const pdfMocks = [
-    { provide: CatalogPdfApiService, useValue: { downloadPdf: vi.fn() } },
     { provide: StockPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: MovementsPdfApiService, useValue: { getPdf: vi.fn() } },
     { provide: OrderPdfApiService, useValue: { downloadOrdersReportPdf: vi.fn() } },
@@ -134,8 +130,6 @@ describe('WarehousesFormPageComponent', () => {
   it('should have correct form structure', () => {
     fixture.detectChanges();
     expect(component.form.get('name')).toBeTruthy();
-    expect(component.form.get('state')).toBeTruthy();
-    expect(component.form.get('municipality')).toBeTruthy();
     expect(component.form.get('address')).toBeTruthy();
     expect(component.form.get('description')).toBeTruthy();
     expect(component.form.get('active')).toBeTruthy();
@@ -148,20 +142,6 @@ describe('WarehousesFormPageComponent', () => {
     expect(nameControl?.hasError('required')).toBe(true);
   });
 
-  it('should mark state as required', () => {
-    fixture.detectChanges();
-    const stateControl = component.form.get('state');
-    stateControl?.setValue('');
-    expect(stateControl?.hasError('required')).toBe(true);
-  });
-
-  it('should mark municipality as required', () => {
-    fixture.detectChanges();
-    const municipalityControl = component.form.get('municipality');
-    municipalityControl?.setValue('');
-    expect(municipalityControl?.hasError('required')).toBe(true);
-  });
-
   it('should have correct config', () => {
     fixture.detectChanges();
     const config = component.getConfig();
@@ -169,31 +149,6 @@ describe('WarehousesFormPageComponent', () => {
     expect(config.entityArticle).toBe('del');
     expect(config.module).toBe('warehouses');
     expect(config.routeBase).toBe('/inventory/warehouses');
-  });
-
-  it('should have state options', () => {
-    fixture.detectChanges();
-    expect(component.stateOptions.length).toBeGreaterThan(0);
-  });
-
-  it('should compute municipality options based on selected state', () => {
-    fixture.detectChanges();
-    component.selectedStateName.set('Distrito Capital');
-    const options = component.municipalityOptions();
-    expect(options.length).toBeGreaterThan(0);
-  });
-
-  it('should return empty municipality options when no state selected', () => {
-    fixture.detectChanges();
-    component.selectedStateName.set(null);
-    expect(component.municipalityOptions()).toEqual([]);
-  });
-
-  it('should clear municipality when state changes', () => {
-    fixture.detectChanges();
-    component.form.get('state')?.setValue('Zulia');
-    fixture.detectChanges();
-    expect(component.form.get('municipality')?.value).toBe('');
   });
 
   it('should update submit tooltip when form is invalid', () => {
@@ -205,8 +160,6 @@ describe('WarehousesFormPageComponent', () => {
     fixture.detectChanges();
     component.form.patchValue({
       name: 'Test Warehouse',
-      state: 'Distrito Capital',
-      municipality: 'Libertador',
     });
     fixture.detectChanges();
     expect(component.submitTooltip()).toBe('');
@@ -217,8 +170,6 @@ describe('WarehousesFormPageComponent', () => {
       fixture.detectChanges();
       component.form.patchValue({
         name: 'Nuevo Almacén',
-        state: 'Distrito Capital',
-        municipality: 'Libertador',
         address: 'Av. Principal',
         description: 'Test',
         active: true,
@@ -229,8 +180,6 @@ describe('WarehousesFormPageComponent', () => {
 
       expect(mockService.create).toHaveBeenCalledWith({
         name: 'Nuevo Almacén',
-        state: 'Distrito Capital',
-        municipality: 'Libertador',
         address: 'Av. Principal',
         description: 'Test',
         active: true,
@@ -241,8 +190,6 @@ describe('WarehousesFormPageComponent', () => {
       fixture.detectChanges();
       component.form.patchValue({
         name: 'Nuevo Almacén',
-        state: 'Distrito Capital',
-        municipality: 'Libertador',
       });
 
       const navigateSpy = vi.spyOn(router, 'navigate');
@@ -262,8 +209,6 @@ describe('WarehousesFormPageComponent', () => {
       fixture.detectChanges();
       component.form.patchValue({
         name: 'Nuevo Almacén',
-        state: 'Distrito Capital',
-        municipality: 'Libertador',
       });
 
       const addSpy = vi.spyOn(messageService, 'add');
@@ -276,7 +221,6 @@ describe('WarehousesFormPageComponent', () => {
       fixture.detectChanges();
       component.onSubmit();
       expect(component.form.get('name')?.touched).toBe(true);
-      expect(component.form.get('state')?.touched).toBe(true);
     });
 
     it('should show warning message when form is invalid', () => {
@@ -290,8 +234,6 @@ describe('WarehousesFormPageComponent', () => {
       fixture.detectChanges();
       component.form.patchValue({
         name: 'Nuevo Almacén',
-        state: 'Distrito Capital',
-        municipality: 'Libertador',
         address: '',
         description: '',
         active: true,
@@ -319,8 +261,6 @@ describe('WarehousesFormPageComponent', () => {
     it('should call service.update with payload when form is valid', () => {
       component.form.patchValue({
         name: 'Almacén Actualizado',
-        state: 'Carabobo',
-        municipality: 'Valencia',
       });
 
       component.onSubmit();
@@ -329,8 +269,6 @@ describe('WarehousesFormPageComponent', () => {
         'wh-001',
         expect.objectContaining({
           name: 'Almacén Actualizado',
-          state: 'Carabobo',
-          municipality: 'Valencia',
         }),
       );
     });
@@ -338,8 +276,6 @@ describe('WarehousesFormPageComponent', () => {
     it('should navigate to /warehouses on update success', () => {
       component.form.patchValue({
         name: 'Almacén Actualizado',
-        state: 'Carabobo',
-        municipality: 'Valencia',
       });
 
       const navigateSpy = vi.spyOn(router, 'navigate');
@@ -361,8 +297,6 @@ describe('WarehousesFormPageComponent', () => {
 
       component.form.patchValue({
         name: 'Almacén Actualizado',
-        state: 'Carabobo',
-        municipality: 'Valencia',
       });
 
       const addSpy = vi.spyOn(messageService, 'add');
@@ -380,9 +314,6 @@ describe('WarehousesFormPageComponent', () => {
       fixture.detectChanges();
 
       expect(component.form.get('name')?.value).toBe('Almacén Central');
-      expect(component.form.get('state')?.value).toBe('Distrito Capital');
-      expect(component.form.get('municipality')?.value).toBe('Libertador');
-      expect(component.selectedStateName()).toBe('Distrito Capital');
     });
 
     it('should navigate to /warehouses on load failure', () => {
@@ -420,12 +351,10 @@ describe('WarehousesFormPageComponent', () => {
   });
 
   describe('restoreFormData', () => {
-    it('should restore form data and selected state', () => {
+    it('should restore form data', () => {
       fixture.detectChanges();
       const formData = {
         name: 'Restored',
-        state: 'Zulia',
-        municipality: 'Maracaibo',
         address: 'Calle 5',
         description: 'Test',
         active: false,
@@ -434,9 +363,6 @@ describe('WarehousesFormPageComponent', () => {
       component.restoreFormData(formData);
 
       expect(component.form.get('name')?.value).toBe('Restored');
-      expect(component.form.get('state')?.value).toBe('Zulia');
-      expect(component.form.get('municipality')?.value).toBe('Maracaibo');
-      expect(component.selectedStateName()).toBe('Zulia');
       expect(component.form.get('active')?.value).toBe(false);
     });
   });
@@ -454,8 +380,6 @@ describe('WarehousesFormPageComponent', () => {
       fixture.detectChanges();
       const title = component.getPendingTabTitle({
         name: 'My Warehouse',
-        state: 'X',
-        municipality: 'Y',
         address: '',
         description: '',
         active: true,
@@ -467,8 +391,6 @@ describe('WarehousesFormPageComponent', () => {
       fixture.detectChanges();
       const title = component.getPendingTabTitle({
         name: '',
-        state: 'X',
-        municipality: 'Y',
         address: '',
         description: '',
         active: true,
@@ -485,8 +407,6 @@ describe('WarehousesFormPageComponent', () => {
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     component.form.patchValue({
       name: 'Updated warehouse',
-      state: 'Carabobo',
-      municipality: 'Valencia',
     });
     component.onSubmit();
     expect(navigate).toHaveBeenCalledWith(['/inventory/warehouses', 'wh-001']);

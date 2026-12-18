@@ -49,7 +49,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
 import { ConvertToInvoiceDialogComponent } from '@features/sales/orders/components/convert-to-invoice-dialog/convert-to-invoice-dialog.component';
-import { PaymentType } from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
+import { PaymentType } from '@features/sales/invoices/models/enums/payment-type.enum';
 
 @Component({
   template: `<app-convert-order-to-invoice-dialog

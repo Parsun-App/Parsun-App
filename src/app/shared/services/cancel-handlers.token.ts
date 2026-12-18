@@ -8,7 +8,6 @@ export interface CancelHandlerRegistration {
   execute: CancelHandler;
 }
 
-export const CANCEL_HANDLERS = new InjectionToken<CancelHandlerRegistration[]>(
-  'CANCEL_HANDLERS',
-  { factory: () => [] },
-);
+export const CANCEL_HANDLERS = new InjectionToken<CancelHandlerRegistration[]>('CANCEL_HANDLERS', {
+  factory: () => [],
+});

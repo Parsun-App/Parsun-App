@@ -8,11 +8,12 @@
     />
 
     @if (service.globalSummary(); as summary) {
-      <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
         <app-metric-card
           labelKey="finance.treasury.payables.totalDebt"
           icon="pi pi-dollar"
           [primary]="true"
+          [tone]="summary.totalDebt > 0 ? 'negative' : 'default'"
         >
           {{ summary.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
         </app-metric-card>
@@ -21,7 +22,7 @@
           icon="pi pi-exclamation-triangle"
           tone="negative"
         >
-          <div class="flex items-end justify-between gap-2">
+          <div class="flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
             <span class="whitespace-nowrap">
               {{ summary.overdueDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
             </span>
@@ -38,8 +39,12 @@
             </span>
           </div>
         </app-metric-card>
-        <app-metric-card labelKey="finance.treasury.payables.currentDebt" icon="pi pi-check-circle">
-          <div class="flex items-end justify-between gap-2">
+        <app-metric-card
+          labelKey="finance.treasury.payables.currentDebt"
+          icon="pi pi-check-circle"
+          [tone]="summary.currentDebt > 0 ? 'negative' : 'default'"
+        >
+          <div class="flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
             <span class="whitespace-nowrap">
               {{ summary.currentDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
             </span>
@@ -67,19 +72,19 @@
         </app-metric-card>
       </div>
     } @else if (service.loading()) {
-      <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div class="mb-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
         <div class="col-span-full flex justify-center py-8"><app-loading-spinner /></div>
       </div>
     }
 
-    <app-panel-card [overflowHidden]="true" extraClass="mt-4">
+    <app-panel-card [overflowHidden]="true" extraClass="mt-3 sm:mt-4">
       <div
-        class="flex flex-wrap items-center gap-1 border-b border-surface-200 bg-surface-50 px-4 py-2 sm:px-6 dark:border-surface-700 dark:bg-surface-800"
+        class="grid grid-cols-2 gap-1 border-b border-surface-200 bg-surface-50 px-3 py-2 sm:flex sm:flex-wrap sm:items-center sm:px-6 dark:border-surface-700 dark:bg-surface-800"
       >
         <button
           type="button"
           (click)="activeTab.set('suppliers')"
-          class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
+          class="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm"
           [class.bg-surface-900]="activeTab() === 'suppliers'"
           [class.text-surface-0]="activeTab() === 'suppliers'"
           [class.shadow-sm]="activeTab() === 'suppliers'"
@@ -90,13 +95,15 @@
           [class.dark:text-surface-300]="activeTab() !== 'suppliers'"
           [class.dark:hover:bg-surface-700]="activeTab() !== 'suppliers'"
         >
-          <i class="pi pi-truck text-xs"></i>
-          {{ 'finance.treasury.payables.suppliersWithDebt' | translate }}
+          <i class="pi pi-truck shrink-0 text-xs"></i>
+          <span class="truncate">{{
+            'finance.treasury.payables.suppliersWithDebt' | translate
+          }}</span>
         </button>
         <button
           type="button"
           (click)="activeTab.set('pending')"
-          class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
+          class="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm"
           [class.bg-surface-900]="activeTab() === 'pending'"
           [class.text-surface-0]="activeTab() === 'pending'"
           [class.shadow-sm]="activeTab() === 'pending'"
@@ -107,14 +114,16 @@
           [class.dark:text-surface-300]="activeTab() !== 'pending'"
           [class.dark:hover:bg-surface-700]="activeTab() !== 'pending'"
         >
-          <i class="pi pi-shield text-xs"></i>
-          {{ 'finance.treasury.payables.paymentsAwaitingReview' | translate }}
+          <i class="pi pi-shield shrink-0 text-xs"></i>
+          <span class="truncate">{{
+            'finance.treasury.payables.paymentsAwaitingReview' | translate
+          }}</span>
         </button>
       </div>
 
       @if (activeTab() === 'suppliers') {
-        <div class="p-6">
-          <div class="mb-6">
+        <div class="p-3 sm:p-6">
+          <div class="mb-4 sm:mb-6">
             <div class="relative">
               <app-search-field
                 [value]="searchTerm()"
@@ -145,251 +154,162 @@
               </p>
             </div>
           } @else {
-            <div
-              class="hidden overflow-hidden rounded-xl border border-surface-200 md:block dark:border-surface-700"
-            >
-              <p-table
-                [value]="service.suppliers()"
-                [loading]="service.loading()"
-                styleClass="p-datatable-striped"
-                [tableStyle]="{ 'min-width': '100%' }"
+            @if (!viewport.isMobile()) {
+              <div
+                class="overflow-x-auto rounded-xl border border-surface-200 dark:border-surface-700"
               >
-                <ng-template pTemplate="header">
-                  <tr>
-                    <th>
-                      <div
-                        class="flex cursor-pointer select-none items-center gap-2"
-                        (click)="toggleSort('supplierName')"
-                      >
-                        {{ 'shared.supplier' | translate }}
-                        <i [class]="sortIcon('supplierName')"></i>
-                      </div>
-                    </th>
-                    <th class="text-right">
-                      <div
-                        class="flex cursor-pointer select-none items-center justify-end gap-2"
-                        (click)="toggleSort('totalDebt')"
-                      >
-                        {{ 'finance.treasury.payables.totalDebt' | translate }}
-                        <i [class]="sortIcon('totalDebt')"></i>
-                      </div>
-                    </th>
-                    <th class="text-right">
-                      <div
-                        class="flex cursor-pointer select-none items-center justify-end gap-2"
-                        (click)="toggleSort('creditLimit')"
-                      >
-                        {{ 'finance.treasury.payables.creditLimit2' | translate }}
-                        <i [class]="sortIcon('creditLimit')"></i>
-                      </div>
-                    </th>
-                    <th class="text-right">
-                      <div
-                        class="flex cursor-pointer select-none items-center justify-end gap-2"
-                        (click)="toggleSort('availableCredit')"
-                      >
-                        {{ 'finance.treasury.payables.availableCredit' | translate }}
-                        <i [class]="sortIcon('availableCredit')"></i>
-                      </div>
-                    </th>
-                    <th class="text-right">
-                      <div class="font-semibold">
-                        {{ 'finance.treasury.payables.supplierBalance' | translate }}
-                      </div>
-                    </th>
-                    <th class="text-center">
-                      <div
-                        class="flex cursor-pointer select-none items-center justify-center gap-2"
-                        (click)="toggleSort('pendingPurchasesCount')"
-                      >
-                        {{ 'finance.treasury.payables.outstandingPurchases' | translate }}
-                        <i [class]="sortIcon('pendingPurchasesCount')"></i>
-                      </div>
-                    </th>
-                    <th class="text-center">
-                      <div class="font-semibold">{{ 'shared.actions' | translate }}</div>
-                    </th>
-                  </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-supplier>
-                  <tr
-                    class="transition-all duration-200 hover:bg-surface-50 dark:hover:bg-surface-700/30"
-                  >
-                    <td>
-                      <div class="flex items-center gap-3">
+                <p-table
+                  [value]="service.suppliers()"
+                  [loading]="service.loading()"
+                  [stripedRows]="true"
+                  [tableStyle]="{ 'min-width': '900px' }"
+                >
+                  <ng-template #header>
+                    <tr>
+                      <th>
                         <div
-                          class="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-900 font-bold text-surface-0 dark:bg-surface-100 dark:text-surface-900"
+                          class="flex cursor-pointer select-none items-center gap-2"
+                          (click)="toggleSort('supplierName')"
                         >
-                          {{ supplier.supplierName.charAt(0).toUpperCase() }}
+                          {{ 'shared.supplier' | translate }}
+                          <i [class]="sortIcon('supplierName')"></i>
                         </div>
-                        <div>
-                          <div class="font-semibold text-surface-900 dark:text-surface-0">
-                            {{ supplier.supplierName }}
+                      </th>
+                      <th class="text-right">
+                        <div
+                          class="flex cursor-pointer select-none items-center justify-end gap-2"
+                          (click)="toggleSort('totalDebt')"
+                        >
+                          {{ 'finance.treasury.payables.totalDebt' | translate }}
+                          <i [class]="sortIcon('totalDebt')"></i>
+                        </div>
+                      </th>
+                      <th class="text-right">
+                        <div class="font-semibold">
+                          {{ 'finance.treasury.payables.pendingValidationAmount' | translate }}
+                        </div>
+                      </th>
+                      <th class="text-right">
+                        <div
+                          class="flex cursor-pointer select-none items-center justify-end gap-2"
+                          (click)="toggleSort('creditLimit')"
+                        >
+                          {{ 'finance.treasury.payables.creditLimit2' | translate }}
+                          <i [class]="sortIcon('creditLimit')"></i>
+                        </div>
+                      </th>
+                      <th class="text-right">
+                        <div
+                          class="flex cursor-pointer select-none items-center justify-end gap-2"
+                          (click)="toggleSort('availableCredit')"
+                        >
+                          {{ 'finance.treasury.payables.availableCredit' | translate }}
+                          <i [class]="sortIcon('availableCredit')"></i>
+                        </div>
+                      </th>
+                      <th class="text-right">
+                        <div class="font-semibold">
+                          {{ 'finance.treasury.payables.supplierBalance' | translate }}
+                        </div>
+                      </th>
+                      <th class="text-center">
+                        <div
+                          class="flex cursor-pointer select-none items-center justify-center gap-2"
+                          (click)="toggleSort('pendingPurchasesCount')"
+                        >
+                          {{ 'finance.treasury.payables.outstandingPurchases' | translate }}
+                          <i [class]="sortIcon('pendingPurchasesCount')"></i>
+                        </div>
+                      </th>
+                      <th class="text-center">
+                        <div class="font-semibold">{{ 'shared.actions' | translate }}</div>
+                      </th>
+                    </tr>
+                  </ng-template>
+                  <ng-template #body let-supplier>
+                    <tr
+                      class="transition-all duration-200 hover:bg-surface-50 dark:hover:bg-surface-700/30"
+                    >
+                      <td>
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-900 font-bold text-surface-0 dark:bg-surface-100 dark:text-surface-900"
+                          >
+                            {{ supplier.supplierName.charAt(0).toUpperCase() }}
                           </div>
-                          <div class="flex items-center gap-2">
-                            <span class="font-mono text-xs text-surface-500">
-                              {{ supplier.supplierRif }}
+                          <div>
+                            <div class="font-semibold text-surface-900 dark:text-surface-0">
+                              {{ supplier.supplierName }}
+                            </div>
+                            <div class="flex items-center gap-2">
+                              <span class="font-mono text-xs text-surface-500">
+                                {{ supplier.supplierRif }}
+                              </span>
+                              @if (isOverdue(supplier)) {
+                                <span
+                                  class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                                >
+                                  {{ 'finance.treasury.payables.overdue' | translate }}
+                                </span>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="text-right">
+                        <span class="font-mono text-lg font-bold text-red-600 dark:text-red-400">
+                          {{ supplier.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                        </span>
+                      </td>
+                      <td class="text-right">
+                        @if (supplier.pendingPaymentsAmount > 0) {
+                          <div class="flex flex-col items-end gap-1">
+                            <span
+                              class="font-mono text-sm font-semibold text-amber-600 dark:text-amber-400"
+                            >
+                              {{
+                                supplier.pendingPaymentsAmount
+                                  | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                              }}
                             </span>
-                            @if (isOverdue(supplier)) {
+                            @if (isFullyPendingValidation(supplier)) {
                               <span
-                                class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                                class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
                               >
-                                {{ 'finance.treasury.payables.overdue' | translate }}
+                                {{ 'finance.treasury.payables.allPendingValidation' | translate }}
                               </span>
                             }
                           </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="text-right">
-                      <span class="font-mono text-lg font-bold text-red-600 dark:text-red-400">
-                        {{ supplier.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                      </span>
-                    </td>
-                    <td class="text-right">
-                      <span class="font-mono font-semibold text-surface-900 dark:text-surface-0">
-                        {{ supplier.creditLimit | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                      </span>
-                    </td>
-                    <td class="text-right">
-                      @if (supplier.availableCredit > 0) {
-                        <span class="font-mono font-semibold text-green-600 dark:text-green-400">
-                          {{
-                            supplier.availableCredit | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                          }}
-                        </span>
-                      } @else {
-                        <span class="font-mono font-semibold text-red-600 dark:text-red-400">
-                          {{
-                            supplier.availableCredit | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                          }}
-                        </span>
-                      }
-                    </td>
-                    <td class="text-right">
-                      @if (supplier.supplierBalance > 0) {
+                        } @else {
+                          <span class="font-mono text-surface-400 dark:text-surface-500"
+                            >$0.00</span
+                          >
+                        }
+                      </td>
+                      <td class="text-right">
                         <span class="font-mono font-semibold text-surface-900 dark:text-surface-0">
-                          {{
-                            supplier.supplierBalance | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                          }}
+                          {{ supplier.creditLimit | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                         </span>
-                      } @else {
-                        <span class="font-mono text-surface-400 dark:text-surface-500">$0.00</span>
-                      }
-                    </td>
-                    <td class="text-center">
-                      <span
-                        class="inline-flex items-center justify-center rounded-full bg-surface-200 px-3 py-1 text-sm font-semibold text-surface-700 dark:bg-surface-800 dark:text-surface-100"
-                      >
-                        {{ supplier.pendingPurchasesCount }}
-                      </span>
-                    </td>
-                    <td class="text-center">
-                      <app-list-action-buttons
-                        [actions]="supplierActions(supplier)"
-                        [ariaLabel]="'finance.treasury.payables.openSupplierActions' | translate"
-                      />
-                    </td>
-                  </tr>
-                </ng-template>
-                <ng-template pTemplate="emptymessage">
-                  <tr>
-                    <td colspan="7" class="py-16">
-                      <div class="flex flex-col items-center gap-4">
-                        <div
-                          class="flex h-20 w-20 items-center justify-center rounded-full bg-surface-100 dark:bg-surface-700"
-                        >
-                          <i class="pi pi-truck text-4xl text-surface-400"></i>
-                        </div>
-                        <div class="text-center">
-                          <p
-                            class="mb-1 text-lg font-semibold text-surface-700 dark:text-surface-200"
-                          >
-                            {{ 'finance.treasury.payables.noSuppliersFound' | translate }}
-                          </p>
-                          <p class="text-sm text-surface-500 dark:text-surface-400">
+                      </td>
+                      <td class="text-right">
+                        @if (supplier.availableCredit > 0) {
+                          <span class="font-mono font-semibold text-green-600 dark:text-green-400">
                             {{
-                              'finance.treasury.payables.noSuppliersRegisteredInTheSystem'
-                                | translate
+                              supplier.availableCredit
+                                | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                             }}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
-            </div>
-
-            <div class="space-y-4 md:hidden">
-              @if (service.loading()) {
-                <div class="flex items-center justify-center py-12">
-                  <i
-                    class="pi pi-spin pi-spinner text-4xl text-surface-900 dark:text-surface-100"
-                  ></i>
-                </div>
-              } @else {
-                @for (supplier of service.suppliers(); track supplier.supplierId) {
-                  <app-panel-card padding="p-5">
-                    <div class="mb-3 flex items-start gap-3">
-                      <div
-                        class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-surface-900 text-lg font-bold text-surface-0 dark:bg-surface-100 dark:text-surface-900"
-                      >
-                        {{ supplier.supplierName.charAt(0).toUpperCase() }}
-                      </div>
-                      <div class="min-w-0 flex-1">
-                        <h3 class="mb-1 text-base font-bold text-surface-900 dark:text-surface-0">
-                          {{ supplier.supplierName }}
-                        </h3>
-                        <span class="font-mono text-xs text-surface-500">
-                          {{ supplier.supplierRif }}
-                        </span>
-                      </div>
-                      @if (isOverdue(supplier)) {
-                        <span
-                          class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                        >
-                          {{ 'finance.treasury.payables.overdue' | translate }}
-                        </span>
-                      }
-                    </div>
-                    <div class="mb-3 space-y-2">
-                      <div
-                        class="flex items-center justify-between rounded-lg border-l-4 border-surface-400 bg-surface-50 p-3 dark:border-surface-600 dark:bg-surface-900/50"
-                      >
-                        <span class="text-xs font-medium text-surface-600 dark:text-surface-400">{{
-                          'finance.treasury.payables.totalDebt' | translate
-                        }}</span>
-                        <span class="font-mono font-bold text-red-600 dark:text-red-400">
-                          {{ supplier.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                        </span>
-                      </div>
-                      <div
-                        class="flex items-center justify-between rounded-lg border-l-4 border-surface-400 bg-surface-50 p-3 dark:bg-surface-900/50"
-                      >
-                        <span class="text-xs font-medium text-surface-600 dark:text-surface-400">{{
-                          'finance.treasury.payables.availableCredit' | translate
-                        }}</span>
-                        <span
-                          class="font-mono font-semibold"
-                          [class.text-green-600]="supplier.availableCredit > 0"
-                          [class.dark:text-green-400]="supplier.availableCredit > 0"
-                          [class.text-red-600]="supplier.availableCredit <= 0"
-                          [class.dark:text-red-400]="supplier.availableCredit <= 0"
-                        >
-                          {{
-                            supplier.availableCredit | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                          }}
-                        </span>
-                      </div>
-                      @if (supplier.supplierBalance > 0) {
-                        <div
-                          class="flex items-center justify-between rounded-lg border-l-4 border-surface-400 bg-surface-50 p-3 dark:border-surface-600 dark:bg-surface-900/50"
-                        >
-                          <span
-                            class="text-xs font-medium text-surface-600 dark:text-surface-400"
-                            >{{ 'finance.treasury.payables.supplierBalance' | translate }}</span
-                          >
+                          </span>
+                        } @else {
+                          <span class="font-mono font-semibold text-red-600 dark:text-red-400">
+                            {{
+                              supplier.availableCredit
+                                | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                            }}
+                          </span>
+                        }
+                      </td>
+                      <td class="text-right">
+                        @if (supplier.supplierBalance > 0) {
                           <span
                             class="font-mono font-semibold text-surface-900 dark:text-surface-0"
                           >
@@ -398,27 +318,205 @@
                                 | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                             }}
                           </span>
-                        </div>
-                      }
-                      <div class="flex items-center justify-between">
-                        <span class="text-xs text-surface-600 dark:text-surface-400">{{
-                          'finance.treasury.payables.outstandingPurchases' | translate
-                        }}</span>
+                        } @else {
+                          <span class="font-mono text-surface-400 dark:text-surface-500"
+                            >$0.00</span
+                          >
+                        }
+                      </td>
+                      <td class="text-center">
                         <span
-                          class="rounded-full bg-surface-200 px-2 py-1 text-xs font-semibold text-surface-700 dark:bg-surface-800 dark:text-surface-100"
+                          class="inline-flex items-center justify-center rounded-full bg-surface-200 px-3 py-1 text-sm font-semibold text-surface-700 dark:bg-surface-800 dark:text-surface-100"
                         >
                           {{ supplier.pendingPurchasesCount }}
                         </span>
+                      </td>
+                      <td class="text-center">
+                        <app-list-action-buttons
+                          [actions]="supplierActions(supplier)"
+                          [ariaLabel]="'finance.treasury.payables.openSupplierActions' | translate"
+                        />
+                      </td>
+                    </tr>
+                  </ng-template>
+                  <ng-template #emptymessage>
+                    <tr>
+                      <td colspan="8" class="py-16">
+                        <div class="flex flex-col items-center gap-4">
+                          <div
+                            class="flex h-20 w-20 items-center justify-center rounded-full bg-surface-100 dark:bg-surface-700"
+                          >
+                            <i class="pi pi-truck text-4xl text-surface-400"></i>
+                          </div>
+                          <div class="text-center">
+                            <p
+                              class="mb-1 text-lg font-semibold text-surface-700 dark:text-surface-200"
+                            >
+                              {{ 'finance.treasury.payables.noSuppliersFound' | translate }}
+                            </p>
+                            <p class="text-sm text-surface-500 dark:text-surface-400">
+                              {{
+                                'finance.treasury.payables.noSuppliersRegisteredInTheSystem'
+                                  | translate
+                              }}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+            }
+
+            @if (viewport.isMobile()) {
+              <div class="space-y-3">
+                @if (service.loading()) {
+                  <div class="flex items-center justify-center py-12">
+                    <i
+                      class="pi pi-spin pi-spinner text-4xl text-surface-900 dark:text-surface-100"
+                    ></i>
+                  </div>
+                } @else {
+                  @for (supplier of service.suppliers(); track supplier.supplierId) {
+                    <app-panel-card padding="p-4">
+                      <div class="mb-3 flex items-start gap-3">
+                        <div
+                          class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-surface-900 text-base font-bold text-surface-0 dark:bg-surface-100 dark:text-surface-900 sm:h-12 sm:w-12 sm:text-lg"
+                        >
+                          {{ supplier.supplierName.charAt(0).toUpperCase() }}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <h3
+                            class="mb-1 break-words text-sm font-bold text-surface-900 dark:text-surface-0 sm:text-base"
+                          >
+                            {{ supplier.supplierName }}
+                          </h3>
+                          <span class="font-mono text-xs text-surface-500">
+                            {{ supplier.supplierRif }}
+                          </span>
+                        </div>
+                        @if (isOverdue(supplier)) {
+                          <span
+                            class="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                          >
+                            {{ 'finance.treasury.payables.overdue' | translate }}
+                          </span>
+                        }
                       </div>
-                    </div>
-                    <app-list-action-buttons
-                      [actions]="supplierActions(supplier)"
-                      [ariaLabel]="'finance.treasury.payables.openSupplierActions' | translate"
-                    />
-                  </app-panel-card>
+                      @if (isFullyPendingValidation(supplier)) {
+                        <div
+                          class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                        >
+                          {{ 'finance.treasury.payables.allPendingValidationNotice' | translate }}
+                        </div>
+                      }
+                      <div class="mb-3 grid grid-cols-2 gap-2">
+                        <div
+                          class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:border-surface-600 dark:bg-surface-900/50 sm:p-3"
+                        >
+                          <span
+                            class="text-xs font-medium text-surface-600 dark:text-surface-400"
+                            >{{ 'finance.treasury.payables.totalDebt' | translate }}</span
+                          >
+                          <span
+                            class="font-mono text-xs font-bold text-red-600 dark:text-red-400 sm:text-sm"
+                          >
+                            {{ supplier.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                          </span>
+                        </div>
+                        <div
+                          class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-amber-400 bg-amber-50/60 p-2.5 dark:border-amber-600 dark:bg-amber-950/20 sm:p-3"
+                        >
+                          <span
+                            class="text-xs font-medium text-surface-600 dark:text-surface-400"
+                            >{{
+                              'finance.treasury.payables.pendingValidationAmount' | translate
+                            }}</span
+                          >
+                          <span
+                            class="font-mono text-xs font-semibold text-amber-600 dark:text-amber-400 sm:text-sm"
+                          >
+                            {{
+                              supplier.pendingPaymentsAmount
+                                | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                            }}
+                          </span>
+                          @if (isFullyPendingValidation(supplier)) {
+                            <span
+                              class="w-fit rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                            >
+                              {{ 'finance.treasury.payables.allPendingValidation' | translate }}
+                            </span>
+                          }
+                        </div>
+                        <div
+                          class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:bg-surface-900/50 sm:p-3"
+                        >
+                          <span
+                            class="text-xs font-medium text-surface-600 dark:text-surface-400"
+                            >{{ 'finance.treasury.payables.availableCredit' | translate }}</span
+                          >
+                          <span
+                            class="font-mono text-xs font-semibold sm:text-sm"
+                            [class.text-green-600]="supplier.availableCredit > 0"
+                            [class.dark:text-green-400]="supplier.availableCredit > 0"
+                            [class.text-red-600]="supplier.availableCredit <= 0"
+                            [class.dark:text-red-400]="supplier.availableCredit <= 0"
+                          >
+                            {{
+                              supplier.availableCredit
+                                | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                            }}
+                          </span>
+                        </div>
+                        @if (supplier.supplierBalance > 0) {
+                          <div
+                            class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:border-surface-600 dark:bg-surface-900/50 sm:p-3"
+                          >
+                            <span
+                              class="text-xs font-medium text-surface-600 dark:text-surface-400"
+                              >{{ 'finance.treasury.payables.supplierBalance' | translate }}</span
+                            >
+                            <span
+                              class="font-mono text-xs font-semibold text-surface-900 dark:text-surface-0 sm:text-sm"
+                            >
+                              {{
+                                supplier.supplierBalance
+                                  | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                              }}
+                            </span>
+                          </div>
+                        }
+                        <div
+                          class="flex min-w-0 flex-col gap-1 rounded-lg border-l-4 border-surface-400 bg-surface-50 p-2.5 dark:bg-surface-900/50 sm:p-3"
+                        >
+                          <span
+                            class="text-xs font-medium text-surface-600 dark:text-surface-400"
+                            >{{
+                              'finance.treasury.payables.outstandingPurchases' | translate
+                            }}</span
+                          >
+                          <span
+                            class="w-fit rounded-full bg-surface-200 px-2 py-0.5 text-xs font-semibold text-surface-700 dark:bg-surface-800 dark:text-surface-100"
+                          >
+                            {{ supplier.pendingPurchasesCount }}
+                          </span>
+                        </div>
+                      </div>
+                      <div
+                        class="flex justify-end border-t border-surface-200 pt-3 dark:border-surface-700"
+                      >
+                        <app-list-action-buttons
+                          [actions]="supplierActions(supplier)"
+                          [ariaLabel]="'finance.treasury.payables.openSupplierActions' | translate"
+                        />
+                      </div>
+                    </app-panel-card>
+                  }
                 }
-              }
-            </div>
+              </div>
+            }
           }
         </div>
 
@@ -427,7 +525,7 @@
             [first]="first()"
             [rows]="rows()"
             [totalRecords]="service.totalSuppliers()"
-            [rowsPerPageOptions]="[10, 20, 50]"
+            [rowsPerPageOptions]="[10, 25, 50, 100, 200]"
             [showCurrentPageReport]="true"
             [currentPageReportTemplate]="
               'finance.treasury.payables.showingFirstToLastOfTotalrecordsSuppliers' | translate

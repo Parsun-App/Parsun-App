@@ -56,6 +56,7 @@ describe('CustomersDetailsPageComponent', () => {
     mockPriceTypeService = {
       priceTypes: signal([]),
       loadAll: vi.fn().mockReturnValue(of([])),
+      loadById: vi.fn().mockReturnValue(of({ id: 'pt-1', name: 'Detalle', active: true })),
     };
     mockAuthService = {
       hasModulePermission: vi.fn().mockReturnValue(true),
@@ -129,6 +130,23 @@ describe('CustomersDetailsPageComponent', () => {
     fixture.detectChanges();
 
     expect(component.showBalance()).toBe(true);
+  });
+
+  it('should load the customer price type by id instead of the full list', () => {
+    vi.mocked(mockService.loadById!).mockReturnValue(of({ ...mockDetails, priceTypeId: 'pt-1' }));
+
+    fixture.detectChanges();
+
+    expect(mockPriceTypeService.loadById).toHaveBeenCalledWith('pt-1');
+    expect(mockPriceTypeService.loadAll).not.toHaveBeenCalled();
+    expect(component.priceTypeName()).toBe('Detalle');
+  });
+
+  it('should not load price type when the customer has none', () => {
+    fixture.detectChanges();
+
+    expect(mockPriceTypeService.loadById).not.toHaveBeenCalled();
+    expect(component.priceTypeName()).toBeNull();
   });
 
   it('should show actions dropdown button', () => {

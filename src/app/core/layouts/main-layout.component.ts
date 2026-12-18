@@ -182,6 +182,51 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   @HostListener('window:resize')
   onResize(): void {
     this.checkScreenSize();
+    this.scheduleMenubarFit();
+  }
+
+  private menubarFitFrame: number | null = null;
+
+  scheduleMenubarFit(): void {
+    if (typeof requestAnimationFrame === 'undefined') return;
+    if (this.menubarFitFrame !== null) cancelAnimationFrame(this.menubarFitFrame);
+    this.menubarFitFrame = requestAnimationFrame(() => {
+      this.menubarFitFrame = null;
+      this.fitMenubarSubmenus();
+    });
+  }
+
+  private fitMenubarSubmenus(): void {
+    const root = document.querySelector('.main-menubar');
+    if (!root) return;
+    const submenus = Array.from(root.querySelectorAll<HTMLElement>('.p-menubar-submenu'));
+    const margin = 8;
+    submenus.forEach((submenu) =>
+      submenu.classList.remove(
+        'menubar-submenu-flip-x',
+        'menubar-submenu-flip-y',
+        'menubar-submenu-clamp-x',
+        'menubar-submenu-scroll',
+      ),
+    );
+    submenus.forEach((submenu) => {
+      const rect = submenu.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const viewportWidth = document.documentElement.clientWidth;
+      const viewportHeight = document.documentElement.clientHeight;
+      if (rect.right > viewportWidth - margin) {
+        const parentRect = submenu.parentElement?.getBoundingClientRect();
+        const flippedLeft = parentRect ? parentRect.left - rect.width : rect.left;
+        submenu.classList.add(
+          flippedLeft >= margin ? 'menubar-submenu-flip-x' : 'menubar-submenu-clamp-x',
+        );
+      }
+      const afterX = submenu.getBoundingClientRect();
+      if (afterX.bottom > viewportHeight - margin) {
+        submenu.classList.add('menubar-submenu-flip-y');
+        if (afterX.top < margin) submenu.classList.add('menubar-submenu-scroll');
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -223,7 +268,6 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
         this.navigationLookup.open('/partners/customers', 'Ver saldo'),
       openSupplierBalancePicker: () =>
         this.navigationLookup.open('/partners/suppliers', 'Ver saldo'),
-      openCatalogModal: () => this.reportActions.open('catalog'),
       openCommercialCatalogModal: () => this.reportActions.open('commercialCatalog'),
       openStockModal: () => this.reportActions.open('stock'),
       openMovementsModal: () => this.reportActions.open('movements'),
@@ -244,6 +288,11 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     return items
       .filter((item) => {
         if (item.requiredPermission && !this.authService.hasPermissionCode(item.requiredPermission))
+          return false;
+        if (
+          item.requiredAnyPermissionCodes?.length &&
+          !item.requiredAnyPermissionCodes.some((code) => this.authService.hasPermissionCode(code))
+        )
           return false;
         if (
           item.requiredModule &&
@@ -317,11 +366,6 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   goToDashboard(): void {
     this.router.navigate(['/analytics/dashboard']);
-  }
-
-  goToSecurity(): void {
-    this.userMenu?.hide();
-    this.router.navigate(['/platform/auth/security']);
   }
 
   goToPreferences(): void {

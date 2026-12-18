@@ -1,8 +1,10 @@
+import { ReceivablePermission } from '@features/finance/treasury/receivables/permissions';
 import type { ReceivablesSearchParams } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { StatusVariant } from '@shared/models/status-variant';
-import { invoiceStatusVariant } from '@features/sales/invoices/invoices/models/invoice-status.presentation';
+import { invoiceStatusVariant } from '@features/sales/invoices/models/invoice-status.presentation';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import { LanguageService } from '@core/i18n/language.service';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { UserPreferencesService } from '@core/preferences/user-preferences.service';
 import {
   ReceivableTone,
@@ -14,6 +16,12 @@ import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { LocalizedDatePipe, LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
+import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
+import {
+  CreditNotePermission,
+  DebitNotePermission,
+  ReturnPermission,
+} from '@features/sales/invoices/permissions';
 import {
   ListActionButtonsComponent,
   ListAction,
@@ -52,8 +60,8 @@ import { CustomerInvoiceDebt } from '@features/finance/treasury/receivables/mode
 import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
 import { BalanceTransactionResponse } from '@features/partners/customers/models/interfaces/balance-transaction.interface';
 import { MessageService } from 'primeng/api';
-import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
-import { InvoiceDetails } from '@features/sales/invoices/invoices/models/interfaces/invoice-details.interface';
+import { InvoiceApiService } from '@features/sales/invoices/services/api/invoice-api.service';
+import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
 import { PaymentMethodApiService } from '@features/finance/treasury/payment-methods/services/api/payment-method-api.service';
 import { catchError, of } from 'rxjs';
 
@@ -86,7 +94,11 @@ import {
   BalanceMovementDialogComponent,
   BalanceMovementSubmit,
 } from '@shared/components/ui/balance-movement-dialog/balance-movement-dialog.component';
-import { ReturnFormDialogComponent } from '@features/sales/invoices/returns/components/return-form-dialog/return-form-dialog.component';
+import { ReturnFormDialogComponent } from '@features/sales/invoices/components/return-form-dialog/return-form-dialog.component';
+import {
+  canAddInvoiceNote,
+  canAddInvoiceReturn,
+} from '@features/sales/invoices/models/enums/invoice-status.enum';
 import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-dialog.component';
 @Component({
   selector: 'app-customer-debt-dialog',
@@ -125,7 +137,10 @@ import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-d
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerDebtDialogComponent {
+  protected readonly ReceivablePermission = ReceivablePermission;
+
   readonly locale = inject(LanguageService).locale;
+  protected readonly viewport = inject(ViewportService);
   private readonly preferences = inject(UserPreferencesService);
 
   protected service = inject(ReceivablesApplicationService);
@@ -134,6 +149,7 @@ export class CustomerDebtDialogComponent {
   private fb = inject(FormBuilder);
   private invoiceApi = inject(InvoiceApiService);
   private paymentMethodApi = inject(PaymentMethodApiService);
+  private readonly authorization = inject(AuthorizationService);
 
   readonly visible = input.required<boolean>();
   readonly customerId = input.required<string>();
@@ -166,6 +182,37 @@ export class CustomerDebtDialogComponent {
 
   protected readonly activeTab = signal<'invoices' | 'balance'>('invoices');
   protected readonly balanceTabLoaded = signal(false);
+
+  protected readonly allDebtPendingValidation = computed(() => {
+    const customer = this.customer();
+    return (
+      !!customer &&
+      customer.pendingPaymentsAmount > 0 &&
+      customer.pendingPaymentsAmount >= customer.totalDebt - 0.01
+    );
+  });
+
+  protected readonly remainingDebt = computed(() => {
+    const customer = this.customer();
+    if (!customer) return 0;
+    const total = Number(customer.totalDebt ?? 0);
+    const pending = Number(customer.pendingPaymentsAmount ?? 0);
+    return Math.max(total - pending, 0);
+  });
+
+  protected invoiceAvailableBalance(invoice: CustomerInvoiceDebt | null | undefined): number {
+    const raw = Number(invoice?.realBalance ?? invoice?.balance ?? 0);
+    return Number.isFinite(raw) ? Math.max(raw, 0) : 0;
+  }
+
+  protected readonly hasPendingValidation = computed(() => {
+    const customer = this.customer();
+    return (
+      (customer?.pendingPaymentsCount ?? 0) > 0 ||
+      (customer?.pendingPaymentsAmount ?? 0) > 0 ||
+      this.invoices().some((invoice) => invoice.pendingPayment !== null)
+    );
+  });
 
   protected allInvoicesFullyBlocked = computed(
     () =>
@@ -307,14 +354,20 @@ export class CustomerDebtDialogComponent {
       actions.push(
         listAction('Devolución', 'CREATE', 'undo', () => this.onViewInvoiceReturns(invoice), {
           module: BusinessModule.SALES_INVOICES_RETURNS,
+          requiredPermissionCode: ReturnPermission.CREATE,
           disabled: loadingReturns,
         }),
+      );
+    }
+    if (this.canNoteInvoice(invoice)) {
+      actions.push(
         listAction('Nota', 'CREATE', 'file-edit', () => this.onViewInvoiceNotes(invoice), {
+          requiredAnyPermissionCodes: [CreditNotePermission.CREATE, DebitNotePermission.CREATE],
           disabled: loadingNotes,
         }),
       );
     }
-    if (invoice.balance > 0 && !this.isInvoiceFullyBlocked(invoice)) {
+    if (this.invoiceAvailableBalance(invoice) > 0.01 && !this.isInvoiceFullyBlocked(invoice)) {
       actions.push(
         listAction('Registrar pago', 'EXECUTE', 'dollar', () => this.onPayInvoice(invoice)),
       );
@@ -419,12 +472,16 @@ export class CustomerDebtDialogComponent {
     return isInvoiceOverdue(invoice, this.todayDate);
   }
 
-  protected isInvoiceFullyBlocked(_invoice: CustomerInvoiceDebt): boolean {
-    return false;
+  protected isInvoiceFullyBlocked(invoice: CustomerInvoiceDebt): boolean {
+    const available = this.invoiceAvailableBalance(invoice);
+    return (
+      invoice.displayStatus === 'PENDING_APPROVAL' ||
+      (invoice.pendingPayment !== null && available <= 0.01)
+    );
   }
 
-  protected isInvoicePartiallyBlocked(_invoice: CustomerInvoiceDebt): boolean {
-    return false;
+  protected isInvoicePartiallyBlocked(invoice: CustomerInvoiceDebt): boolean {
+    return invoice.pendingPayment !== null && this.invoiceAvailableBalance(invoice) > 0.01;
   }
 
   protected getPayTooltip(_invoice: CustomerInvoiceDebt): string {
@@ -432,7 +489,23 @@ export class CustomerDebtDialogComponent {
   }
 
   protected canReturnInvoice(invoice: CustomerInvoiceDebt): boolean {
-    return invoice.status !== 'CANCELLED' && invoice.status !== 'FULLY_RETURNED';
+    return canAddInvoiceReturn(invoice.status) && this.authorization.can(ReturnPermission.CREATE);
+  }
+
+  protected canNoteInvoice(invoice: CustomerInvoiceDebt): boolean {
+    return (
+      canAddInvoiceNote(invoice.status) &&
+      (this.authorization.can(CreditNotePermission.CREATE) ||
+        this.authorization.can(DebitNotePermission.CREATE))
+    );
+  }
+
+  protected canCreateCreditNote(): boolean {
+    return this.authorization.can(CreditNotePermission.CREATE);
+  }
+
+  protected canCreateDebitNote(): boolean {
+    return this.authorization.can(DebitNotePermission.CREATE);
   }
 
   protected onViewInvoiceReturns(invoice: CustomerInvoiceDebt): void {

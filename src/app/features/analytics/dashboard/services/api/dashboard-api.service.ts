@@ -41,20 +41,14 @@ export interface RecentActivity {
 }
 
 export interface InvoiceDue {
-  invoiceId: string;
-  invoiceNumber: string;
   customerId: string;
   customerName: string;
-  dueDate: string;
   amount: number;
 }
 
 export interface PurchaseDue {
-  purchaseId: string;
-  purchaseNumber: string;
   supplierId: string;
   supplierName: string;
-  dueDate: string;
   amount: number;
 }
 

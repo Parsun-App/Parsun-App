@@ -388,6 +388,7 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
   }
 
   onCustomerSelected(customer: CustomerList): void {
+    this.form.markAsDirty();
     this.selectedCustomer.set(customer);
     this.selectedCustomerLabel.set({ alias: customer.alias, legalName: customer.legalName });
     this.form.patchValue({ customerId: customer.id });
@@ -405,6 +406,7 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
   }
 
   onItemsChange(updated: LineItemFormData[]): void {
+    this.form.markAsDirty();
     this.items.set(updated.filter(isSalesLineItem));
     this.updateSubmitTooltip();
     this.scheduleAutoSave();

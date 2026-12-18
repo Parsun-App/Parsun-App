@@ -16,16 +16,10 @@ import esPriceTypes from '@features/catalog/price-types/i18n/es.json';
 import enPriceTypes from '@features/catalog/price-types/i18n/en.json';
 import esProducts from '@features/catalog/products/i18n/es.json';
 import enProducts from '@features/catalog/products/i18n/en.json';
-import esCreditNotes from '@features/sales/invoices/credit-notes/i18n/es.json';
-import enCreditNotes from '@features/sales/invoices/credit-notes/i18n/en.json';
-import esDebitNotes from '@features/sales/invoices/debit-notes/i18n/es.json';
-import enDebitNotes from '@features/sales/invoices/debit-notes/i18n/en.json';
-import esInvoices from '@features/sales/invoices/invoices/i18n/es.json';
-import enInvoices from '@features/sales/invoices/invoices/i18n/en.json';
-import esInvoiceMessages from '@features/sales/invoices/invoices/messages/i18n/es.json';
-import enInvoiceMessages from '@features/sales/invoices/invoices/messages/i18n/en.json';
-import esReturns from '@features/sales/invoices/returns/i18n/es.json';
-import enReturns from '@features/sales/invoices/returns/i18n/en.json';
+import esInvoices from '@features/sales/invoices/i18n/es.json';
+import enInvoices from '@features/sales/invoices/i18n/en.json';
+import esInvoiceMessages from '@features/sales/invoices/messages/i18n/es.json';
+import enInvoiceMessages from '@features/sales/invoices/messages/i18n/en.json';
 import esPaymentMethods from '@features/finance/treasury/payment-methods/i18n/es.json';
 import enPaymentMethods from '@features/finance/treasury/payment-methods/i18n/en.json';
 import esPayments from '@features/finance/treasury/payments/i18n/es.json';
@@ -60,8 +54,6 @@ import esNotifications from '@features/platform/notifications/i18n/es.json';
 import enNotifications from '@features/platform/notifications/i18n/en.json';
 import esPurchases from '@features/procurement/purchases/i18n/es.json';
 import enPurchases from '@features/procurement/purchases/i18n/en.json';
-import esPurchaseReturns from '@features/procurement/purchase-returns/i18n/es.json';
-import enPurchaseReturns from '@features/procurement/purchase-returns/i18n/en.json';
 import esPurchaseMessages from '@features/procurement/purchases/messages/i18n/es.json';
 import enPurchaseMessages from '@features/procurement/purchases/messages/i18n/en.json';
 import esOrders from '@features/sales/orders/i18n/es.json';
@@ -78,8 +70,6 @@ import esAudit from '@features/platform/audit/i18n/es.json';
 import enAudit from '@features/platform/audit/i18n/en.json';
 import esPayables from '@features/finance/treasury/payables/i18n/es.json';
 import enPayables from '@features/finance/treasury/payables/i18n/en.json';
-import esPortal from '@features/platform/portal/i18n/es.json';
-import enPortal from '@features/platform/portal/i18n/en.json';
 
 export const spanish: Readonly<Record<string, string>> = {
   ...esForms,
@@ -91,11 +81,8 @@ export const spanish: Readonly<Record<string, string>> = {
   ...esCategories,
   ...esPriceTypes,
   ...esProducts,
-  ...esCreditNotes,
-  ...esDebitNotes,
   ...esInvoices,
   ...esInvoiceMessages,
-  ...esReturns,
   ...esPaymentMethods,
   ...esPayments,
   ...esReceivables,
@@ -113,7 +100,6 @@ export const spanish: Readonly<Record<string, string>> = {
   ...esCompany,
   ...esNotifications,
   ...esPurchases,
-  ...esPurchaseReturns,
   ...esPurchaseMessages,
   ...esOrders,
   ...esOrderMessages,
@@ -122,7 +108,6 @@ export const spanish: Readonly<Record<string, string>> = {
   ...esShared,
   ...esAudit,
   ...esPayables,
-  ...esPortal,
 };
 
 export const english: Readonly<Record<string, string>> = {
@@ -135,11 +120,8 @@ export const english: Readonly<Record<string, string>> = {
   ...enCategories,
   ...enPriceTypes,
   ...enProducts,
-  ...enCreditNotes,
-  ...enDebitNotes,
   ...enInvoices,
   ...enInvoiceMessages,
-  ...enReturns,
   ...enPaymentMethods,
   ...enPayments,
   ...enReceivables,
@@ -157,7 +139,6 @@ export const english: Readonly<Record<string, string>> = {
   ...enCompany,
   ...enNotifications,
   ...enPurchases,
-  ...enPurchaseReturns,
   ...enPurchaseMessages,
   ...enOrders,
   ...enOrderMessages,
@@ -166,5 +147,4 @@ export const english: Readonly<Record<string, string>> = {
   ...enShared,
   ...enAudit,
   ...enPayables,
-  ...enPortal,
 };

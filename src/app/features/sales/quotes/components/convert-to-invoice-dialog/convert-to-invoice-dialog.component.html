@@ -42,8 +42,8 @@
         </p>
       </div>
 
-      <p-table [value]="lines()" styleClass="p-datatable-sm">
-        <ng-template pTemplate="header">
+      <p-table [value]="lines()" size="small">
+        <ng-template #header>
           <tr>
             <th>{{ 'finance.billing.returns.product' | translate }}</th>
             <th class="w-20 text-center">{{ 'finance.billing.invoices.qty' | translate }}</th>
@@ -55,7 +55,7 @@
             <th class="w-24 text-center">{{ 'shared.availableAfterwards' | translate }}</th>
           </tr>
         </ng-template>
-        <ng-template pTemplate="body" let-line>
+        <ng-template #body let-line>
           <ng-container>
             @for (alloc of line.allocations; track $index; let first = $first) {
               <tr>
@@ -139,7 +139,7 @@
           optionLabel="label"
           optionValue="value"
           fluid
-          (onChange)="onPaymentTypeChange($event.value)"
+          (onChange)="onPaymentTypeChange($event.value)" [ngModelOptions]="{ standalone: true }"
         />
       </div>
 
@@ -219,7 +219,7 @@
                   [toggleMask]="true"
                   fluid
                   inputStyleClass="w-full"
-                  (keyup.enter)="onConfirm()"
+                  (keyup.enter)="onConfirm()" [ngModelOptions]="{ standalone: true }"
                 />
               </div>
             </div>
@@ -252,11 +252,11 @@
                   [class.border-surface-200]="!useBalance()"
                   [class.dark:border-surface-600]="!useBalance()"
                 >
-                  <p-radioButton
+                  <p-radiobutton
                     [value]="true"
                     [(ngModel)]="useBalance"
                     name="balanceGroup"
-                    inputId="useBalance"
+                    inputId="useBalance" [ngModelOptions]="{ standalone: true }"
                   />
                   <span class="text-sm font-medium">{{
                     'finance.billing.invoices.useCreditBalance' | translate
@@ -269,11 +269,11 @@
                   [class.border-surface-200]="useBalance()"
                   [class.dark:border-surface-600]="useBalance()"
                 >
-                  <p-radioButton
+                  <p-radiobutton
                     [value]="false"
                     [(ngModel)]="useBalance"
                     name="balanceGroup"
-                    inputId="noBalance"
+                    inputId="noBalance" [ngModelOptions]="{ standalone: true }"
                   />
                   <span class="text-sm font-medium">{{
                     'finance.billing.invoices.doNotUse' | translate
@@ -315,11 +315,11 @@
                     [placeholder]="'finance.treasury.receivables.selectMethod' | translate"
                     fluid
                     [ngModel]="line.methodId"
-                    (ngModelChange)="updatePaymentLine(i, 'methodId', $event)"
+                    (ngModelChange)="updatePaymentLine(i, 'methodId', $event)" [ngModelOptions]="{ standalone: true }"
                   />
                 </div>
                 <div>
-                  <p-inputNumber
+                  <p-inputnumber
                     [ngModel]="line.amount"
                     (ngModelChange)="updatePaymentLine(i, 'amount', $event)"
                     mode="currency"
@@ -328,7 +328,7 @@
                     [min]="0"
                     [maxFractionDigits]="2"
                     fluid
-                    placeholder="0.00"
+                    placeholder="0.00" [ngModelOptions]="{ standalone: true }"
                   />
                 </div>
                 <div class="flex justify-center">

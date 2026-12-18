@@ -1,4 +1,5 @@
 import { LocalizedDatePipe, LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 import {
@@ -48,6 +49,7 @@ export class PendingPaymentsTabComponent implements OnInit, OnDestroy {
   private readonly api = inject(ReceivablesApiService);
   private readonly receivablesService = inject(ReceivablesApplicationService);
   private readonly destroy$ = new Subject<void>();
+  protected readonly viewport = inject(ViewportService);
 
   readonly payments = signal<PendingPayment[]>([]);
   readonly loading = signal(false);
@@ -61,6 +63,7 @@ export class PendingPaymentsTabComponent implements OnInit, OnDestroy {
   readonly voucherViewerVisible = signal(false);
   readonly voucherViewerUrl = signal<string | null>(null);
   private readonly handledFocusId = signal<string | null>(null);
+  private voucherObjectUrl: string | null = null;
 
   constructor() {
     effect(() => {
@@ -82,6 +85,7 @@ export class PendingPaymentsTabComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.revokeVoucherUrl();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -118,11 +122,50 @@ export class PendingPaymentsTabComponent implements OnInit, OnDestroy {
   openVoucher(payment: PendingPayment): void {
     const url = payment.voucherUrl;
     if (!url) return;
+    if (/^https?:\/\//i.test(url)) {
+      this.openExternalVoucher(url);
+      return;
+    }
+    this.api
+      .loadVoucher(url)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (blob) => this.openVoucherObjectUrl(url, URL.createObjectURL(blob)),
+        error: () => undefined,
+      });
+  }
+
+  onVoucherViewerVisibleChange(visible: boolean): void {
+    if (!visible) this.revokeVoucherUrl();
+    this.voucherViewerVisible.set(visible);
+  }
+
+  private openExternalVoucher(url: string): void {
     if (IMAGE_EXTENSION_PATTERN.test(url)) {
+      this.revokeVoucherUrl();
       this.voucherViewerUrl.set(url);
       this.voucherViewerVisible.set(true);
       return;
     }
     window.open(url, '_blank');
+  }
+
+  private openVoucherObjectUrl(sourceUrl: string, objectUrl: string): void {
+    if (IMAGE_EXTENSION_PATTERN.test(sourceUrl)) {
+      this.revokeVoucherUrl();
+      this.voucherObjectUrl = objectUrl;
+      this.voucherViewerUrl.set(objectUrl);
+      this.voucherViewerVisible.set(true);
+      return;
+    }
+    window.open(objectUrl, '_blank');
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+  }
+
+  private revokeVoucherUrl(): void {
+    if (this.voucherObjectUrl) {
+      URL.revokeObjectURL(this.voucherObjectUrl);
+      this.voucherObjectUrl = null;
+    }
   }
 }

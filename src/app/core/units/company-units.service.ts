@@ -113,7 +113,7 @@ export class CompanyUnitsService {
   displayLabel(code: string | null | undefined): string {
     const unit = this.unit(code);
     if (!unit) return code ?? '';
-    return `${unit.label} (${unit.symbol})`;
+    return unit.label;
   }
 
   allowsDecimals(code: string | null | undefined): boolean {

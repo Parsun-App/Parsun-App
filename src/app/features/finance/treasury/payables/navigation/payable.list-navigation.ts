@@ -5,7 +5,7 @@ export const PAYABLE_LIST_NAVIGATION: ListNavigationDefinition = {
   route: '/finance/treasury/payables',
   singular: 'proveedor',
   actions: [
-    listAction('Ver deuda', 'DETAILS', 'eye', BusinessModule.FINANCE_PAYABLES),
+    listAction('Ver deuda', 'VIEW_DEBT', 'eye', BusinessModule.FINANCE_PAYABLES),
     listAction('Pagar todo', 'PAY_ALL', 'check-circle', BusinessModule.FINANCE_PAYABLES),
     listAction('Pago parcial', 'PARTIAL_PAYMENT', 'percentage', BusinessModule.FINANCE_PAYABLES),
     listAction(

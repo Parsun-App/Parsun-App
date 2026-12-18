@@ -14,15 +14,15 @@ export enum QuotePermission {
 export const QUOTE_PERMISSIONS = [
   { code: QuotePermission.VIEW_LIST, labelKey: 'sales.quotes.permissions.viewList' },
   { code: QuotePermission.VIEW_DETAIL, labelKey: 'sales.quotes.permissions.viewDetail' },
-  { code: QuotePermission.EDIT, labelKey: 'sales.quotes.permissions.edit' },
-  { code: QuotePermission.DELETE, labelKey: 'sales.quotes.permissions.delete' },
   { code: QuotePermission.CREATE, labelKey: 'sales.quotes.permissions.create' },
-  { code: QuotePermission.REPORT_PDF, labelKey: 'sales.quotes.permissions.reportPdf' },
-  { code: QuotePermission.DOWNLOAD_PDF, labelKey: 'sales.quotes.permissions.downloadPdf' },
+  { code: QuotePermission.EDIT, labelKey: 'sales.quotes.permissions.edit' },
   { code: QuotePermission.CONVERT_TO_ORDER, labelKey: 'sales.quotes.permissions.convertToOrder' },
   {
     code: QuotePermission.CONVERT_TO_INVOICE,
     labelKey: 'sales.quotes.permissions.convertToInvoice',
   },
   { code: QuotePermission.CANCEL, labelKey: 'sales.quotes.permissions.cancel' },
+  { code: QuotePermission.DELETE, labelKey: 'sales.quotes.permissions.delete' },
+  { code: QuotePermission.REPORT_PDF, labelKey: 'sales.quotes.permissions.reportPdf' },
+  { code: QuotePermission.DOWNLOAD_PDF, labelKey: 'sales.quotes.permissions.downloadPdf' },
 ] as const;

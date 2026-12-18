@@ -21,9 +21,6 @@ const appRoutes = [
   { path: '/sales/invoices' },
   { path: '/analytics/reports/inventory' },
   { path: '/finance/treasury/payment-methods' },
-  { path: '/sales/credit-notes' },
-  { path: '/sales/debit-notes' },
-  { path: '/sales/returns' },
   { path: '/finance/treasury/receivables' },
 ] as const;
 

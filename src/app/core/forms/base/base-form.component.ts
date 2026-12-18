@@ -44,20 +44,34 @@ export abstract class BaseFormComponent<T> implements OnInit, OnDestroy {
 
   title = computed(() =>
     this.mode() === FormMode.CREATE
-      ? this.formTranslations.t('core.forms.newEntity', { entity: this.formTranslations.t(this.getConfig().entityDisplayName) })
-      : this.formTranslations.t('core.forms.editEntity', { entity: this.formTranslations.t(this.getConfig().entityDisplayName) }),
+      ? this.formTranslations.t('core.forms.newEntity', {
+          entity: this.formTranslations.t(this.getConfig().entityDisplayName),
+        })
+      : this.formTranslations.t('core.forms.editEntity', {
+          entity: this.formTranslations.t(this.getConfig().entityDisplayName),
+        }),
   );
 
   subtitle = computed(() =>
     this.mode() === FormMode.CREATE
-      ? this.formTranslations.t('core.forms.createEntityInformation', { article: this.getConfig().entityArticle, entity: this.formTranslations.t(this.getConfig().entityDisplayName.toLowerCase()) })
-      : this.formTranslations.t('core.forms.updateEntityInformation', { article: this.getConfig().entityArticle, entity: this.formTranslations.t(this.getConfig().entityDisplayName.toLowerCase()) }),
+      ? this.formTranslations.t('core.forms.createEntityInformation', {
+          article: this.getConfig().entityArticle,
+          entity: this.formTranslations.t(this.getConfig().entityDisplayName.toLowerCase()),
+        })
+      : this.formTranslations.t('core.forms.updateEntityInformation', {
+          article: this.getConfig().entityArticle,
+          entity: this.formTranslations.t(this.getConfig().entityDisplayName.toLowerCase()),
+        }),
   );
 
   submitLabel = computed(() =>
     this.mode() === FormMode.CREATE
-      ? this.formTranslations.t('core.forms.createEntity', { entity: this.formTranslations.t(this.getConfig().entityDisplayName) })
-      : this.formTranslations.t('core.forms.updateEntity', { entity: this.formTranslations.t(this.getConfig().entityDisplayName) }),
+      ? this.formTranslations.t('core.forms.createEntity', {
+          entity: this.formTranslations.t(this.getConfig().entityDisplayName),
+        })
+      : this.formTranslations.t('core.forms.updateEntity', {
+          entity: this.formTranslations.t(this.getConfig().entityDisplayName),
+        }),
   );
 
   abstract getConfig(): FormConfig;
@@ -207,10 +221,12 @@ export abstract class BaseFormComponent<T> implements OnInit, OnDestroy {
     if (!config) {
       return;
     }
+    this.form.markAsDirty();
     this.array(field).push(this.createArrayItemGroup(config));
   }
 
   removeArrayItem(field: string, index: number): void {
+    this.form.markAsDirty();
     this.array(field).removeAt(index);
   }
 

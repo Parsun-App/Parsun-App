@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-export type InvoiceActionKind = 'confirm' | 'cancel' | 'duplicate';
+export type InvoiceActionKind = 'confirm' | 'cancel' | 'duplicate' | 'note' | 'return';
 
 export interface InvoiceActionDialogRequest {
   invoiceId: string;

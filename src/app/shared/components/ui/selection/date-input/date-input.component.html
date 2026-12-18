@@ -23,8 +23,9 @@
     [disabled]="isDisabled()"
     [appendTo]="appendTo()"
     [fluid]="true"
-    styleClass="parsun-date w-full"
+    class="parsun-date w-full"
     panelStyleClass="parsun-date-panel"
+    [ngModelOptions]="{ standalone: true }"
   />
 
   @if (errorMessage()) {

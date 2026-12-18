@@ -10,28 +10,6 @@
           [control]="asFormControl('name')"
         />
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <app-select-input
-            [label]="'inventory.warehouses.state' | translate"
-            [placeholder]="'inventory.warehouses.selectAState' | translate"
-            [options]="stateOptions"
-            [filter]="true"
-            [filterPlaceholder]="'inventory.warehouses.labels.searchStates' | translate"
-            [errorMessage]="'inventory.warehouses.labels.aStateIsRequired' | translate"
-            [control]="asFormControl('state')"
-          />
-          <app-select-input
-            [label]="'inventory.warehouses.municipality2' | translate"
-            [placeholder]="'inventory.warehouses.selectAMunicipality' | translate"
-            [options]="municipalityOptions()"
-            [filter]="true"
-            [filterPlaceholder]="'inventory.warehouses.labels.searchMunicipalities' | translate"
-            [errorMessage]="'inventory.warehouses.labels.aMunicipalityIsRequired' | translate"
-            [disabled]="!selectedStateName()"
-            [control]="asFormControl('municipality')"
-          />
-        </div>
-
         <app-text-input
           [label]="'inventory.warehouses.address' | translate"
           [placeholder]="'inventory.warehouses.warehouseStreetAddressOptional' | translate"
@@ -81,7 +59,7 @@
                 }}
               </p>
             </div>
-            <p-toggleswitch formControlName="active" />
+            <p-toggleswitch formControlName="active" [disabled]="!canToggleActive()" />
           </div>
         }
       </div>

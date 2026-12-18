@@ -4,6 +4,7 @@ export enum ReceivablePermission {
   REPORT_PDF = 'FINANCE_TREASURY_RECEIVABLES_REPORT_PDF',
   PAY_ALL = 'FINANCE_TREASURY_RECEIVABLES_PAY_ALL',
   PARTIAL_PAYMENT = 'FINANCE_TREASURY_RECEIVABLES_PARTIAL_PAYMENT',
+  PAY_DIRECT = 'FINANCE_TREASURY_RECEIVABLES_PAY_DIRECT',
   PAY_WITH_VALIDATION = 'FINANCE_TREASURY_RECEIVABLES_PAY_WITH_VALIDATION',
   REFUND = 'FINANCE_TREASURY_RECEIVABLES_REFUND',
   ADVANCE = 'FINANCE_TREASURY_RECEIVABLES_ADVANCE',
@@ -22,10 +23,7 @@ export const RECEIVABLE_PERMISSIONS = [
     code: ReceivablePermission.VIEW_DEBT,
     labelKey: 'finance.treasury.receivables.permissions.viewDebt',
   },
-  {
-    code: ReceivablePermission.REPORT_PDF,
-    labelKey: 'finance.treasury.receivables.permissions.reportPdf',
-  },
+  { code: ReceivablePermission.EDIT, labelKey: 'finance.treasury.receivables.permissions.edit' },
   {
     code: ReceivablePermission.PAY_ALL,
     labelKey: 'finance.treasury.receivables.permissions.payAll',
@@ -33,6 +31,10 @@ export const RECEIVABLE_PERMISSIONS = [
   {
     code: ReceivablePermission.PARTIAL_PAYMENT,
     labelKey: 'finance.treasury.receivables.permissions.partialPayment',
+  },
+  {
+    code: ReceivablePermission.PAY_DIRECT,
+    labelKey: 'finance.treasury.receivables.permissions.payDirect',
   },
   {
     code: ReceivablePermission.PAY_WITH_VALIDATION,
@@ -54,9 +56,12 @@ export const RECEIVABLE_PERMISSIONS = [
     code: ReceivablePermission.REJECT_PAYMENT,
     labelKey: 'finance.treasury.receivables.permissions.rejectPayment',
   },
-  { code: ReceivablePermission.EDIT, labelKey: 'finance.treasury.receivables.permissions.edit' },
   {
     code: ReceivablePermission.DELETE,
     labelKey: 'finance.treasury.receivables.permissions.delete',
+  },
+  {
+    code: ReceivablePermission.REPORT_PDF,
+    labelKey: 'finance.treasury.receivables.permissions.reportPdf',
   },
 ] as const;

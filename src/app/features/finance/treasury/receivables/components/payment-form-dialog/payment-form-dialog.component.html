@@ -20,7 +20,7 @@
               'finance.treasury.receivables.outstandingBalance' | translate
             }}</span>
             <span class="font-mono text-lg font-bold text-red-600 dark:text-red-400">
-              {{ invoice()!.balance | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+              {{ invoiceAvailableBalance(invoice()) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
             </span>
           </div>
         </div>
@@ -72,7 +72,7 @@
               [class.border-surface-200]="!useBalance()"
               [class.dark:border-surface-600]="!useBalance()"
             >
-              <p-radioButton
+              <p-radiobutton
                 [value]="true"
                 [ngModel]="useBalance()"
                 (ngModelChange)="onBalanceChange($event)"
@@ -91,7 +91,7 @@
               [class.border-surface-200]="useBalance()"
               [class.dark:border-surface-600]="useBalance()"
             >
-              <p-radioButton
+              <p-radiobutton
                 [value]="false"
                 [ngModel]="useBalance()"
                 (ngModelChange)="onBalanceChange($event)"
@@ -132,7 +132,7 @@
             {{ 'shared.amount' | translate }}
             <span class="text-red-500">*</span>
           </label>
-          <p-inputNumber
+          <p-inputnumber
             id="amount"
             formControlName="amount"
             mode="currency"
@@ -229,7 +229,7 @@
           optionValue="value"
           [placeholder]="'finance.treasury.receivables.selectAPaymentMethod' | translate"
           appendTo="body"
-          styleClass="w-full"
+          class="w-full"
           [class.opacity-60]="isFullyCoveredByBalance()"
           [class.ng-invalid]="
             form.get('paymentMethodId')?.invalid && form.get('paymentMethodId')?.touched
@@ -248,9 +248,6 @@
           class="block text-sm font-semibold text-surface-900 dark:text-surface-0"
         >
           {{ 'finance.treasury.receivables.reference' | translate }}
-          @if (mode() !== 'validation') {
-            <span class="text-red-500">*</span>
-          }
         </label>
         <input
           id="reference"
@@ -263,16 +260,69 @@
             form.get('referenceNumber')?.invalid && form.get('referenceNumber')?.touched
           "
         />
-        @if (form.get('referenceNumber')?.invalid && form.get('referenceNumber')?.touched) {
+        @if (form.get('referenceNumber')?.errors?.['maxlength']) {
           <small class="text-red-500 text-xs block mt-1">
-            @if (form.get('referenceNumber')?.errors?.['required']) {
-              {{ 'finance.treasury.receivables.referenceRequired' | translate }}
-            }
-            @if (form.get('referenceNumber')?.errors?.['maxlength']) {
-              {{ 'finance.treasury.receivables.referenceLengthLimit' | translate }}
-            }
+            {{ 'finance.treasury.receivables.referenceLengthLimit' | translate }}
           </small>
         }
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
+          {{ 'finance.treasury.receivables.proofOfPayment' | translate }}
+        </label>
+        @if (justificanteFile(); as file) {
+          <div
+            class="flex items-center justify-between gap-2 rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 dark:border-surface-700 dark:bg-surface-900"
+          >
+            <span class="flex min-w-0 items-center gap-2 text-sm text-surface-700 dark:text-surface-200">
+              <i class="pi pi-paperclip"></i>
+              <span class="truncate">{{ file.name }}</span>
+            </span>
+            <p-button
+              icon="pi pi-times"
+              [text]="true"
+              [rounded]="true"
+              severity="secondary"
+              [ariaLabel]="'finance.treasury.receivables.removeProof' | translate"
+              (onClick)="removeJustificante()"
+            />
+          </div>
+        } @else {
+          <p-fileupload
+            mode="basic"
+            accept="image/*,.pdf"
+            [maxFileSize]="10000000"
+            [auto]="false"
+            chooseIcon="pi pi-paperclip"
+            [chooseLabel]="'finance.treasury.receivables.attachProof' | translate"
+            styleClass="w-full"
+            (onSelect)="onJustificanteSelect($event)"
+          />
+        }
+      </div>
+
+      @if (
+        form.hasError('referenceOrProofRequired') &&
+        (form.get('referenceNumber')?.touched || form.get('justificante')?.touched)
+      ) {
+        <small class="block text-xs text-red-500">
+          {{ 'finance.treasury.receivables.referenceOrProofRequired' | translate }}
+        </small>
+      }
+
+      <div class="space-y-2">
+        <label for="notes" class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
+          {{ 'finance.billing.invoices.notes' | translate }}
+        </label>
+        <input
+          id="notes"
+          type="text"
+          pInputText
+          formControlName="notes"
+          [placeholder]="'finance.treasury.cashregister.optionalNotes' | translate"
+          class="w-full"
+        />
       </div>
     </div>
   </form>
@@ -286,8 +336,7 @@
         (cancelled)="onCancel()"
       />
       <app-submit-button
-        [permissionModule]="'FINANCE_RECEIVABLES'"
-        [permission]="'EXECUTE'"
+        [permissionCode]="submitPermissionCode()"
         labelKey="finance.treasury.receivables.recordPayment"
         (action)="onSubmit()"
         [disabled]="form.invalid || loading()"

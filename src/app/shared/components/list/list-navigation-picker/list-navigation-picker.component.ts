@@ -521,7 +521,7 @@ export class ListNavigationPickerComponent {
     return session ? Math.ceil(session.total() / session.rows()) : 0;
   });
 
-  readonly rowsPerPageOptions = [10, 25, 50];
+  readonly rowsPerPageOptions = [10, 25, 50, 100, 200];
 
   changePage(event: PaginatorState): void {
     const session = this.navigation.session();

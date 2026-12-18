@@ -10,6 +10,7 @@ export enum WarehousePermission {
   RECORD_EXIT = 'INVENTORY_WAREHOUSES_RECORD_EXIT',
   REPORT_STOCK = 'INVENTORY_WAREHOUSES_REPORT_STOCK',
   REPORT_MOVEMENTS = 'INVENTORY_WAREHOUSES_REPORT_MOVEMENTS',
+  REPORT_COMMERCIAL_CATALOG = 'CATALOG_PRODUCTS_COMMERCIAL_CATALOG_PDF',
 }
 
 export const WAREHOUSE_PERMISSIONS = [
@@ -18,9 +19,8 @@ export const WAREHOUSE_PERMISSIONS = [
     code: WarehousePermission.VIEW_DETAIL,
     labelKey: 'inventory.warehouses.permissions.viewDetail',
   },
-  { code: WarehousePermission.EDIT, labelKey: 'inventory.warehouses.permissions.edit' },
-  { code: WarehousePermission.DELETE, labelKey: 'inventory.warehouses.permissions.delete' },
   { code: WarehousePermission.CREATE, labelKey: 'inventory.warehouses.permissions.create' },
+  { code: WarehousePermission.EDIT, labelKey: 'inventory.warehouses.permissions.edit' },
   { code: WarehousePermission.VIEW_STOCK, labelKey: 'inventory.warehouses.permissions.viewStock' },
   {
     code: WarehousePermission.MOVEMENT_HISTORY,
@@ -34,6 +34,7 @@ export const WAREHOUSE_PERMISSIONS = [
     code: WarehousePermission.RECORD_EXIT,
     labelKey: 'inventory.warehouses.permissions.recordExit',
   },
+  { code: WarehousePermission.DELETE, labelKey: 'inventory.warehouses.permissions.delete' },
   {
     code: WarehousePermission.REPORT_STOCK,
     labelKey: 'inventory.warehouses.permissions.reportStock',
@@ -41,5 +42,9 @@ export const WAREHOUSE_PERMISSIONS = [
   {
     code: WarehousePermission.REPORT_MOVEMENTS,
     labelKey: 'inventory.warehouses.permissions.reportMovements',
+  },
+  {
+    code: WarehousePermission.REPORT_COMMERCIAL_CATALOG,
+    labelKey: 'inventory.warehouses.permissions.reportCommercialCatalog',
   },
 ] as const;

@@ -328,14 +328,20 @@ describe('KeyboardShortcutService', () => {
     expect(service.availableShortcuts()).toEqual([]);
   });
   it('keeps page help and actions when a non-modal filter popup uses dialog ARIA', async () => {
-    enabled.set(true); button(); service.registerNavigation(vi.fn());
-    TestBed.flushEffects(); await Promise.resolve();
+    enabled.set(true);
+    button();
+    service.registerNavigation(vi.fn());
+    TestBed.flushEffects();
+    await Promise.resolve();
     const popup = document.createElement('div');
-    popup.className = 'p-popover'; popup.setAttribute('role', 'dialog'); popup.setAttribute('aria-modal', 'true');
-    document.body.append(popup); await Promise.resolve(); await Promise.resolve();
+    popup.className = 'p-popover';
+    popup.setAttribute('role', 'dialog');
+    popup.setAttribute('aria-modal', 'true');
+    document.body.append(popup);
+    await Promise.resolve();
+    await Promise.resolve();
     expect(service.activeDialog()).toBeNull();
-    expect(service.availableShortcuts().map(item => item.keys)).toEqual(['N', 'M']);
+    expect(service.availableShortcuts().map((item) => item.keys)).toEqual(['N', 'M']);
     popup.remove();
   });
-
 });

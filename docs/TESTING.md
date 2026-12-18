@@ -6,7 +6,7 @@ This guide covers the test strategy for the Parsun frontend.
 
 | Layer       | Tool                                       |
 | ----------- | ------------------------------------------ |
-| Unit tests  | Vitest 3 + `@analogjs/vite-plugin-angular` |
+| Unit tests  | Vitest 4 + `@analogjs/vite-plugin-angular` |
 | Environment | jsdom                                      |
 | E2E tests   | Playwright (`@playwright/test`)            |
 | Coverage    | `@vitest/coverage-v8`                      |
@@ -18,7 +18,7 @@ This guide covers the test strategy for the Parsun frontend.
 - `globals: true`, `environment: 'jsdom'`.
 - Setup file: `src/test-setup.ts`.
 - Includes `src/**/*.{test,spec}.{ts,tsx,js,jsx}`.
-- Runs in forks (`maxForks: 2`, `minForks: 1`).
+- Runs in forks (`maxWorkers: 2`, `minWorkers: 1`).
 - Aliases match the application: `@app`, `@shared`, `@core`, `@env`, `@features`.
 
 ### Playwright — `playwright.config.ts`
@@ -103,7 +103,7 @@ describe('getOrderStatusLabel', () => {
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
+import { InvoiceApiService } from '@features/sales/invoices/services/api/invoice-api.service';
 
 describe('InvoiceApiService', () => {
   let service: InvoiceApiService;

@@ -19,7 +19,6 @@ import { PagedResponse } from '@shared/models/interfaces/paged-response.interfac
 export interface WarehouseFilters {
   action?: DocumentListAction;
   search?: string;
-  state?: string;
   active?: boolean;
   page?: number;
   size?: number;
@@ -36,7 +35,6 @@ export class WarehouseApiService {
     let params = new HttpParams();
     if (filters?.action) params = params.set('action', filters.action);
     if (filters?.search) params = params.set('search', filters.search);
-    if (filters?.state) params = params.set('state', filters.state);
     if (filters?.active !== undefined) params = params.set('active', String(filters.active));
     if (filters?.page !== undefined) params = params.set('page', String(filters.page));
     if (filters?.size !== undefined) params = params.set('size', String(filters.size));
@@ -56,8 +54,6 @@ export class WarehouseApiService {
         options.map((option) => ({
           id: option.id,
           name: option.name,
-          state: '',
-          municipality: '',
           active: true,
           deletable: false,
         })),

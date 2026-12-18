@@ -74,6 +74,7 @@
         [placeholder]="'finance.treasury.payables.explainWhyThisPaymentIsRejected' | translate"
         class="w-full"
         [disabled]="submitting()"
+        [ngModelOptions]="{ standalone: true }"
       ></textarea>
     </div>
   </div>
@@ -85,8 +86,7 @@
       (cancelled)="visible.set(false)"
     />
     <p-button
-      [appPermissionModule]="'FINANCE_PAYABLES'"
-      [appPermission]="'EXECUTE'"
+      [appPermissionCode]="PayablePermission.REJECT_PAYMENT"
       severity="secondary"
       [label]="'finance.treasury.payables.reject' | translate"
       icon="pi pi-times"
