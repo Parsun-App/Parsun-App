@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '@app/app.routes';
+import { authGuard } from '@features/platform/auth/guards/auth.guard';
 
 @Component({ template: '', standalone: true })
 class DestinationPage {}
@@ -102,6 +103,7 @@ describe('application shell routes', () => {
     const shell = routes.find((route) => route.path === '' && route.children);
     expect(publicAuth?.loadChildren).toBeDefined();
     expect(shell?.loadComponent).toBeDefined();
+    expect(shell?.canActivate).toContain(authGuard);
     expect(
       shell?.children
         ?.find((route) => route.path === 'analytics')

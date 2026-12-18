@@ -155,6 +155,7 @@ export class PayablesActionDialogHostComponent {
             : {}),
           paymentDate: event.request.paymentDate,
           ...(event.request.notes ? { notes: event.request.notes } : {}),
+          ...(event.request.justificante ? { justificante: event.request.justificante } : {}),
         }),
       );
       return;

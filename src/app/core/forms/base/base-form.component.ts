@@ -221,10 +221,12 @@ export abstract class BaseFormComponent<T> implements OnInit, OnDestroy {
     if (!config) {
       return;
     }
+    this.form.markAsDirty();
     this.array(field).push(this.createArrayItemGroup(config));
   }
 
   removeArrayItem(field: string, index: number): void {
+    this.form.markAsDirty();
     this.array(field).removeAt(index);
   }
 

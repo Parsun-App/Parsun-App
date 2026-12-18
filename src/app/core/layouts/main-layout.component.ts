@@ -368,11 +368,6 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     this.router.navigate(['/analytics/dashboard']);
   }
 
-  goToSecurity(): void {
-    this.userMenu?.hide();
-    this.router.navigate(['/platform/auth/security']);
-  }
-
   goToPreferences(): void {
     this.userMenu?.hide();
     this.closeMobileMenu();

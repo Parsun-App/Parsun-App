@@ -73,6 +73,15 @@
                   (onClick)="openReject(payment)"
                   [pTooltip]="'finance.treasury.payables.reject' | translate"
                 />
+                <p-button
+                  icon="pi pi-paperclip"
+                  [text]="true"
+                  [rounded]="true"
+                  severity="contrast"
+                  [disabled]="!payment.voucherUrl"
+                  (onClick)="openVoucher(payment)"
+                  [pTooltip]="'finance.treasury.payables.viewProofOfPayment' | translate"
+                />
               </div>
             </td>
           </tr>
@@ -121,6 +130,15 @@
               (onClick)="openReject(payment)"
               [pTooltip]="'finance.treasury.payables.reject' | translate"
             />
+            <p-button
+              icon="pi pi-paperclip"
+              [text]="true"
+              [rounded]="true"
+              severity="contrast"
+              [disabled]="!payment.voucherUrl"
+              (onClick)="openVoucher(payment)"
+              [pTooltip]="'finance.treasury.payables.viewProofOfPayment' | translate"
+            />
           </div>
         </div>
       }
@@ -137,4 +155,11 @@
   [(visible)]="rejectDialogVisible"
   [payment]="selectedPayment()"
   (completed)="onPaymentCompleted()"
+/>
+
+<app-image-viewer-dialog
+  [visible]="voucherViewerVisible()"
+  [imageUrl]="voucherViewerUrl()"
+  [title]="'finance.treasury.payables.proofOfPayment' | translate"
+  (visibleChange)="voucherViewerVisible.set($event)"
 />

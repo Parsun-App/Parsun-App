@@ -223,10 +223,12 @@ export class ProductsFormPageComponent
       quantity: [1, [Validators.required, Validators.min(0.001)]],
       saleMode: ['UNIT'],
     });
+    this.form.markAsDirty();
     this.componentsArray.push(group);
   }
 
   removeComponent(index: number): void {
+    this.form.markAsDirty();
     this.componentsArray.removeAt(index);
   }
 
@@ -236,6 +238,7 @@ export class ProductsFormPageComponent
     this.photoService.deletePhoto(id).subscribe({
       next: () => {
         this.photoService.clearPhoto();
+        this.form.markAsDirty();
         this.messageService.add({
           severity: 'success',
           summary: 'Éxito',

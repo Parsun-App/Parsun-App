@@ -196,5 +196,8 @@
   "finance.treasury.receivables.currentDebt": "No vencidas",
   "finance.treasury.receivables.overdueInvoices": "Facturas vencidas",
   "finance.treasury.receivables.currentInvoices": "Facturas no vencidas",
-  "finance.treasury.receivables.invoiceList": "Listado de facturas"
+  "finance.treasury.receivables.invoiceList": "Listado de facturas",
+  "finance.treasury.receivables.referenceOrProofRequired": "Indica una referencia o adjunta un justificante de pago",
+  "finance.treasury.receivables.attachProof": "Adjuntar justificante",
+  "finance.treasury.receivables.removeProof": "Quitar justificante"
 }

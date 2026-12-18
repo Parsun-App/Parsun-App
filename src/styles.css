@@ -607,6 +607,19 @@ a:focus-visible {
 .dashboard-metric-primary .dashboard-metric-value[data-tone='negative'] {
   color: #f87171;
 }
+
+.parsun-informative .dashboard-metric .dashboard-metric-value[data-tone='positive'] {
+  color: #15803d;
+}
+.parsun-informative .dashboard-metric .dashboard-metric-value[data-tone='negative'] {
+  color: #b91c1c;
+}
+.my-app-dark.parsun-informative .dashboard-metric .dashboard-metric-value[data-tone='positive'] {
+  color: #4ade80;
+}
+.my-app-dark.parsun-informative .dashboard-metric .dashboard-metric-value[data-tone='negative'] {
+  color: #f87171;
+}
 .dashboard-empty {
   border: 1px dashed var(--parsun-line);
   border-radius: 18px;

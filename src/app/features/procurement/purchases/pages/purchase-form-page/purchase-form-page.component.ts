@@ -317,6 +317,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   }
 
   onSupplierSelected(supplier: SupplierList): void {
+    this.form.markAsDirty();
     this.selectedSupplier.set(supplier);
     this.selectedSupplierLabel.set({ name: supplier.alias, rif: supplier.legalName });
     this.form.patchValue({ supplierId: supplier.id });
@@ -327,8 +328,8 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   }
 
   onItemsChange(updated: LineItemFormData[]): void {
-    this.items.set(updated.filter(isPurchaseLineItem));
     this.form.markAsDirty();
+    this.items.set(updated.filter(isPurchaseLineItem));
     this.updateSubmitTooltip();
     this.scheduleAutoSave();
   }

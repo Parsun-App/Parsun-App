@@ -5,6 +5,8 @@ export interface PayInvoiceRequest {
   amount?: number;
   useBalance?: boolean;
   balanceAmount?: number;
+  notes?: string;
+  justificante?: File;
 }
 
 export interface PayCustomerDebtRequest {
@@ -13,6 +15,8 @@ export interface PayCustomerDebtRequest {
   paymentDate: string;
   useBalance?: boolean;
   balanceAmount?: number;
+  notes?: string;
+  justificante?: File;
 }
 
 export interface PayPartialDebtRequest {
@@ -22,17 +26,26 @@ export interface PayPartialDebtRequest {
   amount: number;
   useBalance?: boolean;
   balanceAmount?: number;
+  notes?: string;
+  justificante?: File;
+}
+
+export interface PaymentTargetRequest {
+  invoiceId: string;
+  amount: number;
 }
 
 export interface CreatePaymentRequest {
   customerId: string;
-  targetInvoiceId: string;
+  targetInvoiceId?: string;
+  targets?: PaymentTargetRequest[];
   status: 'PENDING';
   amount: number;
   paymentMethodId: string;
   referenceNumber?: string;
   paymentDate: string;
   notes?: string;
+  justificante?: File;
 }
 
 export interface CreatedPaymentResponse {

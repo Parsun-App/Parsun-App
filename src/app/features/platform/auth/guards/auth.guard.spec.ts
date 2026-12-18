@@ -1,45 +1,53 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { authGuard } from '@features/platform/auth/guards/auth.guard';
 import { AuthService } from '@features/platform/auth/services/application/auth-application.service';
+import { firstValueFrom, isObservable, of, throwError } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 
 describe('authGuard', () => {
-  let authServiceMock: { isAuthenticated: ReturnType<typeof vi.fn> };
-  let routerMock: { navigate: ReturnType<typeof vi.fn> };
+  const authServiceMock = {
+    isAuthenticated: vi.fn(),
+    ensureAccess: vi.fn(),
+    clearAuthState: vi.fn(),
+  };
 
   beforeEach(() => {
-    authServiceMock = {
-      isAuthenticated: vi.fn(),
-    };
-
-    routerMock = {
-      navigate: vi.fn(),
-    };
-
+    vi.clearAllMocks();
+    authServiceMock.isAuthenticated.mockReturnValue(true);
+    authServiceMock.ensureAccess.mockReturnValue(of({}));
     TestBed.configureTestingModule({
-      providers: [
-        { provide: AuthService, useValue: authServiceMock },
-        { provide: Router, useValue: routerMock },
-      ],
+      providers: [provideRouter([]), { provide: AuthService, useValue: authServiceMock }],
     });
   });
 
-  it('should allow activation when user is authenticated', () => {
-    authServiceMock.isAuthenticated.mockReturnValue(true);
+  async function runGuard() {
+    const result = TestBed.runInInjectionContext(() => authGuard({} as never, {} as never));
+    return isObservable(result) ? firstValueFrom(result) : result;
+  }
 
-    const result = TestBed.runInInjectionContext(() => authGuard({} as any, {} as any));
-
-    expect(result).toBe(true);
-    expect(routerMock.navigate).not.toHaveBeenCalled();
+  it('allows activation when the user has authenticated access', async () => {
+    expect(await runGuard()).toBe(true);
+    expect(authServiceMock.ensureAccess).toHaveBeenCalled();
   });
 
-  it('should deny activation and redirect to login when user is not authenticated', () => {
+  it('redirects to login when the user is not authenticated', async () => {
     authServiceMock.isAuthenticated.mockReturnValue(false);
+    const result = await runGuard();
+    expect(TestBed.inject(Router).serializeUrl(result as never)).toBe('/platform/auth/login');
+    expect(authServiceMock.ensureAccess).not.toHaveBeenCalled();
+  });
 
-    const result = TestBed.runInInjectionContext(() => authGuard({} as any, {} as any));
+  it('redirects to login and clears state when the session cannot be validated', async () => {
+    authServiceMock.ensureAccess.mockReturnValue(throwError(() => new Error('expired')));
+    const result = await runGuard();
+    expect(TestBed.inject(Router).serializeUrl(result as never)).toBe('/platform/auth/login');
+    expect(authServiceMock.clearAuthState).toHaveBeenCalled();
+  });
 
-    expect(result).toBe(false);
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/platform/auth/login']);
+  it('redirects to login when no access is returned', async () => {
+    authServiceMock.ensureAccess.mockReturnValue(of(null));
+    const result = await runGuard();
+    expect(TestBed.inject(Router).serializeUrl(result as never)).toBe('/platform/auth/login');
   });
 });

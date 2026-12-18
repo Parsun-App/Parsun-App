@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, catchError, forkJoin, map, of } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '@env/environment';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
+import { paymentPayload } from '@shared/utils/payment-form-data';
 import { GlobalDebtSummary } from '@features/finance/treasury/receivables/models/interfaces/global-debt-summary.interface';
 import { CustomerDebtList } from '@features/finance/treasury/receivables/models/interfaces/customer-debt-list.interface';
 import { CustomerDebtSummary } from '@features/finance/treasury/receivables/models/interfaces/customer-debt-summary.interface';
@@ -76,13 +77,13 @@ export class ReceivablesApiService {
   private readonly paymentsBaseUrl = `${environment.apiUrl}/payments`;
 
   createPayment(request: CreatePaymentRequest): Observable<CreatedPaymentResponse> {
-    return this.http.post<CreatedPaymentResponse>(this.paymentsBaseUrl, request);
+    return this.http.post<CreatedPaymentResponse>(this.paymentsBaseUrl, paymentPayload(request));
   }
 
   payInvoice(invoiceId: string, request: PayInvoiceRequest): Observable<PaymentResult> {
     return this.http.post<PaymentResult>(
       `${this.paymentsBaseUrl}/invoices/${invoiceId}/pay`,
-      request,
+      paymentPayload(request),
     );
   }
 
@@ -92,7 +93,7 @@ export class ReceivablesApiService {
   ): Observable<BulkPaymentResult> {
     return this.http.post<BulkPaymentResult>(
       `${this.paymentsBaseUrl}/customers/${customerId}/pay-all`,
-      request,
+      paymentPayload(request),
     );
   }
 
@@ -102,7 +103,7 @@ export class ReceivablesApiService {
   ): Observable<BulkPaymentResult> {
     return this.http.post<BulkPaymentResult>(
       `${this.paymentsBaseUrl}/customers/${customerId}/pay-partial`,
-      request,
+      paymentPayload(request),
     );
   }
 
@@ -120,33 +121,9 @@ export class ReceivablesApiService {
     });
   }
 
-  listPendingPayments(action?: 'APPROVE' | 'REJECT'): Observable<PendingPayment[]> {
-    return forkJoin({
-      payments: this.http
-        .get<PagedResponse<PendingPayment>>(`${this.paymentsBaseUrl}?status=PENDING`, {
-          ...(action ? { params: { action } } : {}),
-        })
-        .pipe(map((response) => response.content)),
-      details: this.getPaymentHistory({ page: 0, size: 100 }).pipe(
-        map((response) => response.content ?? []),
-        catchError(() => of([])),
-      ),
-    }).pipe(
-      map(({ payments, details }) => {
-        const detailsById = new Map(details.map((payment) => [payment.id, payment]));
-        return payments.map((payment) => {
-          const detail = detailsById.get(payment.id);
-          return detail
-            ? {
-                ...payment,
-                ...detail,
-                referenceNumber: payment.referenceNumber,
-                notes: payment.notes,
-                voucherUrl: payment.voucherUrl,
-              }
-            : payment;
-        });
-      }),
+  listPendingPayments(_action?: 'APPROVE' | 'REJECT'): Observable<PendingPayment[]> {
+    return this.getPendingPayments({ page: 0, size: 200 }).pipe(
+      map((response) => response.content ?? []),
     );
   }
 

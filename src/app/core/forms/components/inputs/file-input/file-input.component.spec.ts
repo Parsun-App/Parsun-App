@@ -107,6 +107,22 @@ describe('FileInputComponent', () => {
     component.onSelect(mockEvent);
 
     expect(component.control().touched).toBe(true);
+    expect(component.control().dirty).toBe(true);
+  });
+
+  it('marks the control dirty when the selected image is cleared', () => {
+    const mockFile = new File(['test'], 'test.jpg', { type: 'image/jpeg' });
+    component.onSelect({
+      files: [mockFile],
+      originalEvent: new Event('select'),
+      currentFiles: [mockFile],
+    });
+    component.control().markAsPristine();
+
+    component.onClear();
+
+    expect(component.control().dirty).toBe(true);
+    expect(component.control().touched).toBe(true);
   });
 
   it('should use previewUrl when no file is selected', () => {

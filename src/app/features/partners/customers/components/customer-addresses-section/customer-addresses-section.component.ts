@@ -55,6 +55,7 @@ export class CustomerAddressesSectionComponent {
   }
 
   addAddress(): void {
+    this.form().markAsDirty();
     this.addressesArray.push(
       this.fb.group({
         address: ['', [Validators.required, CustomerValidators.address()]],
@@ -65,6 +66,7 @@ export class CustomerAddressesSectionComponent {
   }
 
   removeAddress(index: number): void {
+    this.form().markAsDirty();
     this.addressesArray.removeAt(index);
   }
 

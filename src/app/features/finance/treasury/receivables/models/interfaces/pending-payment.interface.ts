@@ -9,7 +9,8 @@ export interface PendingPayment {
   source: string;
   paymentDate: string;
   createdAt: string;
-  invoiceNumber: string;
+  invoiceNumber: string | null;
+  invoiceCount?: number;
   voucherUrl: string | null;
   referenceNumber?: string;
   notes?: string;

@@ -319,6 +319,7 @@ export class PayablesPageComponent implements OnInit, OnDestroy {
           : {}),
         paymentDate: event.request.paymentDate,
         ...(event.request.notes ? { notes: event.request.notes } : {}),
+        ...(event.request.justificante ? { justificante: event.request.justificante } : {}),
       })
       .pipe(
         finalize(() => this.paymentSubmitting.set(false)),

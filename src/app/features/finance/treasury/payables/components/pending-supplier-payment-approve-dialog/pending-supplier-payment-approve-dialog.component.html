@@ -96,8 +96,7 @@
       (cancelled)="visible.set(false)"
     />
     <p-button
-      [appPermissionModule]="'FINANCE_PAYABLES'"
-      [appPermission]="'EXECUTE'"
+      [appPermissionCode]="PayablePermission.APPROVE_PAYMENT"
       severity="contrast"
       [label]="'finance.treasury.payables.approve' | translate"
       icon="pi pi-check"

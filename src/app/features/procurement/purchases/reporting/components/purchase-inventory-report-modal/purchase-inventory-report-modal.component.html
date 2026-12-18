@@ -16,6 +16,7 @@
           'procurement.purchases.searchLabel' | translate
         }}</label>
         <app-search-field
+          [live]="true"
           [value]="search()"
           [placeholder]="'procurement.purchases.searchProduct' | translate"
           (search)="search.set($event)"

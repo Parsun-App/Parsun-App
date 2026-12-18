@@ -11,6 +11,7 @@ describe('homeRedirectGuard', () => {
     ensureAccess: vi.fn(),
     hasModulePermission: vi.fn(),
     isSuperAdmin: () => false,
+    clearAuthState: vi.fn(),
   };
   beforeEach(() => {
     auth.isAuthenticated.mockReturnValue(true);
@@ -30,6 +31,14 @@ describe('homeRedirectGuard', () => {
     const destination = await firstValueFrom(result as ReturnType<typeof of>);
     expect(TestBed.inject(Router).serializeUrl(destination)).toBe('/catalog/products');
     expect(auth.ensureAccess).toHaveBeenCalled();
+  });
+  it('redirects to login when no access is resolved', async () => {
+    auth.ensureAccess.mockReturnValue(of(null));
+    const result = TestBed.runInInjectionContext(() =>
+      homeRedirectGuard({ pathFromRoot: [] } as never, {} as never),
+    );
+    const destination = await firstValueFrom(result as ReturnType<typeof of>);
+    expect(TestBed.inject(Router).serializeUrl(destination)).toBe('/platform/auth/login');
   });
   it('redirects an unauthenticated session to login', () => {
     auth.isAuthenticated.mockReturnValue(false);

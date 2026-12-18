@@ -13,6 +13,7 @@
           labelKey="finance.treasury.receivables.totalDebt"
           icon="pi pi-dollar"
           [primary]="true"
+          [tone]="summary.totalDebt > 0 ? 'positive' : 'default'"
         >
           {{ summary.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
         </app-metric-card>
@@ -41,6 +42,7 @@
         <app-metric-card
           labelKey="finance.treasury.receivables.currentDebt"
           icon="pi pi-check-circle"
+          [tone]="summary.currentDebt > 0 ? 'positive' : 'default'"
         >
           <div class="flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
             <span class="whitespace-nowrap">

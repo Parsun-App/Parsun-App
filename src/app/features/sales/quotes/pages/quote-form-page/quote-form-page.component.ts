@@ -219,6 +219,7 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
   }
 
   onCustomerSelected(customer: CustomerList): void {
+    this.form.markAsDirty();
     this.selectedCustomer.set(customer);
     this.selectedCustomerLabel.set({ name: customer.alias, rif: customer.legalName });
     this.form.patchValue({ customerId: customer.id });
@@ -234,6 +235,7 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
   }
 
   onItemsChange(updated: LineItemFormData[]): void {
+    this.form.markAsDirty();
     this.items.set(updated.filter(isSalesLineItem));
     this.updateSubmitTooltip();
     this.scheduleAutoSave();

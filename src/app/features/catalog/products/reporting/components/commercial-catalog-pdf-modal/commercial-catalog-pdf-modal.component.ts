@@ -51,7 +51,7 @@ export class CommercialCatalogPdfModalComponent {
   readonly search = signal('');
   readonly categoryIds = signal<string[]>([]);
   readonly warehouseIds = signal<string[]>([]);
-  readonly showStock = signal<boolean>(true);
+  readonly showStock = signal<boolean>(false);
   readonly priceTypeId = signal<string | null>(null);
   readonly loading = signal(true);
 

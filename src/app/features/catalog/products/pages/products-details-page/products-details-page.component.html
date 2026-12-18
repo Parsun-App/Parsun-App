@@ -206,13 +206,15 @@
           <app-panel-card>
             <app-details-card-header [title]="'catalog.products.photo' | translate" />
             <div class="p-4 sm:p-6">
-              <div class="overflow-hidden rounded-xl w-56">
+              <div
+                class="overflow-hidden rounded-xl w-64 border border-surface-200 bg-white dark:border-surface-700"
+              >
                 <img
                   [src]="photoUrl()!"
                   [alt]="p.name"
                   loading="lazy"
                   decoding="async"
-                  class="w-full aspect-square object-cover"
+                  class="w-full aspect-square object-contain p-2"
                 />
               </div>
             </div>

@@ -90,7 +90,7 @@ describe('CommercialCatalogPdfModalComponent', () => {
       search: 'test',
       categoryIds: ['cat-1'],
       warehouseIds: undefined,
-      showStock: true,
+      showStock: false,
       priceTypeId: 'pt-1',
     });
   });
@@ -101,7 +101,7 @@ describe('CommercialCatalogPdfModalComponent', () => {
       search: undefined,
       categoryIds: undefined,
       warehouseIds: undefined,
-      showStock: true,
+      showStock: false,
       priceTypeId: undefined,
     });
   });

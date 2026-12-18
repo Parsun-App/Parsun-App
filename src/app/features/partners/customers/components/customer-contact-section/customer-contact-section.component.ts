@@ -40,20 +40,24 @@ export class CustomerContactSectionComponent {
   }
 
   addEmail(): void {
+    this.form().markAsDirty();
     this.emailsArray.push(this.fb.control('', [Validators.required, CustomerValidators.email()]));
   }
 
   removeEmail(index: number): void {
+    this.form().markAsDirty();
     this.emailsArray.removeAt(index);
   }
 
   addPhone(): void {
+    this.form().markAsDirty();
     this.phonesArray.push(
       this.fb.control('', [Validators.required, CustomerValidators.phoneNumber()]),
     );
   }
 
   removePhone(index: number): void {
+    this.form().markAsDirty();
     this.phonesArray.removeAt(index);
   }
 }

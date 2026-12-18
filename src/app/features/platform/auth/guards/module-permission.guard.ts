@@ -24,7 +24,8 @@ export const modulePermissionGuard: CanActivateFn = (route) => {
   const requiredPermissions = (route.data['requiredPermissions'] ?? []) as string[];
 
   return auth.ensureAccess().pipe(
-    map(() => {
+    map((access) => {
+      if (!access) return router.createUrlTree(['/platform/auth/login']);
       if (permission) {
         return (
           auth.hasPermissionCode(permission) ||
@@ -44,6 +45,9 @@ export const modulePermissionGuard: CanActivateFn = (route) => {
         router.createUrlTree(['/platform/auth/configuration'])
       );
     }),
-    catchError(() => of(router.createUrlTree(['/platform/auth/login']))),
+    catchError(() => {
+      auth.clearAuthState();
+      return of(router.createUrlTree(['/platform/auth/login']));
+    }),
   );
 };

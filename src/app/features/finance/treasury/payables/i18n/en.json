@@ -141,5 +141,10 @@
   "finance.treasury.payables.overdueDebt": "Overdue",
   "finance.treasury.payables.currentDebt": "Current",
   "finance.treasury.payables.overduePurchases": "Overdue purchases",
-  "finance.treasury.payables.currentPurchases": "Current purchases"
+  "finance.treasury.payables.currentPurchases": "Current purchases",
+  "finance.treasury.payables.proofOfPayment": "Proof of payment",
+  "finance.treasury.payables.referenceOrProofRequired": "Enter a reference or attach proof of payment",
+  "finance.treasury.payables.attachProof": "Attach proof of payment",
+  "finance.treasury.payables.removeProof": "Remove proof of payment",
+  "finance.treasury.payables.viewProofOfPayment": "View proof of payment"
 }

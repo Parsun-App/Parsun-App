@@ -209,8 +209,7 @@
             </div>
             <div class="flex gap-2 w-full sm:w-auto">
               <p-button
-                [appPermissionModule]="'FINANCE_RECEIVABLES'"
-                [appPermission]="'EXECUTE'"
+                [appPermissionCode]="ReceivablePermission.PAY_ALL"
                 [label]="'finance.treasury.receivables.payAll2' | translate"
                 icon="pi pi-check-circle"
                 severity="contrast"
@@ -219,6 +218,7 @@
                 styleClass="flex-1 sm:flex-none font-medium"
               />
               <p-button
+                [appPermissionCode]="ReceivablePermission.PARTIAL_PAYMENT"
                 [label]="'finance.treasury.receivables.partialPayment2' | translate"
                 icon="pi pi-percentage"
                 severity="contrast"
@@ -625,8 +625,7 @@
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
               <p-button
-                [appPermissionModule]="'FINANCE_RECEIVABLES'"
-                [appPermission]="'CREATE'"
+                [appPermissionCode]="ReceivablePermission.REFUND"
                 [label]="'finance.treasury.receivables.refund' | translate"
                 icon="pi pi-undo"
                 severity="contrast"
@@ -635,8 +634,7 @@
                 styleClass="w-full sm:w-auto font-medium"
               />
               <p-button
-                [appPermissionModule]="'FINANCE_RECEIVABLES'"
-                [appPermission]="'CREATE'"
+                [appPermissionCode]="ReceivablePermission.ADVANCE"
                 [label]="'finance.treasury.receivables.recordAdvance2' | translate"
                 icon="pi pi-plus-circle"
                 severity="contrast"

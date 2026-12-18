@@ -537,6 +537,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     if (this.isEditMode() || this.bulkMode()) return;
     const value = this.resolvePaymentType(paymentType);
     if (this.form.controls.paymentType.value !== value) {
+      this.form.markAsDirty();
       this.form.patchValue({ paymentType: value });
     }
   }
@@ -652,6 +653,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     if (enteringBulk || changedType) {
       this.resetInvoiceForCustomerChange(true, enteringBulk ? 'mode' : 'paymentType');
     }
+    this.form.markAsDirty();
     this.bulkPaymentType.set(paymentType);
     this.bulkMode.set(true);
     this.form.patchValue({ paymentType });
@@ -909,6 +911,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   }
 
   onCustomerSelected(customer: CustomerList): void {
+    this.form.markAsDirty();
     this.resetInvoiceForCustomerChange(false);
     this.applyCustomerPaymentType(customer.paymentType);
     this.form.patchValue({ customerId: customer.id });
@@ -937,6 +940,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     }
     if (eligible.length === 0) return;
 
+    this.form.markAsDirty();
     this.resetInvoiceForCustomerChange(false);
     const primary = eligible[0];
     if (batchPaymentType) {
@@ -1027,6 +1031,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   }
 
   onSourcesSelected(selection: InvoiceSourceSelection): void {
+    this.form.markAsDirty();
     this.sourceOrderIds.update((ids) => [...new Set([...ids, ...selection.orderIds])]);
     this.sourceQuoteIds.update((ids) => [...new Set([...ids, ...selection.quoteIds])]);
     this.items.update((items) => mergeOrderItems(items, selection.items));
@@ -1049,8 +1054,8 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   }
 
   onItemsChange(updated: LineItemFormData[]): void {
-    this.items.set(updated.filter(isSalesLineItem));
     this.form.markAsDirty();
+    this.items.set(updated.filter(isSalesLineItem));
     this.updateSubmitTooltip();
     this.scheduleAutoSave();
   }

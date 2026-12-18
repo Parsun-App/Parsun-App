@@ -1,3 +1,4 @@
+import { PayablePermission } from '@features/finance/treasury/payables/permissions';
 import { LocalizedDatePipe, LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
@@ -39,6 +40,8 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
   templateUrl: './pending-supplier-payment-approve-dialog.component.html',
 })
 export class PendingSupplierPaymentApproveDialogComponent {
+  protected readonly PayablePermission = PayablePermission;
+
   private readonly api = inject(PayablesApiService);
   private readonly messages = inject(MessageService);
 

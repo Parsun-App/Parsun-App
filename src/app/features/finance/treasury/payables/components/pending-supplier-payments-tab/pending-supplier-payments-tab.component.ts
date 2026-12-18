@@ -22,6 +22,9 @@ import { PayablesApplicationService } from '@features/finance/treasury/payables/
 import { SupplierPayment } from '@features/finance/treasury/payables/models/interfaces/supplier-payment.interface';
 import { PendingSupplierPaymentApproveDialogComponent } from '@features/finance/treasury/payables/components/pending-supplier-payment-approve-dialog/pending-supplier-payment-approve-dialog.component';
 import { PendingSupplierPaymentRejectDialogComponent } from '@features/finance/treasury/payables/components/pending-supplier-payment-reject-dialog/pending-supplier-payment-reject-dialog.component';
+import { ImageViewerDialogComponent } from '@shared/components/ui/image-viewer-dialog/image-viewer-dialog.component';
+
+const IMAGE_EXTENSION_PATTERN = /\.(png|jpe?g|gif|webp|svg|bmp)(\?.*)?$/i;
 
 @Component({
   selector: 'app-pending-supplier-payments-tab',
@@ -34,6 +37,7 @@ import { PendingSupplierPaymentRejectDialogComponent } from '@features/finance/t
     TableModule,
     ButtonModule,
     TooltipModule,
+    ImageViewerDialogComponent,
     PendingSupplierPaymentApproveDialogComponent,
     PendingSupplierPaymentRejectDialogComponent,
   ],
@@ -55,6 +59,8 @@ export class PendingSupplierPaymentsTabComponent implements OnInit, OnDestroy {
   readonly approveDialogVisible = signal(false);
   readonly rejectDialogVisible = signal(false);
   readonly selectedPayment = signal<SupplierPayment | null>(null);
+  readonly voucherViewerVisible = signal(false);
+  readonly voucherViewerUrl = signal<string | null>(null);
   private readonly handledFocusId = signal<string | null>(null);
 
   constructor() {
@@ -112,5 +118,16 @@ export class PendingSupplierPaymentsTabComponent implements OnInit, OnDestroy {
 
   formatSupplier(payment: SupplierPayment): string {
     return payment.supplierName || payment.createdByName || 'Automático';
+  }
+
+  openVoucher(payment: SupplierPayment): void {
+    const url = payment.voucherUrl;
+    if (!url) return;
+    if (IMAGE_EXTENSION_PATTERN.test(url)) {
+      this.voucherViewerUrl.set(url);
+      this.voucherViewerVisible.set(true);
+      return;
+    }
+    window.open(url, '_blank');
   }
 }

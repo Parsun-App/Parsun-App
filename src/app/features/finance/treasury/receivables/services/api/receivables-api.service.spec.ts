@@ -57,4 +57,25 @@ describe('Receivables action queries', () => {
     });
     request.flush({ id: 'payment-1', status: 'PENDING' });
   });
+
+  it('loads pending validation payments from the dedicated endpoint', () => {
+    service.listPendingPayments().subscribe();
+    const request = http.expectOne((item) => item.url.endsWith('/receivables/payments/pending'));
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('page')).toBe('0');
+    expect(request.request.params.get('size')).toBe('200');
+    request.flush({
+      content: [
+        {
+          id: 'payment-1',
+          customerName: 'Customer 1',
+          invoiceCount: 2,
+          invoiceNumber: null,
+          notes: 'Batch validation',
+          referenceNumber: 'REF-1',
+        },
+      ],
+    });
+  });
+
 });

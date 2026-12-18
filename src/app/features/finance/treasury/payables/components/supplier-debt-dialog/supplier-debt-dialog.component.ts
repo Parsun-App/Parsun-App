@@ -1,3 +1,4 @@
+import { PayablePermission } from '@features/finance/treasury/payables/permissions';
 import { StatusVariant } from '@shared/models/status-variant';
 import { LanguageService } from '@core/i18n/language.service';
 import { UserPreferencesService } from '@core/preferences/user-preferences.service';
@@ -118,6 +119,8 @@ interface StatusFilterOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SupplierDebtDialogComponent {
+  protected readonly PayablePermission = PayablePermission;
+
   readonly locale = inject(LanguageService).locale;
   private readonly preferences = inject(UserPreferencesService);
   private readonly fb = inject(FormBuilder);

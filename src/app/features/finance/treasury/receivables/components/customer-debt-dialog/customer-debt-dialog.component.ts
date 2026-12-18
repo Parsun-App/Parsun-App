@@ -1,3 +1,4 @@
+import { ReceivablePermission } from '@features/finance/treasury/receivables/permissions';
 import type { ReceivablesSearchParams } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { StatusVariant } from '@shared/models/status-variant';
 import { invoiceStatusVariant } from '@features/sales/invoices/models/invoice-status.presentation';
@@ -136,6 +137,8 @@ import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-d
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerDebtDialogComponent {
+  protected readonly ReceivablePermission = ReceivablePermission;
+
   readonly locale = inject(LanguageService).locale;
   protected readonly viewport = inject(ViewportService);
   private readonly preferences = inject(UserPreferencesService);

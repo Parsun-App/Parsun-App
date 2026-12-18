@@ -89,7 +89,7 @@
   "catalog.products.permissions.delete": "Delete product",
   "catalog.products.permissions.create": "Create product",
   "catalog.products.permissions.commercialCatalogPdf": "Commercial catalog report",
-  "catalog.products.pve": "PVE",
+  "catalog.products.pve": "Sale Price",
   "catalog.products.minimumStock": "Minimum stock",
   "catalog.products.minimumStockByWarehouse": "Minimum stock by warehouse",
   "catalog.products.minimumStockByWarehouseHint": "Set the minimum stock per warehouse. You will be warned when stock reaches it.",

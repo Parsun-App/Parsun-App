@@ -24,11 +24,25 @@ const summary: GlobalDebtSummary = {
 
 describe('ReceivablesApplicationService', () => {
   let service: ReceivablesApplicationService;
-  let api: { getGlobalSummary: ReturnType<typeof vi.fn> };
+  let api: {
+    getGlobalSummary: ReturnType<typeof vi.fn>;
+    getCustomerInvoices: ReturnType<typeof vi.fn>;
+    createPayment: ReturnType<typeof vi.fn>;
+  };
   let messages: { add: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
-    api = { getGlobalSummary: vi.fn(() => of(summary)) };
+    api = {
+      getGlobalSummary: vi.fn(() => of(summary)),
+      getCustomerInvoices: vi.fn(),
+      createPayment: vi.fn(
+        (request: { targetInvoiceId?: string; targets?: { invoiceId: string }[] }) =>
+          of({
+            id: `payment-${request.targets?.[0]?.invoiceId ?? request.targetInvoiceId}`,
+            status: 'PENDING',
+          }),
+      ),
+    };
     messages = { add: vi.fn() };
 
     TestBed.resetTestingModule();
@@ -65,5 +79,133 @@ describe('ReceivablesApplicationService', () => {
 
     expect(service.error()).toBeTruthy();
     expect(messages.add).toHaveBeenCalledTimes(1);
+  });
+
+  it('plans validation payments using balance when realBalance is absent', () => {
+    api.getCustomerInvoices.mockReturnValue(
+      of({
+        content: [
+          {
+            invoiceId: 'invoice-later',
+            balance: 80,
+            invoiceDate: '2026-02-01',
+            dueDate: '2026-02-10',
+          },
+          {
+            invoiceId: 'invoice-sooner',
+            balance: 70,
+            invoiceDate: '2026-01-01',
+            dueDate: '2026-01-10',
+          },
+          {
+            invoiceId: 'invoice-pending-covered',
+            balance: 50,
+            realBalance: 0,
+            invoiceDate: '2026-01-02',
+            dueDate: '2026-01-05',
+          },
+        ],
+        totalElements: 3,
+      }),
+    );
+
+    let result: unknown;
+    service
+      .createValidationPayment('customer-1', {
+        paymentMethodId: 'method-1',
+        paymentDate: '2026-01-15',
+        amount: 100,
+      })
+      .subscribe((value) => (result = value));
+
+    expect(api.getCustomerInvoices).toHaveBeenCalledWith('customer-1', { page: 0, size: 200 });
+    expect(api.createPayment).toHaveBeenCalledTimes(1);
+    expect(api.createPayment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        customerId: 'customer-1',
+        targets: [
+          { invoiceId: 'invoice-sooner', amount: 70 },
+          { invoiceId: 'invoice-later', amount: 30 },
+        ],
+        status: 'PENDING',
+        amount: 100,
+      }),
+    );
+    expect(result).toMatchObject({ id: 'payment-invoice-sooner', status: 'PENDING' });
+  });
+
+  it('uses realBalance instead of balance when present', () => {
+    api.getCustomerInvoices.mockReturnValue(
+      of({
+        content: [
+          {
+            invoiceId: 'invoice-1',
+            balance: 100,
+            realBalance: 40,
+            invoiceDate: '2026-01-01',
+            dueDate: '2026-01-10',
+          },
+        ],
+      }),
+    );
+
+    service
+      .createValidationPayment('customer-1', {
+        paymentMethodId: 'method-1',
+        paymentDate: '2026-01-15',
+        amount: 100,
+      })
+      .subscribe();
+
+    expect(api.createPayment).toHaveBeenCalledTimes(1);
+    expect(api.createPayment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        targets: [{ invoiceId: 'invoice-1', amount: 40 }],
+        amount: 40,
+      }),
+    );
+  });
+
+  it('loads additional invoice pages only when the amount requires them', () => {
+    const content = Array.from({ length: 200 }, (_, index) => ({
+      invoiceId: `invoice-${index}`,
+      balance: 10,
+      realBalance: 10,
+      invoiceDate: '2026-01-01',
+      dueDate: '2026-01-10',
+    }));
+    api.getCustomerInvoices
+      .mockReturnValueOnce(of({ content, totalElements: 201 }))
+      .mockReturnValueOnce(
+        of({
+          content: [
+            {
+              invoiceId: 'invoice-200',
+              balance: 10,
+              realBalance: 10,
+              invoiceDate: '2026-01-01',
+              dueDate: '2026-01-10',
+            },
+          ],
+          totalElements: 201,
+        }),
+      );
+
+    service
+      .createValidationPayment('customer-1', {
+        paymentMethodId: 'method-1',
+        paymentDate: '2026-01-15',
+        amount: 2001,
+      })
+      .subscribe();
+
+    expect(api.getCustomerInvoices).toHaveBeenCalledTimes(2);
+    expect(api.getCustomerInvoices).toHaveBeenLastCalledWith('customer-1', {
+      page: 1,
+      size: 200,
+    });
+    expect(api.createPayment).toHaveBeenCalledTimes(1);
+    expect(api.createPayment.mock.calls[0][0].targets).toHaveLength(201);
+    expect(api.createPayment.mock.calls[0][0].amount).toBe(2001);
   });
 });

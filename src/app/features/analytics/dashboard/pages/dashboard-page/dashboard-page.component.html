@@ -23,7 +23,6 @@
           icon="pi pi-dollar"
           module="sales"
           [primary]="true"
-          tone="positive"
         >
           {{ summary()!.monthlySales | localizedNumber: '1.2-2' }}$
         </app-metric-card>
@@ -32,6 +31,7 @@
           labelKey="analytics.dashboard.monthlyProfit"
           icon="pi pi-chart-line"
           module="sales"
+          [tone]="monthlyProfit() < 0 ? 'negative' : monthlyProfit() > 0 ? 'positive' : 'default'"
         >
           {{ monthlyProfit() | localizedNumber: '1.2-2' }}$
         </app-metric-card>

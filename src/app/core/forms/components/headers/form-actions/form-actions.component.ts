@@ -104,13 +104,24 @@ export class FormActionsComponent implements AfterViewInit {
     this.formSubscription = control.events.subscribe(() => {
       const current = control.getRawValue();
       this.updateInvalidFields(control);
-      if (control.pristine) {
+      if (control.pristine && !this.isTouched(control)) {
         this.baseline = cloneValue(current);
         this.hasChanges.set(false);
         return;
       }
       this.hasChanges.set(!deepEqual(current, this.baseline));
     });
+  }
+
+  private isTouched(control: AbstractControl): boolean {
+    if (control.touched) return true;
+    if (control instanceof FormGroup) {
+      return Object.values(control.controls).some((child) => this.isTouched(child));
+    }
+    if (control instanceof FormArray) {
+      return control.controls.some((child) => this.isTouched(child));
+    }
+    return false;
   }
 
   private updateInvalidFields(control: AbstractControl): void {

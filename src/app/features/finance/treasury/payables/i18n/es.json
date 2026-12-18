@@ -141,5 +141,10 @@
   "finance.treasury.payables.overdueDebt": "Vencidas",
   "finance.treasury.payables.currentDebt": "No vencidas",
   "finance.treasury.payables.overduePurchases": "Compras vencidas",
-  "finance.treasury.payables.currentPurchases": "Compras no vencidas"
+  "finance.treasury.payables.currentPurchases": "Compras no vencidas",
+  "finance.treasury.payables.proofOfPayment": "Justificante de pago",
+  "finance.treasury.payables.referenceOrProofRequired": "Indica una referencia o adjunta un justificante de pago",
+  "finance.treasury.payables.attachProof": "Adjuntar justificante",
+  "finance.treasury.payables.removeProof": "Quitar justificante",
+  "finance.treasury.payables.viewProofOfPayment": "Ver justificante"
 }

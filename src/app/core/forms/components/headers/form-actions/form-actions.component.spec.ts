@@ -161,6 +161,30 @@ describe('FormActionsComponent', () => {
     expect(actions.submitDisabled()).toBe(false);
   });
 
+  it('detects programmatic value changes on a touched pristine form', () => {
+    routerMock.url = '/test/edit';
+    const hostFixture = TestBed.createComponent(FormActionsHostComponent);
+    hostFixture.detectChanges();
+    const actions = hostFixture.debugElement.query(By.directive(FormActionsComponent))
+      .componentInstance as FormActionsComponent;
+
+    hostFixture.componentInstance.form.markAsTouched();
+    hostFixture.componentInstance.form.get('name')?.setValue('image-selected.jpg');
+    expect(actions.submitDisabled()).toBe(false);
+  });
+
+  it('detects a value set after the form was marked dirty', () => {
+    routerMock.url = '/test/edit';
+    const hostFixture = TestBed.createComponent(FormActionsHostComponent);
+    hostFixture.detectChanges();
+    const actions = hostFixture.debugElement.query(By.directive(FormActionsComponent))
+      .componentInstance as FormActionsComponent;
+
+    hostFixture.componentInstance.form.markAsDirty();
+    hostFixture.componentInstance.form.get('name')?.setValue('image-selected.jpg');
+    expect(actions.submitDisabled()).toBe(false);
+  });
+
   it('should keep submit enabled on edit routes when change tracking is disabled', () => {
     routerMock.url = '/test/edit';
     const hostFixture = TestBed.createComponent(FormActionsHostComponent);

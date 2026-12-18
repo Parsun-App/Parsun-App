@@ -13,5 +13,6 @@ export interface SupplierPayment {
   purchaseNumber: string | null;
   referenceNumber: string;
   notes: string;
+  voucherUrl?: string | null;
   createdByName?: string;
 }
