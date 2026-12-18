@@ -20,7 +20,7 @@
               'finance.treasury.receivables.outstandingBalance' | translate
             }}</span>
             <span class="font-mono text-lg font-bold text-red-600 dark:text-red-400">
-              {{ invoice()!.balance | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+              {{ invoiceAvailableBalance(invoice()) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
             </span>
           </div>
         </div>

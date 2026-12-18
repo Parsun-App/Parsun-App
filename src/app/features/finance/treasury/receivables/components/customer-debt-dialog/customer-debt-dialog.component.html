@@ -19,6 +19,28 @@
       </div>
     </div>
   } @else if (customer()) {
+    @if (hasPendingValidation()) {
+      <div
+        class="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+      >
+        <i class="pi pi-info-circle mt-0.5 shrink-0"></i>
+        <span>
+          @if (allDebtPendingValidation()) {
+            {{ 'finance.treasury.receivables.allPendingValidationNotice' | translate }}
+          } @else {
+            {{
+              'finance.treasury.receivables.pendingValidationNotice'
+                | translate
+                  : {
+                      amount:
+                        (customer()!.pendingPaymentsAmount
+                        | localizedCurrency: 'USD' : 'symbol' : '1.2-2'),
+                    }
+            }}
+          }
+        </span>
+      </div>
+    }
     <div class="mb-4 grid grid-cols-1 gap-3 sm:mb-6 sm:gap-4 md:grid-cols-2">
       <app-panel-card padding="p-3 sm:p-5">
         <div class="flex items-center gap-3 mb-4">
@@ -105,6 +127,18 @@
             }}</span>
             <span class="font-mono text-lg font-bold" [class]="amountColor('danger')">
               {{ customer()!.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+            </span>
+          </div>
+          <div
+            class="flex min-h-12 items-center justify-between gap-3 py-2 border-b border-surface-200 dark:border-surface-700"
+          >
+            <span class="text-sm text-surface-500 dark:text-surface-400">{{
+              'finance.treasury.receivables.pendingValidationAmount' | translate
+            }}</span>
+            <span class="font-mono text-base font-semibold text-amber-600 dark:text-amber-400">
+              {{
+                customer()!.pendingPaymentsAmount | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+              }}
             </span>
           </div>
           <div
@@ -213,7 +247,7 @@
                 [label]="'finance.treasury.receivables.payAll2' | translate"
                 icon="pi pi-check-circle"
                 severity="contrast"
-                [disabled]="customer()!.totalDebt === 0 || allInvoicesFullyBlocked()"
+                [disabled]="remainingDebt() <= 0.01 || allInvoicesFullyBlocked()"
                 (onClick)="onPayAll()"
                 styleClass="flex-1 sm:flex-none font-medium"
               />
@@ -222,7 +256,7 @@
                 [label]="'finance.treasury.receivables.partialPayment2' | translate"
                 icon="pi pi-percentage"
                 severity="contrast"
-                [disabled]="customer()!.totalDebt === 0 || allInvoicesFullyBlocked()"
+                [disabled]="remainingDebt() <= 0.01 || allInvoicesFullyBlocked()"
                 (onClick)="onPayPartial()"
                 styleClass="flex-1 sm:flex-none font-medium"
               />

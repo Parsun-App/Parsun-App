@@ -146,5 +146,10 @@
   "finance.treasury.payables.referenceOrProofRequired": "Indica una referencia o adjunta un justificante de pago",
   "finance.treasury.payables.attachProof": "Adjuntar justificante",
   "finance.treasury.payables.removeProof": "Quitar justificante",
-  "finance.treasury.payables.viewProofOfPayment": "Ver justificante"
+  "finance.treasury.payables.viewProofOfPayment": "Ver justificante",
+  "finance.treasury.payables.pendingValidationAmount": "Monto por validar",
+  "finance.treasury.payables.allPendingValidation": "Todo por validar",
+  "finance.treasury.payables.pendingValidationNotice": "Este proveedor tiene {{amount}} pendiente de validación. Debe aprobar o rechazar el pago antes de registrar nuevos pagos.",
+  "finance.treasury.payables.allPendingValidationNotice": "Toda la deuda de este proveedor está pendiente de validación. Aprueba o rechaza el pago pendiente para poder registrar nuevos pagos.",
+  "finance.treasury.payables.noProof": "Sin justificante"
 }

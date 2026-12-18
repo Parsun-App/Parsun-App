@@ -30,7 +30,7 @@ export interface PayablesSearchParams {
   dateFrom?: string;
   dateTo?: string;
   purchaseId?: string;
-  action?: 'PAY_ALL' | 'PAY_PARTIAL' | 'REFUND';
+  action?: 'PAY_ALL' | 'PAY_PARTIAL' | 'PAY_WITH_VALIDATION' | 'REFUND';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -145,6 +145,10 @@ export class PayablesApiService {
         });
       }),
     );
+  }
+
+  loadVoucher(voucherUrl: string): Observable<Blob> {
+    return this.http.get(voucherUrl, { responseType: 'blob' });
   }
 
   approvePayment(id: string, reason: string): Observable<void> {

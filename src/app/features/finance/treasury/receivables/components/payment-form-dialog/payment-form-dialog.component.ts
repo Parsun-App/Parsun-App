@@ -140,15 +140,22 @@ export class PaymentFormDialogComponent implements OnInit {
     }
   });
 
+  protected invoiceAvailableBalance(invoice: CustomerInvoiceDebt | null | undefined): number {
+    const raw = Number(invoice?.realBalance ?? invoice?.balance ?? 0);
+    return Number.isFinite(raw) ? Math.max(raw, 0) : 0;
+  }
+
   protected balanceApplied = computed(() => {
     if (!this.useBalance()) return 0;
     const balance = this.customerBalance();
-    const total = this.mode() === 'single' ? this.invoice()?.balance || 0 : this.totalDebt();
+    const total =
+      this.mode() === 'single' ? this.invoiceAvailableBalance(this.invoice()) : this.totalDebt();
     return Math.min(balance, total);
   });
 
   protected remainingAfterBalance = computed(() => {
-    const total = this.mode() === 'single' ? this.invoice()?.balance || 0 : this.totalDebt();
+    const total =
+      this.mode() === 'single' ? this.invoiceAvailableBalance(this.invoice()) : this.totalDebt();
     return Math.max(0, total - this.balanceApplied());
   });
 
@@ -161,13 +168,8 @@ export class PaymentFormDialogComponent implements OnInit {
       return this.remainingAfterBalance();
     }
     switch (this.mode()) {
-      case 'single': {
-        const inv = this.invoice();
-        if (inv?.displayStatus === 'PARTIAL_PENDING_APPROVAL') {
-          return inv.realBalance || 0;
-        }
-        return inv?.balance || 0;
-      }
+      case 'single':
+        return this.invoiceAvailableBalance(this.invoice());
       case 'all':
         return this.totalDebt();
       case 'partial':
@@ -211,7 +213,7 @@ export class PaymentFormDialogComponent implements OnInit {
         const inv = this.invoice();
         const defaultAmount =
           currentMode === 'single'
-            ? inv?.balance || 0
+            ? this.invoiceAvailableBalance(inv)
             : currentMode === 'partial' || currentMode === 'validation'
               ? this.totalDebt()
               : 0;
@@ -285,7 +287,7 @@ export class PaymentFormDialogComponent implements OnInit {
         const inv = this.invoice();
         const defaultAmount =
           currentMode === 'single'
-            ? inv?.balance || 0
+            ? this.invoiceAvailableBalance(inv)
             : currentMode === 'partial' || currentMode === 'validation'
               ? this.totalDebt()
               : 0;
@@ -331,7 +333,9 @@ export class PaymentFormDialogComponent implements OnInit {
 
       if (this.mode() === 'single' || this.mode() === 'partial' || this.mode() === 'validation') {
         const totalBeforeBalance =
-          this.mode() === 'single' ? this.invoice()?.balance || 0 : this.totalDebt();
+          this.mode() === 'single'
+            ? this.invoiceAvailableBalance(this.invoice())
+            : this.totalDebt();
         request.amount = this.useBalance() ? totalBeforeBalance : formValue.amount;
       }
 
@@ -378,7 +382,7 @@ export class PaymentFormDialogComponent implements OnInit {
     const inv = this.invoice();
     const defaultAmount =
       this.mode() === 'single'
-        ? inv?.balance || 0
+        ? this.invoiceAvailableBalance(inv)
         : this.mode() === 'partial' || this.mode() === 'validation'
           ? this.maxAmount()
           : 0;

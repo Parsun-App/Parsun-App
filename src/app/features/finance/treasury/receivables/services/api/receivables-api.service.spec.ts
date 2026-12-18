@@ -77,5 +77,4 @@ describe('Receivables action queries', () => {
       ],
     });
   });
-
 });

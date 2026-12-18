@@ -18,6 +18,24 @@ describe('paymentFormData', () => {
     expect(body.get('justificante')).toBe(file);
   });
 
+  it('serializes nested arrays and objects with bracket notation', () => {
+    const file = new File(['proof'], 'proof.pdf', { type: 'application/pdf' });
+    const body = paymentFormData({
+      customerId: 'customer-1',
+      targets: [
+        { invoiceId: 'invoice-1', amount: 40 },
+        { invoiceId: 'invoice-2', amount: 35 },
+      ],
+      justificante: file,
+    });
+
+    expect(body.get('targets[0][invoiceId]')).toBe('invoice-1');
+    expect(body.get('targets[0][amount]')).toBe('40');
+    expect(body.get('targets[1][invoiceId]')).toBe('invoice-2');
+    expect(body.get('targets[1][amount]')).toBe('35');
+    expect(body.get('justificante')).toBe(file);
+  });
+
   it('omits empty optional fields', () => {
     const body = paymentFormData({ paymentMethodId: 'method-1', referenceNumber: '', notes: null });
     expect(body.has('referenceNumber')).toBe(false);

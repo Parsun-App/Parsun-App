@@ -184,6 +184,13 @@ export class PayablesPageComponent implements OnInit, OnDestroy {
 
   private readonly debtDialog = viewChild.required(SupplierDebtDialogComponent);
 
+  isFullyPendingValidation(supplier: SupplierDebtList): boolean {
+    return (
+      supplier.pendingPaymentsAmount > 0 &&
+      supplier.pendingPaymentsAmount >= supplier.totalDebt - 0.01
+    );
+  }
+
   private readonly actionsCache = new WeakMap<SupplierDebtList, ListAction[]>();
 
   supplierActions(supplier: SupplierDebtList): ListAction[] {
@@ -191,34 +198,28 @@ export class PayablesPageComponent implements OnInit, OnDestroy {
     if (cached) return cached;
     const actions: ListAction[] = [
       listAction('Ver deuda', 'READ', 'eye', () => this.onViewSupplierDebt(supplier)),
-      listAction(
-        'Pagar todo',
-        'EXECUTE',
-        'check-circle',
-        () => this.openSupplierPayment(supplier, 'all'),
-        { disabled: supplier.totalDebt <= 0 },
-      ),
-      listAction(
-        'Pago parcial',
-        'EXECUTE',
-        'percentage',
-        () => this.openSupplierPayment(supplier, 'partial'),
-        { disabled: supplier.totalDebt <= 0 },
-      ),
-      listAction(
-        'Pagar con validación',
-        'PAY_WITH_VALIDATION',
-        'shield',
-        () => this.openSupplierPayment(supplier, 'validation'),
-        { disabled: supplier.totalDebt <= 0 },
-      ),
+    ];
+    if (supplier.totalDebt > 0 && supplier.pendingPaymentsAmount <= 0) {
+      actions.push(
+        listAction('Pagar todo', 'EXECUTE', 'check-circle', () =>
+          this.openSupplierPayment(supplier, 'all'),
+        ),
+        listAction('Pago parcial', 'EXECUTE', 'percentage', () =>
+          this.openSupplierPayment(supplier, 'partial'),
+        ),
+        listAction('Pagar con validación', 'PAY_WITH_VALIDATION', 'shield', () =>
+          this.openSupplierPayment(supplier, 'validation'),
+        ),
+      );
+    }
+    actions.push(
       listAction('Reintegro', 'EXECUTE', 'undo', () => this.openBalanceAction(supplier, 'refund'), {
         disabled: supplier.supplierBalance <= 0,
       }),
       listAction('Generar anticipo', 'EXECUTE', 'plus-circle', () =>
         this.openBalanceAction(supplier, 'advance'),
       ),
-    ];
+    );
     this.actionsCache.set(supplier, actions);
     return actions;
   }
@@ -352,6 +353,7 @@ export class PayablesPageComponent implements OnInit, OnDestroy {
     supplier: SupplierDebtList,
     mode: 'all' | 'partial' | 'validation',
   ): void {
+    if (supplier.pendingPaymentsAmount > 0) return;
     this.selectedSupplier.set(supplier);
     if (mode === 'all') this.onSupplierDebtPayAll();
     else if (mode === 'partial') this.onSupplierDebtPayPartial();
@@ -360,7 +362,7 @@ export class PayablesPageComponent implements OnInit, OnDestroy {
 
   private openFromSelection(mode: 'all' | 'partial' | 'validation'): void {
     const supplier = this.selectedSupplier();
-    if (!supplier) return;
+    if (!supplier || supplier.pendingPaymentsAmount > 0) return;
     this.paymentFormMode.set(mode);
     this.paymentSupplierName.set(supplier.supplierName);
     this.paymentTotalDebt.set(supplier.totalDebt);

@@ -62,6 +62,7 @@ export class PendingSupplierPaymentsTabComponent implements OnInit, OnDestroy {
   readonly voucherViewerVisible = signal(false);
   readonly voucherViewerUrl = signal<string | null>(null);
   private readonly handledFocusId = signal<string | null>(null);
+  private voucherObjectUrl: string | null = null;
 
   constructor() {
     effect(() => {
@@ -83,6 +84,7 @@ export class PendingSupplierPaymentsTabComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.revokeVoucherUrl();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -123,11 +125,50 @@ export class PendingSupplierPaymentsTabComponent implements OnInit, OnDestroy {
   openVoucher(payment: SupplierPayment): void {
     const url = payment.voucherUrl;
     if (!url) return;
+    if (/^https?:\/\//i.test(url)) {
+      this.openExternalVoucher(url);
+      return;
+    }
+    this.api
+      .loadVoucher(url)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (blob) => this.openVoucherObjectUrl(url, URL.createObjectURL(blob)),
+        error: () => undefined,
+      });
+  }
+
+  onVoucherViewerVisibleChange(visible: boolean): void {
+    if (!visible) this.revokeVoucherUrl();
+    this.voucherViewerVisible.set(visible);
+  }
+
+  private openExternalVoucher(url: string): void {
     if (IMAGE_EXTENSION_PATTERN.test(url)) {
+      this.revokeVoucherUrl();
       this.voucherViewerUrl.set(url);
       this.voucherViewerVisible.set(true);
       return;
     }
     window.open(url, '_blank');
+  }
+
+  private openVoucherObjectUrl(sourceUrl: string, objectUrl: string): void {
+    if (IMAGE_EXTENSION_PATTERN.test(sourceUrl)) {
+      this.revokeVoucherUrl();
+      this.voucherObjectUrl = objectUrl;
+      this.voucherViewerUrl.set(objectUrl);
+      this.voucherViewerVisible.set(true);
+      return;
+    }
+    window.open(objectUrl, '_blank');
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+  }
+
+  private revokeVoucherUrl(): void {
+    if (this.voucherObjectUrl) {
+      URL.revokeObjectURL(this.voucherObjectUrl);
+      this.voucherObjectUrl = null;
+    }
   }
 }

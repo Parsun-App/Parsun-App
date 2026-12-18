@@ -183,6 +183,37 @@ export class CustomerDebtDialogComponent {
   protected readonly activeTab = signal<'invoices' | 'balance'>('invoices');
   protected readonly balanceTabLoaded = signal(false);
 
+  protected readonly allDebtPendingValidation = computed(() => {
+    const customer = this.customer();
+    return (
+      !!customer &&
+      customer.pendingPaymentsAmount > 0 &&
+      customer.pendingPaymentsAmount >= customer.totalDebt - 0.01
+    );
+  });
+
+  protected readonly remainingDebt = computed(() => {
+    const customer = this.customer();
+    if (!customer) return 0;
+    const total = Number(customer.totalDebt ?? 0);
+    const pending = Number(customer.pendingPaymentsAmount ?? 0);
+    return Math.max(total - pending, 0);
+  });
+
+  protected invoiceAvailableBalance(invoice: CustomerInvoiceDebt | null | undefined): number {
+    const raw = Number(invoice?.realBalance ?? invoice?.balance ?? 0);
+    return Number.isFinite(raw) ? Math.max(raw, 0) : 0;
+  }
+
+  protected readonly hasPendingValidation = computed(() => {
+    const customer = this.customer();
+    return (
+      (customer?.pendingPaymentsCount ?? 0) > 0 ||
+      (customer?.pendingPaymentsAmount ?? 0) > 0 ||
+      this.invoices().some((invoice) => invoice.pendingPayment !== null)
+    );
+  });
+
   protected allInvoicesFullyBlocked = computed(
     () =>
       this.invoices().length > 0 && this.invoices().every((inv) => this.isInvoiceFullyBlocked(inv)),
@@ -336,7 +367,7 @@ export class CustomerDebtDialogComponent {
         }),
       );
     }
-    if (invoice.balance > 0 && !this.isInvoiceFullyBlocked(invoice)) {
+    if (this.invoiceAvailableBalance(invoice) > 0.01 && !this.isInvoiceFullyBlocked(invoice)) {
       actions.push(
         listAction('Registrar pago', 'EXECUTE', 'dollar', () => this.onPayInvoice(invoice)),
       );
@@ -441,12 +472,16 @@ export class CustomerDebtDialogComponent {
     return isInvoiceOverdue(invoice, this.todayDate);
   }
 
-  protected isInvoiceFullyBlocked(_invoice: CustomerInvoiceDebt): boolean {
-    return false;
+  protected isInvoiceFullyBlocked(invoice: CustomerInvoiceDebt): boolean {
+    const available = this.invoiceAvailableBalance(invoice);
+    return (
+      invoice.displayStatus === 'PENDING_APPROVAL' ||
+      (invoice.pendingPayment !== null && available <= 0.01)
+    );
   }
 
-  protected isInvoicePartiallyBlocked(_invoice: CustomerInvoiceDebt): boolean {
-    return false;
+  protected isInvoicePartiallyBlocked(invoice: CustomerInvoiceDebt): boolean {
+    return invoice.pendingPayment !== null && this.invoiceAvailableBalance(invoice) > 0.01;
   }
 
   protected getPayTooltip(_invoice: CustomerInvoiceDebt): string {

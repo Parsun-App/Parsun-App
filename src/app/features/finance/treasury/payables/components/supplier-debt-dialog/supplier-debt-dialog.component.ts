@@ -144,6 +144,24 @@ export class SupplierDebtDialogComponent {
   protected readonly purchases = computed(() => this.service.supplierPurchases());
   protected readonly loading = computed(() => this.service.loading());
 
+  protected readonly allDebtPendingValidation = computed(() => {
+    const supplier = this.supplier();
+    return (
+      !!supplier &&
+      supplier.pendingPaymentsAmount > 0 &&
+      supplier.pendingPaymentsAmount >= supplier.totalDebt - 0.01
+    );
+  });
+
+  protected readonly hasPendingValidation = computed(() => {
+    const supplier = this.supplier();
+    return (
+      (supplier?.pendingPaymentsCount ?? 0) > 0 ||
+      (supplier?.pendingPaymentsAmount ?? 0) > 0 ||
+      this.purchases().some((purchase) => purchase.pendingPaymentId !== null)
+    );
+  });
+
   protected readonly initialLoadComplete = signal(false);
   protected readonly loadingPurchases = signal(false);
   protected readonly selectedStatusFilters = signal<PurchaseStatusFilter[]>([]);
@@ -312,7 +330,7 @@ export class SupplierDebtDialogComponent {
         command: () => this.onPurchaseReturn(purchase),
       });
     }
-    if (purchase.balance > 0) {
+    if (purchase.balance > 0 && !purchase.pendingPaymentId && !this.hasPendingValidation()) {
       actions.push(
         listAction('Registrar pago', 'EXECUTE', 'dollar', () => this.onPayPurchase(purchase)),
       );

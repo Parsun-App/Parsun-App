@@ -82,11 +82,16 @@ export class PayablesActionDialogHostComponent {
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
               if (version !== this.requestVersion) return;
+              const supplier = this.service.currentSupplier();
+              if (
+                (supplier?.pendingPaymentsCount ?? 0) > 0 ||
+                (supplier?.pendingPaymentsAmount ?? 0) > 0
+              ) {
+                return;
+              }
               this.paymentFormMode.set(mode);
-              this.paymentSupplierName.set(
-                request.supplierName || this.service.currentSupplier()?.supplierName || '',
-              );
-              this.paymentTotalDebt.set(this.service.currentSupplier()?.totalDebt ?? 0);
+              this.paymentSupplierName.set(request.supplierName || supplier?.supplierName || '');
+              this.paymentTotalDebt.set(supplier?.totalDebt ?? 0);
               this.paymentFormVisible.set(true);
             });
           return;

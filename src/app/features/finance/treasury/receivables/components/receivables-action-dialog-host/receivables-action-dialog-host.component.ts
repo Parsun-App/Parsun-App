@@ -82,11 +82,15 @@ export class ReceivablesActionDialogHostComponent {
               .pipe(takeUntilDestroyed(this.destroyRef))
               .subscribe(() => {
                 if (version !== this.requestVersion) return;
-                this.paymentFormMode.set(mode);
-                this.paymentCustomerName.set(
-                  request.customerName || this.service.currentCustomer()?.customerName || '',
+                const customer = this.service.currentCustomer();
+                const remaining = Math.max(
+                  Number(customer?.totalDebt ?? 0) - Number(customer?.pendingPaymentsAmount ?? 0),
+                  0,
                 );
-                this.paymentTotalDebt.set(this.service.currentCustomer()?.totalDebt ?? 0);
+                if (remaining <= 0.01) return;
+                this.paymentFormMode.set(mode);
+                this.paymentCustomerName.set(request.customerName || customer?.customerName || '');
+                this.paymentTotalDebt.set(remaining);
                 this.paymentFormVisible.set(true);
               });
             return;
@@ -124,7 +128,8 @@ export class ReceivablesActionDialogHostComponent {
     this.paymentCustomerName.set(
       this.customerName() || this.service.currentCustomer()?.customerName || '',
     );
-    this.paymentTotalDebt.set(invoice.balance);
+    const available = Number(invoice.realBalance ?? invoice.balance ?? 0);
+    this.paymentTotalDebt.set(Number.isFinite(available) ? Math.max(available, 0) : 0);
     this.paymentFormVisible.set(true);
   }
 
@@ -188,7 +193,13 @@ export class ReceivablesActionDialogHostComponent {
     this.paymentCustomerName.set(
       this.customerName() || this.service.currentCustomer()?.customerName || '',
     );
-    this.paymentTotalDebt.set(this.service.currentCustomer()?.totalDebt ?? 0);
+    const customer = this.service.currentCustomer();
+    const remaining = Math.max(
+      Number(customer?.totalDebt ?? 0) - Number(customer?.pendingPaymentsAmount ?? 0),
+      0,
+    );
+    if (remaining <= 0.01) return;
+    this.paymentTotalDebt.set(remaining);
     this.paymentFormVisible.set(true);
   }
 
