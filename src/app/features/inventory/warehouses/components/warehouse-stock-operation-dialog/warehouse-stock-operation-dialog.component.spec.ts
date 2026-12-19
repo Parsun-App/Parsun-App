@@ -120,6 +120,31 @@ describe('WarehouseStockOperationDialogComponent', () => {
     });
   });
 
+  it('blocks exits exceeding the available stock', () => {
+    fixture.componentRef.setInput('operation', 'exit');
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    component.addLine().patchValue({ productId: 'p1', quantity: 11, notes: 'Venta' });
+
+    expect(component.exceedsStock(0)).toBe(true);
+    expect(component.hasExceededStock()).toBe(true);
+    component.submit();
+
+    expect(warehouseService.addExit).not.toHaveBeenCalled();
+  });
+
+  it('blocks exits of products without stock in the warehouse', () => {
+    fixture.componentRef.setInput('operation', 'exit');
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    component.addLine().patchValue({ productId: 'p2', quantity: 1, notes: 'Venta' });
+
+    expect(component.exceedsStock(0)).toBe(true);
+    component.submit();
+
+    expect(warehouseService.addExit).not.toHaveBeenCalled();
+  });
+
   it('does not submit without line notes', () => {
     fixture.componentRef.setInput('operation', 'exit');
     fixture.componentRef.setInput('visible', true);

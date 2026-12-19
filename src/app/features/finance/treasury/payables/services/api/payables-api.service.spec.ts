@@ -55,6 +55,15 @@ describe('Payables action queries', () => {
     request.flush({ content: [] });
   });
 
+  it('sends includeNonDebt when requesting supplier purchases', () => {
+    service.getSupplierPurchases('supplier-1', { includeNonDebt: false, page: 0 }).subscribe();
+    const request = http.expectOne((item) =>
+      item.url.endsWith('/payables/suppliers/supplier-1/purchases'),
+    );
+    expect(request.request.params.get('includeNonDebt')).toBe('false');
+    request.flush({ content: [] });
+  });
+
   it('creates a pending payment for validation', () => {
     service
       .createPayment({

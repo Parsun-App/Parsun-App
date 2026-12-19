@@ -400,6 +400,33 @@ describe('QuoteListPageComponent', () => {
     expect(component.invoiceDialogVisible()).toBe(true);
   });
 
+  it('should disable conversions for customer drafts without assigned stock', () => {
+    const customerDraft: QuoteList = {
+      ...mockQuotes[0],
+      id: 'q-draft',
+      status: QuoteStatus.CUSTOMER_DRAFT,
+      stockAssigned: false,
+    };
+    const actions = component.actionsFor(customerDraft);
+
+    expect(actions.map((action) => action.label)).toContain('Asignar stock');
+    expect(actions.find((action) => action.label === 'Convertir a pedido')?.disabled).toBe(true);
+    expect(actions.find((action) => action.label === 'Convertir a factura')?.disabled).toBe(true);
+  });
+
+  it('should enable conversions for customer drafts with assigned stock', () => {
+    const customerDraft: QuoteList = {
+      ...mockQuotes[0],
+      id: 'q-draft',
+      status: QuoteStatus.CUSTOMER_DRAFT,
+      stockAssigned: true,
+    };
+    const actions = component.actionsFor(customerDraft);
+
+    expect(actions.find((action) => action.label === 'Convertir a pedido')?.disabled).toBe(false);
+    expect(actions.find((action) => action.label === 'Convertir a factura')?.disabled).toBe(false);
+  });
+
   it('should show the conversion conflict returned by the backend', () => {
     const message = 'Stock insuficiente para convertir el presupuesto';
     vi.mocked(mockService.convertToInvoice!).mockReturnValue(

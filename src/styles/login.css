@@ -1,0 +1,160 @@
+.parsun-login {
+  --parsun-canvas: #f5f5f3;
+  --parsun-panel: #ffffff;
+  --parsun-ink: #171715;
+  --parsun-muted: #64645e;
+  --parsun-line: #deded9;
+  color-scheme: light;
+  background: var(--parsun-canvas);
+  color: var(--parsun-ink);
+}
+
+.parsun-login .login-muted,
+.parsun-login .text-surface-500 {
+  color: var(--parsun-muted) !important;
+}
+
+.parsun-login .border-surface-300 {
+  border-color: var(--parsun-line) !important;
+}
+
+.parsun-login .login-error-text {
+  color: #b91c2c;
+}
+
+.p-toast-message.parsun-login-alert {
+  background: #ffffff !important;
+  border: 1px solid #deded9 !important;
+  border-left: 4px solid #64748b !important;
+  color: #171715 !important;
+  box-shadow: 0 16px 40px -16px rgba(17, 17, 17, 0.35) !important;
+}
+
+.p-toast-message.parsun-login-alert .p-toast-summary {
+  color: #171715 !important;
+}
+
+.p-toast-message.parsun-login-alert .p-toast-detail {
+  color: #374151 !important;
+}
+
+.p-toast-message.parsun-login-alert .p-toast-close-button {
+  color: #374151 !important;
+}
+
+.p-toast-message.parsun-login-alert.p-toast-message-error {
+  border-left-color: #b91c2c !important;
+}
+
+.p-toast-message.parsun-login-alert.p-toast-message-error .p-toast-message-icon {
+  color: #b91c2c !important;
+}
+
+.p-toast-message.parsun-login-alert.p-toast-message-warn {
+  border-left-color: #b45309 !important;
+}
+
+.p-toast-message.parsun-login-alert.p-toast-message-warn .p-toast-message-icon {
+  color: #b45309 !important;
+}
+
+.p-toast-message.parsun-login-alert.p-toast-message-success {
+  border-left-color: #15803d !important;
+}
+
+.p-toast-message.parsun-login-alert.p-toast-message-success .p-toast-message-icon {
+  color: #15803d !important;
+}
+
+.p-toast-message.parsun-login-alert.p-toast-message-info {
+  border-left-color: #1e40af !important;
+}
+
+.p-toast-message.parsun-login-alert.p-toast-message-info .p-toast-message-icon {
+  color: #1e40af !important;
+}
+.login-panel {
+  @apply shadow-xl;
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
+  border-radius: 32px;
+}
+
+.parsun-login .login-panel {
+  --parsun-canvas: #f5f5f3;
+  --parsun-panel: #ffffff;
+  --parsun-ink: #171715;
+  --parsun-muted: #64645e;
+  --parsun-line: #deded9;
+  color-scheme: light;
+  background: #ffffff;
+  color: #171715;
+}
+
+.parsun-login .login-panel .p-inputtext,
+.parsun-login .login-panel .p-password input {
+  background: #ffffff !important;
+  border-color: #deded9 !important;
+  color: #171715 !important;
+}
+
+.parsun-login .login-panel .p-inputtext::placeholder,
+.parsun-login .login-panel .p-password input::placeholder {
+  color: #91918a !important;
+}
+
+.parsun-login .login-panel .p-password .p-password-toggle-icon,
+.parsun-login .login-panel .p-password .p-icon {
+  color: #374151 !important;
+}
+
+.parsun-login .login-panel .login-submit button:not(:disabled) {
+  background: #1e40af !important;
+  border-color: #1e40af !important;
+  color: #ffffff !important;
+}
+
+.parsun-login .login-panel .login-submit button:not(:disabled):hover {
+  background: #1e3a8a !important;
+  border-color: #1e3a8a !important;
+}
+.parsun-login .login-panel {
+  position: relative;
+}
+.parsun-login .login-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, #1e40af 0%, #2563eb 55%, #b91c2c 100%);
+}
+.login-artwork {
+  background: linear-gradient(115deg, #0c2a66 0%, #1e40af 52%, #b91c2c 100%);
+  color: #ffffff;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+.login-artwork::before {
+  content: '';
+  position: absolute;
+  top: -6rem;
+  right: 2rem;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  filter: blur(48px);
+  pointer-events: none;
+}
+.login-artwork::after {
+  content: '';
+  position: absolute;
+  bottom: -7rem;
+  left: -2rem;
+  width: 16rem;
+  height: 16rem;
+  border-radius: 9999px;
+  background: rgba(248, 113, 113, 0.3);
+  filter: blur(56px);
+  pointer-events: none;
+}
+

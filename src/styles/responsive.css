@@ -1,0 +1,49 @@
+@media (max-width: 767px) {
+  .parsun-panel {
+    border-radius: 20px;
+  }
+  .dashboard-widget {
+    border-radius: 22px;
+    padding: 1.25rem;
+  }
+  .parsun-page-header h1 {
+    font-size: 2rem;
+  }
+  .p-dialog {
+    max-width: calc(100vw - 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+.dashboard-metric-primary .dashboard-metric-icon {
+  background: #ffffff20;
+  color: inherit;
+}
+.dashboard-metric-primary .dashboard-metric-icon i {
+  color: inherit;
+}
+.dashboard-activity-label {
+  background: var(--p-surface-200);
+  color: var(--parsun-ink);
+  border: 1px solid var(--parsun-line);
+}
+.my-app-dark .dashboard-activity-label {
+  background: var(--p-surface-800);
+  color: var(--p-surface-200);
+}
+.parsun-login .login-panel {
+  border-radius: 0;
+  border: 0;
+}
+.my-app-dark .parsun-login .text-surface-500 {
+  color: var(--parsun-muted);
+}

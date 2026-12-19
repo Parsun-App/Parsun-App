@@ -56,7 +56,11 @@ import { SelectComponent } from '@shared/components/ui/selection/select/select.c
 import { FormsModule } from '@angular/forms';
 
 import { ReceivablesApplicationService } from '@features/finance/treasury/receivables/services/application/receivables-application.service';
-import { CustomerInvoiceDebt } from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
+import { sameStatusSet } from '@shared/utils/status-filter';
+import {
+  CustomerInvoiceDebt,
+  DEFAULT_DEBT_INVOICE_STATUSES,
+} from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
 import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
 import { BalanceTransactionResponse } from '@features/partners/customers/models/interfaces/balance-transaction.interface';
 import { MessageService } from 'primeng/api';
@@ -158,7 +162,7 @@ export class CustomerDebtDialogComponent {
 
   protected initialLoadComplete = signal(false);
   protected loadingInvoices = signal(false);
-  protected selectedStatusFilters = signal<string[]>([]);
+  protected selectedStatusFilters = signal<string[]>([...DEFAULT_DEBT_INVOICE_STATUSES]);
   protected invoiceSearch = signal('');
   protected filterPaymentType = signal('');
   protected filterDueStatus = signal('');
@@ -273,7 +277,7 @@ export class CustomerDebtDialogComponent {
             this.service.customerInvoices.set([]);
           }
           this.loadSummary(id);
-          this.loadInvoices(id, [], true);
+          this.loadInvoices(id, this.selectedStatusFilters(), true);
         }
       });
     });
@@ -412,7 +416,10 @@ export class CustomerDebtDialogComponent {
 
   protected readonly invoiceActiveFilterCount = computed(
     () =>
-      (this.selectedStatusFilters().length > 0 ? 1 : 0) +
+      (this.selectedStatusFilters().length > 0 &&
+      !sameStatusSet(this.selectedStatusFilters(), DEFAULT_DEBT_INVOICE_STATUSES)
+        ? 1
+        : 0) +
       (this.filterPaymentType() ? 1 : 0) +
       (this.filterDueStatus() ? 1 : 0) +
       (this.selectedReturnStatuses().length > 0 ? 1 : 0) +
@@ -421,7 +428,7 @@ export class CustomerDebtDialogComponent {
   );
 
   protected clearInvoiceFilters(): void {
-    this.selectedStatusFilters.set([]);
+    this.selectedStatusFilters.set([...DEFAULT_DEBT_INVOICE_STATUSES]);
     this.filterPaymentType.set('');
     this.filterDueStatus.set('');
     this.selectedReturnStatuses.set([]);

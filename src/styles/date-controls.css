@@ -1,0 +1,106 @@
+.parsun-date.p-datepicker {
+  width: 100%;
+}
+
+.parsun-date .p-datepicker-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
+  border-radius: 14px;
+  color: var(--parsun-ink);
+  font-size: 0.8125rem;
+  box-shadow: none;
+}
+
+.parsun-date .p-datepicker-input:enabled:hover {
+  border-color: color-mix(in srgb, var(--parsun-ink) 28%, var(--parsun-line));
+}
+
+.parsun-date .p-datepicker-input:enabled:focus {
+  border-color: var(--parsun-ink);
+  box-shadow: none;
+}
+
+.parsun-date .p-datepicker-dropdown {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.75rem;
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
+  border-left: 0;
+  border-radius: 0 14px 14px 0;
+  color: var(--parsun-muted);
+}
+
+.parsun-date .p-datepicker-dropdown:hover {
+  color: var(--parsun-ink);
+  background: var(--p-surface-100);
+}
+
+.my-app-dark .parsun-date .p-datepicker-dropdown:hover {
+  background: var(--p-surface-800);
+}
+
+.parsun-date .p-datepicker-dropdown svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.parsun-date:focus-within .p-datepicker-input {
+  border-color: var(--parsun-ink);
+}
+
+.parsun-date-panel.p-datepicker-panel {
+  padding: 0.5rem;
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
+  border-radius: 18px;
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.28);
+}
+
+.my-app-dark .parsun-date-panel.p-datepicker-panel {
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.65);
+}
+
+.p-select:not(.parsun-select),
+.p-multiselect:not(.parsun-multi-select) {
+  min-height: 2.75rem;
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.p-select:not(.parsun-select):not(.p-disabled):hover,
+.p-multiselect:not(.parsun-multi-select):not(.p-disabled):hover {
+  border-color: color-mix(in srgb, var(--parsun-ink) 28%, var(--parsun-line));
+}
+
+.p-select:not(.parsun-select):focus-within,
+.p-multiselect:not(.parsun-multi-select):focus-within {
+  border-color: var(--parsun-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--parsun-ink) 10%, transparent);
+}
+
+.p-select-overlay:not(.parsun-selection-panel),
+.p-multiselect-overlay:not(.parsun-selection-panel) {
+  padding: 0.35rem;
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
+  border-radius: 18px;
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.28);
+}
+
+.p-paginator .p-select {
+  min-height: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+}
+
+.p-paginator .p-select .p-select-label {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.8125rem;
+}
+

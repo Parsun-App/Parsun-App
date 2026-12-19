@@ -16,7 +16,7 @@ import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } fr
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { catchError, map, of } from 'rxjs';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import { LookupItem } from '@core/layouts/models/lookup-definition.model';
@@ -27,7 +27,10 @@ import { WarehouseStockItem } from '@features/inventory/warehouses/models/interf
 import { WAREHOUSE_ERROR_MESSAGES } from '@features/inventory/warehouses/messages/error-messages';
 import { WAREHOUSE_SUCCESS_MESSAGES } from '@features/inventory/warehouses/messages/success-messages';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
-import { WarehouseStockProductLookupService } from '@features/inventory/warehouses/services/application/warehouse-stock-product-lookup.service';
+import {
+  STOCK_MOVEMENT_PRODUCT_COLUMNS,
+  WarehouseStockProductLookupService,
+} from '@features/inventory/warehouses/services/application/warehouse-stock-product-lookup.service';
 
 const QUANTITY_TOLERANCE = 0.000001;
 
@@ -53,6 +56,7 @@ export class WarehouseStockTransferDialogComponent implements OnChanges {
   private readonly lookup = inject(WarehouseStockProductLookupService);
   private readonly selection = inject(RecordSelectionService);
   private readonly messageService = inject(MessageService);
+  private readonly confirmation = inject(ConfirmationService, { optional: true });
   private readonly formBuilder = inject(FormBuilder);
 
   readonly warehouseId = input<string | null>(null);
@@ -71,7 +75,7 @@ export class WarehouseStockTransferDialogComponent implements OnChanges {
   readonly excludedProductIds = signal(new Set<string>());
   readonly form = this.formBuilder.group({
     destinationWarehouseId: [null as string | null, Validators.required],
-    lines: this.formBuilder.array([], Validators.required),
+    lines: this.formBuilder.array<FormGroup>([], Validators.required),
     notes: ['', [Validators.required, Validators.pattern(/\S/)]],
   });
   private pickerLineIndex = 0;
@@ -123,6 +127,7 @@ export class WarehouseStockTransferDialogComponent implements OnChanges {
       title: 'shared.products',
       multiple: true,
       selectedLabel: 'shared.selectedProducts',
+      columns: STOCK_MOVEMENT_PRODUCT_COLUMNS,
       loader: (query) =>
         baseLoader(query).pipe(
           map((result) => ({
@@ -158,12 +163,32 @@ export class WarehouseStockTransferDialogComponent implements OnChanges {
       onConfirm: (items) => {
         const item = items[0];
         if (!item) return;
-        this.form.controls.destinationWarehouseId.setValue(item.id);
-        this.form.controls.destinationWarehouseId.markAsTouched();
-        this.destinationWarehouseName.set(item.label);
-        this.refreshDestinationStocks(true);
+        const currentDestination = this.form.controls.destinationWarehouseId.value;
+        if (
+          this.confirmation &&
+          currentDestination !== item.id &&
+          this.lines.controls.some((line) => !!line.get('productId')?.value)
+        ) {
+          this.confirmation.confirm({
+            header: 'inventory.warehouses.changeDestinationWarehouseTitle',
+            message: 'inventory.warehouses.changeDestinationWarehouseMessage',
+            icon: 'pi pi-exclamation-triangle',
+            acceptLabel: 'inventory.warehouses.changeDestinationWarehouseAccept',
+            rejectLabel: 'inventory.warehouses.changeDestinationWarehouseReject',
+            accept: () => this.applyDestination(item),
+          });
+          return;
+        }
+        this.applyDestination(item);
       },
     });
+  }
+
+  private applyDestination(item: LookupItem): void {
+    this.form.controls.destinationWarehouseId.setValue(item.id);
+    this.form.controls.destinationWarehouseId.markAsTouched();
+    this.destinationWarehouseName.set(item.label);
+    this.refreshDestinationStocks(true);
   }
 
   productLabel(productId: string | null): string {
@@ -269,7 +294,7 @@ export class WarehouseStockTransferDialogComponent implements OnChanges {
 
   private initialize(): void {
     this.form.setControl('destinationWarehouseId', this.formBuilder.control(null, Validators.required));
-    this.form.setControl('lines', this.formBuilder.array([], Validators.required));
+    this.form.setControl('lines', this.formBuilder.array<FormGroup>([], Validators.required));
     this.lineCount.set(0);
     this.form.controls.notes.setValue('');
     this.stock.set([]);

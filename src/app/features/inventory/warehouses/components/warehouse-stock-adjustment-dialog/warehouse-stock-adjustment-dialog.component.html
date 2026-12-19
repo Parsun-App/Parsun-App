@@ -14,11 +14,6 @@
     </div>
   }
   <form [formGroup]="form" class="flex flex-col gap-4 py-2">
-    <div class="flex justify-end">
-      <span class="text-sm font-medium text-surface-600 dark:text-surface-300">{{
-        'inventory.warehouses.products2' | translate
-      }}</span>
-    </div>
     <p-button
       type="button"
       [label]="'inventory.warehouses.addProduct' | translate"
@@ -54,18 +49,10 @@
                 >{{ 'finance.billing.returns.product' | translate }}
                 <span class="text-red-500">*</span></label
               >
-              <p-button
-                type="button"
-                [label]="
-                  productLabel(line.get('productId')?.value) ||
+              <span class="py-1 text-sm font-medium text-surface-900 dark:text-surface-0">{{
+                productLabel(line.get('productId')?.value) ||
                   ('inventory.warehouses.selectAProduct' | translate)
-                "
-                icon="pi pi-search"
-                severity="secondary"
-                [outlined]="true"
-                styleClass="w-full"
-                (onClick)="openProductPicker(i)"
-              />
+              }}</span>
               @if (line.get('productId')?.invalid && line.get('productId')?.touched) {
                 <small class="text-xs text-red-500">{{
                   'inventory.warehouses.aProductIsRequired' | translate
@@ -113,8 +100,8 @@
               <span>
                 {{ 'inventory.warehouses.currentStockResultingStock' | translate }}:
                 <strong class="font-mono">
-                  {{ currentStock(productId) | localizedNumber: '1.0-3' }} →
-                  {{ resultingStock(i) | localizedNumber: '1.0-3' }}
+                  {{ currentStock(productId) | localizedNumber: '1.0-4' }} →
+                  {{ resultingStock(i) | localizedNumber: '1.0-4' }}
                 </strong>
               </span>
               <span>
@@ -125,7 +112,7 @@
                   [class.text-green-600]="lineAdjustment(i) > 0"
                 >
                   {{ lineAdjustment(i) > 0 ? '+' : ''
-                  }}{{ lineAdjustment(i) | localizedNumber: '1.0-3' }}
+                  }}{{ lineAdjustment(i) | localizedNumber: '1.0-4' }}
                 </strong>
               </span>
             </div>

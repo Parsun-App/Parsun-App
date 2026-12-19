@@ -7,6 +7,12 @@ export enum InvoiceStatus {
   FULLY_RETURNED = 'FULLY_RETURNED',
 }
 
+export const DEFAULT_INVOICE_LIST_STATUSES: readonly InvoiceStatus[] = [
+  InvoiceStatus.DRAFT,
+  InvoiceStatus.PENDING_PAYMENT,
+  InvoiceStatus.PARTIALLY_PAID,
+];
+
 export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
   [InvoiceStatus.DRAFT]: 'Borrador',
   [InvoiceStatus.PENDING_PAYMENT]: 'Pendiente de Pago',

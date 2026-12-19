@@ -1,7 +1,7 @@
 import { provideRouter } from '@angular/router';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
@@ -38,6 +38,9 @@ describe('WarehouseStockTransferDialogComponent', () => {
     transferStock: vi.fn().mockReturnValue(of(undefined)),
   };
   const selection = { open: vi.fn() };
+  const confirmation = {
+    confirm: vi.fn((options: { accept?: () => void }) => options.accept?.()),
+  };
   const lookup = {
     stockLoader: vi.fn(() => () => of({ items: [], total: 0 })),
     warehouseLoader: vi.fn(() => () => of({ items: [], total: 0 })),
@@ -46,6 +49,9 @@ describe('WarehouseStockTransferDialogComponent', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    confirmation.confirm.mockImplementation((options: { accept?: () => void }) =>
+      options.accept?.(),
+    );
     TestBed.configureTestingModule({
       imports: [WarehouseStockTransferDialogComponent],
       providers: [
@@ -54,6 +60,7 @@ describe('WarehouseStockTransferDialogComponent', () => {
         { provide: WarehouseApplicationService, useValue: warehouseService },
         { provide: RecordSelectionService, useValue: selection },
         { provide: WarehouseStockProductLookupService, useValue: lookup },
+        { provide: ConfirmationService, useValue: confirmation },
         MessageService,
       ],
     });
@@ -217,6 +224,43 @@ describe('WarehouseStockTransferDialogComponent', () => {
 
     expect(lookup.destinationStock).toHaveBeenLastCalledWith('wh-3', ['p1']);
     expect(component.destinationStock('p1')).toBe(3);
+  });
+
+  it('asks for confirmation before changing destination with selected products', () => {
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    component.form.controls.destinationWarehouseId.setValue('wh-2');
+    component.onProductsPicked([lookupItem('p1', 'Motor', 10)]);
+    component.openDestinationWarehousePicker();
+    const options = selection.open.mock.calls.at(-1)![1] as {
+      onConfirm: (items: readonly LookupItem[]) => void;
+    };
+
+    options.onConfirm([{ id: 'wh-3', label: 'Sucursal', description: '' }]);
+
+    expect(confirmation.confirm).toHaveBeenCalledOnce();
+    expect(confirmation.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'inventory.warehouses.changeDestinationWarehouseMessage',
+      }),
+    );
+    expect(component.form.controls.destinationWarehouseId.value).toBe('wh-3');
+  });
+
+  it('keeps the destination when the change confirmation is rejected', () => {
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    component.form.controls.destinationWarehouseId.setValue('wh-2');
+    component.onProductsPicked([lookupItem('p1', 'Motor', 10)]);
+    component.openDestinationWarehousePicker();
+    const options = selection.open.mock.calls.at(-1)![1] as {
+      onConfirm: (items: readonly LookupItem[]) => void;
+    };
+    confirmation.confirm.mockImplementationOnce(() => undefined);
+
+    options.onConfirm([{ id: 'wh-3', label: 'Sucursal', description: '' }]);
+
+    expect(component.form.controls.destinationWarehouseId.value).toBe('wh-2');
   });
 
   it('blocks transfers exceeding the available stock', () => {

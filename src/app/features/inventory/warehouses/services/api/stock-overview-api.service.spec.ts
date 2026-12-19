@@ -54,6 +54,13 @@ describe('StockOverviewApiService', () => {
     req.flush({});
   });
 
+  it('sends the with-stock filter when only products with stock are requested', () => {
+    service.getOverview({ groupBy: 'NONE', withStock: true, page: 0, size: 10 }).subscribe();
+    const req = http.expectOne((request) => request.url === '/api/warehouses/stock');
+    expect(req.request.params.get('withStock')).toBe('true');
+    req.flush({});
+  });
+
   it('omits whitespace-only search while keeping the requested grouping', () => {
     service.getOverview({ groupBy: 'PRODUCT', search: '   ', page: 0, size: 10 }).subscribe();
     const req = http.expectOne((request) => request.url === '/api/warehouses/stock');

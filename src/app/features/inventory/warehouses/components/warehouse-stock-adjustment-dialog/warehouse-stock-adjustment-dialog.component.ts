@@ -37,7 +37,10 @@ import { WarehouseStockItem } from '@features/inventory/warehouses/models/interf
 import { WAREHOUSE_ERROR_MESSAGES } from '@features/inventory/warehouses/messages/error-messages';
 import { WAREHOUSE_SUCCESS_MESSAGES } from '@features/inventory/warehouses/messages/success-messages';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
-import { WarehouseStockProductLookupService } from '@features/inventory/warehouses/services/application/warehouse-stock-product-lookup.service';
+import {
+  STOCK_MOVEMENT_PRODUCT_COLUMNS,
+  WarehouseStockProductLookupService,
+} from '@features/inventory/warehouses/services/application/warehouse-stock-product-lookup.service';
 
 export type StockAdjustmentDirection = 'add' | 'remove';
 
@@ -83,10 +86,11 @@ export class WarehouseStockAdjustmentDialogComponent implements OnChanges {
   readonly stockLoading = signal(false);
   readonly stock = signal<WarehouseStockItem[]>([]);
   readonly pickedProductLabels = signal(new Map<string, string>());
+  readonly pickedAvailability = signal(new Map<string, number>());
   readonly lineCount = signal(0);
   readonly excludedProductIds = signal(new Set<string>());
   readonly form = this.formBuilder.group({
-    lines: this.formBuilder.array([], Validators.required),
+    lines: this.formBuilder.array<FormGroup>([], Validators.required),
     notes: ['', [Validators.required, Validators.pattern(/\S/)]],
   });
   private pickerLineIndex = 0;
@@ -128,11 +132,14 @@ export class WarehouseStockAdjustmentDialogComponent implements OnChanges {
     });
     this.excludedProductIds.set(selected);
     this.pickerLineIndex = index;
-    const baseLoader = this.lookup.catalogLoader(this.stock());
+    const warehouseId = this.warehouseId();
+    if (!warehouseId) return;
+    const baseLoader = this.lookup.stockLoader(warehouseId);
     this.selection.open('/catalog/products', {
       title: 'shared.products',
       multiple: true,
       selectedLabel: 'shared.selectedProducts',
+      columns: STOCK_MOVEMENT_PRODUCT_COLUMNS,
       loader: (query) =>
         baseLoader(query).pipe(
           map((result) => ({
@@ -155,6 +162,9 @@ export class WarehouseStockAdjustmentDialogComponent implements OnChanges {
         quantity: null,
       });
       this.pickedProductLabels.update((labels) => new Map(labels).set(product.id, product.name));
+      this.pickedAvailability.update((availability) =>
+        new Map(availability).set(product.id, product.totalStock),
+      );
     });
   }
 
@@ -166,9 +176,12 @@ export class WarehouseStockAdjustmentDialogComponent implements OnChanges {
   }
 
   currentStock(productId: string | null): number {
+    const picked = this.pickedAvailability();
     const stock = this.stock();
     if (!productId) return 0;
-    return stock.find((item) => item.productId === productId)?.quantity ?? 0;
+    return (
+      picked.get(productId) ?? stock.find((item) => item.productId === productId)?.quantity ?? 0
+    );
   }
 
   lineAdjustment(index: number): number {
@@ -245,11 +258,12 @@ export class WarehouseStockAdjustmentDialogComponent implements OnChanges {
   }
 
   private initialize(): void {
-    this.form.setControl('lines', this.formBuilder.array([], Validators.required));
+    this.form.setControl('lines', this.formBuilder.array<FormGroup>([], Validators.required));
     this.lineCount.set(0);
     this.form.controls.notes.setValue('');
     this.stock.set([]);
     this.pickedProductLabels.set(new Map());
+    this.pickedAvailability.set(new Map());
     this.excludedProductIds.set(new Set());
     const warehouseId = this.warehouseId();
     if (!warehouseId) return;

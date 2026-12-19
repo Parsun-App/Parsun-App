@@ -204,9 +204,15 @@ describe('InvoiceListPageComponent', () => {
     ).toEqual(['SALES_INVOICES_CREDIT_NOTES_CREATE', 'SALES_INVOICES_DEBIT_NOTES_CREATE']);
   });
 
-  it('should load invoices on init', () => {
+  it('should load invoices on init with the app default statuses', () => {
     fixture.detectChanges();
-    expect(mockService.loadAll).toHaveBeenCalled();
+    expect(mockService.loadAll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        statuses: ['DRAFT', 'PENDING_PAYMENT', 'PARTIALLY_PAID'],
+        orderBy: 'createdAt',
+        orderDir: 'desc',
+      }),
+    );
   });
 
   describe('computed signals', () => {
@@ -315,7 +321,7 @@ describe('InvoiceListPageComponent', () => {
       component.selectedStatuses.set(['DRAFT']);
       component.filterPaymentType.set('CASH');
       component.clearFilters();
-      expect(component.selectedStatuses()).toEqual([]);
+      expect(component.selectedStatuses()).toEqual(component.defaultStatuses);
       expect(component.filterPaymentType()).toBe('');
     });
 

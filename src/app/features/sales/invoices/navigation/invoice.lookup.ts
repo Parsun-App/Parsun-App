@@ -2,6 +2,7 @@ import { map } from 'rxjs';
 import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import { InvoiceApiService } from '@features/sales/invoices/services/api/invoice-api.service';
 import {
+  DEFAULT_INVOICE_LIST_STATUSES,
   INVOICE_STATUS_LABELS,
   InvoiceStatus,
   invoiceActionAllowed,
@@ -67,13 +68,16 @@ export const INVOICE_LOOKUP: LookupDefinition = {
     const api = injector.get(InvoiceApiService);
     const action = documentListAction(query.label);
     const listAction = action === 'CANCEL' ? undefined : action;
+    const statuses = listAction
+      ? undefined
+      : (arrayLookupFilter(query.filters['status']) ?? [...DEFAULT_INVOICE_LIST_STATUSES]);
     return api
       .getAll({
         page: query.page,
         size: query.size,
         search: query.search || undefined,
         action: listAction,
-        statuses: arrayLookupFilter(query.filters['status']),
+        ...(statuses ? { statuses } : {}),
         returnStatus: arrayLookupFilter(query.filters['returnStatus']),
         customerId: textLookupFilter(query.filters['customerId']),
         dueStatus: textLookupFilter(query.filters['dueStatus']) as
@@ -111,7 +115,7 @@ export const INVOICE_LOOKUP: LookupDefinition = {
       label: 'navigation.filters.status',
       kind: 'multiselect',
       options: INVOICE_STATUS_OPTIONS,
-      defaultValue: [],
+      defaultValue: [...DEFAULT_INVOICE_LIST_STATUSES],
     },
     {
       key: 'paymentType',

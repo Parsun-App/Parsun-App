@@ -11,7 +11,7 @@ import { WarehouseStockAdjustmentDialogComponent } from '@features/inventory/war
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { WarehouseStockProductLookupService } from '@features/inventory/warehouses/services/application/warehouse-stock-product-lookup.service';
 
-function lookupItem(id: string, name: string): LookupItem {
+function lookupItem(id: string, name: string, totalStock = 10): LookupItem {
   const product: ProductPickerItem = {
     id,
     code: id.toUpperCase(),
@@ -19,7 +19,7 @@ function lookupItem(id: string, name: string): LookupItem {
     categoryName: '',
     active: true,
     price: 10,
-    totalStock: 0,
+    totalStock,
     stockItems: [],
   };
   return { id, label: name, description: product.code, data: product };
@@ -39,7 +39,7 @@ describe('WarehouseStockAdjustmentDialogComponent', () => {
   };
   const selection = { open: vi.fn() };
   const lookup = {
-    catalogLoader: vi.fn(() => () => of({ items: [], total: 0 })),
+    stockLoader: vi.fn(() => () => of({ items: [], total: 0 })),
   };
 
   beforeEach(() => {
@@ -76,7 +76,7 @@ describe('WarehouseStockAdjustmentDialogComponent', () => {
 
     component.openProductPicker(0);
 
-    expect(lookup.catalogLoader).toHaveBeenCalledWith(component.stock());
+    expect(lookup.stockLoader).toHaveBeenCalledWith('wh-1');
     expect(selection.open).toHaveBeenCalledWith(
       '/catalog/products',
       expect.objectContaining({
@@ -142,7 +142,7 @@ describe('WarehouseStockAdjustmentDialogComponent', () => {
   it('allows adding a product without previous stock', () => {
     fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
-    component.onProductsPicked([lookupItem('p3', 'Nuevo')]);
+    component.onProductsPicked([lookupItem('p3', 'Nuevo', 0)]);
     component.lines.at(0).patchValue({ direction: 'add', quantity: 4 });
     component.form.controls.notes.setValue('Alta inicial');
 

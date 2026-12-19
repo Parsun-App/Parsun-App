@@ -210,6 +210,48 @@ describe('OrderListPageComponent', () => {
     expect(actions).not.toContain('Asignar almacenes');
   });
 
+  it('should disable confirmation for unassigned customer drafts and offer stock assignment', () => {
+    const customerDraft: OrderList = {
+      ...mockOrders[0],
+      id: 'ord-draft',
+      status: OrderStatus.CUSTOMER_DRAFT,
+      stockAssigned: false,
+    };
+    const actions = component.actionsFor(customerDraft);
+
+    expect(actions.map((action) => action.label)).toContain('Asignar stock');
+    expect(actions.map((action) => action.label)).toContain('Cancelar pedido');
+    expect(actions.find((action) => action.label === 'Confirmar')?.disabled).toBe(true);
+  });
+
+  it('should enable confirmation for customer drafts with assigned stock', () => {
+    const customerDraft: OrderList = {
+      ...mockOrders[0],
+      id: 'ord-draft',
+      status: OrderStatus.CUSTOMER_DRAFT,
+      stockAssigned: true,
+    };
+    const actions = component.actionsFor(customerDraft);
+
+    expect(actions.find((action) => action.label === 'Confirmar')?.disabled).toBe(false);
+  });
+
+  it('should not offer actions for invoiced or cancelled orders', () => {
+    const invoiced: OrderList = { ...mockOrders[0], status: OrderStatus.INVOICED };
+    const cancelled: OrderList = { ...mockOrders[0], status: OrderStatus.CANCELLED };
+
+    expect(component.actionsFor(invoiced).map((action) => action.label)).toEqual([
+      'Ver detalle',
+      'Descargar PDF',
+      'Historial',
+    ]);
+    expect(component.actionsFor(cancelled).map((action) => action.label)).toEqual([
+      'Ver detalle',
+      'Descargar PDF',
+      'Historial',
+    ]);
+  });
+
   describe('navigation', () => {
     it('should navigate to /orders/new on create', () => {
       fixture.detectChanges();

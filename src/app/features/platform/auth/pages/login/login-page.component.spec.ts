@@ -257,7 +257,7 @@ describe('LoginPageComponent', () => {
       expect(routerMock.navigate).not.toHaveBeenCalled();
     });
 
-    it('should render the login error inline in black', () => {
+    it('should render the login error as a fixed-style toast alert', () => {
       authServiceMock.error.set('Error interno del servidor. Por favor, intenta más tarde.');
       authServiceMock.login.mockReturnValue(throwError(() => ({ status: 500 })));
 
@@ -267,16 +267,14 @@ describe('LoginPageComponent', () => {
       component.onSubmit();
       fixture.detectChanges();
 
-      expect(component.loginError()?.summary).toBe('Error de autenticación');
-      expect(component.loginError()?.detail).toBe(
-        'Error interno del servidor. Por favor, intenta más tarde.',
-      );
-      const alert = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement | null;
-      expect(alert).toBeTruthy();
-      expect(alert?.textContent).toContain('Error de autenticación');
-      expect(alert?.textContent).toContain('Error interno del servidor');
-      expect(alert?.querySelector('.text-black')).toBeTruthy();
-      expect(messageServiceMock.add).not.toHaveBeenCalled();
+      expect(messageServiceMock.add).toHaveBeenCalledWith({
+        severity: 'error',
+        summary: 'Error de autenticación',
+        detail: 'Error interno del servidor. Por favor, intenta más tarde.',
+        life: 5000,
+        styleClass: 'parsun-login-alert',
+      });
+      expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
     });
   });
 

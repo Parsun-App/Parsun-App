@@ -1,0 +1,176 @@
+.parsun-workspace .shadow-sm,
+.parsun-workspace .shadow-md,
+.parsun-workspace .shadow-lg,
+.parsun-workspace .shadow-xl,
+.parsun-workspace .shadow-2xl,
+.parsun-workspace .shadow-xxxl {
+  @apply shadow-xl;
+}
+
+.p-card,
+.p-panel,
+.p-popover,
+.p-drawer,
+.p-select-overlay,
+.p-multiselect-overlay,
+.p-datepicker-panel,
+.p-menu-overlay,
+.main-menubar .p-menubar-submenu {
+  @apply shadow-xl;
+}
+
+.p-select-overlay {
+  max-width: min(560px, 92vw);
+}
+
+.p-select-label,
+.p-select-option-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p-select-option {
+  min-width: 0;
+}
+
+.parsun-informative {
+  --parsun-accent: #1e40af;
+  --parsun-ink: #1e40af;
+  --table-header-color: #1e40af;
+  --table-header-hover-color: #1e40af;
+  --table-row-color: #1e3a8a;
+  --table-row-hover-color: #1e40af;
+}
+.my-app-dark.parsun-informative {
+  --parsun-accent: #93c5fd;
+  --parsun-ink: #93c5fd;
+  --table-header-color: #93c5fd;
+  --table-header-hover-color: #93c5fd;
+  --table-row-color: #bfdbfe;
+  --table-row-hover-color: #93c5fd;
+}
+
+.parsun-informative .parsun-workspace {
+  --parsun-accent-soft: color-mix(in srgb, var(--parsun-accent) 8%, var(--parsun-panel));
+  --parsun-accent-line: color-mix(in srgb, var(--parsun-accent) 32%, var(--parsun-line));
+  --p-primary-color: var(--parsun-accent);
+  --p-primary-hover-color: color-mix(in srgb, var(--parsun-accent) 86%, #000);
+  --p-primary-active-color: color-mix(in srgb, var(--parsun-accent) 74%, #000);
+  --p-primary-contrast-color: #ffffff;
+}
+
+.my-app-dark.parsun-informative .parsun-workspace {
+  --p-primary-hover-color: color-mix(in srgb, var(--parsun-accent) 86%, #fff);
+  --p-primary-active-color: color-mix(in srgb, var(--parsun-accent) 74%, #fff);
+  --p-primary-contrast-color: #172554;
+}
+.parsun-informative .parsun-page-header h1 {
+  color: var(--parsun-accent);
+}
+.parsun-informative .parsun-page-header::before {
+  color: var(--parsun-accent);
+}
+.parsun-informative .parsun-workspace .parsun-panel {
+  border-color: var(--parsun-accent-line);
+}
+.parsun-informative .parsun-workspace :is(app-details-card-header > div, app-form-header > div) {
+  background: var(--parsun-accent-soft);
+}
+.parsun-informative .parsun-workspace .p-datatable {
+  --p-datatable-header-cell-background: var(--parsun-accent-soft);
+  --p-datatable-header-cell-color: var(--parsun-accent);
+  --p-datatable-header-cell-hover-background: color-mix(
+    in srgb,
+    var(--parsun-accent) 14%,
+    var(--parsun-panel)
+  );
+  --p-datatable-header-cell-hover-color: var(--parsun-accent);
+}
+.parsun-informative
+  :is(
+    .main-menubar .p-menubar-item,
+    .mobile-panel-menu .p-panelmenu-panel,
+    .mobile-panel-menu .p-menuitem
+  )
+  > :is(.p-menubar-item-content, .p-panelmenu-header, .p-menuitem-content)
+  :is(.p-menubar-item-icon, .p-panelmenu-header-icon, .p-menuitem-icon) {
+  color: var(--parsun-accent);
+}
+.parsun-informative
+  :is(
+    .main-menubar .p-menubar-item,
+    .mobile-panel-menu .p-panelmenu-panel,
+    .mobile-panel-menu .p-menuitem
+  )
+  > :is(.p-menubar-item-content, .p-panelmenu-header, .p-menuitem-content)
+  :is(.p-menubar-item-label, .p-panelmenu-header-label, .p-menuitem-label) {
+  color: var(--parsun-accent);
+}
+.parsun-informative .parsun-module-sales,
+.parsun-informative .parsun-module-procurement,
+.parsun-informative .parsun-module-catalog,
+.parsun-informative .parsun-module-inventory,
+.parsun-informative .parsun-module-finance,
+.parsun-informative .parsun-module-partners,
+.parsun-informative .parsun-module-analytics,
+.parsun-informative .parsun-module-platform {
+  --p-menubar-item-icon-color: var(--parsun-accent);
+  --p-panelmenu-item-icon-color: var(--parsun-accent);
+  --p-panelmenu-panel-icon-color: var(--parsun-accent);
+}
+.parsun-informative .dashboard-widget {
+  border-color: color-mix(in srgb, var(--parsun-accent) 32%, var(--parsun-line));
+}
+.parsun-informative .parsun-workspace strong {
+  color: var(--parsun-accent);
+}
+.parsun-informative .dashboard-metric :is(span.rounded-full) {
+  background: color-mix(in srgb, var(--parsun-accent) 12%, var(--parsun-panel));
+  color: var(--parsun-accent);
+}
+.parsun-informative .dashboard-metric {
+  background: color-mix(in srgb, var(--parsun-accent) 8%, var(--parsun-panel));
+  color: var(--parsun-ink);
+}
+.parsun-informative .dashboard-metric-primary :is(p, span) {
+  color: var(--parsun-ink);
+}
+.parsun-informative .dashboard-metric-icon {
+  background: color-mix(in srgb, var(--parsun-accent) 14%, var(--parsun-panel));
+}
+.parsun-informative .dashboard-metric-icon i,
+.parsun-informative .dashboard-widget h3 {
+  color: var(--parsun-accent);
+}
+.parsun-informative .dashboard-activity-label {
+  background: color-mix(in srgb, var(--parsun-accent) 10%, var(--parsun-panel));
+  border-color: color-mix(in srgb, var(--parsun-accent) 28%, var(--parsun-line));
+  color: var(--parsun-accent);
+}
+
+.parsun-informative
+  .parsun-workspace
+  .parsun-panel
+  :is(app-details-card-header, app-form-header):first-child,
+.parsun-informative
+  .parsun-workspace
+  .parsun-panel
+  :is(app-details-card-header, app-form-header):first-child
+  > div {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
+.parsun-informative
+  .parsun-workspace
+  .parsun-panel:has(:is(app-details-card-header, app-form-header)) {
+  overflow: hidden;
+}
+
+app-user-avatar .p-avatar img {
+  object-fit: cover;
+  object-position: center;
+}
+

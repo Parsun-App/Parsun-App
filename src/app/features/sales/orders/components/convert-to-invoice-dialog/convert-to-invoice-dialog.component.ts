@@ -1,8 +1,3 @@
-import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
-import { OrderDetails } from '@features/sales/orders/models/interfaces/order-details.interface';
-import { orderStockLines } from '@features/sales/orders/models/order-stock';
-import { reviewDocumentStock } from '@shared/utils/document-stock';
-import { DocumentStockReviewComponent } from '@shared/components/document-stock-review/document-stock-review.component';
 import { LanguageService } from '@core/i18n/language.service';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
@@ -56,7 +51,6 @@ import { TableCardComponent } from '@shared/components/ui/table-card/table-card.
   ],
   imports: [
     TableCardComponent,
-    DocumentStockReviewComponent,
     TranslateOptionsPipe,
     TranslatePipe,
     LocalizedCurrencyPipe,
@@ -79,16 +73,10 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   private readonly paymentMethodApi = inject(PaymentMethodApiService);
   private readonly translations = inject(TranslationService);
 
-  private readonly orderApi = inject(OrderApiService);
-  private stockRequestVersion = 0;
   readonly orderId = input<string | null>(null);
-  readonly orderDetails = signal<OrderDetails | null>(null);
-  readonly stockLoading = signal(false);
-  readonly stockError = signal(false);
-  readonly stock = computed(() => reviewDocumentStock(orderStockLines(this.orderDetails())));
   readonly confirmationModel = computed<DocumentConfirmationModel>(() => ({
     title: 'sales.orders.convertToInvoice2',
-    subtitle: 'sales.orders.reviewStockAndPaymentBeforeContinuing',
+    subtitle: 'sales.orders.reviewPaymentBeforeContinuing',
     icon: 'pi-file',
     acceptLabel: 'sales.orders.convertToInvoice2',
     acceptIcon: 'pi pi-check',
@@ -175,14 +163,7 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   }
 
   readonly canConfirm = computed(() => {
-    if (
-      !this.orderDetails() ||
-      this.stockLoading() ||
-      this.stockError() ||
-      !this.stock().valid ||
-      this.isConfirming()
-    )
-      return false;
+    if (this.isConfirming()) return false;
     if (this.isCash()) return this.allPaymentsValid();
     if (this.creditLoading()) return false;
     if (this.creditWarningMessage()) return !!this.confirmationPassword();
@@ -193,26 +174,6 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   readonly cancelled = output<void>();
 
   ngOnChanges(): void {
-    const version = ++this.stockRequestVersion;
-    this.orderDetails.set(null);
-    this.stockError.set(false);
-    this.stockLoading.set(false);
-    const id = this.orderId();
-    if (this.visible() && id) {
-      this.stockLoading.set(true);
-      this.orderApi.getById(id).subscribe({
-        next: (order) => {
-          if (version !== this.stockRequestVersion) return;
-          this.orderDetails.set(order);
-          this.stockLoading.set(false);
-        },
-        error: () => {
-          if (version !== this.stockRequestVersion) return;
-          this.stockError.set(true);
-          this.stockLoading.set(false);
-        },
-      });
-    }
     if (this.visible() && this.customerId()) {
       const cid = this.customerId();
       if (this.paymentType() === PaymentType.CREDIT) {

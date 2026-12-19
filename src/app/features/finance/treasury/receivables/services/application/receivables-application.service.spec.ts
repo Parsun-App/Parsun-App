@@ -112,7 +112,11 @@ describe('ReceivablesApplicationService', () => {
       })
       .subscribe((value) => (result = value));
 
-    expect(api.getCustomerInvoices).toHaveBeenCalledWith('customer-1', { page: 0, size: 200 });
+    expect(api.getCustomerInvoices).toHaveBeenCalledWith('customer-1', {
+      page: 0,
+      size: 200,
+      statuses: ['PENDING_PAYMENT', 'PARTIALLY_PAID'],
+    });
     expect(api.createPayment).toHaveBeenCalledTimes(1);
     expect(api.createPayment).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -197,6 +201,7 @@ describe('ReceivablesApplicationService', () => {
     expect(api.getCustomerInvoices).toHaveBeenLastCalledWith('customer-1', {
       page: 1,
       size: 200,
+      statuses: ['PENDING_PAYMENT', 'PARTIALLY_PAID'],
     });
     expect(api.createPayment).toHaveBeenCalledTimes(1);
     expect(api.createPayment.mock.calls[0][0].targets).toHaveLength(201);

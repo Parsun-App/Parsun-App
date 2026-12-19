@@ -27,6 +27,7 @@ import { ProductApiService } from '@features/catalog/products/services/api/produ
 import { WarehouseStockItem } from '@features/inventory/warehouses/models/interfaces/warehouse.interfaces';
 import { WAREHOUSE_ERROR_MESSAGES } from '@features/inventory/warehouses/messages/error-messages';
 import { WAREHOUSE_SUCCESS_MESSAGES } from '@features/inventory/warehouses/messages/success-messages';
+import { STOCK_MOVEMENT_PRODUCT_COLUMNS } from '@features/inventory/warehouses/services/application/warehouse-stock-product-lookup.service';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import {
   StockOverviewApiService,
@@ -88,10 +89,11 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   readonly pickerLineIndex = signal(0);
   readonly excludedProductIds = signal<Set<string>>(new Set());
   readonly pickedProductLabels = signal<Map<string, string>>(new Map());
+  readonly pickedAvailability = signal<Map<string, number>>(new Map());
   readonly lineCount = signal(0);
   readonly stock = signal<WarehouseStockItem[]>([]);
   readonly form = this.formBuilder.group({
-    lines: this.formBuilder.array([], Validators.required),
+    lines: this.formBuilder.array<FormGroup>([], Validators.required),
   });
   readonly loadPickerProducts = (filters: ProductPickerFilters): Observable<ProductPickerPage> =>
     this.operation() === 'exit'
@@ -182,6 +184,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       title: 'shared.products',
       multiple: true,
       selectedLabel: 'shared.selectedProducts',
+      columns: STOCK_MOVEMENT_PRODUCT_COLUMNS,
       loader: (query) => this.loadProductLookup(query),
       onConfirm: (items) => this.onProductsPicked(items),
     });
@@ -222,6 +225,9 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       const line = index === 0 ? this.targetLine() : this.nextAvailableLine();
       line.patchValue({ productId: product.id });
       this.pickedProductLabels.update((labels) => new Map(labels).set(product.id, product.name));
+      this.pickedAvailability.update((availability) =>
+        new Map(availability).set(product.id, product.totalStock),
+      );
       if (product.baseUnit) {
         this.unitByProduct.update((current) => new Map(current).set(product.id, product.baseUnit!));
       }
@@ -254,8 +260,12 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   }
 
   currentStock(productId: string | null): number {
+    const picked = this.pickedAvailability();
     const stock = this.stock();
-    return stock.find((item) => item.productId === productId)?.quantity ?? 0;
+    if (!productId) return 0;
+    return (
+      picked.get(productId) ?? stock.find((item) => item.productId === productId)?.quantity ?? 0
+    );
   }
 
   resultingStock(productId: string | null, quantity: number | null): number {
@@ -264,8 +274,28 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
     return this.operation() === 'entry' ? current + amount : current - amount;
   }
 
+  lineVariation(index: number): number {
+    const line = this.lines.at(index);
+    const quantity = line?.get('quantity')?.value;
+    if (typeof quantity !== 'number' || !Number.isFinite(quantity)) return 0;
+    return this.operation() === 'entry' ? quantity : -quantity;
+  }
+
+  exceedsStock(index: number): boolean {
+    if (this.operation() !== 'exit') return false;
+    const line = this.lines.at(index);
+    const productId = line?.get('productId')?.value as string | null;
+    const quantity = line?.get('quantity')?.value;
+    if (!productId || typeof quantity !== 'number' || !Number.isFinite(quantity)) return false;
+    return quantity - this.currentStock(productId) > 0.000001;
+  }
+
+  hasExceededStock(): boolean {
+    return this.lines.controls.some((_, index) => this.exceedsStock(index));
+  }
+
   submit(): void {
-    if (this.form.invalid) {
+    if (this.form.invalid || this.hasExceededStock()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -314,12 +344,13 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   }
 
   private initialize(): void {
-    this.form.setControl('lines', this.formBuilder.array([], Validators.required));
+    this.form.setControl('lines', this.formBuilder.array<FormGroup>([], Validators.required));
     this.lineCount.set(0);
     this.stock.set([]);
     this.compositeDetails.set(new Map());
     this.unitByProduct.set(new Map());
     this.pickedProductLabels.set(new Map());
+    this.pickedAvailability.set(new Map());
     const warehouseId = this.warehouseId();
     if (!warehouseId) return;
     this.stockLoading.set(true);
@@ -364,6 +395,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       .getOverview({
         groupBy: 'NONE',
         warehouseIds: [warehouseId],
+        withStock: true,
         search: filters.search,
         categoryIds: filters.categoryId ? [filters.categoryId] : [],
         productIds: [],

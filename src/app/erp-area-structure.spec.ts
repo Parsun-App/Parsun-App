@@ -17,6 +17,7 @@ const modulePaths = [
   'finance/treasury/payables',
   'finance/treasury/receivables',
   'finance/treasury/payment-methods',
+  'finance/treasury/reporting',
   'partners/customers',
   'partners/suppliers',
   'analytics/dashboard',

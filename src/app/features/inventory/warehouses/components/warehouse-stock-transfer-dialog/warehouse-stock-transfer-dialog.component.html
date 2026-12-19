@@ -40,11 +40,6 @@
         }}</small>
       }
     </div>
-    <div class="flex justify-end">
-      <span class="text-sm font-medium text-surface-600 dark:text-surface-300">{{
-        'inventory.warehouses.products2' | translate
-      }}</span>
-    </div>
     <p-button
       type="button"
       [label]="'inventory.warehouses.addProduct' | translate"
@@ -81,19 +76,10 @@
                 >{{ 'finance.billing.returns.product' | translate }}
                 <span class="text-red-500">*</span></label
               >
-              <p-button
-                type="button"
-                [label]="
-                  productLabel(line.get('productId')?.value) ||
+              <span class="py-1 text-sm font-medium text-surface-900 dark:text-surface-0">{{
+                productLabel(line.get('productId')?.value) ||
                   ('inventory.warehouses.selectAProduct' | translate)
-                "
-                icon="pi pi-search"
-                severity="secondary"
-                [outlined]="true"
-                styleClass="w-full"
-                [disabled]="!form.controls.destinationWarehouseId.value"
-                (onClick)="openProductPicker(i)"
-              />
+              }}</span>
               @if (line.get('productId')?.invalid && line.get('productId')?.touched) {
                 <small class="text-xs text-red-500">{{
                   'inventory.warehouses.aProductIsRequired' | translate
@@ -128,7 +114,7 @@
                   class="flex min-h-10 items-center rounded-lg border border-surface-200 bg-surface-50 px-3 font-mono text-sm font-semibold text-surface-900 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-0"
                 >
                   @if (line.get('productId')?.value; as productId) {
-                    {{ availableStock(productId) | localizedNumber: '1.0-3' }}
+                    {{ availableStock(productId) | localizedNumber: '1.0-4' }}
                   } @else {
                     —
                   }
@@ -143,16 +129,16 @@
                 <span>
                   {{ 'inventory.warehouses.sourceWarehouse' | translate }}:
                   <strong class="font-mono">
-                    {{ availableStock(productId) | localizedNumber: '1.0-3' }} →
-                    {{ sourceResultingStock(i) | localizedNumber: '1.0-3' }}
+                    {{ availableStock(productId) | localizedNumber: '1.0-4' }} →
+                    {{ sourceResultingStock(i) | localizedNumber: '1.0-4' }}
                   </strong>
                 </span>
                 <span>
                   {{ 'inventory.warehouses.destinationWarehouse' | translate }}:
                   <strong class="font-mono">
                     @if (destinationCurrent !== null) {
-                      {{ destinationCurrent | localizedNumber: '1.0-3' }} →
-                      {{ destinationResultingStock(i) | localizedNumber: '1.0-3' }}
+                      {{ destinationCurrent | localizedNumber: '1.0-4' }} →
+                      {{ destinationResultingStock(i) | localizedNumber: '1.0-4' }}
                     } @else {
                       —
                     }

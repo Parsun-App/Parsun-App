@@ -12,7 +12,7 @@ import { RECEIVABLES_SUCCESS_MESSAGES } from '@features/finance/treasury/receiva
 import { GlobalDebtSummary } from '@features/finance/treasury/receivables/models/interfaces/global-debt-summary.interface';
 import { CustomerDebtList } from '@features/finance/treasury/receivables/models/interfaces/customer-debt-list.interface';
 import { CustomerDebtSummary } from '@features/finance/treasury/receivables/models/interfaces/customer-debt-summary.interface';
-import { CustomerInvoiceDebt } from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
+import { CustomerInvoiceDebt, DEFAULT_DEBT_INVOICE_STATUSES } from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
 import { PendingPayment } from '@features/finance/treasury/receivables/models/interfaces/pending-payment.interface';
 import {
   PaymentResult,
@@ -356,7 +356,13 @@ export class ReceivablesApplicationService {
       page: number,
       collected: CustomerInvoiceDebt[],
     ): Observable<CustomerInvoiceDebt[]> => {
-      return this.api.getCustomerInvoices(customerId, { page, size: pageSize }).pipe(
+      return this.api
+        .getCustomerInvoices(customerId, {
+          page,
+          size: pageSize,
+          statuses: [...DEFAULT_DEBT_INVOICE_STATUSES],
+        })
+        .pipe(
         switchMap((response) => {
           const content = response.content ?? [];
           const merged = [...collected, ...content];

@@ -1,6 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, forkJoin, map, of } from 'rxjs';
-import { LookupItem, LookupQuery, LookupResult } from '@core/layouts/models/lookup-definition.model';
+import {
+  LookupColumn,
+  LookupItem,
+  LookupQuery,
+  LookupResult,
+} from '@core/layouts/models/lookup-definition.model';
 import {
   ProductPickerItem,
 } from '@shared/components/product-picker-dialog/product-picker.models';
@@ -13,6 +18,19 @@ import {
   StockOverviewResponse,
 } from '@features/inventory/warehouses/services/api/stock-overview-api.service';
 import { WarehouseApiService } from '@features/inventory/warehouses/services/api/warehouse-api.service';
+
+export const STOCK_MOVEMENT_PRODUCT_COLUMNS: readonly LookupColumn[] = [
+  {
+    key: 'code',
+    label: 'finance.treasury.paymentmethods.code',
+    width: '8rem',
+    mono: true,
+    muted: true,
+  },
+  { key: 'name', label: 'finance.treasury.paymentmethods.name', emphasis: true },
+  { key: 'category', label: 'finance.billing.invoices.category' },
+  { key: 'stock', label: 'shared.stock', width: '8rem', alignRight: true, unit: true },
+];
 
 @Injectable({ providedIn: 'root' })
 export class WarehouseStockProductLookupService {
@@ -46,6 +64,7 @@ export class WarehouseStockProductLookupService {
         .getOverview({
           groupBy: 'NONE',
           warehouseIds: [warehouseId],
+          withStock: true,
           search: query.search || undefined,
           categoryIds: [],
           productIds: [],
@@ -56,9 +75,8 @@ export class WarehouseStockProductLookupService {
           map((response: StockOverviewResponse) => {
             const page = response.stock;
             if (!page) return { items: [], total: 0 };
-            const available = page.content.filter((item) => item.quantity > 0);
             return {
-              items: available.map((item) => this.stockLookupItem(item)),
+              items: page.content.map((item) => this.stockLookupItem(item)),
               total: page.totalElements,
             };
           }),

@@ -74,6 +74,7 @@ import {
 import {
   InvoiceStatus,
   INVOICE_STATUS_LABELS,
+  DEFAULT_INVOICE_LIST_STATUSES,
   canAddInvoiceNote,
   canAddInvoiceReturn,
   getInvoiceStatusLabel,
@@ -96,6 +97,7 @@ import {
 } from '@features/sales/invoices/permissions';
 import { connectListNavigation } from '@shared/components/list/list-navigation.service';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
+import { sameStatusSet } from '@shared/utils/status-filter';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
@@ -185,18 +187,14 @@ export class InvoiceListPageComponent implements OnInit {
     const key = variant && InvoiceListPageComponent.BADGE_CLASSES[variant] ? variant : 'label';
     return `${InvoiceListPageComponent.BADGE_BASE} ${InvoiceListPageComponent.BADGE_CLASSES[key]}`;
   }
-  readonly selectedStatuses = signal<string[]>([]);
+  readonly selectedStatuses = signal<string[]>([...DEFAULT_INVOICE_LIST_STATUSES]);
   readonly selectedReturnStatuses = signal<string[]>([]);
   readonly selectedDueStatus = signal('');
   readonly filterPaymentType = signal('');
   readonly filterDateFrom = signal<Date | null>(null);
   readonly filterDateTo = signal<Date | null>(null);
 
-  readonly defaultStatuses = [
-    InvoiceStatus.DRAFT,
-    InvoiceStatus.PENDING_PAYMENT,
-    InvoiceStatus.PARTIALLY_PAID,
-  ];
+  readonly defaultStatuses = [...DEFAULT_INVOICE_LIST_STATUSES];
 
   readonly filterStatus = computed(() => this.selectedStatuses());
 
@@ -243,7 +241,7 @@ export class InvoiceListPageComponent implements OnInit {
   readonly activeFilterCount = computed(() => {
     let count = 0;
     const statuses = this.filterStatus();
-    if (statuses.length > 0) count++;
+    if (statuses.length > 0 && !sameStatusSet(statuses, DEFAULT_INVOICE_LIST_STATUSES)) count++;
     if (this.filterPaymentType()) count++;
     if (this.selectedReturnStatuses().length > 0) count++;
     if (this.selectedDueStatus()) count++;
@@ -356,7 +354,7 @@ export class InvoiceListPageComponent implements OnInit {
   }
 
   clearFilters(): void {
-    this.selectedStatuses.set([]);
+    this.selectedStatuses.set([...DEFAULT_INVOICE_LIST_STATUSES]);
     this.selectedReturnStatuses.set([]);
     this.selectedDueStatus.set('');
     this.filterPaymentType.set('');

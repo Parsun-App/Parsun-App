@@ -1,48 +1,6 @@
 import { of } from 'rxjs';
 import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
 import { OrderStatus } from '@features/sales/orders/models/enums/order-status.enum';
-const stockOrder = {
-  id: 'o1',
-  orderNumber: '1',
-  customerId: 'c1',
-  customerAlias: 'Customer',
-  customerLegalName: 'Customer',
-  status: OrderStatus.CONFIRMED,
-  notes: null,
-  totalAmount: 1250.5,
-  createdAt: '',
-  updatedAt: '',
-  items: [
-    {
-      id: 'l1',
-      productId: 'p1',
-      productName: 'Product',
-      productCode: 'P',
-      quantity: 2,
-      unitPrice: 5,
-      subtotal: 10,
-      warehouseAllocations: [
-        {
-          warehouseId: 'w1',
-          warehouseName: 'Main',
-          warehouseCode: 'W',
-          allocated: 2,
-          available: 0,
-        },
-      ],
-      warehouseStocks: [
-        {
-          warehouseId: 'w1',
-          warehouseName: 'Main',
-          warehouseCode: 'W',
-          quantity: 2,
-          reserved: 0,
-          available: 2,
-        },
-      ],
-    },
-  ],
-};
 import { provideRouter } from '@angular/router';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -50,6 +8,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
 import { ConvertToInvoiceDialogComponent } from '@features/sales/orders/components/convert-to-invoice-dialog/convert-to-invoice-dialog.component';
 import { PaymentType } from '@features/sales/invoices/models/enums/payment-type.enum';
+
+const getOrderById = vi.fn(() => of({}));
 
 @Component({
   template: `<app-convert-order-to-invoice-dialog
@@ -78,7 +38,8 @@ describe('ConvertToInvoiceDialogComponent', () => {
   let dialog: ConvertToInvoiceDialogComponent;
 
   beforeEach(() => {
-    TestBed.overrideProvider(OrderApiService, { useValue: { getById: () => of(stockOrder) } });
+    getOrderById.mockClear();
+    TestBed.overrideProvider(OrderApiService, { useValue: { getById: getOrderById } });
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -120,7 +81,8 @@ describe('ConvertToInvoiceDialogComponent - visible', () => {
   let dialog: ConvertToInvoiceDialogComponent;
 
   beforeEach(() => {
-    TestBed.overrideProvider(OrderApiService, { useValue: { getById: () => of(stockOrder) } });
+    getOrderById.mockClear();
+    TestBed.overrideProvider(OrderApiService, { useValue: { getById: getOrderById } });
     TestBed.configureTestingModule({
       imports: [HostComponent],
       schemas: [NO_ERRORS_SCHEMA],
@@ -144,20 +106,8 @@ describe('ConvertToInvoiceDialogComponent - visible', () => {
     expect(hostComponent.onConfirmed).not.toHaveBeenCalled();
   });
 
-  it('blocks conversion while stock is loading even when payments cover the total', () => {
-    dialog.stockLoading.set(true);
-    dialog.paymentType.set(PaymentType.CASH);
-    dialog.useBalance.set(true);
-    dialog.customerBalance.set(2000);
-    dialog.onConfirm();
-    expect(hostComponent.onConfirmed).not.toHaveBeenCalled();
-  });
-
-  it('blocks conversion when stock cannot be loaded', () => {
-    dialog.stockError.set(true);
-    dialog.paymentType.set(PaymentType.CREDIT);
-    dialog.onConfirm();
-    expect(hostComponent.onConfirmed).not.toHaveBeenCalled();
+  it('does not request the order products or stock when opened', () => {
+    expect(getOrderById).not.toHaveBeenCalled();
   });
 
   it('should emit CASH with useBalance when balance covers total', () => {

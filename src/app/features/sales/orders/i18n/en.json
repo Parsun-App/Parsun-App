@@ -1,6 +1,7 @@
 {
   "sales.orders.reviewStockBeforeConfirming": "Review stock before confirming the order",
   "sales.orders.reviewStockAndPaymentBeforeContinuing": "Review stock and payment details before continuing",
+  "sales.orders.reviewPaymentBeforeContinuing": "Review the payment details before continuing",
   "sales.orders.theInvoiceTotalExceedsTheAvailableCreditByFormatted": "The invoice total ({{total}}) exceeds available credit ({{availableCredit}}) by {{deficit}}.",
   "sales.orders.confirmationStockNotice": "Confirming this order will deduct its reserved stock from the assigned warehouses.",
   "sales.orders.unableToConfirm": "Unable to confirm the order",

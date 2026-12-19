@@ -301,7 +301,7 @@
                                 <span
                                   class="whitespace-nowrap text-xs font-mono text-surface-700 dark:text-surface-200"
                                 >
-                                  {{ stock.value | localizedNumber: '1.0-3' }}
+                                  {{ stock.value | localizedNumber: '1.0-4' }}
                                   {{ stock.lotLabel }}
                                 </span>
                               } @else {
@@ -398,7 +398,7 @@
                                       } @else if (column.format === 'number') {
                                         {{
                                           detailNumber(detail, column.key)
-                                            | localizedNumber: '1.0-3'
+                                            | localizedNumber: '1.0-4'
                                         }}
                                       } @else {
                                         {{ detailValue(detail, column.key) ?? '—' }}
