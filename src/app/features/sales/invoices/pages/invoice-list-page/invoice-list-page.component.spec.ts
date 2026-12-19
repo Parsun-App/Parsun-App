@@ -129,6 +129,19 @@ describe('InvoiceListPageComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('opens the note dialog without requesting invoice details', () => {
+    const invoiceApi = TestBed.inject(InvoiceApiService) as unknown as {
+      getById: ReturnType<typeof vi.fn>;
+    };
+    invoiceApi.getById.mockClear();
+
+    component.onAddNote(mockInvoices[0]);
+
+    expect(invoiceApi.getById).not.toHaveBeenCalled();
+    expect(component.noteDialogVisible()).toBe(true);
+    expect(component.noteInvoice()).toEqual({ id: 'inv-001', invoiceNumber: 'FAC-001' });
+  });
+
   it('exposes one internal delete action without routing', () => {
     const deletion = TestBed.inject(DeleteDialogService);
     const deleteActions = component

@@ -237,15 +237,20 @@ export class StockAssignmentDialogComponent implements OnChanges {
           productCode: item.productCode,
           quantity: item.quantity,
           unitPrice: item.unitPrice,
-          entries: (item.warehouseStocks ?? []).map((stock) => ({
-            warehouseId: stock.warehouseId,
-            warehouseCode: stock.warehouseCode,
-            warehouseName: stock.warehouseName,
-            quantity: stock.quantity,
-            reserved: stock.reserved,
-            available: nonNegative(stock.available),
-            allocated: allocations.get(stock.warehouseId) ?? 0,
-          })),
+          entries: (item.warehouseStocks ?? [])
+            .map((stock) => ({
+              warehouseId: stock.warehouseId,
+              warehouseCode: stock.warehouseCode,
+              warehouseName: stock.warehouseName,
+              quantity: stock.quantity,
+              reserved: stock.reserved,
+              available: nonNegative(stock.available),
+              allocated: allocations.get(stock.warehouseId) ?? 0,
+            }))
+            .filter(
+              (entry) =>
+                entry.available > QUANTITY_TOLERANCE || entry.allocated > QUANTITY_TOLERANCE,
+            ),
         };
       }),
     );
@@ -272,15 +277,20 @@ export class StockAssignmentDialogComponent implements OnChanges {
           productCode: line.productCode,
           quantity: line.quantity,
           unitPrice: line.unitPrice,
-          entries: (line.warehouseStocks ?? []).map((stock) => ({
-            warehouseId: stock.warehouseId,
-            warehouseCode: '',
-            warehouseName: stock.warehouseName,
-            quantity: nonNegative(stock.available),
-            reserved: 0,
-            available: nonNegative(stock.available),
-            allocated: allocations.get(stock.warehouseId) ?? 0,
-          })),
+          entries: (line.warehouseStocks ?? [])
+            .map((stock) => ({
+              warehouseId: stock.warehouseId,
+              warehouseCode: '',
+              warehouseName: stock.warehouseName,
+              quantity: nonNegative(stock.available),
+              reserved: 0,
+              available: nonNegative(stock.available),
+              allocated: allocations.get(stock.warehouseId) ?? 0,
+            }))
+            .filter(
+              (entry) =>
+                entry.available > QUANTITY_TOLERANCE || entry.allocated > QUANTITY_TOLERANCE,
+            ),
         };
       }),
     );

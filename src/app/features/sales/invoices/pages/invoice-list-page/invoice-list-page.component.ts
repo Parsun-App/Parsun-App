@@ -85,7 +85,7 @@ import {
 } from '@features/sales/invoices/models/enums/payment-type.enum';
 import { InvoiceList } from '@features/sales/invoices/models/interfaces/invoice-list.interface';
 import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
-import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-dialog.component';
+import { NoteFormDialogComponent, NoteInvoice } from '@shared/ui/note-form-dialog/note-form-dialog.component';
 import { ReturnFormDialogComponent } from '@features/sales/invoices/components/return-form-dialog/return-form-dialog.component';
 import { PdfViewerService, PdfViewerConfig } from '@core/pdf-viewer';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
@@ -211,6 +211,7 @@ export class InvoiceListPageComponent implements OnInit {
   readonly isConfirming = signal(false);
 
   readonly noteDialogVisible = signal(false);
+  readonly noteInvoice = signal<NoteInvoice | null>(null);
   readonly returnDialogVisible = signal(false);
   readonly actionInvoice = signal<InvoiceDetails | null>(null);
 
@@ -530,7 +531,8 @@ export class InvoiceListPageComponent implements OnInit {
 
   onAddNote(invoice: InvoiceList): void {
     if (!this.canCreateAnyNote()) return;
-    this.loadInvoiceForChildAction(invoice.id, () => this.noteDialogVisible.set(true));
+    this.noteInvoice.set({ id: invoice.id, invoiceNumber: invoice.invoiceNumber });
+    this.noteDialogVisible.set(true);
   }
 
   onAddReturn(invoice: InvoiceList): void {
@@ -540,13 +542,13 @@ export class InvoiceListPageComponent implements OnInit {
 
   onNoteDialogConfirmed(): void {
     this.noteDialogVisible.set(false);
-    this.actionInvoice.set(null);
+    this.noteInvoice.set(null);
     this.loadWithFilters();
   }
 
   onNoteDialogDismissed(): void {
     this.noteDialogVisible.set(false);
-    this.actionInvoice.set(null);
+    this.noteInvoice.set(null);
   }
 
   onReturnDialogConfirmed(): void {

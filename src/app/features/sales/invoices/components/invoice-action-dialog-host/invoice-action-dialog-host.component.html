@@ -20,13 +20,16 @@
   (cancelled)="onClose()"
 />
 
-@if (invoiceDetails(); as details) {
+@if (noteInvoice(); as note) {
   <app-note-form-dialog
     [visible]="noteVisible()"
-    [invoice]="details"
+    [invoice]="note"
     (confirmed)="onChildDialogConfirmed()"
     (cancelled)="onClose()"
   />
+}
+
+@if (invoiceDetails(); as details) {
   <app-return-form-dialog
     [visible]="returnVisible()"
     [invoice]="details"

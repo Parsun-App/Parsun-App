@@ -1004,10 +1004,12 @@
     (confirmed)="onReturnDialogConfirmed()"
     (cancelled)="onReturnDialogDismissed()"
   />
+}
 
+@if (selectedNoteInvoice(); as note) {
   <app-note-form-dialog
     [visible]="showNoteDialog()"
-    [invoice]="invoice"
+    [invoice]="note"
     [canCreateCreditNote]="canCreateCreditNote()"
     [canCreateDebitNote]="canCreateDebitNote()"
     (confirmed)="onNoteDialogConfirmed()"

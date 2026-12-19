@@ -194,4 +194,49 @@ describe('ReturnLinesTableComponent', () => {
     expect(emitted![0].quantity).toBe(5);
     expect(emitted![0].warehouseAllocations[0].allocated).toBe(5);
   });
+
+  it('should use whole units when the line base unit does not allow decimals', () => {
+    expect(
+      renderTable([
+        { ...fixture.componentInstance.returnLines[0], baseUnit: 'UNIT' },
+      ]).allowsDecimalsFor(0),
+    ).toBe(false);
+  });
+
+  it('should allow decimals when the line base unit allows them', () => {
+    expect(
+      renderTable([
+        { ...fixture.componentInstance.returnLines[0], baseUnit: 'KG' },
+      ]).allowsDecimalsFor(0),
+    ).toBe(true);
+  });
+
+  it('should default to whole units when the base unit is missing and quantities are whole', () => {
+    expect(component.allowsDecimalsFor(0)).toBe(false);
+  });
+
+  it('should allow decimals when the base unit is missing but quantities are fractional', () => {
+    const table = renderTable(undefined, [
+      { ...fixture.componentInstance.invoiceLines[0], quantity: 2.5 },
+    ]);
+
+    expect(table.allowsDecimalsFor(0)).toBe(true);
+  });
+
+  function renderTable(
+    returnLines?: ReturnLineFormData[],
+    invoiceLines?: typeof fixture.componentInstance.invoiceLines,
+  ) {
+    const tableFixture = TestBed.createComponent(ReturnLinesTableComponent);
+    tableFixture.componentRef.setInput(
+      'invoiceLines',
+      invoiceLines ?? fixture.componentInstance.invoiceLines,
+    );
+    tableFixture.componentRef.setInput(
+      'returnLines',
+      returnLines ?? fixture.componentInstance.returnLines,
+    );
+    tableFixture.detectChanges();
+    return tableFixture.componentInstance;
+  }
 });

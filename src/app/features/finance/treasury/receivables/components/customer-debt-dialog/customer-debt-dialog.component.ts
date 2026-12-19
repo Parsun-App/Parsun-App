@@ -90,7 +90,7 @@ import {
   PaymentType,
   PAYMENT_TYPE_LABELS,
 } from '@features/sales/invoices/models/enums/payment-type.enum';
-import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-dialog.component';
+import { NoteFormDialogComponent, NoteInvoice } from '@shared/ui/note-form-dialog/note-form-dialog.component';
 @Component({
   selector: 'app-customer-debt-dialog',
   standalone: true,
@@ -251,8 +251,8 @@ export class CustomerDebtDialogComponent {
   protected showReturnDialog = signal(false);
   protected showNoteDialog = signal(false);
   protected selectedInvoiceDetails = signal<InvoiceDetails | null>(null);
+  protected selectedNoteInvoice = signal<NoteInvoice | null>(null);
   protected loadingReturnInvoice = signal(false);
-  protected loadingNoteInvoice = signal(false);
 
   constructor() {
     effect(() => {
@@ -317,11 +317,10 @@ export class CustomerDebtDialogComponent {
 
   protected readonly invoiceActionsById = computed(() => {
     const loadingReturns = this.loadingReturnInvoice();
-    const loadingNotes = this.loadingNoteInvoice();
     return new Map(
       this.invoices().map((invoice) => [
         invoice.invoiceId,
-        this.buildInvoiceActions(invoice, loadingReturns, loadingNotes),
+        this.buildInvoiceActions(invoice, loadingReturns),
       ]),
     );
   });
@@ -329,7 +328,6 @@ export class CustomerDebtDialogComponent {
   private buildInvoiceActions(
     invoice: CustomerInvoiceDebt,
     loadingReturns: boolean,
-    loadingNotes: boolean,
   ): ListAction[] {
     const actions: ListAction[] = [
       listAction('Ver factura', 'READ', 'file-pdf', () => this.onViewInvoicePdf(invoice)),
@@ -343,7 +341,6 @@ export class CustomerDebtDialogComponent {
       actions.push(
         listAction('Nota', 'CREATE', 'file-edit', () => this.onViewInvoiceNotes(invoice), {
           requiredAnyPermissionCodes: [CreditNotePermission.CREATE, DebitNotePermission.CREATE],
-          disabled: loadingNotes,
         }),
       );
     }
@@ -552,27 +549,16 @@ export class CustomerDebtDialogComponent {
   }
 
   protected onViewInvoiceNotes(invoice: CustomerInvoiceDebt): void {
-    this.loadingNoteInvoice.set(true);
-    this.invoiceApi.getById(invoice.invoiceId).subscribe({
-      next: (details) => {
-        this.selectedInvoiceDetails.set(details);
-        this.showNoteDialog.set(true);
-        this.loadingNoteInvoice.set(false);
-      },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Error al cargar los detalles de la factura',
-        });
-        this.loadingNoteInvoice.set(false);
-      },
+    this.selectedNoteInvoice.set({
+      id: invoice.invoiceId,
+      invoiceNumber: invoice.invoiceNumber,
     });
+    this.showNoteDialog.set(true);
   }
 
   protected onNoteDialogConfirmed(): void {
     this.showNoteDialog.set(false);
-    this.selectedInvoiceDetails.set(null);
+    this.selectedNoteInvoice.set(null);
     const customerId = this.customerId();
     if (customerId) {
       this.loadInvoicesForCurrentFilter();
@@ -581,7 +567,7 @@ export class CustomerDebtDialogComponent {
 
   protected onNoteDialogDismissed(): void {
     this.showNoteDialog.set(false);
-    this.selectedInvoiceDetails.set(null);
+    this.selectedNoteInvoice.set(null);
   }
 
   protected getBalanceTypeLabel(type: string): string {
