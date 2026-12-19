@@ -1,0 +1,278 @@
+.parsun-selection-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--parsun-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.parsun-selection-label .pi {
+  font-size: 0.75rem;
+  color: var(--parsun-muted);
+}
+
+.parsun-selection-hint {
+  color: var(--parsun-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.parsun-selection-error {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #dc2626;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.my-app-dark .parsun-selection-error {
+  color: #f87171;
+}
+
+.parsun-select.p-select,
+.parsun-select.p-inputwrapper,
+.parsun-multi-select.p-multiselect,
+.parsun-multi-select.p-inputwrapper {
+  width: 100%;
+  min-height: 2.75rem;
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
+  border-radius: 14px;
+  box-shadow: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.parsun-select.p-select:not(.p-disabled):hover,
+.parsun-multi-select.p-multiselect:not(.p-disabled):hover {
+  border-color: color-mix(in srgb, var(--parsun-ink) 28%, var(--parsun-line));
+}
+
+.parsun-select.p-select:focus-within,
+.parsun-multi-select.p-multiselect:focus-within,
+.parsun-select.p-select.p-focus,
+.parsun-multi-select.p-multiselect.p-focus {
+  border-color: var(--parsun-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--parsun-ink) 10%, transparent);
+}
+
+.parsun-select.p-select .p-select-label,
+.parsun-multi-select.p-multiselect .p-multiselect-label {
+  padding: 0.6rem 0.75rem;
+  color: var(--parsun-ink);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.parsun-select.p-select .p-select-label.p-placeholder,
+.parsun-multi-select.p-multiselect .p-multiselect-label.p-placeholder,
+.parsun-multi-select.p-multiselect .p-multiselect-label-empty {
+  color: var(--parsun-muted);
+  opacity: 1;
+}
+
+.parsun-multi-select.p-multiselect .p-multiselect-label {
+  display: flex;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.company-units-select .parsun-select.p-select,
+.company-units-multiselect .parsun-multi-select.p-multiselect {
+  min-height: 3.2rem;
+}
+
+.company-units-select .parsun-select.p-select .p-select-label,
+.company-units-multiselect .parsun-multi-select.p-multiselect .p-multiselect-label {
+  min-height: 3.2rem;
+  padding: 0.8rem 1rem;
+}
+
+.product-composition-row .parsun-select.p-select,
+.product-composition-row .parsun-select .p-select-label {
+  min-height: 2.9rem;
+}
+
+.product-composition-row .parsun-select .p-select-label {
+  padding: 0.7rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.product-composition-row .p-inputnumber,
+.product-composition-row .p-inputnumber-input {
+  min-height: 2.9rem;
+  height: 2.9rem;
+}
+
+.product-composition-row .p-inputnumber-input {
+  padding: 0.7rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.parsun-select.p-select .p-select-dropdown,
+.parsun-multi-select.p-multiselect .p-multiselect-dropdown {
+  width: 2.6rem !important;
+  min-width: 2.6rem !important;
+  color: var(--parsun-muted);
+  background: transparent;
+}
+
+.parsun-select.p-select .p-select-dropdown svg,
+.parsun-multi-select.p-multiselect .p-multiselect-dropdown svg {
+  width: 0.95rem !important;
+  height: 0.95rem !important;
+}
+
+.parsun-select.p-select .p-select-dropdown .pi,
+.parsun-multi-select.p-multiselect .p-multiselect-dropdown .pi {
+  font-size: 0.75rem;
+}
+
+.parsun-select.p-select .p-select-clear-icon,
+.parsun-multi-select.p-multiselect .p-multiselect-clear-icon {
+  color: var(--parsun-muted);
+  font-size: 0.75rem;
+}
+
+.parsun-multi-select.p-multiselect .p-multiselect-label .p-chip {
+  gap: 0.3rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--p-surface-100);
+  border: 1px solid var(--parsun-line);
+  border-radius: 999px;
+  color: var(--parsun-ink);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+}
+
+.my-app-dark .parsun-multi-select.p-multiselect .p-multiselect-label .p-chip {
+  background: var(--p-surface-800);
+}
+
+.parsun-multi-select.p-multiselect .p-multiselect-label .p-chip .p-chip-remove-icon {
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: 0.1rem;
+  color: var(--parsun-muted);
+  transition: color 120ms ease;
+}
+
+.parsun-multi-select.p-multiselect .p-multiselect-label .p-chip .p-chip-remove-icon:hover {
+  color: var(--parsun-ink);
+}
+
+.parsun-selection-panel.p-select-overlay,
+.parsun-selection-panel.p-multiselect-overlay {
+  padding: 0.35rem;
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
+  border-radius: 18px;
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.28);
+}
+
+.my-app-dark .parsun-selection-panel.p-select-overlay,
+.my-app-dark .parsun-selection-panel.p-multiselect-overlay {
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.65);
+}
+
+.parsun-selection-panel .p-select-list,
+.parsun-selection-panel .p-multiselect-list {
+  padding: 0.1rem;
+}
+
+.parsun-selection-panel .p-select-option,
+.parsun-selection-panel .p-multiselect-option {
+  margin: 0.1rem 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: 11px;
+  color: var(--parsun-ink);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  transition: background 120ms ease;
+}
+
+.parsun-selection-panel .p-select-option:hover,
+.parsun-selection-panel .p-select-option.p-focus,
+.parsun-selection-panel .p-multiselect-option:hover,
+.parsun-selection-panel .p-multiselect-option.p-focus {
+  background: var(--p-surface-100);
+  color: var(--parsun-ink);
+}
+
+.my-app-dark .parsun-selection-panel .p-select-option:hover,
+.my-app-dark .parsun-selection-panel .p-select-option.p-focus,
+.my-app-dark .parsun-selection-panel .p-multiselect-option:hover,
+.my-app-dark .parsun-selection-panel .p-multiselect-option.p-focus {
+  background: var(--p-surface-800);
+}
+
+.parsun-selection-panel .p-select-option.p-select-option-selected,
+.parsun-selection-panel .p-multiselect-option.p-multiselect-option-selected {
+  background: var(--p-surface-100);
+  color: var(--parsun-ink);
+  font-weight: 600;
+}
+
+.my-app-dark .parsun-selection-panel .p-select-option.p-select-option-selected,
+.my-app-dark .parsun-selection-panel .p-multiselect-option.p-multiselect-option-selected {
+  background: var(--p-surface-800);
+}
+
+.parsun-selection-panel .p-select-header,
+.parsun-selection-panel .p-multiselect-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
+  padding: 0.4rem 0.5rem 0.65rem;
+  border-bottom: 1px solid var(--parsun-line);
+}
+
+.parsun-selection-panel .p-select-filter,
+.parsun-selection-panel .p-multiselect-filter {
+  width: 100%;
+  padding: 0.5rem 0.65rem !important;
+  background: transparent !important;
+  border: 1px solid var(--parsun-line) !important;
+  border-radius: 10px !important;
+  color: var(--parsun-ink) !important;
+  font-size: 0.8125rem;
+}
+
+.parsun-selection-panel .p-checkbox-box {
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--parsun-ink) 30%, var(--parsun-line));
+  border-radius: 5px;
+  background: transparent;
+}
+
+.parsun-selection-panel .p-checkbox-checked .p-checkbox-box {
+  background: var(--parsun-ink);
+  border-color: var(--parsun-ink);
+  color: var(--parsun-panel);
+}
+
+.parsun-selection-panel .p-checkbox-icon {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.parsun-selection-panel .p-select-empty-message,
+.parsun-selection-panel .p-multiselect-empty-message {
+  padding: 0.75rem;
+  color: var(--parsun-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}

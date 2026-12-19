@@ -21,6 +21,7 @@ function createCallbacks(): MenuCallbacks {
     openTopProductsReportModal: vi.fn(),
     openAccountsReceivablePdfModal: vi.fn(),
     openAccountsPayablePdfModal: vi.fn(),
+    openCashClosingReportModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
     openPurchaseInventoryReportModal: vi.fn(),
     openCompanyAuditHistory: vi.fn(),
@@ -279,7 +280,7 @@ describe('ERP navigation', () => {
     const actions = flatten(buildMenuItems(callbacks)).filter((item) =>
       Object.values(reports).some((callback) => callback === item.command),
     );
-    expect(actions).toHaveLength(11);
+    expect(actions).toHaveLength(12);
     actions.forEach((item) => item.command?.());
     Object.values(reports).forEach((callback) => expect(callback).toHaveBeenCalledOnce());
   });

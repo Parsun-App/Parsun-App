@@ -738,6 +738,7 @@ export class SupplierDebtDialogComponent {
     const params: PayablesSearchParams = {
       page: Math.floor(first / rows),
       size: rows,
+      includeNonDebt: false,
     };
     if (statuses.length > 0) {
       params.statuses = statuses;

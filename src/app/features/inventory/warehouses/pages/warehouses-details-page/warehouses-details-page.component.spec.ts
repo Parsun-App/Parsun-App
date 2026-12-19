@@ -28,7 +28,10 @@ describe('WarehousesDetailsPageComponent', () => {
   const service = {
     loadById: vi.fn().mockReturnValue(of(warehouse)),
     delete: vi.fn().mockReturnValue(of(undefined)),
-    getStock: vi.fn(),
+    getStock: vi.fn().mockReturnValue(of([])),
+    loadSimpleWarehouses: vi.fn().mockReturnValue(of([])),
+    adjustStock: vi.fn().mockReturnValue(of(undefined)),
+    transferStock: vi.fn().mockReturnValue(of(undefined)),
     getMovements: vi.fn(),
   };
 
@@ -84,6 +87,16 @@ describe('WarehousesDetailsPageComponent', () => {
     component.onRegisterExit();
     expect(component.selectedOperation()).toBe('exit');
     expect(component.operationDialogVisible()).toBe(true);
+  });
+
+  it('opens the adjustment and transfer dialogs', () => {
+    fixture.detectChanges();
+
+    component.onAdjustStock();
+    expect(component.adjustmentDialogVisible()).toBe(true);
+
+    component.onTransferStock();
+    expect(component.transferDialogVisible()).toBe(true);
   });
 
   it('deletes the warehouse after confirmation', () => {

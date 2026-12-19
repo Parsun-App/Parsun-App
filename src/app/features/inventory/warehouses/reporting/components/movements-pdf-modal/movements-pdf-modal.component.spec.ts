@@ -75,6 +75,11 @@ describe('MovementsPdfModalComponent', () => {
     expect(values).toContain('TRANSFER_IN');
     expect(values).toContain('TRANSFER_OUT');
     expect(values).toContain('COMPONENT_EXIT');
+    expect(values).toContain('RETURN_ENTRY');
+    expect(values).toContain('CANCEL_ENTRY');
+    expect(values).toContain('SALE_EXIT');
+    expect(values).toContain('PURCHASE_RETURN_EXIT');
+    expect(values).toHaveLength(10);
   });
 });
 

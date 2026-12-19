@@ -22,7 +22,7 @@ export class StockQuantityPipe implements PipeTransform {
   transform(
     value: number | string | null | undefined,
     _unitCode?: string | null,
-    digitsInfo = '1.0-3',
+    digitsInfo = '1.0-4',
   ): string {
     if (value === null || value === undefined || value === '') return '';
     const locale = this.language.language();

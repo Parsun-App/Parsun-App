@@ -5,6 +5,8 @@ export interface PendingPaymentSummary {
   registeredAt: string;
 }
 
+export const DEFAULT_DEBT_INVOICE_STATUSES = ['PENDING_PAYMENT', 'PARTIALLY_PAID'] as const;
+
 export interface CustomerInvoiceDebt {
   invoiceId: string;
   invoiceNumber: string;

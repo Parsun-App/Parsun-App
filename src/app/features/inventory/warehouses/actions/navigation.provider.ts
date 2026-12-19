@@ -10,6 +10,8 @@ export function provideNavigationActionHandlers(): Provider[] {
   return [
     ['Registrar entrada', 'entry'],
     ['Registrar salida', 'exit'],
+    ['Ajustar stock', 'adjustment'],
+    ['Trasladar stock', 'transfer'],
   ].map(([label, operation]) => ({
     provide: NAVIGATION_ACTION_HANDLERS,
     multi: true,
@@ -20,7 +22,7 @@ export function provideNavigationActionHandlers(): Provider[] {
         service.open({
           warehouseId: record.id,
           warehouseName: record.label,
-          operation: operation as 'entry' | 'exit',
+          operation: operation as 'entry' | 'exit' | 'adjustment' | 'transfer',
         }),
     }),
     deps: [WarehouseActionDialogService],

@@ -47,7 +47,6 @@ export class LoginPageComponent {
   });
 
   readonly challengeToken = signal<string | null>(null);
-  readonly loginError = signal<{ summary: string; detail: string } | null>(null);
   readonly codeForm = this.fb.nonNullable.group({
     code: ['', [Validators.required, Validators.maxLength(64)]],
   });
@@ -58,17 +57,16 @@ export class LoginPageComponent {
     this.authService.verifyMfa(token, this.codeForm.getRawValue().code.trim()).subscribe({
       next: () => this.router.navigate([this.getRedirectPath()]),
       error: () =>
-        this.messageService.add({
-          severity: 'error',
-          summary: 'No se pudo verificar',
-          detail: this.authService.error() ?? undefined,
-        }),
+        this.showAlert(
+          'error',
+          'No se pudo verificar',
+          this.authService.error() ?? AUTH_SESSION_MESSAGES.loginError.detail,
+        ),
     });
   }
 
   restartLogin(): void {
     this.challengeToken.set(null);
-    this.loginError.set(null);
     this.codeForm.reset();
     this.authService.error.set(null);
   }
@@ -76,8 +74,6 @@ export class LoginPageComponent {
   onSubmit(): void {
     if (this.form.valid && !this.authService.loading()) {
       const { email, password } = this.form.getRawValue();
-
-      this.loginError.set(null);
 
       this.authService
         .login({
@@ -95,13 +91,28 @@ export class LoginPageComponent {
             this.router.navigate([redirectPath]);
           },
           error: () => {
-            this.loginError.set({
-              summary: AUTH_SESSION_MESSAGES.loginError.summary,
-              detail: this.authService.error() ?? AUTH_SESSION_MESSAGES.loginError.detail,
-            });
+            this.showAlert(
+              'error',
+              AUTH_SESSION_MESSAGES.loginError.summary,
+              this.authService.error() ?? AUTH_SESSION_MESSAGES.loginError.detail,
+            );
           },
         });
     }
+  }
+
+  private showAlert(
+    severity: 'error' | 'warn' | 'success' | 'info',
+    summary: string,
+    detail: string,
+  ): void {
+    this.messageService.add({
+      severity,
+      summary,
+      detail,
+      life: 5000,
+      styleClass: 'parsun-login-alert',
+    });
   }
 
   getEmailError(): string {

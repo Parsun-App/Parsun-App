@@ -218,11 +218,12 @@ describe('MainLayoutComponent', () => {
             'Reporte de presupuestos',
             'Reporte de compras',
             'Reporte de cuentas por cobrar',
+            'Reporte de cierre de caja',
           ].includes(item.label ?? '') &&
           !!item.command &&
           !item.routerLink,
       );
-      expect(reports).toHaveLength(7);
+      expect(reports).toHaveLength(8);
       for (const report of reports) {
         reportActionsMock.open.mockClear();
         report.command?.({});
@@ -250,6 +251,7 @@ describe('MainLayoutComponent', () => {
         openTopProductsReportModal: vi.fn(),
         openAccountsReceivablePdfModal: vi.fn(),
         openAccountsPayablePdfModal: vi.fn(),
+        openCashClosingReportModal: vi.fn(),
         openPurchasesPdfModal: vi.fn(),
         openPurchaseInventoryReportModal: vi.fn(),
         openCompanyAuditHistory: vi.fn(),

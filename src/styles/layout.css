@@ -1,0 +1,139 @@
+:root {
+  --parsun-canvas: #f5f5f3;
+  --parsun-panel: #ffffff;
+  --parsun-ink: #171715;
+  --parsun-muted: #64645e;
+  --parsun-line: #deded9;
+  --parsun-dot: #c5c5bf;
+  --table-header-bg: var(--parsun-panel);
+  --table-header-color: #171715;
+  --table-header-hover-bg: #f0f0ed;
+  --table-header-hover-color: #171715;
+  --table-row-bg: #ffffff;
+  --table-row-color: #252522;
+  --table-row-striped-bg: #fafaf9;
+  --table-row-hover-bg: #f0f0ed;
+  --table-row-hover-color: #171715;
+  --table-border: #deded9;
+  --app-bg-primary: var(--parsun-canvas);
+  --app-bg-primary-via: var(--parsun-canvas);
+  --app-bg-primary-to: var(--parsun-canvas);
+}
+
+.my-app-dark {
+  --parsun-canvas: #0b0b0a;
+  --parsun-panel: #171715;
+  --parsun-ink: #f5f5f3;
+  --parsun-muted: #a5a59d;
+  --parsun-line: #393935;
+  --parsun-dot: #54544e;
+  --table-header-bg: var(--parsun-panel);
+  --table-header-color: #f5f5f3;
+  --table-header-hover-bg: #252522;
+  --table-header-hover-color: #f5f5f3;
+  --table-row-bg: #0b0b0a;
+  --table-row-color: #e8e8e4;
+  --table-row-striped-bg: #0f0f0e;
+  --table-row-hover-bg: #1a1a18;
+  --table-row-hover-color: #ffffff;
+  --table-border: #262624;
+  --app-bg-primary: var(--parsun-canvas);
+  --app-bg-primary-via: var(--parsun-canvas);
+  --app-bg-primary-to: var(--parsun-canvas);
+}
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--parsun-canvas);
+  color: var(--parsun-ink);
+}
+
+.parsun-panel,
+app-loading-spinner > div {
+  background: var(--parsun-panel);
+  border: 1px solid var(--parsun-line);
+  border-radius: 28px;
+  max-width: 100%;
+  @apply shadow-xl;
+  backdrop-filter: none;
+}
+
+.parsun-form-container {
+  background: var(--parsun-canvas);
+}
+.parsun-page-header {
+  text-align: left;
+  padding: 1rem 0;
+}
+.parsun-page-header h1 {
+  letter-spacing: -0.045em;
+}
+.parsun-page-icon {
+  background: var(--p-surface-900);
+  color: var(--p-surface-0);
+}
+.my-app-dark .parsun-page-icon {
+  background: var(--p-surface-0);
+  color: var(--p-surface-900);
+}
+.parsun-informative .parsun-page-icon {
+  background: var(--parsun-accent);
+  color: #fff;
+}
+.my-app-dark.parsun-informative .parsun-page-icon {
+  color: var(--p-surface-950);
+}
+.flex.flex-col.gap-6 > app-page-header > .parsun-page-header {
+  margin-bottom: 1rem;
+}
+.parsun-topbar {
+  box-shadow: none;
+  background: var(--parsun-panel);
+}
+.parsun-brand {
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.parsun-workspace {
+  background: var(--parsun-canvas);
+}
+.main-menubar.p-menubar {
+  --p-menubar-base-item-border-radius: 999px;
+  --p-menubar-item-label-font-size: 0.8125rem;
+}
+.main-menubar .p-menubar-item-link,
+.main-menubar .p-menubar-item-label {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.main-menubar .p-menubar-submenu {
+  border-radius: 20px;
+  padding: 0.5rem;
+  min-width: max-content;
+  max-width: calc(100vw - 1rem);
+}
+.main-menubar .p-menubar-submenu .p-menubar-item-link,
+.main-menubar .p-menubar-submenu .p-menubar-item-label {
+  white-space: nowrap;
+}
+.main-menubar .p-menubar-submenu.menubar-submenu-flip-x {
+  left: auto !important;
+  right: 100% !important;
+}
+.main-menubar .p-menubar-submenu.menubar-submenu-flip-y {
+  top: auto !important;
+  bottom: 0 !important;
+}
+.main-menubar .p-menubar-submenu.menubar-submenu-clamp-x {
+  left: auto !important;
+  right: 0 !important;
+  max-width: calc(100vw - 1rem);
+}
+.main-menubar .p-menubar-submenu.menubar-submenu-scroll {
+  max-height: calc(100vh - 1rem);
+  overflow-y: auto;
+}

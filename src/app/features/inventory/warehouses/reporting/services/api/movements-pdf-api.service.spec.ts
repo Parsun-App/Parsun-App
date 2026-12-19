@@ -42,7 +42,7 @@ describe('MovementsPdfApiService', () => {
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/inventory/movements/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.getAll('warehouseIds')).toEqual(['wh-001']);
+      expect(req.request.params.get('warehouseId')).toBe('wh-001');
       req.flush(mockBlob);
     });
 
@@ -62,7 +62,17 @@ describe('MovementsPdfApiService', () => {
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/inventory/movements/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.getAll('movementType')).toEqual(['IN', 'OUT']);
+      expect(req.request.params.get('movementType')).toBe('IN,OUT');
+      req.flush(mockBlob);
+    });
+
+    it('should GET with categoryId filter joined by comma', () => {
+      service.getPdf({ categoryIds: ['cat-1', 'cat-2'] }).subscribe();
+
+      const req = httpMock.expectOne(
+        (r) => r.url === '/api/reports/inventory/movements/pdf' && r.method === 'GET',
+      );
+      expect(req.request.params.get('categoryId')).toBe('cat-1,cat-2');
       req.flush(mockBlob);
     });
 
@@ -91,9 +101,9 @@ describe('MovementsPdfApiService', () => {
       const req = httpMock.expectOne(
         (r) => r.url === '/api/reports/inventory/movements/pdf' && r.method === 'GET',
       );
-      expect(req.request.params.getAll('warehouseIds')).toEqual(['wh-001']);
+      expect(req.request.params.get('warehouseId')).toBe('wh-001');
       expect(req.request.params.get('productId')).toBe('prod-001');
-      expect(req.request.params.getAll('movementType')).toEqual(['OUT', 'ADJUSTMENT']);
+      expect(req.request.params.get('movementType')).toBe('OUT,ADJUSTMENT');
       expect(req.request.params.get('dateFrom')).toBe('2025-01-01');
       expect(req.request.params.get('dateTo')).toBe('2025-12-31');
       req.flush(mockBlob);

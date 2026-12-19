@@ -1,0 +1,190 @@
+<app-modal
+  [header]="'inventory.warehouses.transferStockTitle' | translate"
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [style]="{ width: '760px' }"
+  [breakpoints]="{ '768px': '96vw' }"
+  [draggable]="false"
+>
+  <div class="mb-3 text-sm text-surface-500">{{ warehouseName() }}</div>
+  @if (stockLoading()) {
+    <div class="mb-3 flex items-center gap-2 text-sm text-surface-500">
+      <i class="pi pi-spin pi-spinner"></i>
+      <span>{{ 'inventory.warehouses.loadingCurrentStock' | translate }}</span>
+    </div>
+  }
+  <form [formGroup]="form" class="flex flex-col gap-4 py-2">
+    <div class="flex flex-col gap-1">
+      <label class="text-sm font-medium"
+        >{{ 'inventory.warehouses.destinationWarehouse' | translate }}
+        <span class="text-red-500">*</span></label
+      >
+      <p-button
+        type="button"
+        [label]="
+          destinationWarehouseName() ||
+          ('inventory.warehouses.selectDestinationWarehouse' | translate)
+        "
+        icon="pi pi-search"
+        severity="secondary"
+        [outlined]="true"
+        styleClass="w-full"
+        (onClick)="openDestinationWarehousePicker()"
+      />
+      @if (
+        form.controls.destinationWarehouseId.invalid && form.controls.destinationWarehouseId.touched
+      ) {
+        <small class="text-xs text-red-500">{{
+          'inventory.warehouses.destinationWarehouseIsRequired' | translate
+        }}</small>
+      }
+    </div>
+    <p-button
+      type="button"
+      [label]="'inventory.warehouses.addProduct' | translate"
+      icon="pi pi-search"
+      severity="secondary"
+      [outlined]="true"
+      styleClass="w-full"
+      [disabled]="!form.controls.destinationWarehouseId.value"
+      (onClick)="addProduct()"
+    />
+    @if (lineCount()) {
+      <div formArrayName="lines" class="flex flex-col gap-3">
+        @for (line of lines.controls; track $index; let i = $index) {
+          <div
+            [formGroupName]="i"
+            class="flex flex-col gap-3 rounded-xl border border-surface-200 p-3 dark:border-surface-700"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold"
+                >{{ 'inventory.warehouses.line' | translate }} {{ i + 1 }}</span
+              >
+              <p-button
+                icon="pi pi-times"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                size="small"
+                (onClick)="removeLine(i)"
+              />
+            </div>
+            <div class="flex flex-col gap-3">
+              <div class="flex min-w-0 flex-col gap-1">
+                <label class="text-sm font-medium"
+                  >{{ 'finance.billing.returns.product' | translate }}
+                  <span class="text-red-500">*</span></label
+                >
+                <span class="py-1 text-sm font-medium text-surface-900 dark:text-surface-0">{{
+                  productLabel(line.get('productId')?.value) ||
+                    ('inventory.warehouses.selectAProduct' | translate)
+                }}</span>
+                @if (line.get('productId')?.invalid && line.get('productId')?.touched) {
+                  <small class="text-xs text-red-500">{{
+                    'inventory.warehouses.aProductIsRequired' | translate
+                  }}</small>
+                }
+              </div>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="flex flex-col gap-1">
+                  <label class="text-sm font-medium"
+                    >{{ 'inventory.warehouses.quantityToTransfer' | translate }}
+                    <span class="text-red-500">*</span></label
+                  >
+                  <p-inputnumber
+                    formControlName="quantity"
+                    [locale]="locale()"
+                    [min]="0.0001"
+                    [minFractionDigits]="0"
+                    [maxFractionDigits]="4"
+                    fluid
+                  />
+                  @if (line.get('quantity')?.invalid && line.get('quantity')?.touched) {
+                    <small class="text-xs text-red-500">{{
+                      'inventory.warehouses.theQuantityMustBeGreaterThan0' | translate
+                    }}</small>
+                  }
+                </div>
+                <div class="flex flex-col gap-1">
+                  <span class="text-sm font-medium">{{
+                    'inventory.warehouses.available' | translate
+                  }}</span>
+                  <div
+                    class="flex min-h-10 items-center rounded-lg border border-surface-200 bg-surface-50 px-3 font-mono text-sm font-semibold text-surface-900 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-0"
+                  >
+                    @if (line.get('productId')?.value; as productId) {
+                      {{ availableStock(productId) | localizedNumber: '1.0-4' }}
+                    } @else {
+                      —
+                    }
+                  </div>
+                </div>
+              </div>
+              @if (line.get('productId')?.value; as productId) {
+                @let destinationCurrent = destinationStock(productId);
+                <div
+                  class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 text-xs dark:border-surface-700 dark:bg-surface-900"
+                >
+                  <span>
+                    {{ 'inventory.warehouses.sourceWarehouse' | translate }}:
+                    <strong class="font-mono">
+                      {{ availableStock(productId) | localizedNumber: '1.0-4' }} →
+                      {{ sourceResultingStock(i) | localizedNumber: '1.0-4' }}
+                    </strong>
+                  </span>
+                  <span>
+                    {{ 'inventory.warehouses.destinationWarehouse' | translate }}:
+                    <strong class="font-mono">
+                      @if (destinationCurrent !== null) {
+                        {{ destinationCurrent | localizedNumber: '1.0-4' }} →
+                        {{ destinationResultingStock(i) | localizedNumber: '1.0-4' }}
+                      } @else {
+                        —
+                      }
+                    </strong>
+                  </span>
+                </div>
+              }
+            </div>
+            @if (exceedsAvailable(i)) {
+              <small class="text-xs text-red-500">{{
+                'inventory.warehouses.quantityExceedsAvailableStock' | translate
+              }}</small>
+            }
+          </div>
+        }
+      </div>
+    }
+    <div class="flex flex-col gap-1">
+      <label class="text-sm font-medium" for="transfer-notes"
+        >{{ 'finance.billing.invoices.notes' | translate }}
+        <span class="text-red-500">*</span></label
+      >
+      <textarea
+        pTextarea
+        id="transfer-notes"
+        formControlName="notes"
+        rows="3"
+        class="w-full resize-none"
+      ></textarea>
+      @if (form.controls.notes.invalid && form.controls.notes.touched) {
+        <small class="text-xs text-red-500">{{
+          'inventory.warehouses.notesAreRequired' | translate
+        }}</small>
+      }
+    </div>
+  </form>
+  <ng-template #modalFooter>
+    <div class="flex justify-end gap-2">
+      <app-cancel-button (cancelled)="visible.set(false)" />
+      <p-button
+        [label]="'inventory.warehouses.registerTransfer' | translate"
+        icon="pi pi-check"
+        severity="contrast"
+        [loading]="submitting()"
+        [disabled]="form.invalid || hasExceededAvailable() || submitting()"
+        (onClick)="submit()"
+      />
+    </div>
+  </ng-template>
+</app-modal>

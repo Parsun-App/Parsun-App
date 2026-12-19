@@ -230,6 +230,7 @@
   "platform.auth.financeCashRegister": "Caja",
   "platform.auth.financeReceivables": "Cuentas por cobrar",
   "platform.auth.financePaymentMethods": "Métodos de pago",
+  "platform.auth.financeCashClosing": "Cierre de caja",
   "platform.auth.contactsSuppliers": "Proveedores",
   "platform.auth.viewListsAndDetails": "Ver listados y detalles",
   "platform.auth.addNewRecords": "Añadir nuevos registros",

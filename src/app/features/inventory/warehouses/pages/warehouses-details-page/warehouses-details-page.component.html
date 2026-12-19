@@ -44,7 +44,7 @@
                   />
                 }
                 <p-button
-                  [appPermission]="'EXECUTE'"
+                  [appPermissionCode]="WarehousePermission.RECORD_ENTRY"
                   [label]="'inventory.warehouses.recordEntry' | translate"
                   icon="pi pi-arrow-circle-down"
                   [link]="true"
@@ -52,11 +52,27 @@
                   styleClass="w-full justify-start text-left text-sm"
                 />
                 <p-button
-                  [appPermission]="'EXECUTE'"
+                  [appPermissionCode]="WarehousePermission.RECORD_EXIT"
                   [label]="'inventory.warehouses.recordExit' | translate"
                   icon="pi pi-arrow-circle-up"
                   [link]="true"
                   (onClick)="actionsMenu.hide(); onRegisterExit()"
+                  styleClass="w-full justify-start text-left text-sm"
+                />
+                <p-button
+                  [appPermissionCode]="WarehousePermission.RECORD_ADJUSTMENT"
+                  [label]="'inventory.warehouses.adjustStock' | translate"
+                  icon="pi pi-sliders-h"
+                  [link]="true"
+                  (onClick)="actionsMenu.hide(); onAdjustStock()"
+                  styleClass="w-full justify-start text-left text-sm"
+                />
+                <p-button
+                  [appPermissionCode]="WarehousePermission.RECORD_TRANSFER"
+                  [label]="'inventory.warehouses.transferStock' | translate"
+                  icon="pi pi-arrow-right-arrow-left"
+                  [link]="true"
+                  (onClick)="actionsMenu.hide(); onTransferStock()"
                   styleClass="w-full justify-start text-left text-sm"
                 />
                 <p-button
@@ -124,4 +140,18 @@
   [operation]="selectedOperation()"
   [visible]="operationDialogVisible()"
   (visibleChange)="operationDialogVisible.set($event)"
+/>
+
+<app-warehouse-stock-adjustment-dialog
+  [warehouseId]="warehouse()?.id ?? null"
+  [warehouseName]="warehouse()?.name ?? ''"
+  [visible]="adjustmentDialogVisible()"
+  (visibleChange)="adjustmentDialogVisible.set($event)"
+/>
+
+<app-warehouse-stock-transfer-dialog
+  [warehouseId]="warehouse()?.id ?? null"
+  [warehouseName]="warehouse()?.name ?? ''"
+  [visible]="transferDialogVisible()"
+  (visibleChange)="transferDialogVisible.set($event)"
 />

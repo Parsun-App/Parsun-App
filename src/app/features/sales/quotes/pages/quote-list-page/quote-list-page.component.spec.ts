@@ -12,6 +12,7 @@ import { QuoteApplicationService } from '@features/sales/quotes/services/applica
 import { QuoteStatus } from '@features/sales/quotes/models/enums/quote-status.enum';
 import { QuoteList } from '@features/sales/quotes/models/interfaces/quote-list.interface';
 import { PdfViewerService } from '@core/pdf-viewer';
+import { ActionDialogService } from '@shared/services/action-dialog.service';
 
 describe('QuoteListPageComponent', () => {
   let component: QuoteListPageComponent;
@@ -83,6 +84,7 @@ describe('QuoteListPageComponent', () => {
         },
         { provide: QuoteApplicationService, useValue: mockService },
         { provide: PdfViewerService, useValue: mockPdfViewer },
+        { provide: ActionDialogService, useValue: { completion: signal(null), open: vi.fn() } },
         ConfirmationService,
         MessageService,
         provideHttpClient(),
@@ -158,7 +160,7 @@ describe('QuoteListPageComponent', () => {
     expect(component.searchTerm()).toBe('');
     expect(component.first()).toBe(0);
     expect(component.rows()).toBe(10);
-    expect(component.filterStatuses()).toEqual(['DRAFT']);
+    expect(component.filterStatuses()).toEqual(['DRAFT', 'CUSTOMER_DRAFT']);
     expect(component.orderBy()).toBe('createdAt');
     expect(component.orderDir()).toBe('desc');
   });
@@ -194,8 +196,8 @@ describe('QuoteListPageComponent', () => {
       expect(component.activeFilterCount()).toBe(1);
     });
 
-    it('should not count the default DRAFT status as an active filter', () => {
-      component.filterStatuses.set(['DRAFT']);
+    it('should not count the default statuses as an active filter', () => {
+      component.filterStatuses.set(['DRAFT', 'CUSTOMER_DRAFT']);
       expect(component.activeFilterCount()).toBe(0);
     });
   });
@@ -257,7 +259,7 @@ describe('QuoteListPageComponent', () => {
       fixture.detectChanges();
       component.filterStatuses.set(['CONVERTED_TO_ORDER']);
       component.clearFilters();
-      expect(component.filterStatuses()).toEqual(['DRAFT']);
+      expect(component.filterStatuses()).toEqual(['DRAFT', 'CUSTOMER_DRAFT']);
       expect(component.first()).toBe(0);
     });
 
@@ -396,6 +398,33 @@ describe('QuoteListPageComponent', () => {
     expect(component.quoteToConvertToOrder()).toEqual(mockQuotes[0]);
     actions.find((action) => action.label === 'Convertir a factura')?.command();
     expect(component.invoiceDialogVisible()).toBe(true);
+  });
+
+  it('should disable conversions for customer drafts without assigned stock', () => {
+    const customerDraft: QuoteList = {
+      ...mockQuotes[0],
+      id: 'q-draft',
+      status: QuoteStatus.CUSTOMER_DRAFT,
+      stockAssigned: false,
+    };
+    const actions = component.actionsFor(customerDraft);
+
+    expect(actions.map((action) => action.label)).toContain('Asignar stock');
+    expect(actions.find((action) => action.label === 'Convertir a pedido')?.disabled).toBe(true);
+    expect(actions.find((action) => action.label === 'Convertir a factura')?.disabled).toBe(true);
+  });
+
+  it('should enable conversions for customer drafts with assigned stock', () => {
+    const customerDraft: QuoteList = {
+      ...mockQuotes[0],
+      id: 'q-draft',
+      status: QuoteStatus.CUSTOMER_DRAFT,
+      stockAssigned: true,
+    };
+    const actions = component.actionsFor(customerDraft);
+
+    expect(actions.find((action) => action.label === 'Convertir a pedido')?.disabled).toBe(false);
+    expect(actions.find((action) => action.label === 'Convertir a factura')?.disabled).toBe(false);
   });
 
   it('should show the conversion conflict returned by the backend', () => {

@@ -22,9 +22,12 @@ import {
   WarehouseStockOperation,
   WarehouseStockOperationDialogComponent,
 } from '@features/inventory/warehouses/components/warehouse-stock-operation-dialog/warehouse-stock-operation-dialog.component';
+import { WarehouseStockAdjustmentDialogComponent } from '@features/inventory/warehouses/components/warehouse-stock-adjustment-dialog/warehouse-stock-adjustment-dialog.component';
+import { WarehouseStockTransferDialogComponent } from '@features/inventory/warehouses/components/warehouse-stock-transfer-dialog/warehouse-stock-transfer-dialog.component';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { WAREHOUSE_ERROR_MESSAGES } from '@features/inventory/warehouses/messages/error-messages';
 import { WAREHOUSE_SUCCESS_MESSAGES } from '@features/inventory/warehouses/messages/success-messages';
+import { WarehousePermission } from '@features/inventory/warehouses/permissions';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { BackButtonComponent } from '@shared/components/ui/back-button/back-button.component';
@@ -47,6 +50,8 @@ import { BackButtonComponent } from '@shared/components/ui/back-button/back-butt
     PageHeaderComponent,
     StatusBadgeComponent,
     WarehouseStockOperationDialogComponent,
+    WarehouseStockAdjustmentDialogComponent,
+    WarehouseStockTransferDialogComponent,
   ],
   providers: [provideTranslatedConfirmation()],
   templateUrl: './warehouses-details-page.component.html',
@@ -60,10 +65,13 @@ export class WarehousesDetailsPageComponent implements OnInit {
   private readonly messageService = inject(MessageService);
   private readonly confirmationService = inject(ConfirmationService);
 
+  readonly WarehousePermission = WarehousePermission;
   readonly warehouse = signal<WarehouseDetails | null>(null);
   readonly loading = signal(false);
   readonly operationDialogVisible = signal(false);
   readonly selectedOperation = signal<WarehouseStockOperation>('entry');
+  readonly adjustmentDialogVisible = signal(false);
+  readonly transferDialogVisible = signal(false);
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -76,6 +84,14 @@ export class WarehousesDetailsPageComponent implements OnInit {
 
   onRegisterExit(): void {
     this.openOperation('exit');
+  }
+
+  onAdjustStock(): void {
+    this.adjustmentDialogVisible.set(true);
+  }
+
+  onTransferStock(): void {
+    this.transferDialogVisible.set(true);
   }
 
   onViewStock(): void {

@@ -144,6 +144,16 @@
                   <span class="font-mono font-semibold" [class]="amountColor('success')">
                     {{ payment.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                   </span>
+                  @if ((payment.balanceAmount ?? 0) > 0) {
+                    <div class="mt-0.5 text-xs text-surface-500">
+                      {{ 'finance.billing.invoices.creditBalance' | translate }}:
+                      {{ payment.balanceAmount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                    </div>
+                    <div class="text-xs text-surface-500">
+                      {{ 'finance.treasury.receivables.paymentMethod' | translate }}:
+                      {{ payment.cashAmount ?? 0 | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                    </div>
+                  }
                 </td>
                 <td>
                   <span class="text-sm text-surface-600 dark:text-surface-400">{{
@@ -181,8 +191,20 @@
                 class="flex items-center justify-between py-2 border-t border-surface-200 dark:border-surface-700"
               >
                 <span class="text-sm text-surface-500">{{ 'shared.amount' | translate }}</span>
-                <span class="font-mono font-bold" [class]="amountColor('success')">
-                  {{ payment.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                <span class="text-right">
+                  <span class="block font-mono font-bold" [class]="amountColor('success')">
+                    {{ payment.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                  </span>
+                  @if ((payment.balanceAmount ?? 0) > 0) {
+                    <span class="block text-xs text-surface-500">
+                      {{ 'finance.billing.invoices.creditBalance' | translate }}:
+                      {{ payment.balanceAmount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                    </span>
+                    <span class="block text-xs text-surface-500">
+                      {{ 'finance.treasury.receivables.paymentMethod' | translate }}:
+                      {{ payment.cashAmount ?? 0 | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                    </span>
+                  }
                 </span>
               </div>
               <div class="flex items-center justify-between pt-2">

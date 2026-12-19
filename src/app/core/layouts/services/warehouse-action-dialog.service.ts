@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-export type WarehouseOperationKind = 'entry' | 'exit';
+export type WarehouseOperationKind = 'entry' | 'exit' | 'adjustment' | 'transfer';
 
 export interface WarehouseActionDialogRequest {
   warehouseId: string;

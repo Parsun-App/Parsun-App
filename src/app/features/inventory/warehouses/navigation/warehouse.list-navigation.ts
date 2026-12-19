@@ -6,6 +6,7 @@ import {
   listAction,
   recordActions,
 } from '@core/layouts/config/list-navigation.types';
+import { WarehousePermission } from '@features/inventory/warehouses/permissions';
 
 export const WAREHOUSE_LIST_NAVIGATION: ListNavigationDefinition = {
   route: '/inventory/warehouses',
@@ -40,6 +41,18 @@ export const WAREHOUSE_LIST_NAVIGATION: ListNavigationDefinition = {
       'arrow-circle-up',
       BusinessModule.INVENTORY_WAREHOUSES,
     ),
+    {
+      label: 'Ajustar stock',
+      requiredPermissionCode: WarehousePermission.RECORD_ADJUSTMENT,
+      icon: 'pi pi-sliders-h',
+      module: BusinessModule.INVENTORY_WAREHOUSES,
+    },
+    {
+      label: 'Trasladar stock',
+      requiredPermissionCode: WarehousePermission.RECORD_TRANSFER,
+      icon: 'pi pi-arrow-right-arrow-left',
+      module: BusinessModule.INVENTORY_WAREHOUSES,
+    },
     ...recordActions(),
     history(),
   ],

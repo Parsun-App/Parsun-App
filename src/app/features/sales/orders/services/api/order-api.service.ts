@@ -97,6 +97,7 @@ interface OrderListApiResponse {
   lineCount: number;
   invoiceId: string | null;
   createdAt: string;
+  stockAssigned?: boolean;
   lines?: OrderLineApiResponse[];
 }
 
@@ -134,9 +135,10 @@ export class OrderApiService {
     let params = new HttpParams();
     if (filters?.action) params = params.set('action', filters.action);
     if (filters?.search) params = params.set('search', filters.search);
-    if (filters?.status) params = params.set('status', filters.status);
-    if (filters?.statuses?.length) {
-      filters.statuses.forEach((status) => (params = params.append('status', status)));
+    if (filters?.status) {
+      params = params.set('status', filters.status);
+    } else if (filters?.statuses?.length) {
+      params = params.set('status', filters.statuses.join(','));
     }
     if (filters?.dateFrom) params = params.set('fromDate', filters.dateFrom);
     if (filters?.dateTo) params = params.set('toDate', filters.dateTo);
@@ -167,6 +169,7 @@ export class OrderApiService {
       status: r.status as OrderStatus,
       totalAmount: r.subtotal,
       createdAt: r.createdAt,
+      stockAssigned: !!r.stockAssigned,
       lines: r.lines?.map((line) => this.toOrderItemDetail(line)),
     };
   }

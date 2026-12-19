@@ -188,7 +188,7 @@ export class PaymentFormDialogComponent implements OnInit {
     return this.mode() === 'single' || this.mode() === 'partial' || this.mode() === 'validation';
   });
 
-  protected balanceAllowed = computed(() => this.mode() !== 'validation');
+  protected balanceAllowed = computed(() => true);
 
   protected readonly submitPermissionCode = computed<ReceivablePermission>(() => {
     switch (this.mode()) {
@@ -327,7 +327,7 @@ export class PaymentFormDialogComponent implements OnInit {
         paymentDate: this.formatDate(formValue.paymentDate),
         notes: formValue.notes?.trim() || undefined,
         justificante: formValue.justificante || undefined,
-        useBalance: this.mode() === 'validation' ? false : this.useBalance(),
+        useBalance: this.useBalance(),
         balanceAmount: this.balanceApplied(),
       };
 

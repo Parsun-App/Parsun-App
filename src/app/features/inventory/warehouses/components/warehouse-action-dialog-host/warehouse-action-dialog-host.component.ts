@@ -4,12 +4,18 @@ import {
   WarehouseOperationKind,
 } from '@core/layouts/services/warehouse-action-dialog.service';
 import { WarehouseStockOperationDialogComponent } from '@features/inventory/warehouses/components/warehouse-stock-operation-dialog/warehouse-stock-operation-dialog.component';
+import { WarehouseStockAdjustmentDialogComponent } from '@features/inventory/warehouses/components/warehouse-stock-adjustment-dialog/warehouse-stock-adjustment-dialog.component';
+import { WarehouseStockTransferDialogComponent } from '@features/inventory/warehouses/components/warehouse-stock-transfer-dialog/warehouse-stock-transfer-dialog.component';
 
 @Component({
   selector: 'app-warehouse-action-dialog-host',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [WarehouseStockOperationDialogComponent],
+  imports: [
+    WarehouseStockOperationDialogComponent,
+    WarehouseStockAdjustmentDialogComponent,
+    WarehouseStockTransferDialogComponent,
+  ],
   templateUrl: './warehouse-action-dialog-host.component.html',
 })
 export class WarehouseActionDialogHostComponent {

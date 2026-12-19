@@ -1,9 +1,25 @@
 @if (warehouseId()) {
-  <app-warehouse-stock-operation-dialog
-    [warehouseId]="warehouseId()"
-    [warehouseName]="warehouseName()"
-    [operation]="operation()"
-    [visible]="visible()"
-    (visibleChange)="onVisibleChange($event)"
-  />
+  @if (operation() === 'adjustment') {
+    <app-warehouse-stock-adjustment-dialog
+      [warehouseId]="warehouseId()"
+      [warehouseName]="warehouseName()"
+      [visible]="visible()"
+      (visibleChange)="onVisibleChange($event)"
+    />
+  } @else if (operation() === 'transfer') {
+    <app-warehouse-stock-transfer-dialog
+      [warehouseId]="warehouseId()"
+      [warehouseName]="warehouseName()"
+      [visible]="visible()"
+      (visibleChange)="onVisibleChange($event)"
+    />
+  } @else {
+    <app-warehouse-stock-operation-dialog
+      [warehouseId]="warehouseId()"
+      [warehouseName]="warehouseName()"
+      [operation]="operation() === 'exit' ? 'exit' : 'entry'"
+      [visible]="visible()"
+      (visibleChange)="onVisibleChange($event)"
+    />
+  }
 }

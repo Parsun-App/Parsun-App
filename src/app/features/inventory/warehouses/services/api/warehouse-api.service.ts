@@ -10,6 +10,8 @@ import {
   WarehouseUpdate,
   StockEntryRequest,
   StockExitRequest,
+  StockAdjustmentRequest,
+  StockTransferRequest,
   WarehouseStockItem,
   WarehouseMovementItem,
   MovementFilters,
@@ -89,6 +91,14 @@ export class WarehouseApiService {
 
   addExit(id: string, data: StockExitRequest): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${id}/stock/exit`, data);
+  }
+
+  adjustStock(id: string, data: StockAdjustmentRequest): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/stock/adjustment`, data);
+  }
+
+  transferStock(id: string, data: StockTransferRequest): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/stock/transfer`, data);
   }
 
   getStock(id: string): Observable<WarehouseStockItem[]> {

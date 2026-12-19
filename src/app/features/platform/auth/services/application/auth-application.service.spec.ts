@@ -557,6 +557,36 @@ describe('AuthService', () => {
       });
     });
 
+    it('should explain that inactive accounts cannot sign in', () => {
+      mockApiService.login.mockReturnValue(
+        throwError(() => ({
+          status: 401,
+          error: { message: 'La cuenta no está activa' },
+        })),
+      );
+
+      service.login({ email: 'test@test.com', password: 'pass' }).subscribe({
+        error: () => {
+          expect(service.error()).toContain('desactivada');
+        },
+      });
+    });
+
+    it('should use the backend credentials message when provided', () => {
+      mockApiService.login.mockReturnValue(
+        throwError(() => ({
+          status: 401,
+          error: { message: 'El correo electrónico o la contraseña no son correctos' },
+        })),
+      );
+
+      service.login({ email: 'test@test.com', password: 'pass' }).subscribe({
+        error: () => {
+          expect(service.error()).toBe('El correo electrónico o la contraseña no son correctos');
+        },
+      });
+    });
+
     it('should return server error message for status 500', () => {
       mockApiService.login.mockReturnValue(throwError(() => ({ status: 500 })));
 

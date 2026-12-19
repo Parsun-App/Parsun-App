@@ -129,6 +129,19 @@ describe('InvoiceListPageComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('opens the note dialog without requesting invoice details', () => {
+    const invoiceApi = TestBed.inject(InvoiceApiService) as unknown as {
+      getById: ReturnType<typeof vi.fn>;
+    };
+    invoiceApi.getById.mockClear();
+
+    component.onAddNote(mockInvoices[0]);
+
+    expect(invoiceApi.getById).not.toHaveBeenCalled();
+    expect(component.noteDialogVisible()).toBe(true);
+    expect(component.noteInvoice()).toEqual({ id: 'inv-001', invoiceNumber: 'FAC-001' });
+  });
+
   it('exposes one internal delete action without routing', () => {
     const deletion = TestBed.inject(DeleteDialogService);
     const deleteActions = component
@@ -191,9 +204,15 @@ describe('InvoiceListPageComponent', () => {
     ).toEqual(['SALES_INVOICES_CREDIT_NOTES_CREATE', 'SALES_INVOICES_DEBIT_NOTES_CREATE']);
   });
 
-  it('should load invoices on init', () => {
+  it('should load invoices on init with the app default statuses', () => {
     fixture.detectChanges();
-    expect(mockService.loadAll).toHaveBeenCalled();
+    expect(mockService.loadAll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        statuses: ['DRAFT', 'PENDING_PAYMENT', 'PARTIALLY_PAID'],
+        orderBy: 'createdAt',
+        orderDir: 'desc',
+      }),
+    );
   });
 
   describe('computed signals', () => {
@@ -302,7 +321,7 @@ describe('InvoiceListPageComponent', () => {
       component.selectedStatuses.set(['DRAFT']);
       component.filterPaymentType.set('CASH');
       component.clearFilters();
-      expect(component.selectedStatuses()).toEqual([]);
+      expect(component.selectedStatuses()).toEqual(component.defaultStatuses);
       expect(component.filterPaymentType()).toBe('');
     });
 

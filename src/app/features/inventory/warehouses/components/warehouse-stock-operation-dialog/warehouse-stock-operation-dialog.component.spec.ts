@@ -66,6 +66,7 @@ describe('WarehouseStockOperationDialogComponent', () => {
   };
 
   beforeEach(() => {
+    vi.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [WarehouseStockOperationDialogComponent],
       providers: [
@@ -90,18 +91,19 @@ describe('WarehouseStockOperationDialogComponent', () => {
 
     expect(warehouseService.getStock).toHaveBeenCalledWith('wh-1');
     expect(component.stock()).toHaveLength(1);
+    expect(component.lines.length).toBe(0);
   });
 
   it('submits an entry through the warehouse service', () => {
     fixture.componentRef.setInput('operation', 'entry');
     fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
-    component.lines.at(0).patchValue({ productId: 'p1', quantity: 2 });
+    component.addLine().patchValue({ productId: 'p1', quantity: 2, notes: 'Compra' });
 
     component.submit();
 
     expect(warehouseService.addEntry).toHaveBeenCalledWith('wh-1', {
-      items: [{ productId: 'p1', quantity: 2 }],
+      items: [{ productId: 'p1', quantity: 2, notes: 'Compra' }],
     });
   });
 
@@ -109,20 +111,56 @@ describe('WarehouseStockOperationDialogComponent', () => {
     fixture.componentRef.setInput('operation', 'exit');
     fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
-    component.lines.at(0).patchValue({ productId: 'p1', quantity: 2 });
+    component.addLine().patchValue({ productId: 'p1', quantity: 2, notes: 'Venta' });
 
     component.submit();
 
     expect(warehouseService.addExit).toHaveBeenCalledWith('wh-1', {
-      items: [{ productId: 'p1', quantity: 2 }],
+      items: [{ productId: 'p1', quantity: 2, notes: 'Venta' }],
     });
+  });
+
+  it('blocks exits exceeding the available stock', () => {
+    fixture.componentRef.setInput('operation', 'exit');
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    component.addLine().patchValue({ productId: 'p1', quantity: 11, notes: 'Venta' });
+
+    expect(component.exceedsStock(0)).toBe(true);
+    expect(component.hasExceededStock()).toBe(true);
+    component.submit();
+
+    expect(warehouseService.addExit).not.toHaveBeenCalled();
+  });
+
+  it('blocks exits of products without stock in the warehouse', () => {
+    fixture.componentRef.setInput('operation', 'exit');
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    component.addLine().patchValue({ productId: 'p2', quantity: 1, notes: 'Venta' });
+
+    expect(component.exceedsStock(0)).toBe(true);
+    component.submit();
+
+    expect(warehouseService.addExit).not.toHaveBeenCalled();
+  });
+
+  it('does not submit without line notes', () => {
+    fixture.componentRef.setInput('operation', 'exit');
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    component.addLine().patchValue({ productId: 'p1', quantity: 2, notes: '   ' });
+
+    component.submit();
+
+    expect(warehouseService.addExit).not.toHaveBeenCalled();
   });
 
   it('shows the components consumed by a composite entry', () => {
     fixture.componentRef.setInput('operation', 'entry');
     fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
-    component.lines.at(0).patchValue({ productId: 'p2', quantity: 3 });
+    component.addLine().patchValue({ productId: 'p2', quantity: 3 });
 
     component.onProductSelected('p2');
     fixture.detectChanges();
@@ -159,7 +197,7 @@ describe('WarehouseStockOperationDialogComponent', () => {
   });
 
   it('excludes products already used by other lines', () => {
-    component.lines.at(0).patchValue({ productId: 'p1' });
+    component.addLine().patchValue({ productId: 'p1' });
     component.addLine().patchValue({ productId: 'p2' });
 
     component.openProductPicker(1);

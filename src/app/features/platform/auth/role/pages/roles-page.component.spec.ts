@@ -159,4 +159,24 @@ describe('Role permissions', () => {
     expect(component.allPermissionCodes).toContain('COMPANY_VIEW');
     expect(component.allPermissionCodes).toContain('COMPANY_EDIT');
   });
+
+  it('shows cash closing permissions under treasury in role details', () => {
+    component.edit(role(['FINANCE_TREASURY_CASH_CLOSING_REPORT_PDF']));
+
+    const treasury = component.catalogAreas
+      .find((area) => area.areaKey === 'navigation.labels.finance')
+      ?.sections.find((section) => section.sectionKey === 'navigation.labels.treasury');
+    expect(treasury?.modules.map((module) => module.moduleKey)).toEqual([
+      'navigation.labels.accountsReceivable',
+      'navigation.labels.accountsPayable',
+      'navigation.labels.paymentMethods',
+      'navigation.labels.cashClosing',
+    ]);
+    expect(
+      component
+        .grantedGroups()
+        .find((group) => group.moduleKey === 'navigation.labels.cashClosing')
+        ?.permissions.map((permission) => permission.code),
+    ).toEqual(['FINANCE_TREASURY_CASH_CLOSING_REPORT_PDF']);
+  });
 });

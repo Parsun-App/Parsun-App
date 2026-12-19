@@ -21,9 +21,14 @@ import { InputTextModule } from 'primeng/inputtext';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { MessageService } from 'primeng/api';
+import { catchError, forkJoin, map, of } from 'rxjs';
 import { ReturnApiService } from '@features/sales/invoices/services/api/return-api.service';
-import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
+import {
+  InvoiceDetails,
+  InvoiceLineDetail,
+} from '@features/sales/invoices/models/interfaces/invoice-details.interface';
 import { ReturnType } from '@features/sales/invoices/models/enums/return-type.enum';
+import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 import { WarehouseApiService } from '@features/inventory/warehouses/services/api/warehouse-api.service';
 import { SingleWarehouseResolverService } from '@features/inventory/warehouses/services/application/single-warehouse-resolver.service';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
@@ -70,6 +75,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
 })
 export class ReturnFormDialogComponent implements OnInit {
   private readonly returnApi = inject(ReturnApiService);
+  private readonly productApi = inject(ProductApiService);
   private readonly warehouseApi = inject(WarehouseApiService);
   private readonly singleWarehouseResolver = inject(SingleWarehouseResolverService);
   private readonly messageService = inject(MessageService);
@@ -86,6 +92,7 @@ export class ReturnFormDialogComponent implements OnInit {
   readonly returnLines = signal<InvoiceLineFormData[]>([]);
   readonly warehouses = signal<{ id: string; name: string }[]>([]);
   readonly singleWarehouse = signal<SingleWarehouseContext | null>(null);
+  private readonly productUnits = signal<Record<string, string>>({});
 
   readonly selectedReturnType = signal<ReturnType>(ReturnType.MANUAL);
   readonly reason = signal('');
@@ -108,7 +115,7 @@ export class ReturnFormDialogComponent implements OnInit {
   readonly canSubmit = computed(() => {
     if (!this.reason().trim()) return false;
     const lines = this.returnLines();
-    if (lines.length === 0 || lines.some((l) => l.quantity <= 0)) return false;
+    if (!lines.some((l) => l.quantity > 0) || lines.some((l) => l.quantity < 0)) return false;
     if (this.selectedReturnType() === ReturnType.AUTOMATIC && !this.autoWarehouseId()) return false;
     return true;
   });
@@ -131,6 +138,7 @@ export class ReturnFormDialogComponent implements OnInit {
 
   private initLines(): void {
     this.resolveSingleWarehouse(this.invoice().customerId);
+    this.productUnits.set({});
     this.returnLines.set(
       this.invoice().lines.map((l) => ({
         invoiceLineId: l.id,
@@ -143,6 +151,54 @@ export class ReturnFormDialogComponent implements OnInit {
         baseUnit: l.baseUnit,
       })),
     );
+    this.resolveProductUnits();
+  }
+
+  private resolveProductUnits(): void {
+    const lines = this.invoice().lines;
+    const knownUnits = new Map<string, string>();
+    for (const line of lines) {
+      if (line.baseUnit) knownUnits.set(line.productId, line.baseUnit);
+    }
+
+    const missingProductIds = [...new Set(lines.map((line) => line.productId))].filter(
+      (id) => !knownUnits.has(id),
+    );
+    if (missingProductIds.length === 0) {
+      this.productUnits.set(this.unitsRecord(knownUnits));
+      return;
+    }
+
+    forkJoin(
+      missingProductIds.map((id) =>
+        this.productApi.getById(id).pipe(
+          map((product) => ({ id, baseUnit: product.baseUnit })),
+          catchError(() => of(null)),
+        ),
+      ),
+    ).subscribe((products) => {
+      for (const product of products) {
+        if (product?.baseUnit) knownUnits.set(product.id, product.baseUnit);
+      }
+      this.productUnits.set(this.unitsRecord(knownUnits));
+      this.applyResolvedUnits(knownUnits);
+    });
+  }
+
+  private unitsRecord(units: Map<string, string>): Record<string, string> {
+    return Object.fromEntries(units);
+  }
+
+  private applyResolvedUnits(units: Map<string, string>): void {
+    this.returnLines.update((lines) =>
+      lines.map((line) =>
+        line.baseUnit ? line : { ...line, baseUnit: units.get(line.productId) },
+      ),
+    );
+  }
+
+  private baseUnitFor(line: InvoiceLineDetail): string | undefined {
+    return line.baseUnit ?? this.productUnits()[line.productId];
   }
 
   onLinesChange(lines: InvoiceLineFormData[]): void {
@@ -170,7 +226,7 @@ export class ReturnFormDialogComponent implements OnInit {
             warehouseId,
             unitPrice: l.unitPrice,
             warehouseAllocations: [{ warehouseId, allocated: remaining }],
-            baseUnit: l.baseUnit,
+            baseUnit: this.baseUnitFor(l),
           };
         }),
     );
@@ -185,17 +241,19 @@ export class ReturnFormDialogComponent implements OnInit {
       .create(this.invoice().id, {
         returnType: this.selectedReturnType(),
         reason: this.reason().trim(),
-        lines: this.returnLines().map((l) => ({
-          invoiceLineId: l.invoiceLineId,
-          productId: l.productId,
-          quantity: l.quantity,
-          unitPrice: l.unitPrice,
-          subtotal: l.quantity * l.unitPrice,
-          allocations: l.warehouseAllocations.map((a) => ({
-            warehouseId: a.warehouseId,
-            allocated: a.allocated,
+        lines: this.returnLines()
+          .filter((l) => l.quantity > 0)
+          .map((l) => ({
+            invoiceLineId: l.invoiceLineId,
+            productId: l.productId,
+            quantity: l.quantity,
+            unitPrice: l.unitPrice,
+            subtotal: l.quantity * l.unitPrice,
+            allocations: l.warehouseAllocations.map((a) => ({
+              warehouseId: a.warehouseId,
+              allocated: a.allocated,
+            })),
           })),
-        })),
       })
       .subscribe({
         next: () => {
@@ -224,6 +282,7 @@ export class ReturnFormDialogComponent implements OnInit {
     this.reason.set('');
     this.selectedReturnType.set(ReturnType.MANUAL);
     this.autoWarehouseId.set('');
+    this.productUnits.set({});
     this.returnLines.set([]);
     this.cancelled.emit();
   }

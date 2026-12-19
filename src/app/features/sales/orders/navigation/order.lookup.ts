@@ -2,6 +2,7 @@ import { map } from 'rxjs';
 import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
 import {
+  ORDER_DEFAULT_FILTER_STATUSES,
   ORDER_STATUS_LABELS,
   OrderStatus,
 } from '@features/sales/orders/models/enums/order-status.enum';
@@ -33,14 +34,19 @@ export const ORDER_LOOKUP: LookupDefinition = {
   load: (injector, query) => {
     const api = injector.get(OrderApiService);
     const action = documentListAction(query.label);
-    const listAction = action === 'CANCEL' ? undefined : action;
+    const statuses =
+      query.label === 'Asignar stock'
+        ? [OrderStatus.CUSTOMER_DRAFT]
+        : action
+          ? undefined
+          : arrayLookupFilter(query.filters['status']);
     return api
       .getAll({
         page: query.page,
         size: query.size,
         search: query.search || undefined,
-        action: listAction,
-        ...(listAction ? {} : { statuses: arrayLookupFilter(query.filters['status']) }),
+        action,
+        ...(statuses ? { statuses } : {}),
         dateFrom: textLookupFilter(query.filters['dateFrom']),
         dateTo: textLookupFilter(query.filters['dateTo']),
         orderBy: 'createdAt',
@@ -52,6 +58,11 @@ export const ORDER_LOOKUP: LookupDefinition = {
             id: item.id,
             label: item.orderNumber,
             description: lookupDescription(item.customerAlias, lookupStatusKey(item.status)),
+            disabled:
+              query.label === 'Confirmar' &&
+              item.status === OrderStatus.CUSTOMER_DRAFT &&
+              !item.stockAssigned,
+            data: item,
             cells: {
               number: item.orderNumber,
               customer: item.customerAlias,
@@ -62,13 +73,16 @@ export const ORDER_LOOKUP: LookupDefinition = {
         ),
       );
   },
-  filters: () => [
+  filters: (sources) => [
     {
       key: 'status',
       label: 'navigation.filters.status',
       kind: 'multiselect',
       options: ORDER_STATUS_OPTIONS,
-      defaultValue: [OrderStatus.DRAFT],
+      defaultValue:
+        sources.actionLabel === 'Asignar stock'
+          ? [OrderStatus.CUSTOMER_DRAFT]
+          : [...ORDER_DEFAULT_FILTER_STATUSES],
     },
     {
       key: 'dateFrom',

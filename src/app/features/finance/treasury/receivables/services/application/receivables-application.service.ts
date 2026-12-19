@@ -12,7 +12,10 @@ import { RECEIVABLES_SUCCESS_MESSAGES } from '@features/finance/treasury/receiva
 import { GlobalDebtSummary } from '@features/finance/treasury/receivables/models/interfaces/global-debt-summary.interface';
 import { CustomerDebtList } from '@features/finance/treasury/receivables/models/interfaces/customer-debt-list.interface';
 import { CustomerDebtSummary } from '@features/finance/treasury/receivables/models/interfaces/customer-debt-summary.interface';
-import { CustomerInvoiceDebt } from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
+import {
+  CustomerInvoiceDebt,
+  DEFAULT_DEBT_INVOICE_STATUSES,
+} from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
 import { PendingPayment } from '@features/finance/treasury/receivables/models/interfaces/pending-payment.interface';
 import {
   PaymentResult,
@@ -304,12 +307,17 @@ export class ReceivablesApplicationService {
           return throwError(() => new Error(RECEIVABLES_ERROR_MESSAGES.CREATE_PAYMENT_FAILED));
         }
         const plannedAmount = Number(plans.reduce((sum, plan) => sum + plan.amount, 0).toFixed(2));
+        const balanceAmount =
+          request.useBalance && request.balanceAmount
+            ? Number(Math.min(request.balanceAmount, plannedAmount).toFixed(2))
+            : 0;
         return this.api.createPayment({
           customerId,
           targets: plans.map((plan) => ({ invoiceId: plan.invoiceId, amount: plan.amount })),
           status: 'PENDING',
           amount: plannedAmount,
           paymentMethodId: request.paymentMethodId,
+          ...(balanceAmount > 0 ? { balanceAmount } : {}),
           ...(request.referenceNumber ? { referenceNumber: request.referenceNumber } : {}),
           ...(request.notes ? { notes: request.notes } : {}),
           ...(request.justificante ? { justificante: request.justificante } : {}),
@@ -351,22 +359,28 @@ export class ReceivablesApplicationService {
       page: number,
       collected: CustomerInvoiceDebt[],
     ): Observable<CustomerInvoiceDebt[]> => {
-      return this.api.getCustomerInvoices(customerId, { page, size: pageSize }).pipe(
-        switchMap((response) => {
-          const content = response.content ?? [];
-          const merged = [...collected, ...content];
-          const available = merged.reduce((sum, invoice) => {
-            const value = Number(invoice.realBalance ?? invoice.balance ?? 0);
-            return sum + (Number.isFinite(value) && value > 0 ? value : 0);
-          }, 0);
-          const total = response.totalElements ?? 0;
-          const hasMore = content.length > 0 && (page + 1) * pageSize < total;
-          if (hasMore && available < amount) {
-            return fetchPage(page + 1, merged);
-          }
-          return of(merged);
-        }),
-      );
+      return this.api
+        .getCustomerInvoices(customerId, {
+          page,
+          size: pageSize,
+          statuses: [...DEFAULT_DEBT_INVOICE_STATUSES],
+        })
+        .pipe(
+          switchMap((response) => {
+            const content = response.content ?? [];
+            const merged = [...collected, ...content];
+            const available = merged.reduce((sum, invoice) => {
+              const value = Number(invoice.realBalance ?? invoice.balance ?? 0);
+              return sum + (Number.isFinite(value) && value > 0 ? value : 0);
+            }, 0);
+            const total = response.totalElements ?? 0;
+            const hasMore = content.length > 0 && (page + 1) * pageSize < total;
+            if (hasMore && available < amount) {
+              return fetchPage(page + 1, merged);
+            }
+            return of(merged);
+          }),
+        );
     };
     return fetchPage(0, []);
   }

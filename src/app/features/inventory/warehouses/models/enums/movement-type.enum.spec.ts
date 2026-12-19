@@ -15,15 +15,17 @@ describe('MovementType', () => {
       'RETURN_ENTRY',
       'CANCEL_ENTRY',
       'SALE_EXIT',
+      'PURCHASE_RETURN_EXIT',
     ];
     expect(types).toContain('ENTRY');
     expect(types).toContain('EXIT');
     expect(types).toContain('ADJUSTMENT');
     expect(types).toContain('TRANSFER_IN');
     expect(types).toContain('TRANSFER_OUT');
+    expect(types).toContain('PURCHASE_RETURN_EXIT');
   });
 
-  it('should have exactly 9 type values', () => {
+  it('should have exactly 10 type values', () => {
     const types: MovementType[] = [
       'ENTRY',
       'EXIT',
@@ -34,8 +36,9 @@ describe('MovementType', () => {
       'RETURN_ENTRY',
       'CANCEL_ENTRY',
       'SALE_EXIT',
+      'PURCHASE_RETURN_EXIT',
     ];
-    expect(types).toHaveLength(9);
+    expect(types).toHaveLength(10);
   });
 });
 
@@ -50,9 +53,10 @@ describe('MOVEMENT_TYPE_LABELS', () => {
     expect(MOVEMENT_TYPE_LABELS.RETURN_ENTRY).toBe('Entrada por devolución');
     expect(MOVEMENT_TYPE_LABELS.CANCEL_ENTRY).toBe('Entrada por cancelación');
     expect(MOVEMENT_TYPE_LABELS.SALE_EXIT).toBe('Salida por venta');
+    expect(MOVEMENT_TYPE_LABELS.PURCHASE_RETURN_EXIT).toBe('Salida por devolución de compra');
   });
 
-  it('should have exactly 9 labels', () => {
-    expect(Object.keys(MOVEMENT_TYPE_LABELS).length).toBe(9);
+  it('should have exactly 10 labels', () => {
+    expect(Object.keys(MOVEMENT_TYPE_LABELS).length).toBe(10);
   });
 });

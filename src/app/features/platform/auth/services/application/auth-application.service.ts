@@ -452,8 +452,15 @@ export class AuthService {
   }
 
   private getErrorMessage(err: unknown): string {
-    const httpError = err as { status?: number };
+    const httpError = err as { status?: number; error?: { message?: unknown } };
     const status = httpError.status ?? -1;
+    const serverMessage =
+      typeof httpError.error?.message === 'string' ? httpError.error.message.trim() : '';
+    const normalized = serverMessage.toLowerCase();
+    if (normalized.includes('not active') || normalized.includes('no está activa')) {
+      return 'La cuenta está desactivada. Contacta con el administrador.';
+    }
+    if (status === 401 && serverMessage) return serverMessage;
 
     return AUTH_HTTP_ERRORS[status] ?? AUTH_DEFAULT_ERROR_MESSAGE;
   }

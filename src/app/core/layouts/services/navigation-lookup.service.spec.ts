@@ -178,5 +178,21 @@ describe('NavigationLookupService', () => {
       warehouseName: 'Central',
       operation: 'entry',
     });
+
+    lookup.open('/inventory/warehouses', 'Ajustar stock');
+    await navigation.select(navigation.session()!.records()[0]);
+    expect(warehouses.request()).toEqual({
+      warehouseId: 'w1',
+      warehouseName: 'Central',
+      operation: 'adjustment',
+    });
+
+    lookup.open('/inventory/warehouses', 'Trasladar stock');
+    await navigation.select(navigation.session()!.records()[0]);
+    expect(warehouses.request()).toEqual({
+      warehouseId: 'w1',
+      warehouseName: 'Central',
+      operation: 'transfer',
+    });
   });
 });

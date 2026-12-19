@@ -10,6 +10,7 @@ export interface StockOverviewFilters {
   warehouseIds?: string[];
   categoryIds?: string[];
   productIds?: string[];
+  withStock?: boolean;
   search?: string;
   page: number;
   size: number;
@@ -81,6 +82,7 @@ export class StockOverviewApiService {
     for (const productId of filters.productIds ?? []) {
       params = params.append('productId', productId);
     }
+    if (filters.withStock) params = params.set('withStock', 'true');
     if (filters.search?.trim()) params = params.set('search', filters.search.trim());
     return this.http.get<StockOverviewResponse>('/api/warehouses/stock', { params });
   }

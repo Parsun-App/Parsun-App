@@ -21,9 +21,13 @@ import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { CreditNoteApiService } from '@features/sales/invoices/services/api/credit-note-api.service';
 import { DebitNoteApiService } from '@features/sales/invoices/services/api/debit-note-api.service';
-import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
 
 type NoteType = 'CREDIT' | 'DEBIT';
+
+export interface NoteInvoice {
+  id: string;
+  invoiceNumber: string;
+}
 
 export interface NoteFormValue {
   type: NoteType;
@@ -58,7 +62,7 @@ export class NoteFormDialogComponent {
   private readonly messageService = inject(MessageService);
 
   readonly visible = input(false);
-  readonly invoice = input<InvoiceDetails | null>(null);
+  readonly invoice = input<NoteInvoice | null>(null);
   readonly localMode = input(false);
   readonly canCreateCreditNote = input(true);
   readonly canCreateDebitNote = input(true);

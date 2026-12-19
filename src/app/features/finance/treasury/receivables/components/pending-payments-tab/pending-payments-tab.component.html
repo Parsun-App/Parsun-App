@@ -27,6 +27,7 @@
             <th>{{ 'finance.treasury.receivables.paymentNo' | translate }}</th>
             <th>{{ 'shared.customer' | translate }}</th>
             <th>{{ 'shared.amount' | translate }}</th>
+            <th>{{ 'finance.treasury.receivables.paymentMethod' | translate }}</th>
             <th>{{ 'finance.treasury.receivables.reference' | translate }}</th>
             <th>{{ 'finance.billing.invoices.date' | translate }}</th>
             <th>{{ 'finance.billing.invoices.notes' | translate }}</th>
@@ -46,6 +47,27 @@
               <span class="font-mono font-semibold">{{
                 payment.amount | localizedCurrency: 'USD' : 'symbol'
               }}</span>
+              @if ((payment.balanceAmount ?? 0) > 0) {
+                <div class="mt-1 space-y-0.5 text-xs text-surface-500">
+                  <div>
+                    {{ 'finance.billing.invoices.creditBalance' | translate }}:
+                    {{ payment.balanceAmount | localizedCurrency: 'USD' : 'symbol' }}
+                  </div>
+                  <div>
+                    {{ 'finance.treasury.receivables.paymentMethod' | translate }}:
+                    {{ payment.cashAmount ?? 0 | localizedCurrency: 'USD' : 'symbol' }}
+                  </div>
+                </div>
+              }
+            </td>
+            <td>
+              <span class="text-sm">
+                {{
+                  payment.source === 'CUSTOMER_BALANCE'
+                    ? ('finance.treasury.receivables.creditBalance' | translate)
+                    : payment.paymentMethodName || '-'
+                }}
+              </span>
             </td>
             <td>
               <span class="text-sm">{{ payment.referenceNumber || '-' }}</span>
@@ -125,9 +147,28 @@
               <p class="mt-0.5 truncate text-xs text-surface-500">
                 {{ payment.customerName || payment.createdByName || 'Automático' }}
               </p>
+              <p class="mt-0.5 text-xs text-surface-500">
+                {{
+                  payment.source === 'CUSTOMER_BALANCE'
+                    ? ('finance.treasury.receivables.creditBalance' | translate)
+                    : payment.paymentMethodName || '-'
+                }}
+              </p>
             </div>
-            <span class="shrink-0 font-mono font-bold text-surface-900 dark:text-surface-0">
-              {{ payment.amount | localizedCurrency: 'USD' : 'symbol' }}
+            <span class="shrink-0 text-right">
+              <span class="block font-mono font-bold text-surface-900 dark:text-surface-0">
+                {{ payment.amount | localizedCurrency: 'USD' : 'symbol' }}
+              </span>
+              @if ((payment.balanceAmount ?? 0) > 0) {
+                <span class="mt-0.5 block text-[11px] text-surface-500">
+                  {{ 'finance.billing.invoices.creditBalance' | translate }}:
+                  {{ payment.balanceAmount | localizedCurrency: 'USD' : 'symbol' }}
+                </span>
+                <span class="block text-[11px] text-surface-500">
+                  {{ 'finance.treasury.receivables.paymentMethod' | translate }}:
+                  {{ payment.cashAmount ?? 0 | localizedCurrency: 'USD' : 'symbol' }}
+                </span>
+              }
             </span>
           </div>
           <div

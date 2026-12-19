@@ -1,8 +1,3 @@
-import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
-import { OrderDetails } from '@features/sales/orders/models/interfaces/order-details.interface';
-import { orderStockLines } from '@features/sales/orders/models/order-stock';
-import { reviewDocumentStock } from '@shared/utils/document-stock';
-import { DocumentStockReviewComponent } from '@shared/components/document-stock-review/document-stock-review.component';
 import { LanguageService } from '@core/i18n/language.service';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
@@ -22,6 +17,7 @@ import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { PasswordModule } from 'primeng/password';
+import { MessageService } from 'primeng/api';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import {
   PaymentType,
@@ -36,6 +32,7 @@ import { ConvertToInvoiceRequest } from '@features/sales/orders/services/api/ord
 import { DocumentConfirmationDialogComponent } from '@shared/components/document-confirmation-dialog/document-confirmation-dialog.component';
 import { DocumentConfirmationModel } from '@shared/models/document-confirmation';
 import { TranslationService } from '@core/i18n/translation.service';
+import { AuthApiService } from '@features/platform/auth/services/api/auth-api.service';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 
 import { TableCardComponent } from '@shared/components/ui/table-card/table-card.component';
@@ -56,7 +53,6 @@ import { TableCardComponent } from '@shared/components/ui/table-card/table-card.
   ],
   imports: [
     TableCardComponent,
-    DocumentStockReviewComponent,
     TranslateOptionsPipe,
     TranslatePipe,
     LocalizedCurrencyPipe,
@@ -78,17 +74,13 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   private readonly balanceApi = inject(CustomerBalanceApiService);
   private readonly paymentMethodApi = inject(PaymentMethodApiService);
   private readonly translations = inject(TranslationService);
+  private readonly authApi = inject(AuthApiService);
+  private readonly messages = inject(MessageService);
 
-  private readonly orderApi = inject(OrderApiService);
-  private stockRequestVersion = 0;
   readonly orderId = input<string | null>(null);
-  readonly orderDetails = signal<OrderDetails | null>(null);
-  readonly stockLoading = signal(false);
-  readonly stockError = signal(false);
-  readonly stock = computed(() => reviewDocumentStock(orderStockLines(this.orderDetails())));
   readonly confirmationModel = computed<DocumentConfirmationModel>(() => ({
     title: 'sales.orders.convertToInvoice2',
-    subtitle: 'sales.orders.reviewStockAndPaymentBeforeContinuing',
+    subtitle: 'sales.orders.reviewPaymentBeforeContinuing',
     icon: 'pi-file',
     acceptLabel: 'sales.orders.convertToInvoice2',
     acceptIcon: 'pi pi-check',
@@ -146,6 +138,7 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   readonly paymentMethods = signal<PaymentMethodList[]>([]);
   readonly paymentLines = signal<{ methodId: string; amount: number }[]>([]);
   readonly isConfirming = signal(false);
+  readonly verifyingPassword = signal(false);
 
   readonly totalPayments = computed(() => {
     const balance = this.useBalance() ? Math.min(this.customerBalance(), this.totalAmount()) : 0;
@@ -175,17 +168,10 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   }
 
   readonly canConfirm = computed(() => {
-    if (
-      !this.orderDetails() ||
-      this.stockLoading() ||
-      this.stockError() ||
-      !this.stock().valid ||
-      this.isConfirming()
-    )
-      return false;
+    if (this.isConfirming() || this.verifyingPassword()) return false;
     if (this.isCash()) return this.allPaymentsValid();
     if (this.creditLoading()) return false;
-    if (this.creditWarningMessage()) return !!this.confirmationPassword();
+    if (this.creditWarningMessage()) return this.confirmationPassword().trim().length > 0;
     return true;
   });
 
@@ -193,26 +179,6 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   readonly cancelled = output<void>();
 
   ngOnChanges(): void {
-    const version = ++this.stockRequestVersion;
-    this.orderDetails.set(null);
-    this.stockError.set(false);
-    this.stockLoading.set(false);
-    const id = this.orderId();
-    if (this.visible() && id) {
-      this.stockLoading.set(true);
-      this.orderApi.getById(id).subscribe({
-        next: (order) => {
-          if (version !== this.stockRequestVersion) return;
-          this.orderDetails.set(order);
-          this.stockLoading.set(false);
-        },
-        error: () => {
-          if (version !== this.stockRequestVersion) return;
-          this.stockError.set(true);
-          this.stockLoading.set(false);
-        },
-      });
-    }
     if (this.visible() && this.customerId()) {
       const cid = this.customerId();
       if (this.paymentType() === PaymentType.CREDIT) {
@@ -296,6 +262,7 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
 
   private resetPaymentData(): void {
     this.confirmationPassword.set('');
+    this.verifyingPassword.set(false);
     this.useBalance.set(false);
     this.customerBalance.set(0);
     this.paymentMethods.set([]);
@@ -306,6 +273,7 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
     this.creditStatus.set(null);
     this.creditLoading.set(false);
     this.isConfirming.set(false);
+    this.verifyingPassword.set(false);
     this.paymentType.set(PaymentType.CASH);
     this.resetPaymentData();
   }
@@ -323,9 +291,34 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
       if (lines.length > 0) {
         request.paymentMethodId = lines[0].methodId;
       }
-    } else if (this.creditWarningMessage()) {
-      request.confirmationPassword = this.confirmationPassword();
+      this.emitConfirmed(request);
+      return;
     }
+    if (this.creditWarningMessage()) {
+      const password = this.confirmationPassword().trim();
+      request.confirmationPassword = password;
+      this.verifyingPassword.set(true);
+      this.authApi.verifyPassword(password).subscribe({
+        next: () => {
+          this.verifyingPassword.set(false);
+          this.emitConfirmed(request);
+        },
+        error: (error: { error?: { message?: string } }) => {
+          this.verifyingPassword.set(false);
+          this.messages.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error?.error?.message ?? 'Contraseña incorrecta',
+            life: 4000,
+          });
+        },
+      });
+      return;
+    }
+    this.emitConfirmed(request);
+  }
+
+  private emitConfirmed(request: ConvertToInvoiceRequest): void {
     this.isConfirming.set(true);
     this.confirmed.emit(request);
   }

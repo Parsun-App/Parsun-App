@@ -1,0 +1,14 @@
+{
+  "finance.treasury.cashClosing.reportTitle": "Cierre de caja",
+  "finance.treasury.cashClosing.reportDescription": "Genere el cierre de caja del día en formato PDF o Excel.",
+  "finance.treasury.cashClosing.reportType": "Tipo de reporte",
+  "finance.treasury.cashClosing.typeDetail": "Detallado",
+  "finance.treasury.cashClosing.typeSummary": "Resumen",
+  "finance.treasury.cashClosing.dateHint": "Si no selecciona una fecha se usará el día actual.",
+  "finance.treasury.cashClosing.downloadPdf": "Descargar PDF",
+  "finance.treasury.cashClosing.downloadExcel": "Descargar Excel",
+  "finance.treasury.cashClosing.permissions.reportPdf": "Reporte de cierre de caja",
+  "finance.treasury.cashClosing.errors.forbidden": "No tienes permiso para generar el cierre de caja.",
+  "finance.treasury.cashClosing.errors.invalidDate": "La fecha seleccionada no es válida.",
+  "finance.treasury.cashClosing.errors.generic": "No se pudo generar el cierre de caja. Intente nuevamente."
+}

@@ -9,6 +9,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { ConvertToInvoiceDialogComponent } from '@features/sales/quotes/components/convert-to-invoice-dialog/convert-to-invoice-dialog.component';
 import { QuoteApiService } from '@features/sales/quotes/services/api/quote-api.service';
 import { PaymentType } from '@features/sales/invoices/models/enums/payment-type.enum';
+import { AuthApiService } from '@features/platform/auth/services/api/auth-api.service';
+import { MessageService } from 'primeng/api';
+
+const authApi = { verifyPassword: vi.fn(() => of(undefined)) };
+const messages = { add: vi.fn() };
 
 @Component({
   template: `<app-convert-to-invoice-dialog
@@ -68,11 +73,15 @@ describe('ConvertToInvoiceDialogComponent', () => {
   };
 
   beforeEach(() => {
+    authApi.verifyPassword.mockReset().mockReturnValue(of(undefined));
+    messages.add.mockReset();
     TestBed.configureTestingModule({
       imports: [HostComponent],
       providers: [
         provideRouter([]),
         { provide: AuthorizationService, useValue: { can: () => true } },
+        { provide: AuthApiService, useValue: authApi },
+        { provide: MessageService, useValue: messages },
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
@@ -156,9 +165,16 @@ describe('ConvertToInvoiceDialogComponent - visible with data', () => {
   };
 
   beforeEach(() => {
+    authApi.verifyPassword.mockReset().mockReturnValue(of(undefined));
+    messages.add.mockReset();
     TestBed.configureTestingModule({
       imports: [HostComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        { provide: AuthApiService, useValue: authApi },
+        { provide: MessageService, useValue: messages },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     });
 
@@ -318,9 +334,32 @@ describe('ConvertToInvoiceDialogComponent - visible with data', () => {
     dialog.paymentType.set(PaymentType.CREDIT);
     dialog.confirmationPassword.set('mypwd');
     dialog.onConfirm();
+    expect(authApi.verifyPassword).toHaveBeenCalledWith('mypwd');
     expect(hostComponent.onConfirmed).toHaveBeenCalledWith({
       paymentType: PaymentType.CREDIT,
       confirmationPassword: 'mypwd',
     });
+  });
+
+  it('should NOT emit CREDIT when password verification fails', () => {
+    const req = httpMock.expectOne((r) => r.url.includes('/q-001'));
+    req.flush(mockQuote);
+    authApi.verifyPassword.mockReturnValue(
+      throwError(() => ({ error: { message: 'Contraseña incorrecta' } })),
+    );
+
+    dialog.creditStatus.set({
+      creditLimit: 500,
+      availableCredit: 500,
+      hasOverdue: false,
+      canCreateCreditInvoice: true,
+    });
+    dialog.paymentType.set(PaymentType.CREDIT);
+    dialog.confirmationPassword.set('wrong');
+    dialog.onConfirm();
+    expect(hostComponent.onConfirmed).not.toHaveBeenCalled();
+    expect(messages.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', detail: 'Contraseña incorrecta' }),
+    );
   });
 });

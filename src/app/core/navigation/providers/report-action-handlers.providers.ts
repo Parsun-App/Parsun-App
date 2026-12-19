@@ -119,6 +119,17 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     provide: REPORT_ACTION_HANDLERS,
     multi: true,
     useValue: {
+      key: 'cashClosing',
+      load: () =>
+        import('@features/finance/treasury/reporting/components/cash-closing-report-action/cash-closing-report-action.component').then(
+          (module) => module.CashClosingReportActionComponent,
+        ),
+    },
+  },
+  {
+    provide: REPORT_ACTION_HANDLERS,
+    multi: true,
+    useValue: {
       key: 'sales',
       load: () =>
         import('@features/analytics/dashboard/reporting/components/sales-report-action/sales-report-action.component').then(

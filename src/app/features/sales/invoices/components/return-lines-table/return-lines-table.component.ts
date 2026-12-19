@@ -81,7 +81,7 @@ export class ReturnLinesTableComponent implements OnInit {
     const line = this.returnLines()[index];
     const invoiceLine = this.invoiceLines()[index];
     const baseUnit = line?.baseUnit ?? invoiceLine?.baseUnit;
-    if (this.units.allowsDecimals(baseUnit)) return true;
+    if (baseUnit) return this.units.allowsDecimals(baseUnit);
     return hasFractionalQuantity(
       invoiceLine?.quantity,
       invoiceLine?.returnedQuantity,

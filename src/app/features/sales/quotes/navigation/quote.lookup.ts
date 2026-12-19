@@ -2,6 +2,7 @@ import { map } from 'rxjs';
 import { LookupColumn, LookupDefinition } from '@core/layouts/models/lookup-definition.model';
 import { QuoteApiService } from '@features/sales/quotes/services/api/quote-api.service';
 import {
+  QUOTE_DEFAULT_FILTER_STATUSES,
   QUOTE_STATUS_LABELS,
   QuoteStatus,
 } from '@features/sales/quotes/models/enums/quote-status.enum';
@@ -36,14 +37,19 @@ export const QUOTE_LOOKUP: LookupDefinition = {
   load: (injector, query) => {
     const api = injector.get(QuoteApiService);
     const action = documentListAction(query.label);
-    const listAction = action === 'CANCEL' ? undefined : action;
+    const statuses =
+      query.label === 'Asignar stock'
+        ? [QuoteStatus.CUSTOMER_DRAFT]
+        : action
+          ? undefined
+          : arrayLookupFilter(query.filters['status']);
     return api
       .getAll({
         page: query.page,
         size: query.size,
         search: query.search || undefined,
-        action: listAction,
-        ...(listAction ? {} : { statuses: arrayLookupFilter(query.filters['status']) }),
+        action,
+        ...(statuses ? { statuses } : {}),
         dateFrom: textLookupFilter(query.filters['dateFrom']),
         dateTo: textLookupFilter(query.filters['dateTo']),
         orderBy: 'createdAt',
@@ -55,6 +61,11 @@ export const QUOTE_LOOKUP: LookupDefinition = {
             id: item.id,
             label: item.quoteNumber,
             description: lookupDescription(item.customerName, lookupStatusKey(item.status)),
+            disabled:
+              (query.label === 'Convertir a pedido' || query.label === 'Convertir a factura') &&
+              item.status === QuoteStatus.CUSTOMER_DRAFT &&
+              !item.stockAssigned,
+            data: item,
             cells: {
               number: item.quoteNumber,
               customer: item.customerName,
@@ -65,13 +76,16 @@ export const QUOTE_LOOKUP: LookupDefinition = {
         ),
       );
   },
-  filters: () => [
+  filters: (sources) => [
     {
       key: 'status',
       label: 'navigation.filters.status',
       kind: 'multiselect',
       options: QUOTE_STATUS_OPTIONS,
-      defaultValue: [QuoteStatus.DRAFT],
+      defaultValue:
+        sources.actionLabel === 'Asignar stock'
+          ? [QuoteStatus.CUSTOMER_DRAFT]
+          : [...QUOTE_DEFAULT_FILTER_STATUSES],
     },
     {
       key: 'dateFrom',

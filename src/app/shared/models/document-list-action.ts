@@ -5,7 +5,8 @@ export type DocumentListAction =
   | 'CANCEL'
   | 'CONVERT_TO_ORDER'
   | 'CONVERT_TO_INVOICE'
-  | 'DUPLICATE';
+  | 'DUPLICATE'
+  | 'ASSIGN_STOCK';
 
 const DOCUMENT_LIST_ACTIONS: Readonly<Record<string, DocumentListAction>> = {
   Eliminar: 'DELETE',
@@ -17,6 +18,7 @@ const DOCUMENT_LIST_ACTIONS: Readonly<Record<string, DocumentListAction>> = {
   'Convertir a pedido': 'CONVERT_TO_ORDER',
   'Convertir a factura': 'CONVERT_TO_INVOICE',
   Duplicar: 'DUPLICATE',
+  'Asignar stock': 'ASSIGN_STOCK',
 };
 
 export function documentListAction(label: string | null): DocumentListAction | undefined {

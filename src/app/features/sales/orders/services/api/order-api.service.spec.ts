@@ -172,6 +172,16 @@ describe('OrderApiService', () => {
       req.flush(paged());
     });
 
+    it('should join multiple requested statuses into the status query param', () => {
+      const filters: OrderFilters = { statuses: ['DRAFT', 'CUSTOMER_DRAFT', 'CONFIRMED'] };
+
+      service.getAll(filters).subscribe();
+
+      const req = httpMock.expectOne((r) => r.url === '/api/orders' && r.method === 'GET');
+      expect(req.request.params.get('status')).toBe('DRAFT,CUSTOMER_DRAFT,CONFIRMED');
+      req.flush(paged());
+    });
+
     it('should GET /api/orders with customerId filter', () => {
       const filters: OrderFilters = { customerId: 'c1' };
 

@@ -141,6 +141,16 @@ describe('InvoiceActionDialogHostComponent', () => {
     expect(fixture.debugElement.query(By.directive(CancelInvoiceDialogComponent))).not.toBeNull();
   });
 
+  it('opens the note dialog without loading the invoice from the API', () => {
+    actions.open({ invoiceId: 'invoice-1', invoiceNumber: 'FAC-001', action: 'note' });
+    fixture.detectChanges();
+
+    expect(invoiceApi.getById).not.toHaveBeenCalled();
+    expect(component.noteVisible()).toBe(true);
+    expect(component.noteInvoice()).toEqual({ id: 'invoice-1', invoiceNumber: 'FAC-001' });
+    expect(component.invoiceDetails()).toBeNull();
+  });
+
   it('opens the duplicate dialog without loading the invoice in the host', () => {
     actions.open({ invoiceId: 'invoice-1', invoiceNumber: 'FAC-001', action: 'duplicate' });
     fixture.detectChanges();

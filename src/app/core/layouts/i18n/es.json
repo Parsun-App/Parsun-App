@@ -104,6 +104,8 @@
   "navigation.labels.movements": "Movimientos",
   "navigation.labels.invoicesReportPdf": "Reporte de Facturas",
   "navigation.labels.cashRegisterReports": "Reportes de Caja",
+  "navigation.labels.cashClosing": "Cierre de caja",
+  "navigation.labels.cashClosingReport": "Reporte de cierre de caja",
   "navigation.labels.accountsReceivablePdf": "Reporte de cuentas por cobrar",
   "navigation.labels.viewStock": "Ver stock",
   "navigation.labels.recordStockEntry": "Registrar entrada",

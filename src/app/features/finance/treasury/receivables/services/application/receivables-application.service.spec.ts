@@ -112,7 +112,11 @@ describe('ReceivablesApplicationService', () => {
       })
       .subscribe((value) => (result = value));
 
-    expect(api.getCustomerInvoices).toHaveBeenCalledWith('customer-1', { page: 0, size: 200 });
+    expect(api.getCustomerInvoices).toHaveBeenCalledWith('customer-1', {
+      page: 0,
+      size: 200,
+      statuses: ['PENDING_PAYMENT', 'PARTIALLY_PAID'],
+    });
     expect(api.createPayment).toHaveBeenCalledTimes(1);
     expect(api.createPayment).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -197,9 +201,48 @@ describe('ReceivablesApplicationService', () => {
     expect(api.getCustomerInvoices).toHaveBeenLastCalledWith('customer-1', {
       page: 1,
       size: 200,
+      statuses: ['PENDING_PAYMENT', 'PARTIALLY_PAID'],
     });
     expect(api.createPayment).toHaveBeenCalledTimes(1);
     expect(api.createPayment.mock.calls[0][0].targets).toHaveLength(201);
     expect(api.createPayment.mock.calls[0][0].amount).toBe(2001);
+  });
+
+  it('creates a single validation payment with balance breakdown', () => {
+    api.getCustomerInvoices.mockReturnValue(
+      of({
+        content: [
+          {
+            invoiceId: 'invoice-mixed',
+            balance: 100,
+            realBalance: 100,
+            invoiceDate: '2026-01-01',
+            dueDate: '2026-01-10',
+          },
+        ],
+        totalElements: 1,
+      }),
+    );
+
+    service
+      .createValidationPayment('customer-1', {
+        paymentMethodId: 'method-1',
+        paymentDate: '2026-01-15',
+        amount: 100,
+        useBalance: true,
+        balanceAmount: 40,
+      })
+      .subscribe();
+
+    expect(api.createPayment).toHaveBeenCalledTimes(1);
+    expect(api.createPayment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        customerId: 'customer-1',
+        amount: 100,
+        balanceAmount: 40,
+        status: 'PENDING',
+        targets: [{ invoiceId: 'invoice-mixed', amount: 100 }],
+      }),
+    );
   });
 });

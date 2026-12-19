@@ -164,6 +164,16 @@ describe('QuoteApiService', () => {
       req.flush(paged());
     });
 
+    it('should join multiple requested statuses into the status query param', () => {
+      const filters: QuoteFilters = { statuses: ['DRAFT', 'CUSTOMER_DRAFT'] };
+
+      service.getAll(filters).subscribe();
+
+      const req = httpMock.expectOne((r) => r.url === '/api/quotes' && r.method === 'GET');
+      expect(req.request.params.get('status')).toBe('DRAFT,CUSTOMER_DRAFT');
+      req.flush(paged());
+    });
+
     it('should GET /api/quotes with customerId filter', () => {
       const filters: QuoteFilters = { customerId: 'c1' };
 

@@ -1,0 +1,14 @@
+{
+  "finance.treasury.cashClosing.reportTitle": "Cash closing",
+  "finance.treasury.cashClosing.reportDescription": "Generate the day's cash closing in PDF or Excel format.",
+  "finance.treasury.cashClosing.reportType": "Report type",
+  "finance.treasury.cashClosing.typeDetail": "Detailed",
+  "finance.treasury.cashClosing.typeSummary": "Summary",
+  "finance.treasury.cashClosing.dateHint": "If you do not select a date, the current day will be used.",
+  "finance.treasury.cashClosing.downloadPdf": "Download PDF",
+  "finance.treasury.cashClosing.downloadExcel": "Download Excel",
+  "finance.treasury.cashClosing.permissions.reportPdf": "Cash closing report",
+  "finance.treasury.cashClosing.errors.forbidden": "You do not have permission to generate the cash closing.",
+  "finance.treasury.cashClosing.errors.invalidDate": "The selected date is not valid.",
+  "finance.treasury.cashClosing.errors.generic": "The cash closing could not be generated. Please try again."
+}

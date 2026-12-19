@@ -396,15 +396,18 @@
   />
 }
 
-@if (actionInvoice(); as details) {
+@if (noteInvoice(); as note) {
   <app-note-form-dialog
     [visible]="noteDialogVisible()"
-    [invoice]="details"
+    [invoice]="note"
     [canCreateCreditNote]="canCreateCreditNote()"
     [canCreateDebitNote]="canCreateDebitNote()"
     (confirmed)="onNoteDialogConfirmed()"
     (cancelled)="onNoteDialogDismissed()"
   />
+}
+
+@if (actionInvoice(); as details) {
   <app-return-form-dialog
     [visible]="returnDialogVisible()"
     [invoice]="details"

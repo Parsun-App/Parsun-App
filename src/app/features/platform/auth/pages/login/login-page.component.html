@@ -1,4 +1,4 @@
-<main class="parsun-login grid min-h-screen bg-surface-50 lg:grid-cols-2">
+<main class="parsun-login grid min-h-screen lg:grid-cols-2">
   <section
     class="login-artwork relative hidden overflow-hidden p-12 lg:flex lg:flex-col lg:justify-between"
     aria-labelledby="login-artwork-title"
@@ -54,7 +54,7 @@
   </section>
 
   <section
-    class="login-panel flex min-h-screen flex-col bg-white px-6 py-8 text-surface-900 sm:px-12 lg:px-16 xl:px-24"
+    class="login-panel flex min-h-screen flex-col px-6 py-8 sm:px-12 lg:px-16 xl:px-24"
     aria-labelledby="login-title"
   >
     <div class="login-enter flex items-center justify-between border-b border-blue-100 pb-6">
@@ -70,7 +70,7 @@
       } @else {
         <span class="text-3xl font-bold">{{ 'platform.auth.parsun' | translate }}</span>
       }
-      <span class="text-xs uppercase tracking-[0.15em] text-surface-500">{{
+      <span class="text-xs uppercase tracking-[0.15em] login-muted">{{
         'platform.auth.text02SignIn' | translate
       }}</span>
     </div>
@@ -82,20 +82,9 @@
       >
         {{ 'platform.auth.welcomeBack' | translate }}
       </h1>
-      <p class="login-enter login-delay-2 mb-10 text-sm leading-relaxed text-surface-500">
+      <p class="login-enter login-delay-2 mb-10 text-sm leading-relaxed login-muted">
         {{ 'platform.auth.enterYourCredentialsToSignIn' | translate }}
       </p>
-
-      @if (loginError(); as error) {
-        <div
-          class="login-enter login-feedback mb-6 rounded-xl border border-surface-300 bg-white px-4 py-3 shadow-sm"
-          role="alert"
-          aria-live="assertive"
-        >
-          <p class="text-sm font-semibold text-black">{{ error.summary }}</p>
-          <p class="mt-1 text-sm text-black">{{ error.detail }}</p>
-        </div>
-      }
 
       @if (challengeToken()) {
         <form
@@ -106,7 +95,7 @@
           <h2 class="text-xl font-semibold">
             {{ 'platform.auth.twoStepVerification' | translate }}
           </h2>
-          <p class="text-sm text-surface-500">
+          <p class="text-sm login-muted">
             {{
               'platform.auth.enterYourMicrosoftAuthenticatorOrGoogleAuthenticatorCodeYouCanAlsoUseARecoveryCodeOnceIfYouJustEnabledMfaWaitForTheNextCode'
                 | translate
@@ -135,7 +124,7 @@
           <button
             type="button"
             (click)="restartLogin()"
-            class="text-sm font-medium text-surface-500 underline underline-offset-4 transition-colors hover:text-surface-900 dark:hover:text-surface-0"
+            class="login-muted text-sm font-medium underline underline-offset-4 transition-colors hover:text-[#171715]"
           >
             {{ 'platform.auth.backToSignIn' | translate }}
           </button>
@@ -163,12 +152,9 @@
               }"
             />
             @if (form.controls.email.invalid && form.controls.email.touched) {
-              <small
-                id="email-error"
-                class="login-feedback text-red-600 dark:text-red-400"
-                aria-live="polite"
-                >{{ getEmailError() | translate }}</small
-              >
+              <small id="email-error" class="login-feedback login-error-text" aria-live="polite">{{
+                getEmailError() | translate
+              }}</small>
             }
           </div>
 
@@ -187,7 +173,7 @@
               inputStyleClass="w-full"
             />
             @if (form.controls.password.invalid && form.controls.password.touched) {
-              <small class="login-feedback text-red-600 dark:text-red-400" aria-live="polite">{{
+              <small class="login-feedback login-error-text" aria-live="polite">{{
                 'platform.auth.passwordIsRequired' | translate
               }}</small>
             }
@@ -211,7 +197,7 @@
     </div>
 
     <div
-      class="login-enter login-delay-2 flex items-center justify-between gap-4 border-t border-surface-300 pt-5 text-xs text-surface-500"
+      class="login-enter login-delay-2 flex items-center justify-between gap-4 border-t border-surface-300 pt-5 text-xs login-muted"
     >
       <span>{{ 'platform.auth.businessManagementSystem' | translate }}</span>
       <span class="login-company-name uppercase tracking-[0.12em]">{{

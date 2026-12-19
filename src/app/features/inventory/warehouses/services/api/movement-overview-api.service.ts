@@ -106,6 +106,7 @@ const MOVEMENT_TYPE_VALUES: readonly MovementType[] = [
   'RETURN_ENTRY',
   'CANCEL_ENTRY',
   'SALE_EXIT',
+  'PURCHASE_RETURN_EXIT',
 ];
 
 @Injectable({ providedIn: 'root' })
@@ -118,19 +119,16 @@ export class MovementOverviewApiService {
       .set('size', normalizeSize(filters.size));
     const groupBy = normalizeGroupBy(filters.groupBy);
     if (groupBy) params = params.set('groupBy', groupBy);
-    for (const warehouseId of filters.warehouseIds ?? []) {
-      if (isUuid(warehouseId)) params = params.append('warehouseId', warehouseId);
-    }
-    for (const productId of filters.productIds ?? []) {
-      if (isUuid(productId)) params = params.append('productId', productId);
-    }
-    for (const categoryId of filters.categoryIds ?? []) {
-      if (isUuid(categoryId)) params = params.append('categoryId', categoryId);
-    }
-    for (const movementType of filters.movementTypes ?? []) {
-      const normalized = normalizeMovementType(movementType);
-      if (normalized) params = params.append('movementType', normalized);
-    }
+    const warehouseIds = (filters.warehouseIds ?? []).filter(isUuid);
+    if (warehouseIds.length) params = params.set('warehouseId', warehouseIds.join(','));
+    const productIds = (filters.productIds ?? []).filter(isUuid);
+    if (productIds.length) params = params.set('productId', productIds.join(','));
+    const categoryIds = (filters.categoryIds ?? []).filter(isUuid);
+    if (categoryIds.length) params = params.set('categoryId', categoryIds.join(','));
+    const movementTypes = (filters.movementTypes ?? [])
+      .map(normalizeMovementType)
+      .filter((movementType): movementType is MovementType => movementType !== null);
+    if (movementTypes.length) params = params.set('movementType', movementTypes.join(','));
     const search = normalizeSearch(filters.search);
     if (search) params = params.set('search', search);
     return this.http.get<MovementOverviewResponse>('/api/warehouses/movements', { params });

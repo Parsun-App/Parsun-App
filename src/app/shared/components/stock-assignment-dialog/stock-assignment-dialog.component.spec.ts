@@ -125,18 +125,42 @@ describe('StockAssignmentDialogComponent', () => {
     return fixture.componentInstance;
   }
 
-  it('normalizes negative availability to zero for quotes', () => {
+  it('shows only warehouses with positive availability for quotes', () => {
     const component = create('quote', quoteDetails.id);
-    const main = component.lines()[0].entries.find((entry) => entry.warehouseId === 'wh-main');
+    const entries = component.lines()[0].entries;
 
-    expect(main?.available).toBe(0);
+    expect(entries.map((entry) => entry.warehouseId)).toEqual(['wh-reserve']);
   });
 
-  it('normalizes negative availability to zero for orders', () => {
+  it('shows only warehouses with positive availability for orders', () => {
     const component = create('order', orderDetails.id);
-    const main = component.lines()[0].entries.find((entry) => entry.warehouseId === 'wh-main');
+    const entries = component.lines()[0].entries;
 
-    expect(main?.available).toBe(0);
+    expect(entries.map((entry) => entry.warehouseId)).toEqual(['wh-reserve']);
+  });
+
+  it('keeps an already allocated warehouse when its availability is zero', () => {
+    quoteApi.getById.mockReturnValueOnce(
+      of({
+        ...quoteDetails,
+        lines: [
+          {
+            ...quoteDetails.lines[0],
+            allocations: [
+              ...quoteDetails.lines[0].allocations,
+              { warehouseId: 'wh-main', warehouseName: 'Main warehouse', allocatedQuantity: 2 },
+            ],
+          },
+        ],
+      }),
+    );
+
+    const component = create('quote', quoteDetails.id);
+
+    expect(component.lines()[0].entries.map((entry) => entry.warehouseId)).toEqual([
+      'wh-reserve',
+      'wh-main',
+    ]);
   });
 
   it('does not flag over stock when the exact quantity is assigned', () => {
@@ -149,22 +173,13 @@ describe('StockAssignmentDialogComponent', () => {
     expect(component.isValid()).toBe(true);
   });
 
-  it('keeps allocations on warehouses without availability at zero', () => {
-    const component = create('quote', quoteDetails.id);
-
-    component.updateAllocation(0, 1, 5);
-
-    expect(component.lines()[0].entries[1].allocated).toBe(0);
-    expect(component.lineStates()[0].overStock).toBe(false);
-  });
-
   it('clears an empty allocation to zero without going negative', () => {
     const component = create('quote', quoteDetails.id);
 
-    component.updateAllocation(0, 1, null);
+    component.updateAllocation(0, 0, null);
 
-    expect(component.lines()[0].entries[1].allocated).toBe(0);
-    expect(component.isValid()).toBe(true);
+    expect(component.lines()[0].entries[0].allocated).toBe(0);
+    expect(component.isValid()).toBe(false);
   });
 
   it('caps allocations at the available stock', () => {

@@ -20,6 +20,8 @@ import { BusinessModule } from '@features/platform/auth/user/models/enums/busine
 import { PayablesApiService } from '@features/finance/treasury/payables/services/api/payables-api.service';
 import { SupplierDebtSummary } from '@features/finance/treasury/payables/models/interfaces/supplier-debt-summary.interface';
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
+import { AuthApiService } from '@features/platform/auth/services/api/auth-api.service';
+import { MessageService } from 'primeng/api';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
@@ -40,6 +42,8 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
   private readonly api = inject(PurchaseApiService);
   private readonly payablesApi = inject(PayablesApiService);
   private readonly productService = inject(ProductApplicationService);
+  private readonly authApi = inject(AuthApiService);
+  private readonly messages = inject(MessageService);
   private requestVersion = 0;
 
   readonly purchaseId = input<string | null>(null);
@@ -50,6 +54,7 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
   readonly details = signal<PurchaseDetails | null>(null);
   readonly loading = signal(false);
   readonly confirming = signal(false);
+  readonly verifyingPassword = signal(false);
   readonly error = signal<string | null>(null);
   readonly confirmationPassword = signal('');
   readonly supplierCredit = signal<SupplierDebtSummary | null>(null);
@@ -96,7 +101,8 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
       (!this.passwordRequired() || this.confirmationPassword().trim().length > 0) &&
       !this.loading() &&
       !this.error() &&
-      !this.confirming(),
+      !this.confirming() &&
+      !this.verifyingPassword(),
   );
   readonly confirmationModel = computed<DocumentConfirmationModel>(() => {
     const purchase = this.details();
@@ -234,9 +240,30 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
     const id = this.purchaseId();
     if (!id || !this.canConfirm()) return;
 
-    this.confirming.set(true);
     const password = this.confirmationPassword().trim();
-    this.confirmed.emit(password ? { id, confirmationPassword: password } : { id });
+    if (!password) {
+      this.confirming.set(true);
+      this.confirmed.emit({ id });
+      return;
+    }
+    this.confirming.set(true);
+    this.verifyingPassword.set(true);
+    this.authApi.verifyPassword(password).subscribe({
+      next: () => {
+        this.verifyingPassword.set(false);
+        this.confirmed.emit({ id, confirmationPassword: password });
+      },
+      error: (error: { error?: { message?: string } }) => {
+        this.verifyingPassword.set(false);
+        this.confirming.set(false);
+        this.messages.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: error?.error?.message ?? 'Contraseña incorrecta',
+          life: 4000,
+        });
+      },
+    });
   }
 
   onCancel(): void {
@@ -253,6 +280,7 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
     this.supplierCredit.set(null);
     this.loading.set(false);
     this.confirming.set(false);
+    this.verifyingPassword.set(false);
     this.error.set(null);
     this.confirmationPassword.set('');
   }

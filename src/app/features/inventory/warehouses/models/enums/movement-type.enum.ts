@@ -7,7 +7,8 @@ export type MovementType =
   | 'COMPONENT_EXIT'
   | 'RETURN_ENTRY'
   | 'CANCEL_ENTRY'
-  | 'SALE_EXIT';
+  | 'SALE_EXIT'
+  | 'PURCHASE_RETURN_EXIT';
 
 export const MOVEMENT_TYPE_LABELS: Record<MovementType, string> = {
   ENTRY: 'Entrada',
@@ -19,4 +20,5 @@ export const MOVEMENT_TYPE_LABELS: Record<MovementType, string> = {
   RETURN_ENTRY: 'Entrada por devolución',
   CANCEL_ENTRY: 'Entrada por cancelación',
   SALE_EXIT: 'Salida por venta',
+  PURCHASE_RETURN_EXIT: 'Salida por devolución de compra',
 };

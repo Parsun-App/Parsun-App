@@ -75,6 +75,12 @@ describe('NoteFormDialogComponent', () => {
     expect(fixture.componentInstance.isSubmitting()).toBe(false);
   });
 
+  it('does not show customer data in the note dialog', () => {
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).not.toContain('Cliente');
+    expect(text).not.toContain('J-12345678-9');
+  });
+
   it('shows only note types the user can create', () => {
     fixture.componentRef.setInput('canCreateCreditNote', false);
     fixture.detectChanges();

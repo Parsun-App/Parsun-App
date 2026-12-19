@@ -6,7 +6,7 @@ import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { provideTranslatedConfirmation } from '@core/i18n/translated-feedback.service';
 import { LocalizedCurrencyPipe, LocalizedDatePipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { DestroyRef } from '@angular/core';
+import { DestroyRef, effect, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { DocumentListAction, documentListAction } from '@shared/models/document-list-action';
@@ -50,6 +50,7 @@ import {
   cancelAction,
   confirmAction,
   convertToInvoiceAction,
+  listAction,
   auditHistoryAction,
 } from '@shared/components/list';
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
@@ -63,11 +64,14 @@ import {
 } from '@features/sales/orders/services/api/order-api.service';
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
 import {
+  ORDER_DEFAULT_FILTER_STATUSES,
   OrderStatus,
   ORDER_STATUS_LABELS,
   getOrderStatusLabel,
 } from '@features/sales/orders/models/enums/order-status.enum';
 import { OrderList } from '@features/sales/orders/models/interfaces/order-list.interface';
+import { ActionDialogService } from '@shared/services/action-dialog.service';
+import { sameStatusSet } from '@shared/utils/status-filter';
 import { PdfViewerService, PdfViewerConfig } from '@core/pdf-viewer';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
 
@@ -128,6 +132,7 @@ export class OrderListPageComponent implements OnInit {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
   private readonly pdfViewerService = inject(PdfViewerService);
+  private readonly actionDialogs = inject(ActionDialogService);
 
   readonly orders = this.orderService.orders;
   readonly loading = this.orderService.loading;
@@ -136,7 +141,7 @@ export class OrderListPageComponent implements OnInit {
   readonly searchTerm = signal('');
   readonly first = signal(0);
   readonly rows = signal(10);
-  readonly filterStatuses = signal<string[]>(['DRAFT']);
+  readonly filterStatuses = signal<string[]>([...ORDER_DEFAULT_FILTER_STATUSES]);
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
 
@@ -157,7 +162,11 @@ export class OrderListPageComponent implements OnInit {
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterStatuses().length > 0 && this.filterStatuses().join(',') !== 'DRAFT') count++;
+    if (
+      this.filterStatuses().length > 0 &&
+      !sameStatusSet(this.filterStatuses(), ORDER_DEFAULT_FILTER_STATUSES)
+    )
+      count++;
     if (this.dateFrom()) count++;
     if (this.dateTo()) count++;
     return count;
@@ -205,6 +214,14 @@ export class OrderListPageComponent implements OnInit {
     actions: (record) => this.actionsFor(record),
   });
 
+  constructor() {
+    effect(() => {
+      const completion = this.actionDialogs.completion();
+      if (completion?.resource !== 'orders') return;
+      untracked(() => this.loadWithFilters());
+    });
+  }
+
   ngOnInit(): void {
     this.loadWithFilters();
   }
@@ -249,7 +266,7 @@ export class OrderListPageComponent implements OnInit {
   }
 
   clearFilters(): void {
-    this.filterStatuses.set(['DRAFT']);
+    this.filterStatuses.set([...ORDER_DEFAULT_FILTER_STATUSES]);
     this.dateFrom.set(null);
     this.dateTo.set(null);
     this.first.set(0);
@@ -273,10 +290,18 @@ export class OrderListPageComponent implements OnInit {
       viewAction(() => this.onView(order)),
       pdfAction(() => this.onDownloadPdf(order)),
     ];
-    if (order.status === 'DRAFT') {
+    if (order.status === 'DRAFT' || order.status === 'CUSTOMER_DRAFT') {
+      actions.push(editAction(() => this.onEdit(order)));
+      if (order.status === 'CUSTOMER_DRAFT') {
+        actions.push(
+          listAction('Asignar stock', 'UPDATE', 'warehouse', () => this.onAssignStock(order)),
+        );
+      }
       actions.push(
-        editAction(() => this.onEdit(order)),
-        confirmAction('Confirmar', () => this.onConfirm(order)),
+        confirmAction('Confirmar', () => this.onConfirm(order), {
+          disabled: order.status === 'CUSTOMER_DRAFT' && !order.stockAssigned,
+        }),
+        cancelAction('Cancelar pedido', () => this.onCancelOrder(order)),
         deleteAction(() => this.onDelete(order)),
       );
     }
@@ -290,6 +315,10 @@ export class OrderListPageComponent implements OnInit {
       auditHistoryAction({ entityType: 'ORDER', entityId: order.id, label: order.orderNumber }),
     );
     return actions;
+  }
+
+  onAssignStock(order: OrderList): void {
+    this.actionDialogs.open('orders', 'Asignar stock', order.id);
   }
 
   onDelete(order: OrderList): void {

@@ -1,39 +1,12 @@
 <app-document-confirmation-dialog
   [visible]="visible()"
   [model]="confirmationModel()"
-  [loading]="stockLoading()"
-  [error]="stockError() ? ('sales.orders.messages.unableToLoadTheOrderDetails' | translate) : null"
-  [submitting]="isConfirming()"
+  [submitting]="isConfirming() || verifyingPassword()"
   [canAccept]="canConfirm()"
   (accepted)="onConfirm()"
   (cancelled)="onCancel()"
 >
   <div confirmation-extra class="space-y-5">
-    @if (stockLoading()) {
-      <i class="pi pi-spin pi-spinner" role="status"></i>
-    }
-    @if (stockError()) {
-      <p class="flex items-center gap-2 text-surface-700 dark:text-surface-300">
-        <i class="pi pi-exclamation-triangle text-red-600"></i>
-        {{ 'sales.orders.messages.unableToLoadTheOrderDetails' | translate }}
-      </p>
-    }
-    @if (orderDetails()) {
-      <app-document-stock-review [rows]="stock().rows" />
-      @if (!stock().valid) {
-        <div class="flex items-start gap-2">
-          <i class="pi pi-exclamation-triangle text-red-600 mt-0.5"></i>
-          <div>
-            <p class="text-sm text-surface-700 dark:text-surface-300">
-              {{ 'sales.quotes.unableToConvert' | translate }}
-            </p>
-            <p class="text-sm text-surface-500 dark:text-surface-400">
-              {{ 'sales.orders.fixStockBeforeConverting' | translate }}
-            </p>
-          </div>
-        </div>
-      }
-    }
     <app-table-card>
       <div class="grid grid-cols-2">
         <div
@@ -73,7 +46,6 @@
       </div>
     </app-table-card>
 
-    @if (orderDetails() && stock().valid) {
       <div class="flex flex-col gap-1.5">
         <label
           for="paymentType"
@@ -325,7 +297,6 @@
           }
         </div>
       </div>
-    }
     }
   </div>
 </app-document-confirmation-dialog>

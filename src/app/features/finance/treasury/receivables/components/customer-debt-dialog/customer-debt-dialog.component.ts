@@ -56,7 +56,11 @@ import { SelectComponent } from '@shared/components/ui/selection/select/select.c
 import { FormsModule } from '@angular/forms';
 
 import { ReceivablesApplicationService } from '@features/finance/treasury/receivables/services/application/receivables-application.service';
-import { CustomerInvoiceDebt } from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
+import { sameStatusSet } from '@shared/utils/status-filter';
+import {
+  CustomerInvoiceDebt,
+  DEFAULT_DEBT_INVOICE_STATUSES,
+} from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
 import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
 import { BalanceTransactionResponse } from '@features/partners/customers/models/interfaces/balance-transaction.interface';
 import { MessageService } from 'primeng/api';
@@ -90,7 +94,10 @@ import {
   PaymentType,
   PAYMENT_TYPE_LABELS,
 } from '@features/sales/invoices/models/enums/payment-type.enum';
-import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-dialog.component';
+import {
+  NoteFormDialogComponent,
+  NoteInvoice,
+} from '@shared/ui/note-form-dialog/note-form-dialog.component';
 @Component({
   selector: 'app-customer-debt-dialog',
   standalone: true,
@@ -158,7 +165,7 @@ export class CustomerDebtDialogComponent {
 
   protected initialLoadComplete = signal(false);
   protected loadingInvoices = signal(false);
-  protected selectedStatusFilters = signal<string[]>([]);
+  protected selectedStatusFilters = signal<string[]>([...DEFAULT_DEBT_INVOICE_STATUSES]);
   protected invoiceSearch = signal('');
   protected filterPaymentType = signal('');
   protected filterDueStatus = signal('');
@@ -251,8 +258,8 @@ export class CustomerDebtDialogComponent {
   protected showReturnDialog = signal(false);
   protected showNoteDialog = signal(false);
   protected selectedInvoiceDetails = signal<InvoiceDetails | null>(null);
+  protected selectedNoteInvoice = signal<NoteInvoice | null>(null);
   protected loadingReturnInvoice = signal(false);
-  protected loadingNoteInvoice = signal(false);
 
   constructor() {
     effect(() => {
@@ -273,7 +280,7 @@ export class CustomerDebtDialogComponent {
             this.service.customerInvoices.set([]);
           }
           this.loadSummary(id);
-          this.loadInvoices(id, [], true);
+          this.loadInvoices(id, this.selectedStatusFilters(), true);
         }
       });
     });
@@ -317,20 +324,15 @@ export class CustomerDebtDialogComponent {
 
   protected readonly invoiceActionsById = computed(() => {
     const loadingReturns = this.loadingReturnInvoice();
-    const loadingNotes = this.loadingNoteInvoice();
     return new Map(
       this.invoices().map((invoice) => [
         invoice.invoiceId,
-        this.buildInvoiceActions(invoice, loadingReturns, loadingNotes),
+        this.buildInvoiceActions(invoice, loadingReturns),
       ]),
     );
   });
 
-  private buildInvoiceActions(
-    invoice: CustomerInvoiceDebt,
-    loadingReturns: boolean,
-    loadingNotes: boolean,
-  ): ListAction[] {
+  private buildInvoiceActions(invoice: CustomerInvoiceDebt, loadingReturns: boolean): ListAction[] {
     const actions: ListAction[] = [
       listAction('Ver factura', 'READ', 'file-pdf', () => this.onViewInvoicePdf(invoice)),
     ];
@@ -343,7 +345,6 @@ export class CustomerDebtDialogComponent {
       actions.push(
         listAction('Nota', 'CREATE', 'file-edit', () => this.onViewInvoiceNotes(invoice), {
           requiredAnyPermissionCodes: [CreditNotePermission.CREATE, DebitNotePermission.CREATE],
-          disabled: loadingNotes,
         }),
       );
     }
@@ -415,7 +416,10 @@ export class CustomerDebtDialogComponent {
 
   protected readonly invoiceActiveFilterCount = computed(
     () =>
-      (this.selectedStatusFilters().length > 0 ? 1 : 0) +
+      (this.selectedStatusFilters().length > 0 &&
+      !sameStatusSet(this.selectedStatusFilters(), DEFAULT_DEBT_INVOICE_STATUSES)
+        ? 1
+        : 0) +
       (this.filterPaymentType() ? 1 : 0) +
       (this.filterDueStatus() ? 1 : 0) +
       (this.selectedReturnStatuses().length > 0 ? 1 : 0) +
@@ -424,7 +428,7 @@ export class CustomerDebtDialogComponent {
   );
 
   protected clearInvoiceFilters(): void {
-    this.selectedStatusFilters.set([]);
+    this.selectedStatusFilters.set([...DEFAULT_DEBT_INVOICE_STATUSES]);
     this.filterPaymentType.set('');
     this.filterDueStatus.set('');
     this.selectedReturnStatuses.set([]);
@@ -552,27 +556,16 @@ export class CustomerDebtDialogComponent {
   }
 
   protected onViewInvoiceNotes(invoice: CustomerInvoiceDebt): void {
-    this.loadingNoteInvoice.set(true);
-    this.invoiceApi.getById(invoice.invoiceId).subscribe({
-      next: (details) => {
-        this.selectedInvoiceDetails.set(details);
-        this.showNoteDialog.set(true);
-        this.loadingNoteInvoice.set(false);
-      },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Error al cargar los detalles de la factura',
-        });
-        this.loadingNoteInvoice.set(false);
-      },
+    this.selectedNoteInvoice.set({
+      id: invoice.invoiceId,
+      invoiceNumber: invoice.invoiceNumber,
     });
+    this.showNoteDialog.set(true);
   }
 
   protected onNoteDialogConfirmed(): void {
     this.showNoteDialog.set(false);
-    this.selectedInvoiceDetails.set(null);
+    this.selectedNoteInvoice.set(null);
     const customerId = this.customerId();
     if (customerId) {
       this.loadInvoicesForCurrentFilter();
@@ -581,7 +574,7 @@ export class CustomerDebtDialogComponent {
 
   protected onNoteDialogDismissed(): void {
     this.showNoteDialog.set(false);
-    this.selectedInvoiceDetails.set(null);
+    this.selectedNoteInvoice.set(null);
   }
 
   protected getBalanceTypeLabel(type: string): string {

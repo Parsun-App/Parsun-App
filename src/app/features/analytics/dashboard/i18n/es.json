@@ -86,5 +86,11 @@
   "analytics.dashboard.topProductsReportStartDate": "Fecha inicial",
   "analytics.dashboard.topProductsReportEndDate": "Fecha final",
   "analytics.dashboard.topProductsReportLimit": "Límite",
-  "analytics.dashboard.topProductsReportAll": "Todos"
+  "analytics.dashboard.topProductsReportAll": "Todos",
+  "analytics.dashboard.topProductsReportDescription": "Genere el reporte de productos más vendidos en formato PDF o Excel.",
+  "analytics.dashboard.topProductsReportHint": "Si no selecciona fechas se incluirán todas las ventas disponibles.",
+  "analytics.dashboard.salesReportDescription": "Genere el reporte de ventas en formato PDF o Excel.",
+  "analytics.dashboard.salesReportHint": "Si no selecciona fechas o clientes se incluirán todos los disponibles.",
+  "analytics.dashboard.reportDownloadExcel": "Descargar Excel",
+  "analytics.dashboard.reportDownloadPdf": "Descargar PDF"
 }

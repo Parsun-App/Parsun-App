@@ -30,6 +30,7 @@ export interface PayablesSearchParams {
   dateFrom?: string;
   dateTo?: string;
   purchaseId?: string;
+  includeNonDebt?: boolean;
   action?: 'PAY_ALL' | 'PAY_PARTIAL' | 'PAY_WITH_VALIDATION' | 'REFUND';
 }
 
@@ -201,6 +202,8 @@ export class PayablesApiService {
     if (params.dateFrom) httpParams = httpParams.set('dateFrom', params.dateFrom);
     if (params.dateTo) httpParams = httpParams.set('dateTo', params.dateTo);
     if (params.purchaseId) httpParams = httpParams.set('purchaseId', params.purchaseId);
+    if (params.includeNonDebt !== undefined)
+      httpParams = httpParams.set('includeNonDebt', String(params.includeNonDebt));
     return httpParams;
   }
 }

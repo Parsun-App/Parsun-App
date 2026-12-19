@@ -11,6 +11,10 @@ import { WarehouseApplicationService } from '@features/inventory/warehouses/serv
 import { WarehouseStockOperationDialogComponent } from '@features/inventory/warehouses/components/warehouse-stock-operation-dialog/warehouse-stock-operation-dialog.component';
 import { WarehouseActionDialogService } from '@core/layouts/services/warehouse-action-dialog.service';
 import { WarehouseActionDialogHostComponent } from '@features/inventory/warehouses/components/warehouse-action-dialog-host/warehouse-action-dialog-host.component';
+import { WarehouseStockAdjustmentDialogComponent } from '@features/inventory/warehouses/components/warehouse-stock-adjustment-dialog/warehouse-stock-adjustment-dialog.component';
+import { WarehouseStockTransferDialogComponent } from '@features/inventory/warehouses/components/warehouse-stock-transfer-dialog/warehouse-stock-transfer-dialog.component';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
+import { WarehouseStockProductLookupService } from '@features/inventory/warehouses/services/application/warehouse-stock-product-lookup.service';
 
 describe('WarehouseActionDialogHostComponent', () => {
   let fixture: ComponentFixture<WarehouseActionDialogHostComponent>;
@@ -28,8 +32,11 @@ describe('WarehouseActionDialogHostComponent', () => {
           provide: WarehouseApplicationService,
           useValue: {
             getStock: vi.fn(() => of([])),
+            loadSimpleWarehouses: vi.fn(() => of([])),
             addEntry: vi.fn(() => of(undefined)),
             addExit: vi.fn(() => of(undefined)),
+            adjustStock: vi.fn(() => of(undefined)),
+            transferStock: vi.fn(() => of(undefined)),
           },
         },
         {
@@ -40,9 +47,20 @@ describe('WarehouseActionDialogHostComponent', () => {
           },
         },
         { provide: CompanyUnitsService, useValue: companyUnitsMock() },
+        { provide: RecordSelectionService, useValue: { open: vi.fn() } },
+        {
+          provide: WarehouseStockProductLookupService,
+          useValue: {
+            catalogLoader: vi.fn(() => () => of({ items: [], total: 0 })),
+            stockLoader: vi.fn(() => () => of({ items: [], total: 0 })),
+            warehouseLoader: vi.fn(() => () => of({ items: [], total: 0 })),
+          },
+        },
       ],
     })
       .overrideComponent(WarehouseStockOperationDialogComponent, { set: { template: '' } })
+      .overrideComponent(WarehouseStockAdjustmentDialogComponent, { set: { template: '' } })
+      .overrideComponent(WarehouseStockTransferDialogComponent, { set: { template: '' } })
       .compileComponents();
 
     fixture = TestBed.createComponent(WarehouseActionDialogHostComponent);
@@ -84,6 +102,30 @@ describe('WarehouseActionDialogHostComponent', () => {
 
     expect(component.operation()).toBe('exit');
     expect(component.warehouseName()).toBe('Norte');
+  });
+
+  it('renders the adjustment dialog for adjustment operations', () => {
+    actions.open({
+      warehouseId: 'warehouse-3',
+      warehouseName: 'Sur',
+      operation: 'adjustment',
+    });
+    fixture.detectChanges();
+
+    expect(component.operation()).toBe('adjustment');
+    expect(
+      fixture.debugElement.query(By.directive(WarehouseStockAdjustmentDialogComponent)),
+    ).not.toBeNull();
+  });
+
+  it('renders the transfer dialog for transfer operations', () => {
+    actions.open({ warehouseId: 'warehouse-4', warehouseName: 'Este', operation: 'transfer' });
+    fixture.detectChanges();
+
+    expect(component.operation()).toBe('transfer');
+    expect(
+      fixture.debugElement.query(By.directive(WarehouseStockTransferDialogComponent)),
+    ).not.toBeNull();
   });
 
   it('resets every signal and closes the request when the dialog hides', () => {

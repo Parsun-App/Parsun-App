@@ -4,6 +4,8 @@ export interface PendingPayment {
   customerId: string;
   customerName: string;
   amount: number;
+  balanceAmount?: number;
+  cashAmount?: number;
   paymentMethodName: string;
   status: string;
   source: string;

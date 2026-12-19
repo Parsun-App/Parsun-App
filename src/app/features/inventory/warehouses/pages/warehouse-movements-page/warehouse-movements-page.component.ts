@@ -73,6 +73,7 @@ const MOVEMENT_TYPE_KEYS: Record<MovementType, string> = {
   RETURN_ENTRY: 'inventory.warehouses.returnEntry',
   CANCEL_ENTRY: 'inventory.warehouses.cancellationEntry',
   SALE_EXIT: 'inventory.warehouses.salesExit',
+  PURCHASE_RETURN_EXIT: 'inventory.warehouses.purchaseReturnExit',
 };
 
 const MOVEMENT_TYPE_VARIANTS: Record<MovementType, TextBadgeVariant> = {
@@ -85,6 +86,7 @@ const MOVEMENT_TYPE_VARIANTS: Record<MovementType, TextBadgeVariant> = {
   RETURN_ENTRY: 'success',
   CANCEL_ENTRY: 'success',
   SALE_EXIT: 'danger',
+  PURCHASE_RETURN_EXIT: 'danger',
 };
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -184,6 +186,7 @@ export class WarehouseMovementsPageComponent implements OnInit {
     { label: 'inventory.warehouses.returnEntry', value: 'RETURN_ENTRY' },
     { label: 'inventory.warehouses.cancellationEntry', value: 'CANCEL_ENTRY' },
     { label: 'inventory.warehouses.salesExit', value: 'SALE_EXIT' },
+    { label: 'inventory.warehouses.purchaseReturnExit', value: 'PURCHASE_RETURN_EXIT' },
   ];
 
   readonly warehouseName = computed(() => {

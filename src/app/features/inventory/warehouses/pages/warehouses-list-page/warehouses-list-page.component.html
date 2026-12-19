@@ -211,3 +211,17 @@
   [visible]="operationDialogVisible()"
   (visibleChange)="operationDialogVisible.set($event)"
 />
+
+<app-warehouse-stock-adjustment-dialog
+  [warehouseId]="selectedWarehouse()?.id ?? null"
+  [warehouseName]="selectedWarehouse()?.name ?? ''"
+  [visible]="adjustmentDialogVisible()"
+  (visibleChange)="adjustmentDialogVisible.set($event)"
+/>
+
+<app-warehouse-stock-transfer-dialog
+  [warehouseId]="selectedWarehouse()?.id ?? null"
+  [warehouseName]="selectedWarehouse()?.name ?? ''"
+  [visible]="transferDialogVisible()"
+  (visibleChange)="transferDialogVisible.set($event)"
+/>

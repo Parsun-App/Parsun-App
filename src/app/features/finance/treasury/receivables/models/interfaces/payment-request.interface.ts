@@ -41,6 +41,7 @@ export interface CreatePaymentRequest {
   targets?: PaymentTargetRequest[];
   status: 'PENDING';
   amount: number;
+  balanceAmount?: number;
   paymentMethodId: string;
   referenceNumber?: string;
   paymentDate: string;

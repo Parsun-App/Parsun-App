@@ -227,7 +227,7 @@ export class LinesItemsTableComponent {
         search: filters.search,
         categoryId: filters.categoryId,
         composite: filters.composite,
-        withStock: filters.withStock,
+        withStock: filters.withStock ?? true,
         page: filters.page,
         size: filters.size,
       })

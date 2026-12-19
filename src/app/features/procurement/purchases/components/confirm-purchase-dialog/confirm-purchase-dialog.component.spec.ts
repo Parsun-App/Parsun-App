@@ -5,10 +5,15 @@ import { ConfirmPurchaseDialogComponent } from '@features/procurement/purchases/
 import { PurchaseApiService } from '@features/procurement/purchases/services/api/purchase-api.service';
 import { PurchaseDetails } from '@features/procurement/purchases/models/interfaces/purchase-details.interface';
 import { PurchaseStatus } from '@features/procurement/purchases/models/enums/purchase-status.enum';
+import { AuthApiService } from '@features/platform/auth/services/api/auth-api.service';
+import { MessageService } from 'primeng/api';
+import { of, throwError } from 'rxjs';
 
 describe('ConfirmPurchaseDialogComponent', () => {
   let response: Subject<PurchaseDetails>;
   const getById = vi.fn();
+  const authApi = { verifyPassword: vi.fn(() => of(undefined)) };
+  const messages = { add: vi.fn() };
   const purchase: PurchaseDetails = {
     id: 'p1',
     purchaseNumber: '1',
@@ -40,8 +45,14 @@ describe('ConfirmPurchaseDialogComponent', () => {
   beforeEach(() => {
     response = new Subject<PurchaseDetails>();
     getById.mockReset().mockReturnValue(response);
+    authApi.verifyPassword.mockReset().mockReturnValue(of(undefined));
+    messages.add.mockReset();
     TestBed.configureTestingModule({
-      providers: [{ provide: PurchaseApiService, useValue: { getById } }],
+      providers: [
+        { provide: PurchaseApiService, useValue: { getById } },
+        { provide: AuthApiService, useValue: authApi },
+        { provide: MessageService, useValue: messages },
+      ],
     });
     TestBed.overrideComponent(ConfirmPurchaseDialogComponent, {
       set: { template: '', imports: [] },

@@ -15,7 +15,10 @@ import { InvoiceApiService } from '@features/sales/invoices/services/api/invoice
 import { InvoiceMapper } from '@features/sales/invoices/services/mappers/invoice.mapper';
 import { InvoiceList } from '@features/sales/invoices/models/interfaces/invoice-list.interface';
 import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
-import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-dialog.component';
+import {
+  NoteFormDialogComponent,
+  NoteInvoice,
+} from '@shared/ui/note-form-dialog/note-form-dialog.component';
 import { ReturnFormDialogComponent } from '@features/sales/invoices/components/return-form-dialog/return-form-dialog.component';
 import { INVOICE_SUCCESS_MESSAGES } from '@features/sales/invoices/messages/success-messages';
 import {
@@ -51,6 +54,7 @@ export class InvoiceActionDialogHostComponent {
 
   readonly invoice = signal<InvoiceList | null>(null);
   readonly invoiceDetails = signal<InvoiceDetails | null>(null);
+  readonly noteInvoice = signal<NoteInvoice | null>(null);
   readonly confirmVisible = signal(false);
   readonly cancelVisible = signal(false);
   readonly duplicateVisible = signal(false);
@@ -74,6 +78,7 @@ export class InvoiceActionDialogHostComponent {
       this.duplicateInvoiceId.set('');
       this.invoice.set(null);
       this.invoiceDetails.set(null);
+      this.noteInvoice.set(null);
 
       switch (request.action) {
         case 'confirm':
@@ -89,8 +94,11 @@ export class InvoiceActionDialogHostComponent {
           this.duplicateVisible.set(true);
           return;
         case 'note':
+          this.noteInvoice.set({
+            id: request.invoiceId,
+            invoiceNumber: request.invoiceNumber,
+          });
           this.noteVisible.set(true);
-          this.loadInvoiceDetails(request.invoiceId, version);
           return;
         case 'return':
           this.returnVisible.set(true);
@@ -148,6 +156,7 @@ export class InvoiceActionDialogHostComponent {
     this.duplicateInvoiceId.set('');
     this.invoice.set(null);
     this.invoiceDetails.set(null);
+    this.noteInvoice.set(null);
     this.submitting.set(false);
     this.actions.close();
   }
