@@ -86,7 +86,10 @@ import {
 } from '@features/sales/invoices/models/enums/payment-type.enum';
 import { InvoiceList } from '@features/sales/invoices/models/interfaces/invoice-list.interface';
 import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
-import { NoteFormDialogComponent, NoteInvoice } from '@shared/ui/note-form-dialog/note-form-dialog.component';
+import {
+  NoteFormDialogComponent,
+  NoteInvoice,
+} from '@shared/ui/note-form-dialog/note-form-dialog.component';
 import { ReturnFormDialogComponent } from '@features/sales/invoices/components/return-form-dialog/return-form-dialog.component';
 import { PdfViewerService, PdfViewerConfig } from '@core/pdf-viewer';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';

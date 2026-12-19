@@ -56,7 +56,9 @@ describe('CashClosingReportActionComponent', () => {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
     api.getExcel.mockReturnValue(of(blob));
-    const download = vi.spyOn(FileDownloadHelper, 'downloadFromBlob').mockImplementation(() => undefined);
+    const download = vi
+      .spyOn(FileDownloadHelper, 'downloadFromBlob')
+      .mockImplementation(() => undefined);
 
     component.generateExcel({ ...filters, reportType: 'summary' });
 

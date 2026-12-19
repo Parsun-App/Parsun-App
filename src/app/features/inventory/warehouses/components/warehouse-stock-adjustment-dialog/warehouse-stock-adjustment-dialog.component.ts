@@ -13,13 +13,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import {
-  FormArray,
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
@@ -27,9 +21,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { MessageService } from 'primeng/api';
 import { catchError, map, of } from 'rxjs';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
-import {
-  LookupItem,
-} from '@core/layouts/models/lookup-definition.model';
+import { LookupItem } from '@core/layouts/models/lookup-definition.model';
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ProductPickerItem } from '@shared/components/product-picker-dialog/product-picker.models';
@@ -172,7 +164,9 @@ export class WarehouseStockAdjustmentDialogComponent implements OnChanges {
     const labels = this.pickedProductLabels();
     const stock = this.stock();
     if (!productId) return '';
-    return labels.get(productId) ?? stock.find((item) => item.productId === productId)?.productName ?? '';
+    return (
+      labels.get(productId) ?? stock.find((item) => item.productId === productId)?.productName ?? ''
+    );
   }
 
   currentStock(productId: string | null): number {
@@ -222,9 +216,7 @@ export class WarehouseStockAdjustmentDialogComponent implements OnChanges {
     const items = lines.map((line) => ({
       productId: line['productId']!,
       adjustment:
-        line['direction'] === 'remove'
-          ? -(line['quantity'] ?? 0)
-          : (line['quantity'] ?? 0),
+        line['direction'] === 'remove' ? -(line['quantity'] ?? 0) : (line['quantity'] ?? 0),
     }));
     if (!items.length) return;
     this.submitting.set(true);

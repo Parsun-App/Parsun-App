@@ -94,7 +94,10 @@ import {
   PaymentType,
   PAYMENT_TYPE_LABELS,
 } from '@features/sales/invoices/models/enums/payment-type.enum';
-import { NoteFormDialogComponent, NoteInvoice } from '@shared/ui/note-form-dialog/note-form-dialog.component';
+import {
+  NoteFormDialogComponent,
+  NoteInvoice,
+} from '@shared/ui/note-form-dialog/note-form-dialog.component';
 @Component({
   selector: 'app-customer-debt-dialog',
   standalone: true,
@@ -329,10 +332,7 @@ export class CustomerDebtDialogComponent {
     );
   });
 
-  private buildInvoiceActions(
-    invoice: CustomerInvoiceDebt,
-    loadingReturns: boolean,
-  ): ListAction[] {
+  private buildInvoiceActions(invoice: CustomerInvoiceDebt, loadingReturns: boolean): ListAction[] {
     const actions: ListAction[] = [
       listAction('Ver factura', 'READ', 'file-pdf', () => this.onViewInvoicePdf(invoice)),
     ];

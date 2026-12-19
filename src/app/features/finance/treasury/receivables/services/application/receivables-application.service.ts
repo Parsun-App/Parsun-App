@@ -12,7 +12,10 @@ import { RECEIVABLES_SUCCESS_MESSAGES } from '@features/finance/treasury/receiva
 import { GlobalDebtSummary } from '@features/finance/treasury/receivables/models/interfaces/global-debt-summary.interface';
 import { CustomerDebtList } from '@features/finance/treasury/receivables/models/interfaces/customer-debt-list.interface';
 import { CustomerDebtSummary } from '@features/finance/treasury/receivables/models/interfaces/customer-debt-summary.interface';
-import { CustomerInvoiceDebt, DEFAULT_DEBT_INVOICE_STATUSES } from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
+import {
+  CustomerInvoiceDebt,
+  DEFAULT_DEBT_INVOICE_STATUSES,
+} from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
 import { PendingPayment } from '@features/finance/treasury/receivables/models/interfaces/pending-payment.interface';
 import {
   PaymentResult,
@@ -363,21 +366,21 @@ export class ReceivablesApplicationService {
           statuses: [...DEFAULT_DEBT_INVOICE_STATUSES],
         })
         .pipe(
-        switchMap((response) => {
-          const content = response.content ?? [];
-          const merged = [...collected, ...content];
-          const available = merged.reduce((sum, invoice) => {
-            const value = Number(invoice.realBalance ?? invoice.balance ?? 0);
-            return sum + (Number.isFinite(value) && value > 0 ? value : 0);
-          }, 0);
-          const total = response.totalElements ?? 0;
-          const hasMore = content.length > 0 && (page + 1) * pageSize < total;
-          if (hasMore && available < amount) {
-            return fetchPage(page + 1, merged);
-          }
-          return of(merged);
-        }),
-      );
+          switchMap((response) => {
+            const content = response.content ?? [];
+            const merged = [...collected, ...content];
+            const available = merged.reduce((sum, invoice) => {
+              const value = Number(invoice.realBalance ?? invoice.balance ?? 0);
+              return sum + (Number.isFinite(value) && value > 0 ? value : 0);
+            }, 0);
+            const total = response.totalElements ?? 0;
+            const hasMore = content.length > 0 && (page + 1) * pageSize < total;
+            if (hasMore && available < amount) {
+              return fetchPage(page + 1, merged);
+            }
+            return of(merged);
+          }),
+        );
     };
     return fetchPage(0, []);
   }

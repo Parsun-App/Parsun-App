@@ -6,9 +6,7 @@ import {
   LookupQuery,
   LookupResult,
 } from '@core/layouts/models/lookup-definition.model';
-import {
-  ProductPickerItem,
-} from '@shared/components/product-picker-dialog/product-picker.models';
+import { ProductPickerItem } from '@shared/components/product-picker-dialog/product-picker.models';
 import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
 import { WarehouseStockItem } from '@features/inventory/warehouses/models/interfaces/warehouse.interfaces';
@@ -38,7 +36,9 @@ export class WarehouseStockProductLookupService {
   private readonly stockOverviewApi = inject(StockOverviewApiService);
   private readonly warehouseApi = inject(WarehouseApiService);
 
-  catalogLoader(stock: readonly WarehouseStockItem[]): (query: LookupQuery) => Observable<LookupResult> {
+  catalogLoader(
+    stock: readonly WarehouseStockItem[],
+  ): (query: LookupQuery) => Observable<LookupResult> {
     const stockByProduct = new Map(stock.map((item) => [item.productId, item.quantity]));
     return (query) =>
       this.productApi

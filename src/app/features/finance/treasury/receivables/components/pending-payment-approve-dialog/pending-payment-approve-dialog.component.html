@@ -81,7 +81,7 @@
               'finance.treasury.receivables.paymentMethod' | translate
             }}</span>
             <span class="font-mono font-medium text-surface-900 dark:text-surface-0">
-              {{ (payment.cashAmount ?? 0) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+              {{ payment.cashAmount ?? 0 | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
             </span>
           </div>
         }

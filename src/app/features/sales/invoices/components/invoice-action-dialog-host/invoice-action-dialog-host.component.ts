@@ -15,7 +15,10 @@ import { InvoiceApiService } from '@features/sales/invoices/services/api/invoice
 import { InvoiceMapper } from '@features/sales/invoices/services/mappers/invoice.mapper';
 import { InvoiceList } from '@features/sales/invoices/models/interfaces/invoice-list.interface';
 import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
-import { NoteFormDialogComponent, NoteInvoice } from '@shared/ui/note-form-dialog/note-form-dialog.component';
+import {
+  NoteFormDialogComponent,
+  NoteInvoice,
+} from '@shared/ui/note-form-dialog/note-form-dialog.component';
 import { ReturnFormDialogComponent } from '@features/sales/invoices/components/return-form-dialog/return-form-dialog.component';
 import { INVOICE_SUCCESS_MESSAGES } from '@features/sales/invoices/messages/success-messages';
 import {

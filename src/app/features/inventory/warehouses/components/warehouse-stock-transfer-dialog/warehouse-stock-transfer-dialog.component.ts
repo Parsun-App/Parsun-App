@@ -195,14 +195,18 @@ export class WarehouseStockTransferDialogComponent implements OnChanges {
     const labels = this.pickedProductLabels();
     const stock = this.stock();
     if (!productId) return '';
-    return labels.get(productId) ?? stock.find((item) => item.productId === productId)?.productName ?? '';
+    return (
+      labels.get(productId) ?? stock.find((item) => item.productId === productId)?.productName ?? ''
+    );
   }
 
   availableStock(productId: string | null): number {
     const picked = this.pickedAvailability();
     const stock = this.stock();
     if (!productId) return 0;
-    return picked.get(productId) ?? stock.find((item) => item.productId === productId)?.quantity ?? 0;
+    return (
+      picked.get(productId) ?? stock.find((item) => item.productId === productId)?.quantity ?? 0
+    );
   }
 
   destinationStock(productId: string | null): number | null {
@@ -293,7 +297,10 @@ export class WarehouseStockTransferDialogComponent implements OnChanges {
   }
 
   private initialize(): void {
-    this.form.setControl('destinationWarehouseId', this.formBuilder.control(null, Validators.required));
+    this.form.setControl(
+      'destinationWarehouseId',
+      this.formBuilder.control(null, Validators.required),
+    );
     this.form.setControl('lines', this.formBuilder.array<FormGroup>([], Validators.required));
     this.lineCount.set(0);
     this.form.controls.notes.setValue('');

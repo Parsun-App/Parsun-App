@@ -25,105 +25,105 @@
     />
     @if (lineCount()) {
       <div formArrayName="lines" class="flex flex-col gap-3">
-      @for (line of lines.controls; track $index; let i = $index) {
-        <div
-          [formGroupName]="i"
-          class="flex flex-col gap-3 rounded-xl border border-surface-200 p-3 dark:border-surface-700"
-        >
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-semibold"
-              >{{ 'inventory.warehouses.line' | translate }} {{ i + 1 }}</span
-            >
-            <p-button
-              icon="pi pi-times"
-              [text]="true"
-              [rounded]="true"
-              severity="danger"
-              size="small"
-              (onClick)="removeLine(i)"
-            />
-          </div>
-          <div class="flex flex-col gap-3">
-            <div class="flex min-w-0 flex-col gap-1">
-              <label class="text-sm font-medium"
-                >{{ 'finance.billing.returns.product' | translate }}
-                <span class="text-red-500">*</span></label
+        @for (line of lines.controls; track $index; let i = $index) {
+          <div
+            [formGroupName]="i"
+            class="flex flex-col gap-3 rounded-xl border border-surface-200 p-3 dark:border-surface-700"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold"
+                >{{ 'inventory.warehouses.line' | translate }} {{ i + 1 }}</span
               >
-              <span class="py-1 text-sm font-medium text-surface-900 dark:text-surface-0">{{
-                productLabel(line.get('productId')?.value) ||
-                  ('inventory.warehouses.selectAProduct' | translate)
-              }}</span>
-              @if (line.get('productId')?.invalid && line.get('productId')?.touched) {
-                <small class="text-xs text-red-500">{{
-                  'inventory.warehouses.aProductIsRequired' | translate
-                }}</small>
-              }
+              <p-button
+                icon="pi pi-times"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                size="small"
+                (onClick)="removeLine(i)"
+              />
             </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div class="flex flex-col gap-1">
-                <span class="text-sm font-medium">{{
-                  'inventory.warehouses.adjustmentType' | translate
-                }}</span>
-                <p-select
-                  formControlName="direction"
-                  [options]="directionOptions | translateOptions"
-                  optionLabel="label"
-                  optionValue="value"
-                  fluid
-                />
-              </div>
-              <div class="flex flex-col gap-1">
+            <div class="flex flex-col gap-3">
+              <div class="flex min-w-0 flex-col gap-1">
                 <label class="text-sm font-medium"
-                  >{{ 'finance.billing.returns.quantity' | translate }}
+                  >{{ 'finance.billing.returns.product' | translate }}
                   <span class="text-red-500">*</span></label
                 >
-                <p-inputnumber
-                  formControlName="quantity"
-                  [locale]="locale()"
-                  [min]="0.0001"
-                  [minFractionDigits]="0"
-                  [maxFractionDigits]="4"
-                  fluid
-                />
-                @if (line.get('quantity')?.invalid && line.get('quantity')?.touched) {
+                <span class="py-1 text-sm font-medium text-surface-900 dark:text-surface-0">{{
+                  productLabel(line.get('productId')?.value) ||
+                    ('inventory.warehouses.selectAProduct' | translate)
+                }}</span>
+                @if (line.get('productId')?.invalid && line.get('productId')?.touched) {
                   <small class="text-xs text-red-500">{{
-                    'inventory.warehouses.theQuantityMustBeGreaterThan0' | translate
+                    'inventory.warehouses.aProductIsRequired' | translate
                   }}</small>
                 }
               </div>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="flex flex-col gap-1">
+                  <span class="text-sm font-medium">{{
+                    'inventory.warehouses.adjustmentType' | translate
+                  }}</span>
+                  <p-select
+                    formControlName="direction"
+                    [options]="directionOptions | translateOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    fluid
+                  />
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label class="text-sm font-medium"
+                    >{{ 'finance.billing.returns.quantity' | translate }}
+                    <span class="text-red-500">*</span></label
+                  >
+                  <p-inputnumber
+                    formControlName="quantity"
+                    [locale]="locale()"
+                    [min]="0.0001"
+                    [minFractionDigits]="0"
+                    [maxFractionDigits]="4"
+                    fluid
+                  />
+                  @if (line.get('quantity')?.invalid && line.get('quantity')?.touched) {
+                    <small class="text-xs text-red-500">{{
+                      'inventory.warehouses.theQuantityMustBeGreaterThan0' | translate
+                    }}</small>
+                  }
+                </div>
+              </div>
             </div>
-          </div>
-          @if (line.get('productId')?.value; as productId) {
-            <div
-              class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 text-xs dark:border-surface-700 dark:bg-surface-900"
-            >
-              <span>
-                {{ 'inventory.warehouses.currentStockResultingStock' | translate }}:
-                <strong class="font-mono">
-                  {{ currentStock(productId) | localizedNumber: '1.0-4' }} →
-                  {{ resultingStock(i) | localizedNumber: '1.0-4' }}
-                </strong>
-              </span>
-              <span>
-                {{ 'inventory.warehouses.stockVariation' | translate }}:
-                <strong
-                  class="font-mono"
-                  [class.text-red-600]="lineAdjustment(i) < 0"
-                  [class.text-green-600]="lineAdjustment(i) > 0"
-                >
-                  {{ lineAdjustment(i) > 0 ? '+' : ''
-                  }}{{ lineAdjustment(i) | localizedNumber: '1.0-4' }}
-                </strong>
-              </span>
-            </div>
-            @if (exceedsStock(i)) {
-              <small class="text-xs text-red-500">{{
-                'inventory.warehouses.quantityExceedsAvailableStock' | translate
-              }}</small>
+            @if (line.get('productId')?.value; as productId) {
+              <div
+                class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 text-xs dark:border-surface-700 dark:bg-surface-900"
+              >
+                <span>
+                  {{ 'inventory.warehouses.currentStockResultingStock' | translate }}:
+                  <strong class="font-mono">
+                    {{ currentStock(productId) | localizedNumber: '1.0-4' }} →
+                    {{ resultingStock(i) | localizedNumber: '1.0-4' }}
+                  </strong>
+                </span>
+                <span>
+                  {{ 'inventory.warehouses.stockVariation' | translate }}:
+                  <strong
+                    class="font-mono"
+                    [class.text-red-600]="lineAdjustment(i) < 0"
+                    [class.text-green-600]="lineAdjustment(i) > 0"
+                  >
+                    {{ lineAdjustment(i) > 0 ? '+' : ''
+                    }}{{ lineAdjustment(i) | localizedNumber: '1.0-4' }}
+                  </strong>
+                </span>
+              </div>
+              @if (exceedsStock(i)) {
+                <small class="text-xs text-red-500">{{
+                  'inventory.warehouses.quantityExceedsAvailableStock' | translate
+                }}</small>
+              }
             }
-          }
-        </div>
-      }
+          </div>
+        }
       </div>
     }
     <div class="flex flex-col gap-1">

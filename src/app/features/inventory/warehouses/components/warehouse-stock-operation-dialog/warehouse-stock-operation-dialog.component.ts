@@ -251,7 +251,9 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
     const labels = this.pickedProductLabels();
     const stock = this.stock();
     if (!productId) return '';
-    return labels.get(productId) ?? stock.find((item) => item.productId === productId)?.productName ?? '';
+    return (
+      labels.get(productId) ?? stock.find((item) => item.productId === productId)?.productName ?? ''
+    );
   }
 
   compositeComponents(productId: string | null): ProductDetails['components'] {

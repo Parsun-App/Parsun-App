@@ -151,7 +151,7 @@
                     </div>
                     <div class="text-xs text-surface-500">
                       {{ 'finance.treasury.receivables.paymentMethod' | translate }}:
-                      {{ (payment.cashAmount ?? 0) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                      {{ payment.cashAmount ?? 0 | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                     </div>
                   }
                 </td>
@@ -202,7 +202,7 @@
                     </span>
                     <span class="block text-xs text-surface-500">
                       {{ 'finance.treasury.receivables.paymentMethod' | translate }}:
-                      {{ (payment.cashAmount ?? 0) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                      {{ payment.cashAmount ?? 0 | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                     </span>
                   }
                 </span>
