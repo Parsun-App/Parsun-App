@@ -1,0 +1,55 @@
+<app-report-pdf-modal
+  titleKey="finance.treasury.cashClosing.reportTitle"
+  width="560px"
+  [visible]="visible()"
+  [loading]="false"
+  (visibleChange)="onHide()"
+>
+  <div class="flex flex-col gap-4 pt-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-1.5">
+        <label for="cashClosingDate" class="parsun-selection-label">
+          {{ 'shared.date' | translate }}
+        </label>
+        <app-date-input
+          inputId="cashClosingDate"
+          [ngModel]="date()"
+          (ngModelChange)="date.set($event)"
+          [dateFormat]="dateFormat()"
+          [placeholder]="'shared.date' | translate"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+
+      <app-select
+        class="w-full"
+        inputId="cashClosingReportType"
+        label="finance.treasury.cashClosing.reportType"
+        [options]="reportOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="reportType()"
+        (ngModelChange)="reportType.set($event)"
+        [ngModelOptions]="{ standalone: true }"
+      />
+    </div>
+  </div>
+
+  <ng-container reportFooter>
+    <p-button
+      [appPermissionCode]="reportPermission"
+      [label]="'inventory.warehouses.viewExcel' | translate"
+      icon="pi pi-file-excel"
+      severity="success"
+      styleClass="p-button-outlined"
+      (onClick)="generateExcel()"
+    />
+    <p-button
+      [appPermissionCode]="reportPermission"
+      [label]="'inventory.warehouses.viewPdf' | translate"
+      icon="pi pi-file-pdf"
+      severity="primary"
+      (onClick)="generatePdf()"
+    />
+  </ng-container>
+</app-report-pdf-modal>
