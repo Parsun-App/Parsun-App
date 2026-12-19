@@ -204,5 +204,6 @@
   "finance.treasury.receivables.allPendingValidation": "All pending validation",
   "finance.treasury.receivables.pendingValidationNotice": "This customer has {{amount}} pending validation. Approve or reject the payment before recording new payments.",
   "finance.treasury.receivables.allPendingValidationNotice": "This customer’s entire debt is pending validation. Approve or reject the pending payment to record new payments.",
-  "finance.treasury.receivables.noProof": "No proof of payment"
+  "finance.treasury.receivables.noProof": "No proof of payment",
+  "finance.treasury.receivables.alias": "Alias"
 }

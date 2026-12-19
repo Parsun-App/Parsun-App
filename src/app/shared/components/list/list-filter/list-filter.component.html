@@ -10,7 +10,7 @@
     [pTooltip]="tooltipKey() | translate"
     [badge]="hasActiveFilters() ? activeCount().toString() : ''"
     badgeSeverity="contrast"
-    (onClick)="filterPopover.toggle($event)"
+    (onClick)="togglePopover($event)"
   />
 } @else {
   <p-button
@@ -23,7 +23,7 @@
     [pTooltip]="tooltipKey() | translate"
     [badge]="hasActiveFilters() ? activeCount().toString() : ''"
     badgeSeverity="contrast"
-    (onClick)="filterPopover.toggle($event)"
+    (onClick)="togglePopover($event)"
   />
 }
 
@@ -31,9 +31,10 @@
   <div
     [class]="
       isCompact()
-        ? 'flex max-h-[75vh] w-[calc(100vw-2rem)] flex-col overflow-y-auto sm:w-80'
-        : 'flex max-h-[75vh] w-[24rem] max-w-[calc(100vw-2rem)] min-w-[260px] flex-col gap-4 overflow-y-auto p-1'
+        ? 'flex w-[calc(100vw-2rem)] flex-col overflow-y-auto sm:w-80'
+        : 'flex w-[24rem] max-w-[calc(100vw-2rem)] min-w-[260px] flex-col gap-4 overflow-y-auto p-1'
     "
+    [style.maxHeight.px]="popoverMaxHeight()"
   >
     <div
       [class]="

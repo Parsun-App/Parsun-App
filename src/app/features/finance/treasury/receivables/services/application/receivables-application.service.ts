@@ -70,11 +70,7 @@ export class ReceivablesApplicationService {
           this.globalSummary.set({
             ...summary,
             overdueDebt: summary.overdueDebt ?? 0,
-            overdueInvoicesCount: summary.overdueInvoicesCount ?? 0,
-            overdueCustomersCount: summary.overdueCustomersCount ?? 0,
             currentDebt: summary.currentDebt ?? 0,
-            currentInvoicesCount: summary.currentInvoicesCount ?? 0,
-            currentCustomersCount: summary.currentCustomersCount ?? 0,
           });
         },
         error: () => {

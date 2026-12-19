@@ -33,7 +33,7 @@ export interface ReceivablesSearchParams {
   statuses?: string[];
   paymentType?: string;
   dueStatus?: string;
-  returnStatus?: string;
+  returnStatus?: string | string[];
   dateFrom?: string;
   dateTo?: string;
   invoiceId?: string;
@@ -52,11 +52,36 @@ export class ReceivablesApiService {
   searchCustomersWithDebt(
     params?: ReceivablesSearchParams,
   ): Observable<PagedResponse<CustomerDebtList>> {
-    let httpParams = this.buildParams(params);
+    let httpParams = this.buildDebtSearchParams(params);
     if (params?.action) httpParams = httpParams.set('action', params.action);
     return this.http.get<PagedResponse<CustomerDebtList>>(`${this.baseUrl}/customers`, {
       params: httpParams,
     });
+  }
+
+  private buildDebtSearchParams(params?: ReceivablesSearchParams): HttpParams {
+    let httpParams = new HttpParams();
+    if (!params) return httpParams;
+    if (params.page !== undefined) httpParams = httpParams.set('page', params.page.toString());
+    if (params.size !== undefined) httpParams = httpParams.set('size', params.size.toString());
+    if (params.search) httpParams = httpParams.set('search', params.search);
+    if (params.sort) httpParams = httpParams.set('sort', params.sort);
+    for (const status of params.statuses ?? []) {
+      httpParams = httpParams.append('status[]', status);
+    }
+    const returnStatuses = Array.isArray(params.returnStatus)
+      ? params.returnStatus
+      : params.returnStatus
+        ? [params.returnStatus]
+        : [];
+    for (const returnStatus of returnStatuses) {
+      httpParams = httpParams.append('returnStatus[]', returnStatus);
+    }
+    if (params.paymentType) httpParams = httpParams.set('paymentType', params.paymentType);
+    if (params.dueStatus) httpParams = httpParams.set('dueStatus', params.dueStatus);
+    if (params.dateFrom) httpParams = httpParams.set('dateFrom', params.dateFrom);
+    if (params.dateTo) httpParams = httpParams.set('dateTo', params.dateTo);
+    return httpParams;
   }
 
   getCustomerDebt(customerId: string): Observable<CustomerDebtSummary> {
@@ -176,7 +201,8 @@ export class ReceivablesApiService {
     }
     if (params.paymentType) httpParams = httpParams.set('paymentType', params.paymentType);
     if (params.dueStatus) httpParams = httpParams.set('dueStatus', params.dueStatus);
-    if (params.returnStatus) httpParams = httpParams.set('returnStatus', params.returnStatus);
+    if (typeof params.returnStatus === 'string' && params.returnStatus)
+      httpParams = httpParams.set('returnStatus', params.returnStatus);
     if (params.dateFrom) httpParams = httpParams.set('dateFrom', params.dateFrom);
     if (params.dateTo) httpParams = httpParams.set('dateTo', params.dateTo);
     if (params.invoiceId) httpParams = httpParams.set('invoiceId', params.invoiceId);

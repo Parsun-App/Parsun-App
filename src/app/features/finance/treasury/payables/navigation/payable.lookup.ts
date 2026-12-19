@@ -54,7 +54,7 @@ export const PAYABLE_LOOKUP: LookupDefinition = {
           pageLookupResult(response, (item) => ({
             id: item.supplierId,
             label: item.supplierName,
-            description: item.supplierRif,
+            description: lookupDescription(item.supplierRif, item.supplierAlias),
           })),
         ),
       );

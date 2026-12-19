@@ -38,6 +38,13 @@ describe('Payables action queries', () => {
     request.flush({ content: [] });
   });
 
+  it('sends selected statuses when searching suppliers with debt', () => {
+    service.searchSuppliersWithDebt({ page: 0, statuses: ['CONFIRMED', 'OVERDUE'] }).subscribe();
+    const request = http.expectOne((item) => item.url.endsWith('/payables/suppliers'));
+    expect(request.request.params.getAll('status[]')).toEqual(['CONFIRMED', 'OVERDUE']);
+    request.flush({ content: [] });
+  });
+
   it('loads supplier purchases with the status filter', () => {
     service.getSupplierPurchases('supplier-1', { statuses: ['CONFIRMED'], page: 1 }).subscribe();
     const request = http.expectOne((item) =>

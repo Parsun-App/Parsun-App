@@ -5,7 +5,7 @@
   "finance.treasury.payables.outstandingPurchases": "Compras Pendientes",
   "finance.treasury.payables.suppliersWithDebt": "Proveedores con Deuda",
   "finance.treasury.payables.paymentsAwaitingReview": "Pagos en Validación",
-  "finance.treasury.payables.searchByNameOrTaxId": "Buscar por nombre o RIF...",
+  "finance.treasury.payables.searchByNameOrTaxId": "Buscar por nombre, alias o RIF...",
   "finance.treasury.payables.creditLimit": "Límite de Crédito",
   "finance.treasury.payables.creditLimit2": "Límite Crédito",
   "finance.treasury.payables.availableCredit": "Crédito Disponible",
@@ -151,5 +151,6 @@
   "finance.treasury.payables.allPendingValidation": "Todo por validar",
   "finance.treasury.payables.pendingValidationNotice": "Este proveedor tiene {{amount}} pendiente de validación. Debe aprobar o rechazar el pago antes de registrar nuevos pagos.",
   "finance.treasury.payables.allPendingValidationNotice": "Toda la deuda de este proveedor está pendiente de validación. Aprueba o rechaza el pago pendiente para poder registrar nuevos pagos.",
-  "finance.treasury.payables.noProof": "Sin justificante"
+  "finance.treasury.payables.noProof": "Sin justificante",
+  "finance.treasury.payables.alias": "Alias"
 }

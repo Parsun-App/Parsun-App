@@ -7,11 +7,7 @@ export interface DashboardSummary {
   monthlyExpenses: number;
   monthlyProfit: number;
   monthlyCollected: number;
-  pendingOrders: number;
-  pendingInvoices: number;
-  overdueInvoices: number;
   overdueReceivables: number;
-  lowStockProducts: number;
 }
 
 export interface MonthlySales {

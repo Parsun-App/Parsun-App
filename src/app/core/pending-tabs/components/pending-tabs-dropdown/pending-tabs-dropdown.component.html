@@ -18,23 +18,32 @@
 <p-popover
   #tabsMenu
   appendTo="self"
-  [style]="{ width: 'min(400px, calc(100vw - 2rem))' }"
+  [style]="{ width: 'min(440px, calc(100vw - 2rem))' }"
   (onShow)="onMenuShow()"
 >
   <div class="flex flex-col">
     <div class="pending-tabs-brand-bar"></div>
     <div
-      class="flex items-center justify-between p-4 border-b border-surface-200 dark:border-surface-700"
+      class="flex flex-nowrap items-center justify-between gap-2 border-b border-surface-200 p-3 sm:p-4 dark:border-surface-700"
     >
       <h3
-        class="pending-tabs-title text-lg font-semibold text-surface-900 dark:text-surface-100 m-0"
+        class="pending-tabs-title m-0 whitespace-nowrap text-sm font-semibold text-surface-900 sm:text-base md:text-lg dark:text-surface-100"
       >
         {{ 'core.pendingtabs.pendingTabs' | translate }}
       </h3>
       @if (tabs().length > 0) {
-        <button (click)="clearAllTabs()" pButton severity="danger" [text]="true" size="small">
+        <button
+          (click)="clearAllTabs()"
+          pButton
+          severity="danger"
+          [text]="true"
+          size="small"
+          class="shrink-0 whitespace-nowrap"
+        >
           <i class="pi pi-trash"></i>
-          <span>{{ 'core.pendingtabs.clearAll' | translate }}</span>
+          <span class="whitespace-nowrap text-xs sm:text-sm">{{
+            'core.pendingtabs.clearAll' | translate
+          }}</span>
         </button>
       }
     </div>

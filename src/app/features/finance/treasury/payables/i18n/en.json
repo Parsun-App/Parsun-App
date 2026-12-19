@@ -5,7 +5,7 @@
   "finance.treasury.payables.outstandingPurchases": "Outstanding Purchases",
   "finance.treasury.payables.suppliersWithDebt": "Suppliers with Debt",
   "finance.treasury.payables.paymentsAwaitingReview": "Payments Awaiting Review",
-  "finance.treasury.payables.searchByNameOrTaxId": "Search by name or tax ID...",
+  "finance.treasury.payables.searchByNameOrTaxId": "Search by name, alias or tax ID...",
   "finance.treasury.payables.creditLimit": "Credit Limit",
   "finance.treasury.payables.creditLimit2": "Credit Limit",
   "finance.treasury.payables.availableCredit": "Available Credit",
@@ -151,5 +151,6 @@
   "finance.treasury.payables.allPendingValidation": "All pending validation",
   "finance.treasury.payables.pendingValidationNotice": "This supplier has {{amount}} pending validation. Approve or reject the payment before recording new payments.",
   "finance.treasury.payables.allPendingValidationNotice": "This supplier’s entire debt is pending validation. Approve or reject the pending payment to record new payments.",
-  "finance.treasury.payables.noProof": "No proof of payment"
+  "finance.treasury.payables.noProof": "No proof of payment",
+  "finance.treasury.payables.alias": "Alias"
 }
