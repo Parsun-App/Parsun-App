@@ -1,6 +1,7 @@
 export interface SupplierDebtList {
   supplierId: string;
   supplierName: string;
+  supplierAlias: string;
   supplierRif: string;
   totalDebt: number;
   pendingPaymentsAmount: number;

@@ -204,5 +204,6 @@
   "finance.treasury.receivables.allPendingValidation": "Todo por validar",
   "finance.treasury.receivables.pendingValidationNotice": "Este cliente tiene {{amount}} pendiente de validación. Debe aprobar o rechazar el pago antes de registrar nuevos pagos.",
   "finance.treasury.receivables.allPendingValidationNotice": "Toda la deuda de este cliente está pendiente de validación. Aprueba o rechaza el pago pendiente para poder registrar nuevos pagos.",
-  "finance.treasury.receivables.noProof": "Sin justificante"
+  "finance.treasury.receivables.noProof": "Sin justificante",
+  "finance.treasury.receivables.alias": "Alias"
 }

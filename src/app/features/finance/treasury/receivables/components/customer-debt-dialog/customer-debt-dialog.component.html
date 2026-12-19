@@ -69,6 +69,21 @@
           <div
             class="flex min-h-12 items-center justify-between gap-3 py-2 border-b border-surface-200 dark:border-surface-700"
           >
+            <span class="shrink-0 text-sm text-surface-500 dark:text-surface-400">{{
+              'finance.treasury.receivables.alias' | translate
+            }}</span>
+            <span
+              class="min-w-0 break-words text-right text-sm font-medium text-surface-900 dark:text-surface-0"
+            >
+              {{
+                customer()!.customerAlias ||
+                  ('finance.treasury.receivables.notSpecified' | translate)
+              }}
+            </span>
+          </div>
+          <div
+            class="flex min-h-12 items-center justify-between gap-3 py-2 border-b border-surface-200 dark:border-surface-700"
+          >
             <span class="text-sm text-surface-500 dark:text-surface-400">{{
               'finance.treasury.receivables.customerTaxId' | translate
             }}</span>
@@ -276,82 +291,79 @@
             </div>
             <div class="flex items-center gap-2">
               <app-search-field
-                class="hidden min-w-0 flex-1 sm:block"
+                class="min-w-0 flex-1"
                 [value]="invoiceSearch()"
                 [placeholder]="'shared.searchRecords' | translate"
                 (search)="onInvoiceSearch($event)"
               />
               <app-list-filter
                 [activeCount]="invoiceActiveFilterCount()"
-                [variant]="'compact'"
-                [shortcut]="null"
                 (apply)="applyInvoiceFilters()"
                 (cleared)="clearInvoiceFilters()"
               >
-                <app-search-field
-                  class="block sm:hidden"
-                  [value]="invoiceSearch()"
-                  [placeholder]="'shared.searchRecords' | translate"
-                  (search)="onInvoiceSearch($event)"
-                />
                 <app-filter-field labelKey="finance.billing.invoices.status">
                   <app-multi-select
-                    [options]="statusFilterOptions | translateOptions"
+                    [options]="statusOptions | translateOptions"
                     [ngModel]="selectedStatusFilters()"
                     (ngModelChange)="onStatusFilterChange($event)"
                     optionLabel="label"
                     optionValue="value"
-                    placeholder="finance.treasury.paymentmethods.all"
+                    placeholder="finance.billing.invoices.allStatuses"
                     [maxSelectedLabels]="2"
                     [ngModelOptions]="{ standalone: true }"
                   />
                 </app-filter-field>
                 <app-filter-field labelKey="finance.billing.invoices.paymentType">
-                  <app-select
-                    [options]="paymentTypeOptions"
+                  <p-select
+                    [options]="paymentTypeOptions | translateOptions"
                     [ngModel]="filterPaymentType()"
-                    (ngModelChange)="filterPaymentType.set($event ?? '')"
+                    (onChange)="filterPaymentType.set($event.value)"
                     optionLabel="label"
                     optionValue="value"
-                    placeholder="finance.billing.invoices.allTypes"
+                    [placeholder]="'finance.billing.invoices.allTypes' | translate"
+                    fluid
                     [ngModelOptions]="{ standalone: true }"
                   />
                 </app-filter-field>
                 <app-filter-field labelKey="analytics.dashboard.dueDate">
-                  <app-select
-                    [options]="dueStatusOptions"
+                  <p-select
+                    [options]="dueStatusOptions | translateOptions"
                     [ngModel]="filterDueStatus()"
-                    (ngModelChange)="filterDueStatus.set($event ?? '')"
+                    (onChange)="filterDueStatus.set($event.value)"
                     optionLabel="label"
                     optionValue="value"
-                    placeholder="finance.billing.invoices.allStatuses"
+                    [placeholder]="'finance.billing.invoices.allDates' | translate"
+                    fluid
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                </app-filter-field>
+                <app-filter-field labelKey="finance.billing.invoices.startDate2">
+                  <app-date-input
+                    [ngModel]="filterDateFrom()"
+                    (ngModelChange)="filterDateFrom.set($event)"
+                    [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
+                    placeholder="finance.billing.invoices.from"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                </app-filter-field>
+                <app-filter-field labelKey="finance.billing.invoices.endDate2">
+                  <app-date-input
+                    [ngModel]="filterDateTo()"
+                    (ngModelChange)="filterDateTo.set($event)"
+                    [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
+                    placeholder="finance.billing.invoices.to"
                     [ngModelOptions]="{ standalone: true }"
                   />
                 </app-filter-field>
                 <app-filter-field labelKey="finance.billing.invoices.return">
-                  <app-select
-                    [options]="returnStatusOptions"
-                    [ngModel]="filterReturnStatus()"
-                    (ngModelChange)="filterReturnStatus.set($event ?? '')"
+                  <app-multi-select
+                    [options]="returnStatusOptions | translateOptions"
+                    [ngModel]="selectedReturnStatuses()"
+                    (ngModelChange)="selectedReturnStatuses.set($event ?? [])"
                     optionLabel="label"
                     optionValue="value"
-                    placeholder="finance.billing.invoices.allStatuses"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </app-filter-field>
-                <app-filter-field labelKey="finance.billing.invoices.from">
-                  <app-date-input
-                    [ngModel]="filterDateFrom()"
-                    (ngModelChange)="filterDateFrom.set($event)"
-                    placeholder="finance.billing.invoices.startDate"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </app-filter-field>
-                <app-filter-field labelKey="finance.billing.invoices.to">
-                  <app-date-input
-                    [ngModel]="filterDateTo()"
-                    (ngModelChange)="filterDateTo.set($event)"
-                    placeholder="finance.billing.invoices.endDate"
+                    placeholder="finance.billing.invoices.all"
+                    [maxSelectedLabels]="2"
                     [ngModelOptions]="{ standalone: true }"
                   />
                 </app-filter-field>
@@ -374,38 +386,66 @@
               <ng-template #header>
                 <tr>
                   <th>
-                    <div class="font-semibold">
+                    <div
+                      class="flex cursor-pointer select-none items-center gap-2 font-semibold"
+                      (click)="toggleInvoiceSort('invoiceNumber')"
+                    >
                       {{ 'shared.invoice' | translate }}
+                      <i [class]="invoiceSortIcon('invoiceNumber')"></i>
                     </div>
                   </th>
                   <th>
-                    <div class="font-semibold">
+                    <div
+                      class="flex cursor-pointer select-none items-center gap-2 font-semibold"
+                      (click)="toggleInvoiceSort('invoiceDate')"
+                    >
                       {{ 'finance.billing.invoices.date' | translate }}
+                      <i [class]="invoiceSortIcon('invoiceDate')"></i>
                     </div>
                   </th>
                   <th>
-                    <div class="font-semibold">
+                    <div
+                      class="flex cursor-pointer select-none items-center gap-2 font-semibold"
+                      (click)="toggleInvoiceSort('dueDate')"
+                    >
                       {{ 'analytics.dashboard.dueDate' | translate }}
+                      <i [class]="invoiceSortIcon('dueDate')"></i>
                     </div>
                   </th>
                   <th>
-                    <div class="font-semibold">
+                    <div
+                      class="flex cursor-pointer select-none items-center gap-2 font-semibold"
+                      (click)="toggleInvoiceSort('status')"
+                    >
                       {{ 'finance.billing.invoices.status' | translate }}
+                      <i [class]="invoiceSortIcon('status')"></i>
                     </div>
                   </th>
                   <th class="text-right">
-                    <div class="font-semibold">
+                    <div
+                      class="flex cursor-pointer select-none items-center justify-end gap-2 font-semibold"
+                      (click)="toggleInvoiceSort('total')"
+                    >
                       {{ 'shared.total' | translate }}
+                      <i [class]="invoiceSortIcon('total')"></i>
                     </div>
                   </th>
                   <th class="text-right">
-                    <div class="font-semibold">
+                    <div
+                      class="flex cursor-pointer select-none items-center justify-end gap-2 font-semibold"
+                      (click)="toggleInvoiceSort('totalPaid')"
+                    >
                       {{ 'finance.treasury.receivables.paid2' | translate }}
+                      <i [class]="invoiceSortIcon('totalPaid')"></i>
                     </div>
                   </th>
                   <th class="text-right">
-                    <div class="font-semibold">
+                    <div
+                      class="flex cursor-pointer select-none items-center justify-end gap-2 font-semibold"
+                      (click)="toggleInvoiceSort('balance')"
+                    >
                       {{ 'finance.treasury.receivables.balance' | translate }}
+                      <i [class]="invoiceSortIcon('balance')"></i>
                     </div>
                   </th>
                   <th class="text-center">

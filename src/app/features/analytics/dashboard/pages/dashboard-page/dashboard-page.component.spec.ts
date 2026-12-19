@@ -24,15 +24,13 @@ describe('Dashboard chart theme', () => {
         {
           provide: ReceivablesApiService,
           useValue: {
-            getGlobalSummary: () =>
-              of({ totalDebt: 0, currentInvoicesCount: 0, overdueInvoicesCount: 0 }),
+            getGlobalSummary: () => of({ totalDebt: 0 }),
           },
         },
         {
           provide: PayablesApiService,
           useValue: {
-            getGlobalSummary: () =>
-              of({ totalDebt: 0, currentPurchasesCount: 0, overduePurchasesCount: 0 }),
+            getGlobalSummary: () => of({ totalDebt: 0 }),
           },
         },
       ],
@@ -194,9 +192,7 @@ describe('Dashboard chart theme', () => {
             monthlySales: 500,
             monthlyExpenses: 200,
             monthlyProfit: 300,
-            pendingOrders: 4,
             overdueReceivables: 0,
-            lowStockProducts: 0,
           }),
         getMonthlySales: () => of([]),
         getTopProducts: () => of([]),
@@ -211,37 +207,6 @@ describe('Dashboard chart theme', () => {
 
     expect(component.monthlyProfit()).toBe(300);
     expect(component.profitChartData().datasets[0].data).toEqual([500, 200, 300]);
-  });
-
-  it('exposes every operational count returned by the summary endpoint', () => {
-    TestBed.overrideProvider(DashboardApiService, {
-      useValue: {
-        getSummary: () =>
-          of({
-            monthlySales: 0,
-            monthlyExpenses: 0,
-            monthlyProfit: 0,
-            pendingOrders: 12,
-            pendingInvoices: 379,
-            overdueInvoices: 6063,
-            overdueReceivables: 15607239.94,
-            lowStockProducts: 670,
-          }),
-        getMonthlySales: () => of([]),
-        getTopProducts: () => of([]),
-        getTopCustomers: () => of([]),
-        getProfitSummary: () => of({ billing: 0, expenses: 0, net: 0 }),
-        getInvoiceDueSchedule: () => of([]),
-        getPurchaseDueSchedule: () => of([]),
-      },
-    });
-    const component = createComponent();
-    component.ngOnInit();
-
-    expect(component.pendingOrdersCount()).toBe(12);
-    expect(component.pendingInvoiceCount()).toBe(379);
-    expect(component.overdueInvoiceCount()).toBe(6063);
-    expect(component.lowStockCount()).toBe(670);
   });
 
   it('reloads the profit chart for the selected period', () => {
@@ -286,11 +251,7 @@ describe('Dashboard chart theme', () => {
         monthlySales: 1,
         monthlyExpenses: 0,
         monthlyProfit: 1,
-        pendingOrders: 0,
-        pendingInvoices: 0,
-        overdueInvoices: 0,
         overdueReceivables: 0,
-        lowStockProducts: 0,
       }),
     );
     TestBed.overrideProvider(DashboardApiService, {

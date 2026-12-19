@@ -65,6 +65,18 @@
             </span>
           </div>
           <div
+            class="flex min-h-12 items-center justify-between gap-3 border-b border-surface-200 py-2 dark:border-surface-700"
+          >
+            <span class="shrink-0 text-sm text-surface-500 dark:text-surface-400">{{
+              'finance.treasury.payables.alias' | translate
+            }}</span>
+            <span class="text-right text-sm font-medium text-surface-900 dark:text-surface-0">
+              {{
+                supplier()!.supplierAlias || ('finance.treasury.payables.notSpecified' | translate)
+              }}
+            </span>
+          </div>
+          <div
             class="flex min-h-12 items-center justify-between border-b border-surface-200 py-2 dark:border-surface-700"
           >
             <span class="text-sm text-surface-500 dark:text-surface-400">{{
@@ -264,24 +276,16 @@
             </div>
             <div class="flex items-center gap-2">
               <app-search-field
-                class="hidden min-w-0 flex-1 sm:block"
+                class="min-w-0 flex-1"
                 [value]="purchaseSearch()"
                 [placeholder]="'shared.searchRecords' | translate"
                 (search)="onPurchaseSearch($event)"
               />
               <app-list-filter
                 [activeCount]="purchaseActiveFilterCount()"
-                [variant]="'compact'"
-                [shortcut]="null"
                 (apply)="applyPurchaseFilters()"
                 (cleared)="clearPurchaseFilters()"
               >
-                <app-search-field
-                  class="block sm:hidden"
-                  [value]="purchaseSearch()"
-                  [placeholder]="'shared.searchRecords' | translate"
-                  (search)="onPurchaseSearch($event)"
-                />
                 <app-filter-field labelKey="finance.billing.invoices.status">
                   <app-multi-select
                     [options]="statusFilterOptions | translateOptions"
@@ -316,6 +320,24 @@
                     [ngModelOptions]="{ standalone: true }"
                   />
                 </app-filter-field>
+                <app-filter-field labelKey="finance.billing.invoices.startDate2">
+                  <app-date-input
+                    [ngModel]="filterDateFrom()"
+                    (ngModelChange)="filterDateFrom.set($event)"
+                    [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
+                    placeholder="finance.billing.invoices.from"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                </app-filter-field>
+                <app-filter-field labelKey="finance.billing.invoices.endDate2">
+                  <app-date-input
+                    [ngModel]="filterDateTo()"
+                    (ngModelChange)="filterDateTo.set($event)"
+                    [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
+                    placeholder="finance.billing.invoices.to"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                </app-filter-field>
                 <app-filter-field labelKey="finance.billing.invoices.return">
                   <app-select
                     [options]="returnStatusOptions"
@@ -323,23 +345,7 @@
                     (ngModelChange)="filterReturnStatus.set($event ?? '')"
                     optionLabel="label"
                     optionValue="value"
-                    placeholder="finance.billing.invoices.allStatuses"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </app-filter-field>
-                <app-filter-field labelKey="finance.billing.invoices.from">
-                  <app-date-input
-                    [ngModel]="filterDateFrom()"
-                    (ngModelChange)="filterDateFrom.set($event)"
-                    placeholder="finance.billing.invoices.startDate"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </app-filter-field>
-                <app-filter-field labelKey="finance.billing.invoices.to">
-                  <app-date-input
-                    [ngModel]="filterDateTo()"
-                    (ngModelChange)="filterDateTo.set($event)"
-                    placeholder="finance.billing.invoices.endDate"
+                    placeholder="finance.billing.invoices.all"
                     [ngModelOptions]="{ standalone: true }"
                   />
                 </app-filter-field>

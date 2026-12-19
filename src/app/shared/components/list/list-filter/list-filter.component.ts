@@ -5,6 +5,7 @@ import {
   computed,
   input,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -81,10 +82,24 @@ export class ListFilterComponent {
   readonly apply = output<void>();
 
   private readonly filterPopover = viewChild<Popover>('filterPopover');
+  readonly popoverMaxHeight = signal<number | null>(null);
 
   @HostListener('window:scroll')
   onWindowScroll(): void {
     this.filterPopover()?.hide();
+  }
+
+  togglePopover(event: MouseEvent): void {
+    const trigger = event.currentTarget as HTMLElement | null;
+    if (trigger) {
+      const rect = trigger.getBoundingClientRect();
+      const margin = 16;
+      const spaceBelow = window.innerHeight - rect.bottom - margin;
+      const spaceAbove = rect.top - margin;
+      const available = Math.max(spaceBelow, spaceAbove) - 48;
+      this.popoverMaxHeight.set(Math.max(180, Math.min(600, Math.floor(available))));
+    }
+    this.filterPopover()?.toggle(event);
   }
 
   close(): void {

@@ -28,6 +28,7 @@ import { ReceivablesActionDialogHostComponent } from '@features/finance/treasury
 const customerDebt: CustomerDebtSummary = {
   customerId: 'customer-1',
   customerName: 'Acme',
+  customerAlias: 'Acme Alias',
   customerRif: 'J-12345678-9',
   customerPhone: null,
   customerEmail: null,

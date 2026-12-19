@@ -1,501 +1,401 @@
-<div class="parsun-dashboard p-3 sm:p-6 lg:p-8 max-w-[1800px] mx-auto">
-  <div class="mb-5 flex items-center justify-between gap-4 sm:mb-8 lg:mb-10">
-    <div>
-      <p
-        class="dashboard-kicker text-xs font-medium uppercase tracking-[0.16em] text-surface-500 dark:text-surface-400 mb-3"
+<div class="min-h-screen">
+  <div class="parsun-dashboard mx-auto max-w-[1800px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <app-page-header
+      [hero]="true"
+      title="analytics.dashboard.dashboard"
+      subtitle="analytics.dashboard.businessActivityAndMetricsOverview"
+    />
+    @if (summary() || loading()) {
+      @if (summary()) {
+        <div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
+          <app-metric-card
+            labelKey="analytics.dashboard.monthlySales"
+            icon="pi pi-dollar"
+            module="sales"
+            [primary]="true"
+          >
+            {{ summary()!.monthlySales | localizedNumber: '1.2-2' }}$
+          </app-metric-card>
+
+          <app-metric-card
+            labelKey="analytics.dashboard.monthlyProfit"
+            icon="pi pi-chart-line"
+            module="sales"
+            [tone]="monthlyProfit() < 0 ? 'negative' : monthlyProfit() > 0 ? 'positive' : 'default'"
+          >
+            {{ monthlyProfit() | localizedNumber: '1.2-2' }}$
+          </app-metric-card>
+
+          <app-metric-card
+            labelKey="analytics.dashboard.monthlyExpenses"
+            icon="pi pi-receipt"
+            module="finance"
+            tone="negative"
+          >
+            {{ monthlyExpenses() | localizedNumber: '1.2-2' }}$
+          </app-metric-card>
+
+          <app-metric-card
+            labelKey="analytics.dashboard.receivables"
+            icon="pi pi-wallet"
+            module="finance"
+            [tone]="receivablesAmount() > 0 ? 'positive' : 'default'"
+          >
+            {{ receivablesAmount() | localizedNumber: '1.2-2' }}$
+          </app-metric-card>
+
+          <app-metric-card
+            labelKey="analytics.dashboard.payables"
+            icon="pi pi-credit-card"
+            module="finance"
+            tone="negative"
+          >
+            {{ payablesAmount() | localizedNumber: '1.2-2' }}$
+          </app-metric-card>
+        </div>
+      }
+
+      <div
+        data-module="sales"
+        class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6 mb-4"
       >
-        {{ 'analytics.dashboard.parsunOverview' | translate }}
-      </p>
-      <h1 class="mb-2 text-2xl font-bold tracking-tight sm:mb-3 sm:text-4xl">
-        {{ 'analytics.dashboard.dashboard' | translate }}
-      </h1>
-      <p class="text-sm sm:text-base text-surface-500 dark:text-surface-400">
-        {{ 'analytics.dashboard.businessActivityAndMetricsOverview' | translate }}
-      </p>
-    </div>
-    <app-module-icon />
-  </div>
-  @if (summary() || loading()) {
-    @if (summary()) {
-      <div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
-        <app-metric-card
-          labelKey="analytics.dashboard.monthlySales"
-          icon="pi pi-dollar"
-          module="sales"
-          [primary]="true"
-        >
-          {{ summary()!.monthlySales | localizedNumber: '1.2-2' }}$
-        </app-metric-card>
-
-        <app-metric-card
-          labelKey="analytics.dashboard.monthlyProfit"
-          icon="pi pi-chart-line"
-          module="sales"
-          [tone]="monthlyProfit() < 0 ? 'negative' : monthlyProfit() > 0 ? 'positive' : 'default'"
-        >
-          {{ monthlyProfit() | localizedNumber: '1.2-2' }}$
-        </app-metric-card>
-
-        <app-metric-card
-          labelKey="analytics.dashboard.monthlyExpenses"
-          icon="pi pi-receipt"
-          module="finance"
-        >
-          <span
-            class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:gap-x-3 sm:gap-y-2"
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="text-base font-semibold text-surface-900 dark:text-surface-100">
+              {{ 'analytics.dashboard.salesTrend' | translate }}
+            </h3>
+            <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
+              {{ 'analytics.dashboard.salesTrendSubtitle' | translate }}
+            </p>
+          </div>
+          <p-select
+            [options]="salesPeriodOptions | translateOptions"
+            [ngModel]="salesPeriod()"
+            (onChange)="onSalesPeriodChange($event.value)"
+            optionLabel="label"
+            optionValue="value"
+            class="w-full max-w-full sm:w-36"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </div>
+        @if (loading()) {
+          <div class="flex h-[280px] items-center justify-center">
+            <app-loading-spinner />
+          </div>
+        } @else if (salesChartData().labels.length) {
+          <div class="h-[220px] sm:h-[280px]">
+            @defer (on idle) {
+              <app-dashboard-chart
+                [type]="barChartType"
+                [data]="salesChartData()"
+                [options]="salesChartOptions()"
+              />
+            } @placeholder {
+              <div
+                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+              ></div>
+            }
+          </div>
+        } @else {
+          <p
+            class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
           >
-            <span class="whitespace-nowrap">
-              {{ monthlyExpenses() | localizedNumber: '1.2-2' }}$
-            </span>
-            <span
-              class="inline-flex items-center rounded-full bg-surface-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-surface-700 dark:bg-surface-800 dark:text-surface-200"
+            {{ 'analytics.dashboard.noSalesData' | translate }}
+          </p>
+        }
+      </div>
+
+      <div class="mb-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
+        <div
+          data-module="finance"
+          class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-300">
+                {{ 'analytics.dashboard.pendingInvoicesTitle' | translate }}
+              </h3>
+              <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
+                {{ 'analytics.dashboard.pendingInvoicesSubtitle' | translate }}
+              </p>
+            </div>
+          </div>
+          @if (loading()) {
+            <div class="flex h-[260px] items-center justify-center">
+              <app-loading-spinner />
+            </div>
+          } @else if (pendingInvoicesChartData().labels?.length) {
+            <div class="h-[200px] sm:h-[260px]">
+              @defer (on idle) {
+                <app-dashboard-chart
+                  [type]="doughnutChartType"
+                  [data]="pendingInvoicesChartData()"
+                  [options]="invoiceCustomerChartOptions()"
+                />
+              } @placeholder {
+                <div
+                  class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+                ></div>
+              }
+            </div>
+          } @else {
+            <p
+              class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
             >
-              {{ lowStockCount() | localizedNumber: '1.0-0' }}
-              {{ 'analytics.dashboard.lowStock' | translate }}
-            </span>
-          </span>
-        </app-metric-card>
+              {{ 'analytics.dashboard.thereAreNoOutstandingInvoicesToCollect' | translate }}
+            </p>
+          }
+        </div>
 
-        <app-metric-card
-          labelKey="analytics.dashboard.receivables"
-          icon="pi pi-wallet"
-          module="finance"
-          [tone]="receivablesAmount() > 0 ? 'positive' : 'default'"
+        <div
+          data-module="finance"
+          class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
         >
-          <span
-            class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:gap-x-3 sm:gap-y-2"
-          >
-            <span class="whitespace-nowrap">
-              {{ receivablesAmount() | localizedNumber: '1.2-2' }}$
-            </span>
-            <span class="flex flex-wrap items-end gap-1 sm:flex-col sm:items-end">
-              <span
-                class="inline-flex items-center rounded-full bg-surface-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-surface-700 dark:bg-surface-800 dark:text-surface-200"
-                [title]="
-                  pendingInvoiceCount() +
-                  ' ' +
-                  ('analytics.dashboard.pendingInvoicesTitle' | translate)
-                "
-              >
-                {{ pendingInvoiceCount() }}
-                {{ 'analytics.dashboard.pendingShort' | translate }}
-              </span>
-              <span
-                class="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                [title]="
-                  overdueInvoiceCount() + ' ' + ('analytics.dashboard.overdueInvoices' | translate)
-                "
-              >
-                {{ overdueInvoiceCount() }}
-                {{ 'analytics.dashboard.overdueShort' | translate }}
-              </span>
-            </span>
-          </span>
-        </app-metric-card>
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-300">
+                {{ 'analytics.dashboard.overdueInvoices' | translate }}
+              </h3>
+              <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
+                {{ 'analytics.dashboard.overdueInvoicesSubtitle' | translate }}
+              </p>
+            </div>
+          </div>
+          @if (loading()) {
+            <div class="flex h-[260px] items-center justify-center">
+              <app-loading-spinner />
+            </div>
+          } @else if (overdueInvoicesChartData().labels?.length) {
+            <div class="h-[200px] sm:h-[260px]">
+              @defer (on idle) {
+                <app-dashboard-chart
+                  [type]="doughnutChartType"
+                  [data]="overdueInvoicesChartData()"
+                  [options]="invoiceCustomerChartOptions()"
+                />
+              } @placeholder {
+                <div
+                  class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+                ></div>
+              }
+            </div>
+          } @else {
+            <p
+              class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
+            >
+              {{ 'analytics.dashboard.thereAreNoOutstandingInvoicesToCollect' | translate }}
+            </p>
+          }
+        </div>
+      </div>
 
-        <app-metric-card
-          labelKey="analytics.dashboard.payables"
-          icon="pi pi-credit-card"
-          module="finance"
-          [tone]="payablesAmount() > 0 ? 'negative' : 'default'"
+      <div class="mb-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
+        <div
+          data-module="finance"
+          class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
         >
-          <span
-            class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:gap-x-3 sm:gap-y-2"
-          >
-            <span class="whitespace-nowrap">
-              {{ payablesAmount() | localizedNumber: '1.2-2' }}$
-            </span>
-            <span class="flex flex-wrap items-end gap-1 sm:flex-col sm:items-end">
-              <span
-                class="inline-flex items-center rounded-full bg-surface-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-surface-700 dark:bg-surface-800 dark:text-surface-200"
-                [title]="
-                  payablesPendingCount() +
-                  ' ' +
-                  ('analytics.dashboard.purchasesPendingTitle' | translate)
-                "
-              >
-                {{ payablesPendingCount() }}
-                {{ 'analytics.dashboard.pendingShort' | translate }}
-              </span>
-              <span
-                class="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                [title]="
-                  payablesOverdueCount() +
-                  ' ' +
-                  ('analytics.dashboard.purchasesOverdueTitle' | translate)
-                "
-              >
-                {{ payablesOverdueCount() }}
-                {{ 'analytics.dashboard.overdueShort' | translate }}
-              </span>
-            </span>
-          </span>
-        </app-metric-card>
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-300">
+                {{ 'analytics.dashboard.pendingPurchasesTitle' | translate }}
+              </h3>
+              <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
+                {{ 'analytics.dashboard.pendingPurchasesSubtitle' | translate }}
+              </p>
+            </div>
+          </div>
+          @if (loading()) {
+            <div class="flex h-[260px] items-center justify-center">
+              <app-loading-spinner />
+            </div>
+          } @else if (pendingPurchasesChartData().labels?.length) {
+            <div class="h-[200px] sm:h-[260px]">
+              @defer (on idle) {
+                <app-dashboard-chart
+                  [type]="doughnutChartType"
+                  [data]="pendingPurchasesChartData()"
+                  [options]="invoiceCustomerChartOptions()"
+                />
+              } @placeholder {
+                <div
+                  class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+                ></div>
+              }
+            </div>
+          } @else {
+            <p
+              class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
+            >
+              {{ 'analytics.dashboard.noPendingPurchasesToPay' | translate }}
+            </p>
+          }
+        </div>
+
+        <div
+          data-module="finance"
+          class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-300">
+                {{ 'analytics.dashboard.overduePurchasesTitle' | translate }}
+              </h3>
+              <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
+                {{ 'analytics.dashboard.overduePurchasesSubtitle' | translate }}
+              </p>
+            </div>
+          </div>
+          @if (loading()) {
+            <div class="flex h-[260px] items-center justify-center">
+              <app-loading-spinner />
+            </div>
+          } @else if (overduePurchasesChartData().labels?.length) {
+            <div class="h-[200px] sm:h-[260px]">
+              @defer (on idle) {
+                <app-dashboard-chart
+                  [type]="doughnutChartType"
+                  [data]="overduePurchasesChartData()"
+                  [options]="invoiceCustomerChartOptions()"
+                />
+              } @placeholder {
+                <div
+                  class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+                ></div>
+              }
+            </div>
+          } @else {
+            <p
+              class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
+            >
+              {{ 'analytics.dashboard.noOverduePurchasesToPay' | translate }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <div
+        data-module="sales"
+        class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6 mb-4"
+      >
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="text-base font-semibold text-surface-900 dark:text-surface-100">
+              {{ 'analytics.dashboard.profitChartTitle' | translate }}
+            </h3>
+            <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
+              {{ 'analytics.dashboard.profitChartSubtitle' | translate }}
+            </p>
+          </div>
+          <p-select
+            [options]="salesPeriodOptions | translateOptions"
+            [ngModel]="profitPeriod()"
+            (onChange)="onProfitPeriodChange($event.value)"
+            optionLabel="label"
+            optionValue="value"
+            class="w-full max-w-full sm:w-36"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </div>
+        @if (loading()) {
+          <div class="flex h-[300px] items-center justify-center">
+            <app-loading-spinner />
+          </div>
+        } @else {
+          <div class="h-[240px] sm:h-[300px]">
+            @defer (on idle) {
+              <app-dashboard-chart
+                [type]="barChartType"
+                [data]="profitChartData()"
+                [options]="profitChartOptions()"
+              />
+            } @placeholder {
+              <div
+                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+              ></div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="mb-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
+        <div
+          data-module="partners"
+          class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
+        >
+          <div class="mb-6">
+            <h3 class="text-base font-semibold text-surface-900 dark:text-surface-100">
+              {{ 'analytics.dashboard.top5Customers' | translate }}
+            </h3>
+            <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
+              {{ 'analytics.dashboard.top5CustomersSubtitle' | translate }}
+            </p>
+          </div>
+          @if (loading()) {
+            <div class="flex h-[260px] items-center justify-center">
+              <app-loading-spinner />
+            </div>
+          } @else if (customersChartData().labels?.length) {
+            <div class="h-[200px] sm:h-[260px]">
+              @defer (on idle) {
+                <app-dashboard-chart
+                  [type]="doughnutChartType"
+                  [data]="customersChartData()"
+                  [options]="customersChartOptions()"
+                />
+              } @placeholder {
+                <div
+                  class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+                ></div>
+              }
+            </div>
+          } @else {
+            <p
+              class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
+            >
+              {{ 'analytics.dashboard.noCustomerData' | translate }}
+            </p>
+          }
+        </div>
+
+        <div
+          data-module="catalog"
+          class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
+        >
+          <div class="mb-6">
+            <h3 class="text-base font-semibold text-surface-900 dark:text-surface-100">
+              {{ 'analytics.dashboard.top5Products' | translate }}
+            </h3>
+            <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
+              {{ 'analytics.dashboard.top5ProductsSubtitle' | translate }}
+            </p>
+          </div>
+          @if (loading()) {
+            <div class="flex h-[260px] items-center justify-center">
+              <app-loading-spinner />
+            </div>
+          } @else if (productsChartData().labels?.length) {
+            <div class="h-[200px] sm:h-[260px]">
+              @defer (on idle) {
+                <app-dashboard-chart
+                  [type]="doughnutChartType"
+                  [data]="productsChartData()"
+                  [options]="productsChartOptions()"
+                />
+              } @placeholder {
+                <div
+                  class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+                ></div>
+              }
+            </div>
+          } @else {
+            <p
+              class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
+            >
+              {{ 'analytics.dashboard.noProductData' | translate }}
+            </p>
+          }
+        </div>
       </div>
     }
-
-    <div
-      data-module="sales"
-      class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6 mb-4"
-    >
-      <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 class="text-base font-semibold text-surface-900 dark:text-surface-100">
-            {{ 'analytics.dashboard.salesTrend' | translate }}
-          </h3>
-          <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
-            {{ 'analytics.dashboard.salesTrendSubtitle' | translate }}
-          </p>
-        </div>
-        <p-select
-          [options]="salesPeriodOptions | translateOptions"
-          [ngModel]="salesPeriod()"
-          (onChange)="onSalesPeriodChange($event.value)"
-          optionLabel="label"
-          optionValue="value"
-          class="w-full max-w-full sm:w-36"
-          [ngModelOptions]="{ standalone: true }"
-        />
-      </div>
-      @if (loading()) {
-        <div class="flex h-[280px] items-center justify-center">
-          <app-loading-spinner />
-        </div>
-      } @else if (salesChartData().labels.length) {
-        <div class="h-[220px] sm:h-[280px]">
-          @defer (on idle) {
-            <app-dashboard-chart
-              [type]="barChartType"
-              [data]="salesChartData()"
-              [options]="salesChartOptions()"
-            />
-          } @placeholder {
-            <div
-              class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
-            ></div>
-          }
-        </div>
-      } @else {
-        <p class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center">
-          {{ 'analytics.dashboard.noSalesData' | translate }}
-        </p>
-      }
-    </div>
-
-    <div class="mb-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
-      <div
-        data-module="finance"
-        class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
-      >
-        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-          <div>
-            <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-300">
-              {{ 'analytics.dashboard.pendingInvoicesTitle' | translate }}
-            </h3>
-            <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
-              {{ 'analytics.dashboard.pendingInvoicesSubtitle' | translate }}
-            </p>
-          </div>
-          <span
-            class="text-xs px-2 py-1 rounded-full bg-surface-200 text-surface-700 dark:bg-surface-800 dark:text-surface-100"
-          >
-            {{ pendingInvoiceCount() }}
-            {{ 'analytics.dashboard.pendingInvoices' | translate }}
-          </span>
-        </div>
-        @if (loading()) {
-          <div class="flex h-[260px] items-center justify-center">
-            <app-loading-spinner />
-          </div>
-        } @else if (pendingInvoicesChartData().labels?.length) {
-          <div class="h-[200px] sm:h-[260px]">
-            @defer (on idle) {
-              <app-dashboard-chart
-                [type]="doughnutChartType"
-                [data]="pendingInvoicesChartData()"
-                [options]="invoiceCustomerChartOptions()"
-              />
-            } @placeholder {
-              <div
-                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
-              ></div>
-            }
-          </div>
-        } @else {
-          <p
-            class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
-          >
-            {{ 'analytics.dashboard.thereAreNoOutstandingInvoicesToCollect' | translate }}
-          </p>
-        }
-      </div>
-
-      <div
-        data-module="finance"
-        class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
-      >
-        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-          <div>
-            <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-300">
-              {{ 'analytics.dashboard.overdueInvoices' | translate }}
-            </h3>
-            <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
-              {{ 'analytics.dashboard.overdueInvoicesSubtitle' | translate }}
-            </p>
-          </div>
-          <span
-            class="text-xs px-2 py-1 rounded-full bg-surface-200 text-surface-700 dark:bg-surface-800 dark:text-surface-100"
-          >
-            {{ overdueInvoiceCount() }}
-            {{ 'analytics.dashboard.overdueInvoices' | translate }}
-          </span>
-        </div>
-        @if (loading()) {
-          <div class="flex h-[260px] items-center justify-center">
-            <app-loading-spinner />
-          </div>
-        } @else if (overdueInvoicesChartData().labels?.length) {
-          <div class="h-[200px] sm:h-[260px]">
-            @defer (on idle) {
-              <app-dashboard-chart
-                [type]="doughnutChartType"
-                [data]="overdueInvoicesChartData()"
-                [options]="invoiceCustomerChartOptions()"
-              />
-            } @placeholder {
-              <div
-                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
-              ></div>
-            }
-          </div>
-        } @else {
-          <p
-            class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
-          >
-            {{ 'analytics.dashboard.thereAreNoOutstandingInvoicesToCollect' | translate }}
-          </p>
-        }
-      </div>
-    </div>
-
-    <div class="mb-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
-      <div
-        data-module="finance"
-        class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
-      >
-        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-          <div>
-            <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-300">
-              {{ 'analytics.dashboard.pendingPurchasesTitle' | translate }}
-            </h3>
-            <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
-              {{ 'analytics.dashboard.pendingPurchasesSubtitle' | translate }}
-            </p>
-          </div>
-          <span
-            class="text-xs px-2 py-1 rounded-full bg-surface-200 text-surface-700 dark:bg-surface-800 dark:text-surface-100"
-          >
-            {{ payablesPendingCount() }}
-            {{ 'analytics.dashboard.pendingPurchases' | translate }}
-          </span>
-        </div>
-        @if (loading()) {
-          <div class="flex h-[260px] items-center justify-center">
-            <app-loading-spinner />
-          </div>
-        } @else if (pendingPurchasesChartData().labels?.length) {
-          <div class="h-[200px] sm:h-[260px]">
-            @defer (on idle) {
-              <app-dashboard-chart
-                [type]="doughnutChartType"
-                [data]="pendingPurchasesChartData()"
-                [options]="invoiceCustomerChartOptions()"
-              />
-            } @placeholder {
-              <div
-                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
-              ></div>
-            }
-          </div>
-        } @else {
-          <p
-            class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
-          >
-            {{ 'analytics.dashboard.noPendingPurchasesToPay' | translate }}
-          </p>
-        }
-      </div>
-
-      <div
-        data-module="finance"
-        class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
-      >
-        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-          <div>
-            <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-300">
-              {{ 'analytics.dashboard.overduePurchasesTitle' | translate }}
-            </h3>
-            <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
-              {{ 'analytics.dashboard.overduePurchasesSubtitle' | translate }}
-            </p>
-          </div>
-          <span
-            class="text-xs px-2 py-1 rounded-full bg-surface-200 text-surface-700 dark:bg-surface-800 dark:text-surface-100"
-          >
-            {{ payablesOverdueCount() }}
-            {{ 'analytics.dashboard.overduePurchases' | translate }}
-          </span>
-        </div>
-        @if (loading()) {
-          <div class="flex h-[260px] items-center justify-center">
-            <app-loading-spinner />
-          </div>
-        } @else if (overduePurchasesChartData().labels?.length) {
-          <div class="h-[200px] sm:h-[260px]">
-            @defer (on idle) {
-              <app-dashboard-chart
-                [type]="doughnutChartType"
-                [data]="overduePurchasesChartData()"
-                [options]="invoiceCustomerChartOptions()"
-              />
-            } @placeholder {
-              <div
-                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
-              ></div>
-            }
-          </div>
-        } @else {
-          <p
-            class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
-          >
-            {{ 'analytics.dashboard.noOverduePurchasesToPay' | translate }}
-          </p>
-        }
-      </div>
-    </div>
-
-    <div
-      data-module="sales"
-      class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6 mb-4"
-    >
-      <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 class="text-base font-semibold text-surface-900 dark:text-surface-100">
-            {{ 'analytics.dashboard.profitChartTitle' | translate }}
-          </h3>
-          <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
-            {{ 'analytics.dashboard.profitChartSubtitle' | translate }}
-          </p>
-        </div>
-        <p-select
-          [options]="salesPeriodOptions | translateOptions"
-          [ngModel]="profitPeriod()"
-          (onChange)="onProfitPeriodChange($event.value)"
-          optionLabel="label"
-          optionValue="value"
-          class="w-full max-w-full sm:w-36"
-          [ngModelOptions]="{ standalone: true }"
-        />
-      </div>
-      @if (loading()) {
-        <div class="flex h-[300px] items-center justify-center">
-          <app-loading-spinner />
-        </div>
-      } @else {
-        <div class="h-[240px] sm:h-[300px]">
-          @defer (on idle) {
-            <app-dashboard-chart
-              [type]="barChartType"
-              [data]="profitChartData()"
-              [options]="profitChartOptions()"
-            />
-          } @placeholder {
-            <div
-              class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
-            ></div>
-          }
-        </div>
-      }
-    </div>
-
-    <div class="mb-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
-      <div
-        data-module="partners"
-        class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
-      >
-        <div class="mb-6">
-          <h3 class="text-base font-semibold text-surface-900 dark:text-surface-100">
-            {{ 'analytics.dashboard.top5Customers' | translate }}
-          </h3>
-          <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
-            {{ 'analytics.dashboard.top5CustomersSubtitle' | translate }}
-          </p>
-        </div>
-        @if (loading()) {
-          <div class="flex h-[260px] items-center justify-center">
-            <app-loading-spinner />
-          </div>
-        } @else if (customersChartData().labels?.length) {
-          <div class="h-[200px] sm:h-[260px]">
-            @defer (on idle) {
-              <app-dashboard-chart
-                [type]="doughnutChartType"
-                [data]="customersChartData()"
-                [options]="customersChartOptions()"
-              />
-            } @placeholder {
-              <div
-                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
-              ></div>
-            }
-          </div>
-        } @else {
-          <p
-            class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
-          >
-            {{ 'analytics.dashboard.noCustomerData' | translate }}
-          </p>
-        }
-      </div>
-
-      <div
-        data-module="catalog"
-        class="dashboard-widget rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-4 sm:rounded-[1.75rem] sm:p-6"
-      >
-        <div class="mb-6">
-          <h3 class="text-base font-semibold text-surface-900 dark:text-surface-100">
-            {{ 'analytics.dashboard.top5Products' | translate }}
-          </h3>
-          <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">
-            {{ 'analytics.dashboard.top5ProductsSubtitle' | translate }}
-          </p>
-        </div>
-        @if (loading()) {
-          <div class="flex h-[260px] items-center justify-center">
-            <app-loading-spinner />
-          </div>
-        } @else if (productsChartData().labels?.length) {
-          <div class="h-[200px] sm:h-[260px]">
-            @defer (on idle) {
-              <app-dashboard-chart
-                [type]="doughnutChartType"
-                [data]="productsChartData()"
-                [options]="productsChartOptions()"
-              />
-            } @placeholder {
-              <div
-                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
-              ></div>
-            }
-          </div>
-        } @else {
-          <p
-            class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center"
-          >
-            {{ 'analytics.dashboard.noProductData' | translate }}
-          </p>
-        }
-      </div>
-    </div>
-  }
+  </div>
 </div>

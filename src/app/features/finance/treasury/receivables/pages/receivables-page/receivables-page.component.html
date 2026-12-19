@@ -2,7 +2,6 @@
   <div class="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
     <app-page-header
       [hero]="true"
-      kicker="finance.billing.creditnotes.parsunManagement"
       title="finance.treasury.receivables.accountsReceivable"
       subtitle="finance.treasury.receivables.manageCustomerDebtAndPendingCollections"
     />
@@ -13,63 +12,35 @@
           labelKey="finance.treasury.receivables.totalDebt"
           icon="pi pi-dollar"
           [primary]="true"
-          [tone]="summary.totalDebt > 0 ? 'positive' : 'default'"
+          tone="positive"
         >
           {{ summary.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
         </app-metric-card>
         <app-metric-card
           labelKey="finance.treasury.receivables.overdueDebt"
           icon="pi pi-exclamation-triangle"
-          tone="negative"
+          tone="positive"
         >
-          <div class="flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
-            <span class="whitespace-nowrap">
-              {{ summary.overdueDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-            </span>
-            <span
-              class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-red-700 dark:bg-red-900/30 dark:text-red-400"
-              [title]="
-                summary.overdueInvoicesCount +
-                ' ' +
-                ('finance.treasury.receivables.overdueInvoices' | translate)
-              "
-            >
-              <i class="pi pi-file text-[10px]"></i>
-              {{ summary.overdueInvoicesCount }}
-            </span>
-          </div>
+          {{ summary.overdueDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
         </app-metric-card>
         <app-metric-card
           labelKey="finance.treasury.receivables.currentDebt"
           icon="pi pi-check-circle"
-          [tone]="summary.currentDebt > 0 ? 'positive' : 'default'"
+          tone="positive"
         >
-          <div class="flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
-            <span class="whitespace-nowrap">
-              {{ summary.currentDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-            </span>
-            <span
-              class="inline-flex items-center gap-1 rounded-full bg-surface-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-surface-700 dark:bg-surface-800 dark:text-surface-200"
-              [title]="
-                summary.currentInvoicesCount +
-                ' ' +
-                ('finance.treasury.receivables.currentInvoices' | translate)
-              "
-            >
-              <i class="pi pi-file text-[10px]"></i>
-              {{ summary.currentInvoicesCount }}
-            </span>
-          </div>
+          {{ summary.currentDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
         </app-metric-card>
         <app-metric-card
           labelKey="finance.treasury.receivables.outstandingInvoices"
           icon="pi pi-file"
+          tone="positive"
         >
           {{ summary.totalInvoicesWithDebt }}
         </app-metric-card>
         <app-metric-card
           labelKey="finance.treasury.receivables.customersWithDebt"
           icon="pi pi-users"
+          tone="positive"
         >
           {{ summary.totalCustomersWithDebt }}
         </app-metric-card>

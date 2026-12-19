@@ -35,6 +35,13 @@ describe('Receivables action queries', () => {
     request.flush({ content: [] });
   });
 
+  it('sends selected statuses when searching customers with debt', () => {
+    service.searchCustomersWithDebt({ page: 0, statuses: ['PENDING', 'OVERDUE'] }).subscribe();
+    const request = http.expectOne((item) => item.url.endsWith('/receivables/customers'));
+    expect(request.request.params.getAll('status[]')).toEqual(['PENDING', 'OVERDUE']);
+    request.flush({ content: [] });
+  });
+
   it('creates a pending payment for validation', () => {
     service
       .createPayment({

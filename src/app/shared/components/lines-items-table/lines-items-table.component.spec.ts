@@ -608,6 +608,92 @@ describe('LinesItemsTableComponent - allocation popover', () => {
     expect(hostComponent.onItemsChange).not.toHaveBeenCalled();
   });
 
+  it('hides warehouses without stock in order and invoice allocation dialogs', () => {
+    const itemWithEmptyWarehouse: OrderItemFormData = {
+      ...mockItem,
+      stock: [
+        ...mockItem.stock!,
+        {
+          warehouseId: 'wh3',
+          warehouseCode: 'WH3',
+          warehouseName: 'Warehouse 3',
+          quantity: 0,
+          reserved: 0,
+          available: 0,
+        },
+      ],
+    };
+    for (const context of ['order', 'invoice'] as const) {
+      const contextFixture = TestBed.createComponent(HostComponent);
+      contextFixture.componentInstance.context = context;
+      contextFixture.componentInstance.items = [itemWithEmptyWarehouse];
+      contextFixture.detectChanges();
+      const contextComponent = contextFixture.debugElement.children[0]
+        .componentInstance as LinesItemsTableComponent;
+
+      expect(contextComponent.allocationEntriesFor(itemWithEmptyWarehouse)()).toHaveLength(2);
+      expect(contextComponent.allocationDialogEntriesFor(itemWithEmptyWarehouse)()).toHaveLength(2);
+    }
+  });
+
+  it('keeps warehouses without stock in purchase and quote allocation dialogs', () => {
+    const itemWithEmptyWarehouse: OrderItemFormData = {
+      ...mockItem,
+      stock: [
+        ...mockItem.stock!,
+        {
+          warehouseId: 'wh3',
+          warehouseCode: 'WH3',
+          warehouseName: 'Warehouse 3',
+          quantity: 0,
+          reserved: 0,
+          available: 0,
+        },
+      ],
+    };
+    for (const context of ['purchase', 'quote'] as const) {
+      const contextFixture = TestBed.createComponent(HostComponent);
+      contextFixture.componentInstance.context = context;
+      contextFixture.componentInstance.items = [itemWithEmptyWarehouse];
+      contextFixture.detectChanges();
+      const contextComponent = contextFixture.debugElement.children[0]
+        .componentInstance as LinesItemsTableComponent;
+
+      expect(contextComponent.allocationEntriesFor(itemWithEmptyWarehouse)()).toHaveLength(3);
+      expect(contextComponent.allocationDialogEntriesFor(itemWithEmptyWarehouse)()).toHaveLength(3);
+    }
+  });
+
+  it('keeps an allocated warehouse even when its available stock is zero', () => {
+    const itemWithExistingAllocation: OrderItemFormData = {
+      ...mockItem,
+      stock: [
+        ...mockItem.stock!,
+        {
+          warehouseId: 'wh3',
+          warehouseCode: 'WH3',
+          warehouseName: 'Warehouse 3',
+          quantity: 5,
+          reserved: 5,
+          available: 0,
+        },
+      ],
+      warehouseAllocations: [
+        ...(mockItem.warehouseAllocations ?? []),
+        {
+          warehouseId: 'wh3',
+          warehouseCode: 'WH3',
+          warehouseName: 'Warehouse 3',
+          available: 0,
+          allocated: 5,
+        },
+      ],
+    };
+
+    expect(component.allocationEntriesFor(itemWithExistingAllocation)()).toHaveLength(3);
+    expect(component.allocationDialogEntriesFor(itemWithExistingAllocation)()).toHaveLength(3);
+  });
+
   it('should merge existing items when products added', () => {
     const newItems: ProductPickerSelection[] = [
       {

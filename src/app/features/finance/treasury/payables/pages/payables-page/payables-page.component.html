@@ -2,7 +2,6 @@
   <div class="mx-auto max-w-[1800px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
     <app-page-header
       [hero]="true"
-      kicker="finance.billing.creditnotes.parsunManagement"
       title="finance.treasury.payables.accountsPayable"
       subtitle="finance.treasury.payables.manageSupplierDebtAndPendingPayments"
     />
@@ -13,7 +12,7 @@
           labelKey="finance.treasury.payables.totalDebt"
           icon="pi pi-dollar"
           [primary]="true"
-          [tone]="summary.totalDebt > 0 ? 'negative' : 'default'"
+          tone="negative"
         >
           {{ summary.totalDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
         </app-metric-card>
@@ -22,52 +21,27 @@
           icon="pi pi-exclamation-triangle"
           tone="negative"
         >
-          <div class="flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
-            <span class="whitespace-nowrap">
-              {{ summary.overdueDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-            </span>
-            <span
-              class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-red-700 dark:bg-red-900/30 dark:text-red-400"
-              [title]="
-                summary.overduePurchasesCount +
-                ' ' +
-                ('finance.treasury.payables.overduePurchases' | translate)
-              "
-            >
-              <i class="pi pi-shopping-cart text-[10px]"></i>
-              {{ summary.overduePurchasesCount }}
-            </span>
-          </div>
+          {{ summary.overdueDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
         </app-metric-card>
         <app-metric-card
           labelKey="finance.treasury.payables.currentDebt"
           icon="pi pi-check-circle"
-          [tone]="summary.currentDebt > 0 ? 'negative' : 'default'"
+          tone="negative"
         >
-          <div class="flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
-            <span class="whitespace-nowrap">
-              {{ summary.currentDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-            </span>
-            <span
-              class="inline-flex items-center gap-1 rounded-full bg-surface-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-surface-700 dark:bg-surface-800 dark:text-surface-200"
-              [title]="
-                summary.currentPurchasesCount +
-                ' ' +
-                ('finance.treasury.payables.currentPurchases' | translate)
-              "
-            >
-              <i class="pi pi-shopping-cart text-[10px]"></i>
-              {{ summary.currentPurchasesCount }}
-            </span>
-          </div>
+          {{ summary.currentDebt | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
         </app-metric-card>
         <app-metric-card
           labelKey="finance.treasury.payables.outstandingPurchases"
           icon="pi pi-shopping-cart"
+          tone="negative"
         >
           {{ summary.totalPurchasesWithDebt }}
         </app-metric-card>
-        <app-metric-card labelKey="finance.treasury.payables.suppliersWithDebt" icon="pi pi-truck">
+        <app-metric-card
+          labelKey="finance.treasury.payables.suppliersWithDebt"
+          icon="pi pi-truck"
+          tone="negative"
+        >
           {{ summary.totalSuppliersWithDebt }}
         </app-metric-card>
       </div>
@@ -241,10 +215,15 @@
                             <div class="font-semibold text-surface-900 dark:text-surface-0">
                               {{ supplier.supplierName }}
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                               <span class="font-mono text-xs text-surface-500">
                                 {{ supplier.supplierRif }}
                               </span>
+                              @if (supplier.supplierAlias) {
+                                <span class="text-xs text-surface-500 dark:text-surface-400">
+                                  · {{ supplier.supplierAlias }}
+                                </span>
+                              }
                               @if (isOverdue(supplier)) {
                                 <span
                                   class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
@@ -392,9 +371,16 @@
                           >
                             {{ supplier.supplierName }}
                           </h3>
-                          <span class="font-mono text-xs text-surface-500">
-                            {{ supplier.supplierRif }}
-                          </span>
+                          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span class="font-mono text-xs text-surface-500">
+                              {{ supplier.supplierRif }}
+                            </span>
+                            @if (supplier.supplierAlias) {
+                              <span class="text-xs text-surface-500 dark:text-surface-400">
+                                · {{ supplier.supplierAlias }}
+                              </span>
+                            }
+                          </div>
                         </div>
                         @if (isOverdue(supplier)) {
                           <span

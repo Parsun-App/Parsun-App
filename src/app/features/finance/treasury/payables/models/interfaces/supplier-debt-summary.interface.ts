@@ -3,6 +3,7 @@ import { SupplierPurchaseDebt } from '@features/finance/treasury/payables/models
 export interface SupplierDebtSummary {
   supplierId: string;
   supplierName: string;
+  supplierAlias: string;
   supplierRif: string;
   supplierPhone: string | null;
   supplierEmail: string | null;

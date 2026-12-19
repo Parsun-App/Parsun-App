@@ -1,6 +1,7 @@
 export interface CustomerDebtSummary {
   customerId: string;
   customerName: string;
+  customerAlias: string;
   customerRif: string;
   customerPhone: string | null;
   customerEmail: string | null;

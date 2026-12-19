@@ -65,22 +65,7 @@ import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoi
 import { PaymentMethodApiService } from '@features/finance/treasury/payment-methods/services/api/payment-method-api.service';
 import { catchError, of } from 'rxjs';
 
-type InvoiceStatusFilter =
-  | 'ALL'
-  | 'PENDING'
-  | 'PARTIAL'
-  | 'PAID'
-  | 'RETURNED'
-  | 'CANCELLED'
-  | 'PARTIAL_RETURN'
-  | 'OVERDUE'
-  | 'CURRENT';
 type BalanceFilter = 'ALL' | 'CREDITS' | 'USES';
-
-interface StatusFilterOption {
-  label: string;
-  value: InvoiceStatusFilter;
-}
 
 interface BalanceFilterOption {
   label: string;
@@ -96,9 +81,15 @@ import {
 } from '@shared/components/ui/balance-movement-dialog/balance-movement-dialog.component';
 import { ReturnFormDialogComponent } from '@features/sales/invoices/components/return-form-dialog/return-form-dialog.component';
 import {
+  InvoiceStatus,
+  INVOICE_STATUS_LABELS,
   canAddInvoiceNote,
   canAddInvoiceReturn,
 } from '@features/sales/invoices/models/enums/invoice-status.enum';
+import {
+  PaymentType,
+  PAYMENT_TYPE_LABELS,
+} from '@features/sales/invoices/models/enums/payment-type.enum';
 import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-dialog.component';
 @Component({
   selector: 'app-customer-debt-dialog',
@@ -167,11 +158,11 @@ export class CustomerDebtDialogComponent {
 
   protected initialLoadComplete = signal(false);
   protected loadingInvoices = signal(false);
-  protected selectedStatusFilters = signal<InvoiceStatusFilter[]>([]);
+  protected selectedStatusFilters = signal<string[]>([]);
   protected invoiceSearch = signal('');
   protected filterPaymentType = signal('');
   protected filterDueStatus = signal('');
-  protected filterReturnStatus = signal('');
+  protected selectedReturnStatuses = signal<string[]>([]);
   protected filterDateFrom = signal<Date | null>(null);
   protected filterDateTo = signal<Date | null>(null);
   protected readonly todayDate = new Date().toISOString().slice(0, 10);
@@ -179,6 +170,8 @@ export class CustomerDebtDialogComponent {
   protected invoiceFirst = signal(0);
   protected invoiceRows = signal(10);
   protected invoiceTotalRecords = signal(0);
+  protected invoiceSortField = signal('');
+  protected invoiceSortOrder = signal(0);
 
   protected readonly activeTab = signal<'invoices' | 'balance'>('invoices');
   protected readonly balanceTabLoaded = signal(false);
@@ -219,16 +212,10 @@ export class CustomerDebtDialogComponent {
       this.invoices().length > 0 && this.invoices().every((inv) => this.isInvoiceFullyBlocked(inv)),
   );
 
-  protected readonly statusFilterOptions: StatusFilterOption[] = [
-    { label: 'finance.treasury.receivables.pending', value: 'PENDING' },
-    { label: 'finance.treasury.receivables.partial', value: 'PARTIAL' },
-    { label: 'finance.treasury.receivables.paid', value: 'PAID' },
-    { label: 'finance.treasury.receivables.returned', value: 'RETURNED' },
-    { label: 'finance.treasury.receivables.partiallyReturned', value: 'PARTIAL_RETURN' },
-    { label: 'finance.treasury.receivables.cancelled', value: 'CANCELLED' },
-    { label: 'finance.treasury.receivables.overdue', value: 'OVERDUE' },
-    { label: 'finance.treasury.receivables.current', value: 'CURRENT' },
-  ];
+  protected readonly statusOptions = Object.values(InvoiceStatus).map((status) => ({
+    label: INVOICE_STATUS_LABELS[status],
+    value: status,
+  }));
 
   protected balance = signal<number>(0);
   protected transactions = signal<BalanceTransactionResponse[]>([]);
@@ -346,17 +333,10 @@ export class CustomerDebtDialogComponent {
   ): ListAction[] {
     const actions: ListAction[] = [
       listAction('Ver factura', 'READ', 'file-pdf', () => this.onViewInvoicePdf(invoice)),
-      listAction('Ver historial de pagos', 'READ', 'history', () =>
-        this.onViewInvoicePaymentHistory(invoice),
-      ),
     ];
-    if (this.canReturnInvoice(invoice)) {
+    if (this.invoiceAvailableBalance(invoice) > 0.01 && !this.isInvoiceFullyBlocked(invoice)) {
       actions.push(
-        listAction('Devolución', 'CREATE', 'undo', () => this.onViewInvoiceReturns(invoice), {
-          module: BusinessModule.SALES_INVOICES_RETURNS,
-          requiredPermissionCode: ReturnPermission.CREATE,
-          disabled: loadingReturns,
-        }),
+        listAction('Registrar pago', 'EXECUTE', 'dollar', () => this.onPayInvoice(invoice)),
       );
     }
     if (this.canNoteInvoice(invoice)) {
@@ -367,11 +347,20 @@ export class CustomerDebtDialogComponent {
         }),
       );
     }
-    if (this.invoiceAvailableBalance(invoice) > 0.01 && !this.isInvoiceFullyBlocked(invoice)) {
+    if (this.canReturnInvoice(invoice)) {
       actions.push(
-        listAction('Registrar pago', 'EXECUTE', 'dollar', () => this.onPayInvoice(invoice)),
+        listAction('Devolución', 'CREATE', 'undo', () => this.onViewInvoiceReturns(invoice), {
+          module: BusinessModule.SALES_INVOICES_RETURNS,
+          requiredPermissionCode: ReturnPermission.CREATE,
+          disabled: loadingReturns,
+        }),
       );
     }
+    actions.push(
+      listAction('Ver historial de pagos', 'READ', 'history', () =>
+        this.onViewInvoicePaymentHistory(invoice),
+      ),
+    );
     return actions;
   }
 
@@ -395,7 +384,7 @@ export class CustomerDebtDialogComponent {
     this.viewInvoicePdf.emit(invoice);
   }
 
-  protected onStatusFilterChange(filters: InvoiceStatusFilter[] | null): void {
+  protected onStatusFilterChange(filters: string[] | null): void {
     this.selectedStatusFilters.set(filters ?? []);
   }
 
@@ -406,8 +395,10 @@ export class CustomerDebtDialogComponent {
 
   protected readonly paymentTypeOptions = [
     { label: 'Todos los tipos', value: '' },
-    { label: 'Contado', value: 'CASH' },
-    { label: 'Crédito', value: 'CREDIT' },
+    ...Object.values(PaymentType).map((type) => ({
+      label: PAYMENT_TYPE_LABELS[type],
+      value: type,
+    })),
   ];
 
   protected readonly dueStatusOptions = [
@@ -417,10 +408,9 @@ export class CustomerDebtDialogComponent {
   ];
 
   protected readonly returnStatusOptions = [
-    { label: 'Todas', value: '' },
     { label: 'Sin devolución', value: 'NONE' },
-    { label: 'Parcialmente devuelta', value: 'PARTIAL' },
-    { label: 'Totalmente devuelta', value: 'FULL' },
+    { label: 'Parcialmente Devuelta', value: 'PARTIAL' },
+    { label: 'Totalmente Devuelta', value: 'FULL' },
   ];
 
   protected readonly invoiceActiveFilterCount = computed(
@@ -428,7 +418,7 @@ export class CustomerDebtDialogComponent {
       (this.selectedStatusFilters().length > 0 ? 1 : 0) +
       (this.filterPaymentType() ? 1 : 0) +
       (this.filterDueStatus() ? 1 : 0) +
-      (this.filterReturnStatus() ? 1 : 0) +
+      (this.selectedReturnStatuses().length > 0 ? 1 : 0) +
       (this.filterDateFrom() ? 1 : 0) +
       (this.filterDateTo() ? 1 : 0),
   );
@@ -437,7 +427,7 @@ export class CustomerDebtDialogComponent {
     this.selectedStatusFilters.set([]);
     this.filterPaymentType.set('');
     this.filterDueStatus.set('');
-    this.filterReturnStatus.set('');
+    this.selectedReturnStatuses.set([]);
     this.filterDateFrom.set(null);
     this.filterDateTo.set(null);
     this.invoiceFirst.set(0);
@@ -454,6 +444,26 @@ export class CustomerDebtDialogComponent {
     this.invoiceFirst.set(event.first ?? 0);
     this.invoiceRows.set(event.rows ?? 10);
     this.loadInvoicesForCurrentFilter();
+  }
+
+  protected toggleInvoiceSort(field: string): void {
+    if (this.invoiceSortField() === field) {
+      const nextOrder = this.invoiceSortOrder() === 0 ? 1 : this.invoiceSortOrder() === 1 ? -1 : 0;
+      this.invoiceSortOrder.set(nextOrder);
+      if (nextOrder === 0) this.invoiceSortField.set('');
+    } else {
+      this.invoiceSortField.set(field);
+      this.invoiceSortOrder.set(1);
+    }
+    this.invoiceFirst.set(0);
+    this.loadInvoicesForCurrentFilter();
+  }
+
+  protected invoiceSortIcon(field: string): string {
+    if (this.invoiceSortField() !== field) return 'pi pi-fw pi-sort-alt text-surface-400';
+    return this.invoiceSortOrder() === 1
+      ? 'pi pi-fw pi-sort-up font-bold text-surface-900 dark:text-surface-0'
+      : 'pi pi-fw pi-sort-down font-bold text-surface-900 dark:text-surface-0';
   }
 
   protected getStatusLabel(status: string): string {
@@ -910,11 +920,7 @@ export class CustomerDebtDialogComponent {
     }
   }
 
-  private loadInvoices(
-    customerId: string,
-    statuses: InvoiceStatusFilter[],
-    isInitialLoad = false,
-  ): void {
+  private loadInvoices(customerId: string, statuses: string[], isInitialLoad = false): void {
     this.loadingInvoices.set(this.invoices().length === 0);
     const first = this.invoiceFirst();
     const rows = this.invoiceRows();
@@ -931,9 +937,14 @@ export class CustomerDebtDialogComponent {
     }
     if (this.filterPaymentType()) params.paymentType = this.filterPaymentType();
     if (this.filterDueStatus()) params.dueStatus = this.filterDueStatus();
-    if (this.filterReturnStatus()) params.returnStatus = this.filterReturnStatus();
+    if (this.selectedReturnStatuses().length > 0) {
+      params.returnStatus = this.selectedReturnStatuses();
+    }
     if (this.filterDateFrom()) params.dateFrom = this.toDateParameter(this.filterDateFrom()!);
     if (this.filterDateTo()) params.dateTo = this.toDateParameter(this.filterDateTo()!);
+    if (this.invoiceSortField() && this.invoiceSortOrder() !== 0) {
+      params.sort = `${this.invoiceSortField()},${this.invoiceSortOrder() === 1 ? 'asc' : 'desc'}`;
+    }
 
     this.service.loadCustomerInvoices(customerId, params).subscribe({
       next: () => {

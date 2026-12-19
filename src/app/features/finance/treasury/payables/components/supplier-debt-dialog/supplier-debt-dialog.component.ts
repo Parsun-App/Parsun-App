@@ -316,11 +316,12 @@ export class SupplierDebtDialogComponent {
   }
 
   protected purchaseActions(purchase: SupplierPurchaseDebt): ListAction[] {
-    const actions: ListAction[] = [
-      listAction('Ver historial de pagos', 'READ', 'history', () =>
-        this.onViewPurchasePaymentHistory(purchase),
-      ),
-    ];
+    const actions: ListAction[] = [];
+    if (purchase.balance > 0 && !purchase.pendingPaymentId && !this.hasPendingValidation()) {
+      actions.push(
+        listAction('Registrar pago', 'EXECUTE', 'dollar', () => this.onPayPurchase(purchase)),
+      );
+    }
     if (isPurchaseReturnable(purchase.status as PurchaseStatus)) {
       actions.push({
         label: 'Devolución',
@@ -330,11 +331,11 @@ export class SupplierDebtDialogComponent {
         command: () => this.onPurchaseReturn(purchase),
       });
     }
-    if (purchase.balance > 0 && !purchase.pendingPaymentId && !this.hasPendingValidation()) {
-      actions.push(
-        listAction('Registrar pago', 'EXECUTE', 'dollar', () => this.onPayPurchase(purchase)),
-      );
-    }
+    actions.push(
+      listAction('Ver historial de pagos', 'READ', 'history', () =>
+        this.onViewPurchasePaymentHistory(purchase),
+      ),
+    );
     return actions;
   }
 

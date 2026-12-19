@@ -51,7 +51,7 @@ const MONO_PALETTE = {
   dark: ['#f5f5f5', '#d4d4d4', '#a3a3a3', '#737373', '#404040'],
 } as const;
 
-import { ModuleIconComponent } from '@shared/components/ui/module-icon/module-icon.component';
+import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { MetricCardComponent } from '@shared/components/ui/metric-card/metric-card.component';
 
@@ -64,7 +64,7 @@ import { MetricCardComponent } from '@shared/components/ui/metric-card/metric-ca
     TranslatePipe,
     LocalizedNumberPipe,
     DashboardChartComponent,
-    ModuleIconComponent,
+    PageHeaderComponent,
     FormsModule,
     SelectModule,
     TranslateOptionsPipe,
@@ -83,11 +83,7 @@ export class DashboardPageComponent implements OnInit {
 
   readonly summary = signal<DashboardSummary | null>(null);
   readonly receivablesTotalDebt = signal<number | null>(null);
-  readonly receivablesPendingCount = signal(0);
-  readonly receivablesOverdueCount = signal(0);
   readonly payablesTotalDebt = signal<number | null>(null);
-  readonly payablesPendingCount = signal(0);
-  readonly payablesOverdueCount = signal(0);
   readonly monthlySales = signal<MonthlySales[]>([]);
   readonly topProducts = signal<TopItem[]>([]);
   readonly topCustomers = signal<TopItem[]>([]);
@@ -96,12 +92,6 @@ export class DashboardPageComponent implements OnInit {
   readonly upcomingPurchases = signal<PurchaseDue[]>([]);
   readonly overduePurchases = signal<PurchaseDue[]>([]);
   readonly profitSummary = signal<ProfitSummary | null>(null);
-  readonly pendingInvoiceCount = computed(
-    () => this.summary()?.pendingInvoices ?? this.upcomingInvoices().length,
-  );
-  readonly overdueInvoiceCount = computed(
-    () => this.summary()?.overdueInvoices ?? this.overdueInvoices().length,
-  );
   readonly monthlyExpenses = computed(() => this.summary()?.monthlyExpenses ?? 0);
   readonly receivablesAmount = computed(
     () => this.receivablesTotalDebt() ?? this.summary()?.overdueReceivables ?? 0,
@@ -112,8 +102,6 @@ export class DashboardPageComponent implements OnInit {
     if (!summary) return 0;
     return summary.monthlyProfit ?? summary.monthlySales - this.monthlyExpenses();
   });
-  readonly pendingOrdersCount = computed(() => this.summary()?.pendingOrders ?? 0);
-  readonly lowStockCount = computed(() => this.summary()?.lowStockProducts ?? 0);
   readonly periodCollectedIncome = computed(() => this.profitSummary()?.billing ?? 0);
   readonly netProfit = computed(
     () => this.profitSummary()?.net ?? this.summary()?.monthlyProfit ?? this.monthlyProfit(),
@@ -472,8 +460,6 @@ export class DashboardPageComponent implements OnInit {
       this.receivablesApi.getGlobalSummary(),
       (summary) => {
         this.receivablesTotalDebt.set(summary.totalDebt);
-        this.receivablesPendingCount.set(summary.currentInvoicesCount ?? 0);
-        this.receivablesOverdueCount.set(summary.overdueInvoicesCount ?? 0);
       },
       () => this.receivablesTotalDebt.set(null),
     );
@@ -481,8 +467,6 @@ export class DashboardPageComponent implements OnInit {
       this.payablesApi.getGlobalSummary(),
       (summary) => {
         this.payablesTotalDebt.set(summary.totalDebt);
-        this.payablesPendingCount.set(summary.currentPurchasesCount ?? 0);
-        this.payablesOverdueCount.set(summary.overduePurchasesCount ?? 0);
       },
       () => this.payablesTotalDebt.set(null),
     );

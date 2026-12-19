@@ -140,6 +140,9 @@ export class LinesItemsTableComponent {
   private readonly pendingAllocationLotModes = new Map<number, boolean>();
 
   readonly isPurchase = computed(() => this.context() === 'purchase');
+  readonly onlyWarehousesWithStock = computed(
+    () => this.context() === 'order' || this.context() === 'invoice',
+  );
   readonly unlimitedStock = computed(
     () => this.context() === 'quote' || this.context() === 'purchase',
   );
@@ -476,11 +479,20 @@ export class LinesItemsTableComponent {
         allocation.allocated,
       ]),
     );
-    return product.stockItems.map((stock) => ({
-      ...stock,
-      allocated: allocatedByWarehouse.get(stock.warehouseId) ?? 0,
-      allowsDecimals: this.units.allowsDecimals(product.baseUnit),
-    }));
+    return this.filterStockEntries(
+      product.stockItems.map((stock) => ({
+        ...stock,
+        allocated: allocatedByWarehouse.get(stock.warehouseId) ?? 0,
+        allowsDecimals: this.units.allowsDecimals(product.baseUnit),
+      })),
+    );
+  }
+
+  private filterStockEntries<T extends { available: number; allocated?: number }>(
+    entries: T[],
+  ): T[] {
+    if (!this.onlyWarehousesWithStock()) return entries;
+    return entries.filter((entry) => entry.available > 0 || (entry.allocated ?? 0) > 0);
   }
 
   onLookupStockLotModeSaved(sellByLot: boolean): void {
@@ -728,27 +740,29 @@ export class LinesItemsTableComponent {
         ]),
       );
 
-      return item.stock.length > 0
-        ? item.stock.map((stock) => ({
-            warehouseId: stock.warehouseId,
-            warehouseCode: stock.warehouseCode,
-            warehouseName: stock.warehouseName,
-            quantity: allocate(stock.quantity),
-            reserved: allocate(stock.reserved),
-            available: allocate(stock.available),
-            allocated: existingMap.get(stock.warehouseId) ?? 0,
-            allowsDecimals,
-          }))
-        : item.warehouseAllocations.map((allocation) => ({
-            warehouseId: allocation.warehouseId,
-            warehouseCode: allocation.warehouseCode,
-            warehouseName: allocation.warehouseName,
-            quantity: allocate(allocation.available),
-            reserved: 0,
-            available: allocate(allocation.available),
-            allocated: allocation.allocated,
-            allowsDecimals,
-          }));
+      const entries =
+        item.stock.length > 0
+          ? item.stock.map((stock) => ({
+              warehouseId: stock.warehouseId,
+              warehouseCode: stock.warehouseCode,
+              warehouseName: stock.warehouseName,
+              quantity: allocate(stock.quantity),
+              reserved: allocate(stock.reserved),
+              available: allocate(stock.available),
+              allocated: existingMap.get(stock.warehouseId) ?? 0,
+              allowsDecimals,
+            }))
+          : item.warehouseAllocations.map((allocation) => ({
+              warehouseId: allocation.warehouseId,
+              warehouseCode: allocation.warehouseCode,
+              warehouseName: allocation.warehouseName,
+              quantity: allocate(allocation.available),
+              reserved: 0,
+              available: allocate(allocation.available),
+              allocated: allocation.allocated,
+              allowsDecimals,
+            }));
+      return this.filterStockEntries(entries);
     };
   }
 
@@ -762,27 +776,29 @@ export class LinesItemsTableComponent {
         ]),
       );
 
-      return item.stock.length > 0
-        ? item.stock.map((stock) => ({
-            warehouseId: stock.warehouseId,
-            warehouseCode: stock.warehouseCode,
-            warehouseName: stock.warehouseName,
-            quantity: stock.quantity,
-            reserved: stock.reserved,
-            available: stock.available,
-            allocated: existingMap.get(stock.warehouseId) ?? 0,
-            allowsDecimals,
-          }))
-        : item.warehouseAllocations.map((allocation) => ({
-            warehouseId: allocation.warehouseId,
-            warehouseCode: allocation.warehouseCode,
-            warehouseName: allocation.warehouseName,
-            quantity: allocation.available,
-            reserved: 0,
-            available: allocation.available,
-            allocated: allocation.allocated,
-            allowsDecimals,
-          }));
+      const entries =
+        item.stock.length > 0
+          ? item.stock.map((stock) => ({
+              warehouseId: stock.warehouseId,
+              warehouseCode: stock.warehouseCode,
+              warehouseName: stock.warehouseName,
+              quantity: stock.quantity,
+              reserved: stock.reserved,
+              available: stock.available,
+              allocated: existingMap.get(stock.warehouseId) ?? 0,
+              allowsDecimals,
+            }))
+          : item.warehouseAllocations.map((allocation) => ({
+              warehouseId: allocation.warehouseId,
+              warehouseCode: allocation.warehouseCode,
+              warehouseName: allocation.warehouseName,
+              quantity: allocation.available,
+              reserved: 0,
+              available: allocation.available,
+              allocated: allocation.allocated,
+              allowsDecimals,
+            }));
+      return this.filterStockEntries(entries);
     };
   }
 

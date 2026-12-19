@@ -11,14 +11,8 @@ const summary: GlobalDebtSummary = {
   totalDebt: 15000,
   totalCustomersWithDebt: 25,
   totalInvoicesWithDebt: 40,
-  totalPendingValidationAmount: 2000,
-  totalCustomerBalance: 5000,
   overdueDebt: 9000,
-  overdueInvoicesCount: 30,
-  overdueCustomersCount: 15,
   currentDebt: 6000,
-  currentInvoicesCount: 10,
-  currentCustomersCount: 10,
   calculatedAt: '2026-12-09T10:00:00',
 };
 
