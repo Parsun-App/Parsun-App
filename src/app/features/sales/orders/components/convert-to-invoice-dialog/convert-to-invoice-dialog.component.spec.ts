@@ -1,8 +1,10 @@
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { MessageService } from 'primeng/api';
 import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
 import { OrderStatus } from '@features/sales/orders/models/enums/order-status.enum';
 import { provideRouter } from '@angular/router';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
+import { AuthApiService } from '@features/platform/auth/services/api/auth-api.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
@@ -10,6 +12,8 @@ import { ConvertToInvoiceDialogComponent } from '@features/sales/orders/componen
 import { PaymentType } from '@features/sales/invoices/models/enums/payment-type.enum';
 
 const getOrderById = vi.fn(() => of({}));
+const authApi = { verifyPassword: vi.fn(() => of(undefined)) };
+const messages = { add: vi.fn() };
 
 @Component({
   template: `<app-convert-order-to-invoice-dialog
@@ -39,11 +43,15 @@ describe('ConvertToInvoiceDialogComponent', () => {
 
   beforeEach(() => {
     getOrderById.mockClear();
+    authApi.verifyPassword.mockReset().mockReturnValue(of(undefined));
+    messages.add.mockReset();
     TestBed.overrideProvider(OrderApiService, { useValue: { getById: getOrderById } });
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: AuthorizationService, useValue: { can: () => true } },
+        { provide: AuthApiService, useValue: authApi },
+        { provide: MessageService, useValue: messages },
       ],
       imports: [HostComponent],
       schemas: [NO_ERRORS_SCHEMA],
@@ -82,9 +90,15 @@ describe('ConvertToInvoiceDialogComponent - visible', () => {
 
   beforeEach(() => {
     getOrderById.mockClear();
+    authApi.verifyPassword.mockReset().mockReturnValue(of(undefined));
+    messages.add.mockReset();
     TestBed.overrideProvider(OrderApiService, { useValue: { getById: getOrderById } });
     TestBed.configureTestingModule({
       imports: [HostComponent],
+      providers: [
+        { provide: AuthApiService, useValue: authApi },
+        { provide: MessageService, useValue: messages },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     });
 
@@ -171,9 +185,29 @@ describe('ConvertToInvoiceDialogComponent - visible', () => {
     dialog.paymentType.set(PaymentType.CREDIT);
     dialog.confirmationPassword.set('mypassword');
     dialog.onConfirm();
+    expect(authApi.verifyPassword).toHaveBeenCalledWith('mypassword');
     expect(hostComponent.onConfirmed).toHaveBeenCalledWith({
       paymentType: PaymentType.CREDIT,
       confirmationPassword: 'mypassword',
     });
+  });
+
+  it('should NOT emit CREDIT when the password is incorrect', () => {
+    authApi.verifyPassword.mockReturnValue(
+      throwError(() => ({ error: { message: 'Contraseña incorrecta' } })),
+    );
+    dialog.creditStatus.set({
+      creditLimit: 500,
+      availableCredit: 500,
+      hasOverdue: false,
+      canCreateCreditInvoice: true,
+    });
+    dialog.paymentType.set(PaymentType.CREDIT);
+    dialog.confirmationPassword.set('wrong');
+    dialog.onConfirm();
+    expect(hostComponent.onConfirmed).not.toHaveBeenCalled();
+    expect(messages.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', detail: 'Contraseña incorrecta' }),
+    );
   });
 });

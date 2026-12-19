@@ -3,7 +3,7 @@
   [model]="confirmationModel()"
   [loading]="loading()"
   [error]="error()"
-  [submitting]="isConfirming()"
+  [submitting]="isConfirming() || verifyingPassword()"
   [canAccept]="canConfirm()"
   (accepted)="onConfirm()"
   (cancelled)="onCancel()"

@@ -21,6 +21,7 @@ import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { PasswordModule } from 'primeng/password';
+import { MessageService } from 'primeng/api';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import {
   PaymentType,
@@ -36,6 +37,7 @@ import { CustomerBalanceApiService } from '@features/partners/customers/services
 import { ConvertToInvoiceRequest } from '@features/sales/quotes/services/api/quote-api.service';
 import { DocumentConfirmationDialogComponent } from '@shared/components/document-confirmation-dialog/document-confirmation-dialog.component';
 import { DocumentConfirmationModel } from '@shared/models/document-confirmation';
+import { AuthApiService } from '@features/platform/auth/services/api/auth-api.service';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 
 interface AllocationWithStock {
@@ -101,6 +103,8 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   private readonly receivablesApi = inject(ReceivablesApiService);
   private readonly balanceApi = inject(CustomerBalanceApiService);
   private readonly paymentMethodApi = inject(PaymentMethodApiService);
+  private readonly authApi = inject(AuthApiService);
+  private readonly messages = inject(MessageService);
 
   readonly visible = input<boolean>(false);
   readonly quoteId = input<string | null>(null);
@@ -169,6 +173,7 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   readonly paymentMethods = signal<PaymentMethodList[]>([]);
   readonly paymentLines = signal<{ methodId: string; amount: number }[]>([]);
   readonly isConfirming = signal(false);
+  readonly verifyingPassword = signal(false);
 
   readonly totalPayments = computed(() => {
     const balance = this.useBalance() ? Math.min(this.customerBalance(), this.totalAmount()) : 0;
@@ -212,12 +217,13 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
       this.error() ||
       !this.quoteInfo() ||
       this.hasAnyNegativeStock() ||
-      this.isConfirming()
+      this.isConfirming() ||
+      this.verifyingPassword()
     )
       return false;
     if (this.isCash()) return this.allPaymentsValid();
     if (this.creditLoading()) return false;
-    if (this.creditWarningMessage()) return !!this.confirmationPassword();
+    if (this.creditWarningMessage()) return this.confirmationPassword().trim().length > 0;
     return true;
   });
 
@@ -393,6 +399,7 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
 
   private resetPaymentData(): void {
     this.confirmationPassword.set('');
+    this.verifyingPassword.set(false);
     this.useBalance.set(false);
     this.customerBalance.set(0);
     this.paymentMethods.set([]);
@@ -409,6 +416,7 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
     this.creditStatus.set(null);
     this.creditLoading.set(false);
     this.isConfirming.set(false);
+    this.verifyingPassword.set(false);
     this.resetPaymentData();
   }
 
@@ -425,9 +433,34 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
       if (lines.length > 0) {
         request.paymentMethodId = lines[0].methodId;
       }
-    } else if (this.creditWarningMessage()) {
-      request.confirmationPassword = this.confirmationPassword();
+      this.emitConfirmed(request);
+      return;
     }
+    if (this.creditWarningMessage()) {
+      const password = this.confirmationPassword().trim();
+      request.confirmationPassword = password;
+      this.verifyingPassword.set(true);
+      this.authApi.verifyPassword(password).subscribe({
+        next: () => {
+          this.verifyingPassword.set(false);
+          this.emitConfirmed(request);
+        },
+        error: (error: { error?: { message?: string } }) => {
+          this.verifyingPassword.set(false);
+          this.messages.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error?.error?.message ?? 'Contraseña incorrecta',
+            life: 4000,
+          });
+        },
+      });
+      return;
+    }
+    this.emitConfirmed(request);
+  }
+
+  private emitConfirmed(request: ConvertToInvoiceRequest): void {
     this.isConfirming.set(true);
     this.confirmed.emit(request);
   }
