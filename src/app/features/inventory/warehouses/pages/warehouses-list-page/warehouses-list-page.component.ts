@@ -44,11 +44,14 @@ import {
   WarehouseStockOperation,
   WarehouseStockOperationDialogComponent,
 } from '@features/inventory/warehouses/components/warehouse-stock-operation-dialog/warehouse-stock-operation-dialog.component';
+import { WarehouseStockAdjustmentDialogComponent } from '@features/inventory/warehouses/components/warehouse-stock-adjustment-dialog/warehouse-stock-adjustment-dialog.component';
+import { WarehouseStockTransferDialogComponent } from '@features/inventory/warehouses/components/warehouse-stock-transfer-dialog/warehouse-stock-transfer-dialog.component';
 import { WarehouseList } from '@features/inventory/warehouses/models/interfaces/warehouse.interfaces';
 import { WarehouseFilters } from '@features/inventory/warehouses/services/api/warehouse-api.service';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { WAREHOUSE_ERROR_MESSAGES } from '@features/inventory/warehouses/messages/error-messages';
 import { WAREHOUSE_SUCCESS_MESSAGES } from '@features/inventory/warehouses/messages/success-messages';
+import { WarehousePermission } from '@features/inventory/warehouses/permissions';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -88,6 +91,8 @@ import { SelectComponent } from '@shared/components/ui/selection/select/select.c
     SearchFieldComponent,
     StatusBadgeComponent,
     WarehouseStockOperationDialogComponent,
+    WarehouseStockAdjustmentDialogComponent,
+    WarehouseStockTransferDialogComponent,
   ],
   providers: [provideTranslatedConfirmation()],
   templateUrl: './warehouses-list-page.component.html',
@@ -111,6 +116,8 @@ export class WarehousesListPageComponent implements OnInit {
   readonly orderDir = signal<'asc' | 'desc'>('asc');
   readonly filterActive = signal('true');
   readonly operationDialogVisible = signal(false);
+  readonly adjustmentDialogVisible = signal(false);
+  readonly transferDialogVisible = signal(false);
   readonly selectedWarehouse = signal<WarehouseList | null>(null);
   readonly selectedOperation = signal<WarehouseStockOperation>('entry');
   readonly activeFilterOptions = [
@@ -129,7 +136,13 @@ export class WarehousesListPageComponent implements OnInit {
     label: (record) => record.name,
     refresh: () => this.loadWithFilters(),
     acceptsAction: (label) =>
-      !['Registrar entrada', 'Registrar salida', 'Historial de movimientos'].includes(label),
+      ![
+        'Registrar entrada',
+        'Registrar salida',
+        'Ajustar stock',
+        'Trasladar stock',
+        'Historial de movimientos',
+      ].includes(label),
     actions: (record) => this.actionsFor(record),
   });
 
@@ -218,14 +231,36 @@ export class WarehousesListPageComponent implements OnInit {
     this.openOperation(warehouse, 'exit');
   }
 
+  onOpenAdjustment(warehouse: WarehouseList): void {
+    this.selectedWarehouse.set(warehouse);
+    this.adjustmentDialogVisible.set(true);
+  }
+
+  onOpenTransfer(warehouse: WarehouseList): void {
+    this.selectedWarehouse.set(warehouse);
+    this.transferDialogVisible.set(true);
+  }
+
   actionsFor(warehouse: WarehouseList): ListAction[] {
     const actions: ListAction[] = [
-      listAction('Registrar entrada', 'EXECUTE', 'arrow-circle-down', () =>
+      listAction('Registrar entrada', 'RECORD_ENTRY', 'arrow-circle-down', () =>
         this.onOpenEntry(warehouse),
       ),
-      listAction('Registrar salida', 'EXECUTE', 'arrow-circle-up', () =>
+      listAction('Registrar salida', 'RECORD_EXIT', 'arrow-circle-up', () =>
         this.onOpenExit(warehouse),
       ),
+      {
+        label: 'Ajustar stock',
+        icon: 'pi pi-sliders-h',
+        requiredPermissionCode: WarehousePermission.RECORD_ADJUSTMENT,
+        command: () => this.onOpenAdjustment(warehouse),
+      },
+      {
+        label: 'Trasladar stock',
+        icon: 'pi pi-arrow-right-arrow-left',
+        requiredPermissionCode: WarehousePermission.RECORD_TRANSFER,
+        command: () => this.onOpenTransfer(warehouse),
+      },
       listAction('Ver stock', 'READ', 'box', () => this.onViewStock(warehouse)),
       listAction('Historial de movimientos', 'READ', 'history', () =>
         this.onViewMovements(warehouse),

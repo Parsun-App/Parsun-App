@@ -8,6 +8,8 @@ export enum WarehousePermission {
   MOVEMENT_HISTORY = 'INVENTORY_WAREHOUSES_MOVEMENT_HISTORY',
   RECORD_ENTRY = 'INVENTORY_WAREHOUSES_RECORD_ENTRY',
   RECORD_EXIT = 'INVENTORY_WAREHOUSES_RECORD_EXIT',
+  RECORD_ADJUSTMENT = 'INVENTORY_WAREHOUSES_RECORD_ADJUSTMENT',
+  RECORD_TRANSFER = 'INVENTORY_WAREHOUSES_RECORD_TRANSFER',
   REPORT_STOCK = 'INVENTORY_WAREHOUSES_REPORT_STOCK',
   REPORT_MOVEMENTS = 'INVENTORY_WAREHOUSES_REPORT_MOVEMENTS',
   REPORT_COMMERCIAL_CATALOG = 'CATALOG_PRODUCTS_COMMERCIAL_CATALOG_PDF',
@@ -33,6 +35,14 @@ export const WAREHOUSE_PERMISSIONS = [
   {
     code: WarehousePermission.RECORD_EXIT,
     labelKey: 'inventory.warehouses.permissions.recordExit',
+  },
+  {
+    code: WarehousePermission.RECORD_ADJUSTMENT,
+    labelKey: 'inventory.warehouses.permissions.recordAdjustment',
+  },
+  {
+    code: WarehousePermission.RECORD_TRANSFER,
+    labelKey: 'inventory.warehouses.permissions.recordTransfer',
   },
   { code: WarehousePermission.DELETE, labelKey: 'inventory.warehouses.permissions.delete' },
   {

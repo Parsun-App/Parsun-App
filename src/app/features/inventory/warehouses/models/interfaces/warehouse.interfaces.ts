@@ -81,3 +81,24 @@ export interface StockEntryRequest {
 export interface StockExitRequest {
   items: StockBatchItem[];
 }
+
+export interface StockAdjustmentItem {
+  productId: string;
+  adjustment: number;
+}
+
+export interface StockAdjustmentRequest {
+  items: StockAdjustmentItem[];
+  notes?: string;
+}
+
+export interface StockTransferItem {
+  productId: string;
+  quantity: number;
+}
+
+export interface StockTransferRequest {
+  destinationWarehouseId: string;
+  items: StockTransferItem[];
+  notes?: string;
+}

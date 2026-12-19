@@ -8,13 +8,28 @@
 >
   <div class="mb-3 text-sm text-surface-500">{{ warehouseName() }}</div>
   <form [formGroup]="form" class="flex flex-col gap-4 py-2">
+    <div class="flex justify-end">
+      <span class="text-sm font-medium text-surface-600 dark:text-surface-300">{{
+        'inventory.warehouses.products2' | translate
+      }}</span>
+    </div>
+    <p-button
+      type="button"
+      [label]="'inventory.warehouses.addProduct' | translate"
+      icon="pi pi-search"
+      severity="secondary"
+      [outlined]="true"
+      styleClass="w-full"
+      (onClick)="addProduct()"
+    />
     @if (stockLoading()) {
       <div class="flex items-center gap-2 text-sm text-surface-500">
         <i class="pi pi-spin pi-spinner"></i>
         <span>{{ 'inventory.warehouses.loadingCurrentStock' | translate }}</span>
       </div>
     }
-    <div formArrayName="lines" class="flex flex-col gap-3">
+    @if (lineCount()) {
+      <div formArrayName="lines" class="flex flex-col gap-3">
       @for (line of lines.controls; track $index; let index = $index) {
         <div
           [formGroupName]="index"
@@ -24,16 +39,14 @@
             <span class="text-sm font-semibold"
               >{{ 'inventory.warehouses.line' | translate }} {{ index + 1 }}</span
             >
-            @if (lines.length > 1) {
-              <p-button
-                icon="pi pi-times"
-                [text]="true"
-                [rounded]="true"
-                severity="danger"
-                size="small"
-                (onClick)="removeLine(index)"
-              />
-            }
+            <p-button
+              icon="pi pi-times"
+              [text]="true"
+              [rounded]="true"
+              severity="danger"
+              size="small"
+              (onClick)="removeLine(index)"
+            />
           </div>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="flex flex-col gap-1 sm:col-span-2">
@@ -41,24 +54,18 @@
                 >{{ 'finance.billing.returns.product' | translate }}
                 <span class="text-red-500">*</span></label
               >
-              <button
+              <p-button
                 type="button"
-                class="flex w-full items-center justify-between gap-3 rounded-lg border border-surface-300 bg-white px-3 py-2 text-left transition-colors hover:border-surface-400 dark:border-surface-600 dark:bg-surface-900 dark:hover:border-surface-500"
-                (click)="openProductPicker(index)"
-              >
-                <span
-                  class="min-w-0 truncate text-sm"
-                  [class.text-surface-400]="!line.get('productId')?.value"
-                  [class.text-surface-900]="line.get('productId')?.value"
-                  [class.dark:text-surface-0]="line.get('productId')?.value"
-                >
-                  {{
-                    productLabel($safeNavigationMigration(line.get('productId')?.value)) ||
-                      ('inventory.warehouses.selectAProduct' | translate)
-                  }}
-                </span>
-                <i class="pi pi-search shrink-0 text-xs text-surface-400"></i>
-              </button>
+                [label]="
+                  productLabel($safeNavigationMigration(line.get('productId')?.value)) ||
+                  ('inventory.warehouses.selectAProduct' | translate)
+                "
+                icon="pi pi-search"
+                severity="secondary"
+                [outlined]="true"
+                styleClass="w-full"
+                (onClick)="openProductPicker(index)"
+              />
               @if (line.get('productId')?.invalid && line.get('productId')?.touched) {
                 <small class="text-xs text-red-500">{{
                   'inventory.warehouses.aProductIsRequired' | translate
@@ -117,38 +124,6 @@
                 }}</small>
               }
             </div>
-            @if (operation() === 'entry') {
-              <div class="flex flex-col gap-1">
-                <label class="text-sm font-medium">{{
-                  'inventory.warehouses.unitPrice' | translate
-                }}</label>
-                <p-inputnumber
-                  formControlName="unitPrice"
-                  [min]="0"
-                  [minFractionDigits]="2"
-                  [maxFractionDigits]="2"
-                  mode="currency"
-                  currency="USD"
-                  locale="es-VE"
-                  fluid
-                />
-              </div>
-            }
-            @if (operation() === 'entry') {
-              <div class="flex flex-col gap-1">
-                <label class="text-sm font-medium">{{
-                  'catalog.products.minimumStock' | translate
-                }}</label>
-                <p-inputnumber
-                  formControlName="minimumStock"
-                  [min]="0"
-                  [minFractionDigits]="0"
-                  [maxFractionDigits]="4"
-                  fluid
-                  placeholder="0"
-                />
-              </div>
-            }
             <div class="flex flex-col justify-end gap-1">
               <label class="text-sm font-medium text-surface-500">{{
                 'inventory.warehouses.currentStockResultingStock' | translate
@@ -165,39 +140,28 @@
                 <span class="text-sm text-surface-400">—</span>
               }
             </div>
-            @if (operation() === 'entry') {
-              <div class="flex flex-col justify-end gap-1">
-                <label class="text-sm font-medium text-surface-500">{{
-                  'finance.billing.returns.subtotal' | translate
-                }}</label>
-                <span class="text-sm font-semibold">
-                  {{ entrySubtotal(index) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                </span>
-              </div>
-            }
             <div class="flex flex-col gap-1 sm:col-span-2">
-              <label class="text-sm font-medium">{{
-                'finance.billing.invoices.notes' | translate
-              }}</label>
-              <input
-                pInputText
+              <label class="text-sm font-medium"
+                >{{ 'finance.billing.invoices.notes' | translate }}
+                <span class="text-red-500">*</span></label
+              >
+              <textarea
+                pTextarea
                 formControlName="notes"
-                [placeholder]="'inventory.warehouses.optional' | translate"
-                class="w-full"
-              />
+                rows="2"
+                class="w-full resize-none"
+              ></textarea>
+              @if (line.get('notes')?.invalid && line.get('notes')?.touched) {
+                <small class="text-xs text-red-500">{{
+                  'inventory.warehouses.notesAreRequired' | translate
+                }}</small>
+              }
             </div>
           </div>
         </div>
       }
-    </div>
-    <p-button
-      [label]="'inventory.warehouses.addLine' | translate"
-      icon="pi pi-plus"
-      [text]="true"
-      severity="secondary"
-      size="small"
-      (onClick)="addLine()"
-    />
+      </div>
+    }
   </form>
   <ng-template #modalFooter>
     <div class="flex justify-end gap-2">

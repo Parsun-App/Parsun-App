@@ -1,4 +1,4 @@
-import { LocalizedCurrencyPipe, LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
+import { LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
 import { LanguageService } from '@core/i18n/language.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
@@ -18,7 +18,7 @@ import { Observable, catchError, map, of } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputNumberModule } from 'primeng/inputnumber';
-import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
 import { MessageService } from 'primeng/api';
 import { ProductDetails } from '@features/catalog/products/models/interfaces/product-details.interface';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
@@ -56,13 +56,12 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
   imports: [
     CancelButtonComponent,
     TranslatePipe,
-    LocalizedCurrencyPipe,
     LocalizedNumberPipe,
     ReactiveFormsModule,
     ButtonModule,
     ModalComponent,
     InputNumberModule,
-    InputTextModule,
+    TextareaModule,
   ],
   templateUrl: './warehouse-stock-operation-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -89,8 +88,11 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   readonly pickerLineIndex = signal(0);
   readonly excludedProductIds = signal<Set<string>>(new Set());
   readonly pickedProductLabels = signal<Map<string, string>>(new Map());
+  readonly lineCount = signal(0);
   readonly stock = signal<WarehouseStockItem[]>([]);
-  readonly form = this.formBuilder.group({ lines: this.formBuilder.array([this.createLine()]) });
+  readonly form = this.formBuilder.group({
+    lines: this.formBuilder.array([], Validators.required),
+  });
   readonly loadPickerProducts = (filters: ProductPickerFilters): Observable<ProductPickerPage> =>
     this.operation() === 'exit'
       ? this.loadStockPickerProducts(filters)
@@ -116,11 +118,21 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   addLine(): FormGroup {
     const line = this.createLine();
     this.lines.push(line);
+    this.lineCount.set(this.lines.length);
     return line;
   }
 
+  addProduct(): void {
+    const emptyIndex = this.lines.controls.findIndex((line) => !line.get('productId')?.value);
+    const index = emptyIndex >= 0 ? emptyIndex : this.lines.length;
+    this.openProductPicker(index);
+  }
+
   removeLine(index: number): void {
-    if (this.lines.length > 1) this.lines.removeAt(index);
+    if (index >= 0 && index < this.lines.length) {
+      this.lines.removeAt(index);
+      this.lineCount.set(this.lines.length);
+    }
   }
 
   onProductSelected(productId: string | null): void {
@@ -209,9 +221,6 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       if (!product) return;
       const line = index === 0 ? this.targetLine() : this.nextAvailableLine();
       line.patchValue({ productId: product.id });
-      if (this.operation() === 'entry' && !line.get('unitPrice')?.value) {
-        line.patchValue({ unitPrice: product.price || null });
-      }
       this.pickedProductLabels.update((labels) => new Map(labels).set(product.id, product.name));
       if (product.baseUnit) {
         this.unitByProduct.update((current) => new Map(current).set(product.id, product.baseUnit!));
@@ -233,31 +242,26 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   }
 
   productLabel(productId: string | null): string {
+    const labels = this.pickedProductLabels();
+    const stock = this.stock();
     if (!productId) return '';
-    return (
-      this.pickedProductLabels().get(productId) ??
-      this.stock().find((item) => item.productId === productId)?.productName ??
-      ''
-    );
+    return labels.get(productId) ?? stock.find((item) => item.productId === productId)?.productName ?? '';
   }
 
   compositeComponents(productId: string | null): ProductDetails['components'] {
-    return productId ? (this.compositeDetails().get(productId)?.components ?? []) : [];
+    const details = this.compositeDetails();
+    return productId ? (details.get(productId)?.components ?? []) : [];
   }
 
   currentStock(productId: string | null): number {
-    return this.stock().find((item) => item.productId === productId)?.quantity ?? 0;
+    const stock = this.stock();
+    return stock.find((item) => item.productId === productId)?.quantity ?? 0;
   }
 
   resultingStock(productId: string | null, quantity: number | null): number {
     const current = this.currentStock(productId);
     const amount = quantity ?? 0;
     return this.operation() === 'entry' ? current + amount : current - amount;
-  }
-
-  entrySubtotal(index: number): number {
-    const line = this.lines.at(index);
-    return (line.get('quantity')?.value ?? 0) * (line.get('unitPrice')?.value ?? 0);
   }
 
   submit(): void {
@@ -271,13 +275,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
     const items = values.map((line) => ({
       productId: line['productId']!,
       quantity: line['quantity']!,
-      ...(this.operation() === 'entry' && line['unitPrice']
-        ? { unitPrice: line['unitPrice'] }
-        : {}),
-      ...(this.operation() === 'entry' && line['minimumStock'] != null
-        ? { minimumStock: line['minimumStock'] }
-        : {}),
-      ...(line['notes'] ? { notes: line['notes'] } : {}),
+      notes: (line['notes'] ?? '').trim(),
     }));
     const request =
       this.operation() === 'entry'
@@ -316,7 +314,8 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   }
 
   private initialize(): void {
-    this.form.setControl('lines', this.formBuilder.array([this.createLine()]));
+    this.form.setControl('lines', this.formBuilder.array([], Validators.required));
+    this.lineCount.set(0);
     this.stock.set([]);
     this.compositeDetails.set(new Map());
     this.unitByProduct.set(new Map());
@@ -420,9 +419,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
     return this.formBuilder.group({
       productId: [null as string | null, Validators.required],
       quantity: [1, [Validators.required, Validators.min(0.001)]],
-      unitPrice: [null as number | null],
-      minimumStock: [null as number | null],
-      notes: [''],
+      notes: ['', [Validators.required, Validators.pattern(/\S/)]],
     });
   }
 }

@@ -33,8 +33,11 @@ describe('WarehousesListPageComponent', () => {
     toggleActive: vi.fn().mockReturnValue(of({})),
     delete: vi.fn().mockReturnValue(of(undefined)),
     getStock: vi.fn().mockReturnValue(of([])),
+    loadSimpleWarehouses: vi.fn().mockReturnValue(of([])),
     addEntry: vi.fn().mockReturnValue(of(undefined)),
     addExit: vi.fn().mockReturnValue(of(undefined)),
+    adjustStock: vi.fn().mockReturnValue(of(undefined)),
+    transferStock: vi.fn().mockReturnValue(of(undefined)),
   };
 
   beforeEach(() => {
@@ -91,6 +94,8 @@ describe('WarehousesListPageComponent', () => {
     expect(labels).toEqual([
       'Registrar entrada',
       'Registrar salida',
+      'Ajustar stock',
+      'Trasladar stock',
       'Ver stock',
       'Historial de movimientos',
       'Ver detalle',
@@ -134,7 +139,17 @@ describe('WarehousesListPageComponent', () => {
     expect(component.selectedWarehouse()).toEqual(warehouse);
   });
 
-  it.each(['Registrar entrada', 'Registrar salida'])(
+  it('opens the adjustment and transfer dialogs for a warehouse', () => {
+    component.onOpenAdjustment(warehouse);
+    expect(component.adjustmentDialogVisible()).toBe(true);
+    expect(component.selectedWarehouse()).toEqual(warehouse);
+
+    component.adjustmentDialogVisible.set(false);
+    component.onOpenTransfer(warehouse);
+    expect(component.transferDialogVisible()).toBe(true);
+  });
+
+  it.each(['Registrar entrada', 'Registrar salida', 'Ajustar stock', 'Trasladar stock'])(
     'ignores the %s navbar action delivered as a query parameter',
     async (label) => {
       queryParams.next(convertToParamMap({ navAction: label }));

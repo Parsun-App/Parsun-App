@@ -13,6 +13,8 @@ import {
   WarehouseUpdate,
   StockEntryRequest,
   StockExitRequest,
+  StockAdjustmentRequest,
+  StockTransferRequest,
   WarehouseStockItem,
   WarehouseMovementItem,
   MovementFilters,
@@ -31,6 +33,8 @@ describe('WarehouseApplicationService', () => {
     delete: ReturnType<typeof vi.fn>;
     addEntry: ReturnType<typeof vi.fn>;
     addExit: ReturnType<typeof vi.fn>;
+    adjustStock: ReturnType<typeof vi.fn>;
+    transferStock: ReturnType<typeof vi.fn>;
     getStock: ReturnType<typeof vi.fn>;
     getMovements: ReturnType<typeof vi.fn>;
   };
@@ -72,6 +76,8 @@ describe('WarehouseApplicationService', () => {
       delete: vi.fn(),
       addEntry: vi.fn(),
       addExit: vi.fn(),
+      adjustStock: vi.fn(),
+      transferStock: vi.fn(),
       getStock: vi.fn(),
       getMovements: vi.fn(),
     };
@@ -328,6 +334,36 @@ describe('WarehouseApplicationService', () => {
 
       service.addExit('wh-001', exitData).subscribe(() => {
         expect(mockApiService.addExit).toHaveBeenCalledWith('wh-001', exitData);
+      });
+    });
+  });
+
+  describe('adjustStock()', () => {
+    it('should delegate to api.adjustStock', () => {
+      mockApiService.adjustStock.mockReturnValue(of(undefined));
+
+      const adjustmentData: StockAdjustmentRequest = {
+        items: [{ productId: 'p1', adjustment: 25 }],
+        notes: 'Conteo',
+      };
+
+      service.adjustStock('wh-001', adjustmentData).subscribe(() => {
+        expect(mockApiService.adjustStock).toHaveBeenCalledWith('wh-001', adjustmentData);
+      });
+    });
+  });
+
+  describe('transferStock()', () => {
+    it('should delegate to api.transferStock', () => {
+      mockApiService.transferStock.mockReturnValue(of(undefined));
+
+      const transferData: StockTransferRequest = {
+        destinationWarehouseId: 'wh-002',
+        items: [{ productId: 'p1', quantity: 5 }],
+      };
+
+      service.transferStock('wh-001', transferData).subscribe(() => {
+        expect(mockApiService.transferStock).toHaveBeenCalledWith('wh-001', transferData);
       });
     });
   });

@@ -4,6 +4,8 @@ export const WAREHOUSE_ERROR_MESSAGES = {
   loadMovements: 'Error al cargar los movimientos del almacén.',
   registerEntry: 'Error al registrar las entradas.',
   registerExit: 'Error al registrar las salidas.',
+  registerAdjustment: 'Error al registrar el ajuste de stock.',
+  registerTransfer: 'Error al registrar el traslado de stock.',
   toggleStatus: 'Error al cambiar el estado del almacén.',
   delete: 'Error al eliminar el almacén.',
   deleteNotAllowed: 'No se puede eliminar este almacén.',

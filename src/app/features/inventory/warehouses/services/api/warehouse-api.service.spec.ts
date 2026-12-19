@@ -13,6 +13,8 @@ import {
   WarehouseUpdate,
   StockEntryRequest,
   StockExitRequest,
+  StockAdjustmentRequest,
+  StockTransferRequest,
   WarehouseStockItem,
   WarehouseMovementItem,
   MovementFilters,
@@ -244,6 +246,39 @@ describe('WarehouseApiService', () => {
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual(exitData);
       req.flush(null, { status: 204, statusText: 'No Content' });
+    });
+  });
+
+  describe('adjustStock()', () => {
+    it('should POST /api/warehouses/:id/stock/adjustment', () => {
+      const adjustmentData: StockAdjustmentRequest = {
+        items: [{ productId: 'p1', adjustment: -7 }],
+        notes: 'Conteo físico',
+      };
+
+      service.adjustStock('wh-001', adjustmentData).subscribe();
+
+      const req = httpMock.expectOne('/api/warehouses/wh-001/stock/adjustment');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(adjustmentData);
+      req.flush(null, { status: 201, statusText: 'Created' });
+    });
+  });
+
+  describe('transferStock()', () => {
+    it('should POST /api/warehouses/:id/stock/transfer', () => {
+      const transferData: StockTransferRequest = {
+        destinationWarehouseId: 'wh-002',
+        items: [{ productId: 'p1', quantity: 5 }],
+        notes: 'Traslado entre sedes',
+      };
+
+      service.transferStock('wh-001', transferData).subscribe();
+
+      const req = httpMock.expectOne('/api/warehouses/wh-001/stock/transfer');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(transferData);
+      req.flush(null, { status: 201, statusText: 'Created' });
     });
   });
 
