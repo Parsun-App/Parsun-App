@@ -96,6 +96,7 @@ interface QuoteListApiResponse {
   createdBy: string | null;
   createdByName: string | null;
   createdAt: string;
+  stockAssigned?: boolean;
   lines?: QuoteLineApiResponse[];
 }
 
@@ -144,9 +145,10 @@ export class QuoteApiService {
     let params = new HttpParams();
     if (filters?.action) params = params.set('action', filters.action);
     if (filters?.search) params = params.set('search', filters.search);
-    if (filters?.status) params = params.set('status', filters.status);
-    if (filters?.statuses?.length) {
-      filters.statuses.forEach((status) => (params = params.append('status', status)));
+    if (filters?.status) {
+      params = params.set('status', filters.status);
+    } else if (filters?.statuses?.length) {
+      params = params.set('status', filters.statuses.join(','));
     }
     if (filters?.dateFrom) params = params.set('dateFrom', filters.dateFrom);
     if (filters?.dateTo) params = params.set('dateTo', filters.dateTo);
@@ -180,6 +182,7 @@ export class QuoteApiService {
       createdBy: r.createdBy ?? null,
       createdByName: r.createdByName ?? null,
       createdAt: r.createdAt,
+      stockAssigned: !!r.stockAssigned,
       lines: r.lines?.map((line) => this.toQuoteLineDetail(line)),
     };
   }

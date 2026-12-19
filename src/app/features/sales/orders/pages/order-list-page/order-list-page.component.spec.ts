@@ -13,6 +13,7 @@ import { OrderStatus } from '@features/sales/orders/models/enums/order-status.en
 import { OrderList } from '@features/sales/orders/models/interfaces/order-list.interface';
 import { OrderPdfApiService } from '@features/sales/orders/reporting/services/api/order-pdf-api.service';
 import { PdfViewerService } from '@core/pdf-viewer';
+import { ActionDialogService } from '@shared/services/action-dialog.service';
 
 describe('OrderListPageComponent', () => {
   let component: OrderListPageComponent;
@@ -84,6 +85,7 @@ describe('OrderListPageComponent', () => {
         { provide: OrderApplicationService, useValue: mockService },
         { provide: OrderPdfApiService, useValue: mockPdfApi },
         { provide: PdfViewerService, useValue: mockPdfViewer },
+        { provide: ActionDialogService, useValue: { completion: signal(null), open: vi.fn() } },
         ConfirmationService,
         MessageService,
         provideHttpClient(),
@@ -160,7 +162,7 @@ describe('OrderListPageComponent', () => {
     expect(component.searchTerm()).toBe('');
     expect(component.first()).toBe(0);
     expect(component.rows()).toBe(10);
-    expect(component.filterStatuses()).toEqual(['DRAFT']);
+    expect(component.filterStatuses()).toEqual(['DRAFT', 'CUSTOMER_DRAFT', 'CONFIRMED']);
     expect(component.orderBy()).toBe('createdAt');
     expect(component.orderDir()).toBe('desc');
   });
@@ -191,8 +193,8 @@ describe('OrderListPageComponent', () => {
       expect(component.hasFilteredResults()).toBe(true);
     });
 
-    it('should not count the default DRAFT status as an active filter', () => {
-      component.filterStatuses.set(['DRAFT']);
+    it('should not count the default statuses as an active filter', () => {
+      component.filterStatuses.set(['DRAFT', 'CUSTOMER_DRAFT', 'CONFIRMED']);
       expect(component.activeFilterCount()).toBe(0);
     });
 
@@ -265,7 +267,7 @@ describe('OrderListPageComponent', () => {
       fixture.detectChanges();
       component.filterStatuses.set(['CONFIRMED']);
       component.clearFilters();
-      expect(component.filterStatuses()).toEqual(['DRAFT']);
+      expect(component.filterStatuses()).toEqual(['DRAFT', 'CUSTOMER_DRAFT', 'CONFIRMED']);
       expect(component.first()).toBe(0);
     });
 
@@ -278,7 +280,7 @@ describe('OrderListPageComponent', () => {
     it('should not reload if same status', () => {
       fixture.detectChanges();
       const callCount = (mockService.loadAll as ReturnType<typeof vi.fn>).mock.calls.length;
-      component.onStatusFilterChange(['DRAFT']);
+      component.onStatusFilterChange(['DRAFT', 'CUSTOMER_DRAFT', 'CONFIRMED']);
       expect((mockService.loadAll as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callCount);
     });
 

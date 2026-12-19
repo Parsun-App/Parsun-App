@@ -17,3 +17,8 @@ export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
 export function getQuoteStatusLabel(status: QuoteStatus): string {
   return QUOTE_STATUS_LABELS[status] ?? status;
 }
+
+export const QUOTE_DEFAULT_FILTER_STATUSES: readonly QuoteStatus[] = [
+  QuoteStatus.DRAFT,
+  QuoteStatus.CUSTOMER_DRAFT,
+];

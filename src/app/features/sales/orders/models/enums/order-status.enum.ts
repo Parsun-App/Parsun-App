@@ -17,3 +17,9 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 export function getOrderStatusLabel(status: OrderStatus): string {
   return ORDER_STATUS_LABELS[status] ?? status;
 }
+
+export const ORDER_DEFAULT_FILTER_STATUSES: readonly OrderStatus[] = [
+  OrderStatus.DRAFT,
+  OrderStatus.CUSTOMER_DRAFT,
+  OrderStatus.CONFIRMED,
+];
