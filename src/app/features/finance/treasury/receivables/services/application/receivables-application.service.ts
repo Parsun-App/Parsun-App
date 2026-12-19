@@ -304,12 +304,17 @@ export class ReceivablesApplicationService {
           return throwError(() => new Error(RECEIVABLES_ERROR_MESSAGES.CREATE_PAYMENT_FAILED));
         }
         const plannedAmount = Number(plans.reduce((sum, plan) => sum + plan.amount, 0).toFixed(2));
+        const balanceAmount =
+          request.useBalance && request.balanceAmount
+            ? Number(Math.min(request.balanceAmount, plannedAmount).toFixed(2))
+            : 0;
         return this.api.createPayment({
           customerId,
           targets: plans.map((plan) => ({ invoiceId: plan.invoiceId, amount: plan.amount })),
           status: 'PENDING',
           amount: plannedAmount,
           paymentMethodId: request.paymentMethodId,
+          ...(balanceAmount > 0 ? { balanceAmount } : {}),
           ...(request.referenceNumber ? { referenceNumber: request.referenceNumber } : {}),
           ...(request.notes ? { notes: request.notes } : {}),
           ...(request.justificante ? { justificante: request.justificante } : {}),

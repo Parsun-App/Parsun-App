@@ -57,6 +57,24 @@
             payment.referenceNumber || '-'
           }}</span>
         </div>
+        @if ((payment.balanceAmount ?? 0) > 0) {
+          <div>
+            <span class="block text-xs text-surface-500">{{
+              'finance.billing.invoices.creditBalance' | translate
+            }}</span>
+            <span class="font-mono font-medium text-surface-900 dark:text-surface-0">
+              {{ payment.balanceAmount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+            </span>
+          </div>
+          <div>
+            <span class="block text-xs text-surface-500">{{
+              'finance.treasury.receivables.paymentMethod' | translate
+            }}</span>
+            <span class="font-mono font-medium text-surface-900 dark:text-surface-0">
+              {{ (payment.cashAmount ?? 0) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+            </span>
+          </div>
+        }
         @if (payment.notes) {
           <div class="col-span-2">
             <span class="block text-xs text-surface-500">{{

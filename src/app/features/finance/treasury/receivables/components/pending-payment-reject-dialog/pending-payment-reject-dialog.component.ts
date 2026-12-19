@@ -1,5 +1,5 @@
 import { ReceivablePermission } from '@features/finance/treasury/receivables/permissions';
-import { LocalizedDatePipe } from '@core/i18n/localized-format.pipe';
+import { LocalizedCurrencyPipe, LocalizedDatePipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
 import {
@@ -29,6 +29,7 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
   imports: [
     CancelButtonComponent,
     TranslatePipe,
+    LocalizedCurrencyPipe,
     LocalizedDatePipe,
     PermissionDirective,
     FormsModule,
