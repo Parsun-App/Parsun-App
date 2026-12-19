@@ -509,4 +509,13 @@ describe('WarehouseMovementsPageComponent', () => {
     expect(component.getReferenceTypeLabel(null)).toBe('');
     expect(component.getMovementTypeVariant('UNKNOWN')).toBe('secondary');
   });
+
+  it('includes all movement types in the filter, including purchase returns', () => {
+    const values = component.movementTypeOptions.map((option) => option.value);
+    expect(values).toContain('ADJUSTMENT');
+    expect(values).toContain('TRANSFER_IN');
+    expect(values).toContain('TRANSFER_OUT');
+    expect(values).toContain('PURCHASE_RETURN_EXIT');
+    expect(values).toHaveLength(10);
+  });
 });

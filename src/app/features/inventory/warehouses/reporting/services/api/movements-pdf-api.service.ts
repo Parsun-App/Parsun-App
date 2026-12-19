@@ -10,16 +10,13 @@ export class MovementsPdfApiService {
 
   getPdf(filters: MovementsPdfFilters): Observable<Blob> {
     let params = new HttpParams();
-    for (const warehouseId of filters.warehouseIds ?? []) {
-      params = params.append('warehouseIds', warehouseId);
-    }
+    if (filters.warehouseIds?.length)
+      params = params.set('warehouseId', filters.warehouseIds.join(','));
     if (filters.productId) params = params.set('productId', filters.productId);
-    for (const categoryId of filters.categoryIds ?? []) {
-      params = params.append('categoryIds', categoryId);
-    }
-    for (const movementType of filters.movementTypes ?? []) {
-      params = params.append('movementType', movementType);
-    }
+    if (filters.categoryIds?.length)
+      params = params.set('categoryId', filters.categoryIds.join(','));
+    if (filters.movementTypes?.length)
+      params = params.set('movementType', filters.movementTypes.join(','));
     if (filters.from) params = params.set('dateFrom', filters.from);
     if (filters.to) params = params.set('dateTo', filters.to);
     return this.http.get(this.baseUrl, { params, responseType: 'blob' });

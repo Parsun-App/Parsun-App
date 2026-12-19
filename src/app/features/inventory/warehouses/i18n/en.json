@@ -67,6 +67,7 @@
   "inventory.warehouses.returnEntry": "Return entry",
   "inventory.warehouses.cancellationEntry": "Cancellation entry",
   "inventory.warehouses.salesExit": "Sales exit",
+  "inventory.warehouses.purchaseReturnExit": "Purchase return exit",
   "inventory.warehouses.warehouse": "Warehouse",
   "inventory.warehouses.ungrouped": "Ungrouped",
   "inventory.warehouses.searchByProductCodeOrWarehouse": "Search by product, code or warehouse...",

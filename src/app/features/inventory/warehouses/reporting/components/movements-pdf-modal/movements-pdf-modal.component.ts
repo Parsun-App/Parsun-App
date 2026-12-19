@@ -51,6 +51,10 @@ export class MovementsPdfModalComponent {
     { value: 'TRANSFER_IN', label: 'Transferencia Entrada' },
     { value: 'TRANSFER_OUT', label: 'Transferencia Salida' },
     { value: 'COMPONENT_EXIT', label: 'Salida Componente' },
+    { value: 'RETURN_ENTRY', label: 'Entrada por devolución' },
+    { value: 'CANCEL_ENTRY', label: 'Entrada por cancelación' },
+    { value: 'SALE_EXIT', label: 'Salida por venta' },
+    { value: 'PURCHASE_RETURN_EXIT', label: 'Salida por devolución de compra' },
   ];
 
   private buildFilters(): MovementsPdfFilters {

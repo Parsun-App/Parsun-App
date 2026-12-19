@@ -67,6 +67,7 @@
   "inventory.warehouses.returnEntry": "Entrada por devolución",
   "inventory.warehouses.cancellationEntry": "Entrada por cancelación",
   "inventory.warehouses.salesExit": "Salida por venta",
+  "inventory.warehouses.purchaseReturnExit": "Salida por devolución de compra",
   "inventory.warehouses.warehouse": "Almacén",
   "inventory.warehouses.ungrouped": "Sin agrupar",
   "inventory.warehouses.searchByProductCodeOrWarehouse": "Buscar producto, código o almacén...",
