@@ -113,6 +113,20 @@ describe('ConfigurationPageComponent', () => {
     expect(text()).toContain('Ver productos');
   });
 
+  it('shows granted cash closing permissions in the profile', () => {
+    access.set({
+      roleId: 'role-1',
+      roleName: 'Ventas regionales',
+      departmentId: 'dept-1',
+      systemAdministrator: false,
+      permissions: ['FINANCE_TREASURY_CASH_CLOSING_REPORT_PDF'] as never,
+    });
+    const { text } = render();
+    expect(text()).toContain('Cierre de caja');
+    expect(text()).not.toContain('Ver cierre de caja');
+    expect(text()).toContain('Reporte de cierre de caja');
+  });
+
   it('uses the authoritative administrator flag', () => {
     const { fixture, text } = render();
     access.update((value) => (value ? { ...value, systemAdministrator: true } : null));

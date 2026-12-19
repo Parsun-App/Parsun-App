@@ -230,6 +230,7 @@
   "platform.auth.financeCashRegister": "Cash register",
   "platform.auth.financeReceivables": "Accounts receivable",
   "platform.auth.financePaymentMethods": "Payment methods",
+  "platform.auth.financeCashClosing": "Cash closing",
   "platform.auth.contactsSuppliers": "Suppliers",
   "platform.auth.viewListsAndDetails": "View lists and details",
   "platform.auth.addNewRecords": "Add new records",

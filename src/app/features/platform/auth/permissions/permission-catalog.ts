@@ -24,6 +24,7 @@ import { DEPARTMENT_PERMISSIONS } from '@features/platform/auth/department/permi
 import { COMPANY_PERMISSIONS } from '@features/platform/company/permissions';
 import { AUDIT_PERMISSIONS } from '@features/platform/audit/permissions';
 import { SYSTEM_PERMISSIONS } from '@features/platform/auth/permissions/system.permissions';
+import { CASH_CLOSING_PERMISSIONS } from '@features/finance/treasury/reporting/permissions';
 
 export const PERMISSION_CATALOG = [
   {
@@ -121,6 +122,10 @@ export const PERMISSION_CATALOG = [
           {
             moduleKey: 'navigation.labels.paymentMethods',
             permissions: PAYMENT_METHOD_PERMISSIONS,
+          },
+          {
+            moduleKey: 'navigation.labels.cashClosing',
+            permissions: CASH_CLOSING_PERMISSIONS,
           },
         ],
       },

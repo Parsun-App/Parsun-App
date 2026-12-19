@@ -31,6 +31,7 @@ const REPORT_ACTIONS: ReadonlyArray<readonly [label: string, action: string]> = 
   ['Reporte de productos más vendidos', 'REPORT_TOP_PRODUCTS'],
   ['Reporte de cuentas por cobrar', 'REPORT_RECEIVABLES'],
   ['Reporte de cuentas por pagar', 'REPORT_PAYABLES'],
+  ['Reporte de cierre de caja', 'REPORT_CASH_CLOSING'],
 ];
 
 function callbacks(): MenuCallbacks {
@@ -49,6 +50,7 @@ function callbacks(): MenuCallbacks {
     openTopProductsReportModal: vi.fn(),
     openAccountsReceivablePdfModal: vi.fn(),
     openAccountsPayablePdfModal: vi.fn(),
+    openCashClosingReportModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
     openPurchaseInventoryReportModal: vi.fn(),
     openCompanyAuditHistory: vi.fn(),

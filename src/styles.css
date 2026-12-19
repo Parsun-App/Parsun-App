@@ -1677,18 +1677,18 @@ app-user-avatar .parsun-user-avatar {
   color: var(--parsun-accent) !important;
 }
 
-.parsun-informative button[class*='bg-surface-900'] {
+.parsun-informative button[class~='bg-surface-900'] {
   background: var(--parsun-accent) !important;
   color: #ffffff !important;
 }
-.parsun-informative button[class*='bg-surface-900']:hover {
+.parsun-informative button[class~='bg-surface-900']:hover {
   background: color-mix(in srgb, var(--parsun-accent) 86%, #000) !important;
 }
-.my-app-dark.parsun-informative button[class*='bg-surface-900'] {
+.my-app-dark.parsun-informative button[class~='bg-surface-900'] {
   background: var(--parsun-accent) !important;
   color: #172554 !important;
 }
-.my-app-dark.parsun-informative button[class*='bg-surface-900']:hover {
+.my-app-dark.parsun-informative button[class~='bg-surface-900']:hover {
   background: color-mix(in srgb, var(--parsun-accent) 86%, #fff) !important;
 }
 

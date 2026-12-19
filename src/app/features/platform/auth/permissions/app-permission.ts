@@ -24,6 +24,7 @@ import { DepartmentPermission } from '@features/platform/auth/department/permiss
 import { CompanyPermission } from '@features/platform/company/permissions';
 import { AuditPermission } from '@features/platform/audit/permissions';
 import { SystemPermission } from '@features/platform/auth/permissions/system.permissions';
+import { CashClosingPermission } from '@features/finance/treasury/reporting/permissions';
 
 export type AppPermission =
   | QuotePermission
@@ -49,4 +50,5 @@ export type AppPermission =
   | DepartmentPermission
   | CompanyPermission
   | AuditPermission
-  | SystemPermission;
+  | SystemPermission
+  | CashClosingPermission;

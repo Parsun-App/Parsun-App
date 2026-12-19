@@ -18,21 +18,22 @@
 <p-popover
   #panel
   appendTo="self"
-  [style]="{ width: 'min(380px, calc(100vw - 2rem))' }"
+  [style]="{ width: 'min(420px, calc(100vw - 2rem))' }"
   (onShow)="onPanelShow()"
 >
   <div class="flex flex-col">
     <div class="notification-brand-bar"></div>
     <div
-      class="flex items-center justify-between px-4 py-3 border-b border-surface-200 dark:border-surface-700"
+      class="flex items-center justify-between gap-2 px-3 py-3 border-b border-surface-200 dark:border-surface-700 sm:px-4"
     >
-      <span class="font-semibold text-sm">{{
+      <span class="font-semibold text-sm whitespace-nowrap shrink-0">{{
         'platform.notifications.notifications' | translate
       }}</span>
-      <div class="flex gap-1">
+      <div class="flex items-center gap-1 shrink-0">
         @if (unreadCount() > 0) {
           <p-button
             [label]="'platform.notifications.read' | translate"
+            styleClass="whitespace-nowrap shrink-0"
             [text]="true"
             size="small"
             (onClick)="markAllAsRead()"

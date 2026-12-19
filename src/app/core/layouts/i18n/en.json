@@ -104,6 +104,8 @@
   "navigation.labels.movements": "Movements",
   "navigation.labels.invoicesReportPdf": "Invoices report",
   "navigation.labels.cashRegisterReports": "Cash register reports",
+  "navigation.labels.cashClosing": "Cash closing",
+  "navigation.labels.cashClosingReport": "Cash closing report",
   "navigation.labels.accountsReceivablePdf": "Accounts receivable report",
   "navigation.labels.viewStock": "View stock",
   "navigation.labels.recordStockEntry": "Record stock entry",

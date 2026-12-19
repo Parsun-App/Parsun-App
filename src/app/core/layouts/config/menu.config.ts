@@ -20,6 +20,7 @@ export interface MenuCallbacks {
   openTopProductsReportModal: () => void;
   openAccountsReceivablePdfModal: () => void;
   openAccountsPayablePdfModal: () => void;
+  openCashClosingReportModal: () => void;
   openPurchasesPdfModal: () => void;
   openPurchaseInventoryReportModal: () => void;
 }
@@ -68,6 +69,7 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           'Reporte de productos más vendidos': 'REPORT_TOP_PRODUCTS',
           'Reporte de cuentas por cobrar': 'REPORT_RECEIVABLES',
           'Reporte de cuentas por pagar': 'REPORT_PAYABLES',
+          'Reporte de cierre de caja': 'REPORT_CASH_CLOSING',
         } as Record<
           string,
           import('@features/platform/auth/authorization/models/access.model').PermissionAction
@@ -230,6 +232,12 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
               'pi pi-credit-card',
               '/finance/treasury/payment-methods',
               BusinessModule.FINANCE_PAYMENT_METHODS,
+            ),
+            report(
+              'Reporte de cierre de caja',
+              'pi pi-calculator',
+              callbacks.openCashClosingReportModal,
+              BusinessModule.FINANCE_CASH_CLOSING,
             ),
           ]),
         ]),
