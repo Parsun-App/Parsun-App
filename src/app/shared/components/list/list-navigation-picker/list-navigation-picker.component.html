@@ -186,6 +186,13 @@
                       <td [class]="cellClass(column)">
                         @if (column.format === 'date') {
                           {{ cell(record, column.key) | localizedDate: 'dd/MM/yyyy' }}
+                        } @else if (column.format === 'currency') {
+                          {{
+                            cellNumber(record, column.key)
+                              | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                          }}
+                        } @else if (column.format === 'number') {
+                          {{ cellNumber(record, column.key) | localizedNumber: '1.0-4' }}
                         } @else if (column.unit) {
                           @if (lotsLabel(record, column.key); as lots) {
                             <span class="font-mono whitespace-nowrap">{{ lots }}</span>

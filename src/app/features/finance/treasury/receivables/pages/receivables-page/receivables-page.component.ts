@@ -34,6 +34,7 @@ import { CustomerDebtDialogComponent } from '@features/finance/treasury/receivab
 import { PaymentFormDialogComponent } from '@features/finance/treasury/receivables/components/payment-form-dialog/payment-form-dialog.component';
 import { PaymentHistoryDialogComponent } from '@features/finance/treasury/receivables/components/payment-history-dialog/payment-history-dialog.component';
 import { PendingPaymentsTabComponent } from '@features/finance/treasury/receivables/components/pending-payments-tab/pending-payments-tab.component';
+import { PaymentHistoryTabComponent } from '@features/finance/treasury/receivables/components/payment-history-tab/payment-history-tab.component';
 import { PaymentSubmitEvent } from '@features/finance/treasury/receivables/components/payment-form-dialog/payment-form-dialog.component';
 import { PayPartialDebtRequest } from '@features/finance/treasury/receivables/models/interfaces/payment-request.interface';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -71,6 +72,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     PaymentFormDialogComponent,
     PaymentHistoryDialogComponent,
     PendingPaymentsTabComponent,
+    PaymentHistoryTabComponent,
     SearchFieldComponent,
   ],
   templateUrl: './receivables-page.component.html',
@@ -123,7 +125,9 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
     this.route.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
       const requestedTab = params.get('tab');
       const focusPaymentId = params.get('focus');
-      if (requestedTab === 'pending' || focusPaymentId) {
+      if (requestedTab === 'history') {
+        this.activeTab.set('history');
+      } else if (requestedTab === 'pending' || focusPaymentId) {
         this.activeTab.set('pending');
       }
       this.focusPaymentId.set(focusPaymentId);

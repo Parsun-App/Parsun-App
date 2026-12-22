@@ -19,6 +19,7 @@ export interface ConvertToInvoiceRequest {
   useBalance?: boolean;
   balanceAmount?: number;
   paymentMethodId?: string;
+  paymentSplits?: { paymentMethodId?: string; amount: number; referenceNumber?: string }[];
 }
 
 export interface OrderProductFilters {

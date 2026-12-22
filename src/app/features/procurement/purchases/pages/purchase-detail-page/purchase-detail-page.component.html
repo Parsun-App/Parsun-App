@@ -182,6 +182,15 @@
                 [value]="(currentPurchase.subtotal | localizedNumber: '1.2-2') || ''"
                 type="currency"
               />
+              @if (availableCredit() !== null) {
+                <app-details-info-field
+                  [label]="'procurement.purchases.availableCredit' | translate"
+                  [value]="
+                    (availableCredit()! | localizedCurrency: 'USD' : 'symbol' : '1.2-2') || ''
+                  "
+                  type="currency"
+                />
+              }
               <app-details-info-field
                 [label]="'finance.treasury.payables.totalPaid' | translate"
                 [value]="(currentPurchase.totalPaid ?? 0 | localizedNumber: '1.2-2') || ''"

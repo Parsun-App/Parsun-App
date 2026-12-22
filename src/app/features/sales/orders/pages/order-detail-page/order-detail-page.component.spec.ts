@@ -10,6 +10,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 import { OrderDetailPageComponent } from '@features/sales/orders/pages/order-detail-page/order-detail-page.component';
 import { OrderApplicationService } from '@features/sales/orders/services/application/order-application.service';
+import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { OrderStatus } from '@features/sales/orders/models/enums/order-status.enum';
 import { OrderDetails } from '@features/sales/orders/models/interfaces/order-details.interface';
 
@@ -86,6 +87,10 @@ describe('OrderDetailPageComponent', () => {
         { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
         { provide: OrderApplicationService, useValue: mockService },
         MessageService,
+        {
+          provide: ReceivablesApiService,
+          useValue: { getCreditSummary: vi.fn(() => of({ availableCredit: 250 })) },
+        },
         provideHttpClient(),
         provideHttpClientTesting(),
       ],

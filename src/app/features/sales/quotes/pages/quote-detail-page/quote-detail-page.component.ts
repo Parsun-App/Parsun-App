@@ -12,7 +12,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ActivatedRoute, Router } from '@angular/router';
-import { distinctUntilChanged, map } from 'rxjs';
+import { catchError, distinctUntilChanged, map, of } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { MessageService } from 'primeng/api';
@@ -28,6 +28,7 @@ import { PageHeaderComponent } from '@shared/components/ui/page-header/page-head
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-badge.component';
 import { QuoteApplicationService } from '@features/sales/quotes/services/application/quote-application.service';
+import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import {
   QuoteStatus,
   getQuoteStatusLabel,
@@ -79,6 +80,7 @@ export class QuoteDetailPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly quoteService = inject(QuoteApplicationService);
+  private readonly receivablesApi = inject(ReceivablesApiService);
   private readonly messageService = inject(MessageService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly actionDialogs = inject(ActionDialogService);
@@ -96,6 +98,7 @@ export class QuoteDetailPageComponent implements OnInit {
 
   readonly quote = this.quoteService.currentQuote;
   readonly loading = this.quoteService.loading;
+  readonly availableCredit = signal<number | null>(null);
 
   readonly stockAssigned = computed(() => {
     const quote = this.quote();
@@ -131,6 +134,7 @@ export class QuoteDetailPageComponent implements OnInit {
 
   private loadQuote(id: string): void {
     this.quoteService.loadById(id).subscribe({
+      next: (quote) => this.loadAvailableCredit(quote.customerId),
       error: () => {
         this.messageService.add({
           severity: 'error',
@@ -141,6 +145,14 @@ export class QuoteDetailPageComponent implements OnInit {
         this.router.navigate(['/sales/quotes']);
       },
     });
+  }
+
+  private loadAvailableCredit(customerId: string): void {
+    this.availableCredit.set(null);
+    this.receivablesApi
+      .getCreditSummary(customerId)
+      .pipe(catchError(() => of(null)))
+      .subscribe((credit) => this.availableCredit.set(credit?.availableCredit ?? null));
   }
 
   onDownloadPdf(): void {

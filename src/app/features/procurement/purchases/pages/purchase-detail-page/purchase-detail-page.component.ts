@@ -1,4 +1,8 @@
-import { LocalizedDatePipe, LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
+import {
+  LocalizedCurrencyPipe,
+  LocalizedDatePipe,
+  LocalizedNumberPipe,
+} from '@core/i18n/localized-format.pipe';
 import { StatusVariant } from '@shared/models/status-variant';
 import { purchaseStatusVariant } from '@features/procurement/purchases/models/purchase-status.presentation';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
@@ -16,7 +20,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ActivatedRoute, Router } from '@angular/router';
-import { distinctUntilChanged, map } from 'rxjs';
+import { catchError, distinctUntilChanged, map, of } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -60,6 +64,7 @@ import { PurchaseReturnFormDialogComponent } from '@features/procurement/purchas
 import { PurchaseReturnApiService } from '@features/procurement/purchases/services/api/purchase-return-api.service';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { PurchaseReturnPermission } from '@features/procurement/purchases/permissions';
+import { PayablesApiService } from '@features/finance/treasury/payables/services/api/payables-api.service';
 @Component({
   selector: 'app-purchase-detail-page',
   standalone: true,
@@ -70,6 +75,7 @@ import { PurchaseReturnPermission } from '@features/procurement/purchases/permis
     PanelCardComponent,
     TranslatePipe,
     LocalizedDatePipe,
+    LocalizedCurrencyPipe,
     LocalizedNumberPipe,
     PermissionDirective,
     ButtonModule,
@@ -101,10 +107,12 @@ export class PurchaseDetailPageComponent implements OnInit {
   private readonly pdfViewerService = inject(PdfViewerService);
   private readonly purchaseReturnApi = inject(PurchaseReturnApiService);
   private readonly authorization = inject(AuthorizationService);
+  private readonly payablesApi = inject(PayablesApiService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly purchase = this.purchaseService.currentPurchase;
   readonly loading = this.purchaseService.loading;
+  readonly availableCredit = signal<number | null>(null);
 
   readonly PurchaseStatus = PurchaseStatus;
   readonly PurchaseReturnPermission = PurchaseReturnPermission;
@@ -134,6 +142,7 @@ export class PurchaseDetailPageComponent implements OnInit {
 
   private loadPurchase(id: string): void {
     this.purchaseService.loadById(id).subscribe({
+      next: (purchase) => this.loadSupplierCredit(purchase.supplierId),
       error: () => {
         this.messageService.add({
           severity: 'error',
@@ -144,6 +153,14 @@ export class PurchaseDetailPageComponent implements OnInit {
         this.router.navigate(['/procurement/purchases']);
       },
     });
+  }
+
+  private loadSupplierCredit(supplierId: string): void {
+    this.availableCredit.set(null);
+    this.payablesApi
+      .getSupplierDebt(supplierId)
+      .pipe(catchError(() => of(null)))
+      .subscribe((credit) => this.availableCredit.set(credit?.availableCredit ?? null));
   }
 
   onBack(): void {

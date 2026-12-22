@@ -143,9 +143,8 @@ describe('ConvertToInvoiceDialogComponent - visible', () => {
     dialog.onConfirm();
     expect(hostComponent.onConfirmed).toHaveBeenCalledWith({
       paymentType: PaymentType.CASH,
-      useBalance: false,
-      balanceAmount: 0,
       paymentMethodId: 'pm1',
+      paymentSplits: [{ paymentMethodId: 'pm1', amount: 1250.5 }],
     });
   });
 

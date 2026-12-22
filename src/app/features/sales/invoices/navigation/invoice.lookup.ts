@@ -55,6 +55,14 @@ const INVOICE_COLUMNS: readonly LookupColumn[] = [
     translate: true,
   },
   { key: 'status', label: 'finance.billing.invoices.status', width: '10rem', translate: true },
+  {
+    key: 'amount',
+    label: 'shared.amount',
+    width: '9rem',
+    format: 'currency',
+    alignRight: true,
+    mono: true,
+  },
   { key: 'date', label: 'finance.billing.invoices.date', width: '8rem', format: 'date' },
 ];
 
@@ -103,6 +111,7 @@ export const INVOICE_LOOKUP: LookupDefinition = {
               customer: item.customerName,
               paymentType: paymentTypeKey(item.paymentType),
               status: lookupStatusKey(item.status),
+              amount: String(item.total),
               date: item.issueDate ?? item.createdAt,
             },
           })),

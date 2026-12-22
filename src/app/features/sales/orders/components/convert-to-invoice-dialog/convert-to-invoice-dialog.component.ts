@@ -177,8 +177,10 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   readonly allPaymentsValid = computed(() => {
     const lines = this.paymentLines();
     const total = this.totalAmount();
-    if (lines.length === 0 && !this.useBalance()) return false;
-    return lines.every((l) => l.methodId && l.amount > 0) && this.totalPayments() === total;
+    if (lines.length === 0 && !this.useBalance()) return this.isCredit();
+    const linesValid = lines.every((l) => l.methodId && l.amount > 0);
+    if (this.isCredit()) return linesValid && this.totalPayments() <= total;
+    return linesValid && this.totalPayments() === total;
   });
 
   maxForLine(index: number): number {
@@ -193,7 +195,8 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
 
   readonly canConfirm = computed(() => {
     if (this.isConfirming() || this.verifyingPassword()) return false;
-    if (this.isCash()) return this.allPaymentsValid();
+    if (!this.allPaymentsValid()) return false;
+    if (this.isCash()) return true;
     if (this.creditLoading()) return false;
     if (this.creditWarningMessage()) return this.confirmationPassword().trim().length > 0;
     return true;
@@ -205,10 +208,9 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   ngOnChanges(): void {
     if (this.visible() && this.customerId()) {
       const cid = this.customerId();
+      this.loadCashData(cid);
       if (this.paymentType() === PaymentType.CREDIT) {
         this.loadCreditStatus(cid);
-      } else if (this.paymentType() === PaymentType.CASH) {
-        this.loadCashData(cid);
       }
     }
     if (!this.visible()) {
@@ -262,13 +264,11 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
     this.resetPaymentData();
     const cid = this.customerId();
     if (cid) {
+      this.loadCashData(cid);
       if (paymentType === PaymentType.CREDIT) {
         this.loadCreditStatus(cid);
       } else {
         this.creditStatus.set(null);
-      }
-      if (paymentType === PaymentType.CASH) {
-        this.loadCashData(cid);
       }
     }
   }
@@ -305,16 +305,22 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   onConfirm(): void {
     if (!this.canConfirm()) return;
     const request: ConvertToInvoiceRequest = { paymentType: this.paymentType() };
-    if (this.isCash()) {
-      const balanceToUse = this.useBalance()
-        ? Math.min(this.customerBalance(), this.totalAmount())
-        : 0;
-      request.useBalance = this.useBalance();
+    const balanceToUse = this.useBalance()
+      ? Math.min(this.customerBalance(), this.totalAmount())
+      : 0;
+    const lines = this.paymentLines().filter((line) => line.methodId && line.amount > 0);
+    if (this.useBalance() && balanceToUse > 0) {
+      request.useBalance = true;
       request.balanceAmount = balanceToUse;
-      const lines = this.paymentLines();
-      if (lines.length > 0) {
-        request.paymentMethodId = lines[0].methodId;
-      }
+    }
+    if (lines.length > 0) {
+      request.paymentMethodId = lines[0].methodId;
+      request.paymentSplits = lines.map((line) => ({
+        paymentMethodId: line.methodId,
+        amount: line.amount,
+      }));
+    }
+    if (this.isCash()) {
       this.emitConfirmed(request);
       return;
     }

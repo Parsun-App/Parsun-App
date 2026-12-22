@@ -148,6 +148,16 @@
                   {{ currentInvoice.total | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                 </span>
               </app-details-info-field>
+              @if (availableCredit() !== null) {
+                <app-details-info-field
+                  [label]="'finance.treasury.receivables.availableCredit' | translate"
+                  type="badge"
+                >
+                  <span class="font-mono">
+                    {{ availableCredit()! | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                  </span>
+                </app-details-info-field>
+              }
               <app-details-info-field
                 [label]="'finance.billing.returns.subtotal' | translate"
                 type="badge"
