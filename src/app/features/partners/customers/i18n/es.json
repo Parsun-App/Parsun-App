@@ -63,6 +63,7 @@
   "partners.customers.labels.showingFirstToLastOfTotalrecordsCustomers": "Mostrando {first} a {last} de {totalRecords} clientes",
   "partners.customers.labels.firstLastOfTotalrecords": "{first} - {last} de {totalRecords}",
   "partners.customers.labels.theLegalNameIsRequiredAndMustContain2To300Characters": "La razón social es requerida y debe tener entre 2 y 300 caracteres",
+  "partners.customers.labels.theLegalNameContainsInvalidCharacters": "La razón social contiene caracteres inválidos",
   "partners.customers.labels.anAliasIsRequiredMaximum200Characters": "El alias es requerido (máximo 200 caracteres)",
   "partners.customers.labels.aCustomerTypeIsRequired": "El tipo de cliente es requerido",
   "partners.customers.labels.aPaymentTermIsRequired": "La condición de pago es requerida",

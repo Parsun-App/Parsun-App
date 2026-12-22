@@ -4,7 +4,10 @@
     [label]="'partners.suppliers.legalName' | translate"
     [placeholder]="'partners.suppliers.acmeCorporationCA' | translate"
     [errorMessage]="
-      'partners.customers.labels.theLegalNameIsRequiredAndMustContain2To300Characters' | translate
+      (control('legalName').hasError('legalNameInvalidCharacters')
+        ? 'partners.customers.labels.theLegalNameContainsInvalidCharacters'
+        : 'partners.customers.labels.theLegalNameIsRequiredAndMustContain2To300Characters'
+      ) | translate
     "
   />
 

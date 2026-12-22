@@ -42,7 +42,7 @@ export class CustomerValidators {
           },
         };
 
-      const validPattern = /^[a-zA-ZÀ-ÿ0-9\s.,&'-]+$/;
+      const validPattern = /^[a-zA-ZÀ-ÿ0-9\s.,&'()\/-]+$/;
       if (!validPattern.test(trimmed))
         return {
           legalNameInvalidCharacters: { message: 'La razón social contiene caracteres inválidos' },

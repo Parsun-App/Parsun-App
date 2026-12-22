@@ -63,6 +63,7 @@
   "partners.customers.labels.showingFirstToLastOfTotalrecordsCustomers": "Showing {first} to {last} of {totalRecords} customers",
   "partners.customers.labels.firstLastOfTotalrecords": "{first} - {last} of {totalRecords}",
   "partners.customers.labels.theLegalNameIsRequiredAndMustContain2To300Characters": "The legal name is required and must contain 2 to 300 characters",
+  "partners.customers.labels.theLegalNameContainsInvalidCharacters": "The legal name contains invalid characters",
   "partners.customers.labels.anAliasIsRequiredMaximum200Characters": "An alias is required (maximum 200 characters)",
   "partners.customers.labels.aCustomerTypeIsRequired": "A customer type is required",
   "partners.customers.labels.aPaymentTermIsRequired": "A payment term is required",
