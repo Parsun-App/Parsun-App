@@ -159,8 +159,7 @@ export class CustomerDebtDialogComponent {
 
   readonly close = output<void>();
   readonly payInvoice = output<CustomerInvoiceDebt>();
-  readonly payAll = output<void>();
-  readonly payPartial = output<void>();
+  readonly payDebt = output<void>();
   readonly viewInvoicePaymentHistory = output<CustomerInvoiceDebt>();
   readonly viewInvoicePdf = output<CustomerInvoiceDebt>();
 
@@ -374,12 +373,8 @@ export class CustomerDebtDialogComponent {
     this.payInvoice.emit(invoice);
   }
 
-  protected onPayAll(): void {
-    this.payAll.emit();
-  }
-
-  protected onPayPartial(): void {
-    this.payPartial.emit();
+  protected onPayDebt(): void {
+    this.payDebt.emit();
   }
 
   protected onViewInvoicePaymentHistory(invoice: CustomerInvoiceDebt): void {

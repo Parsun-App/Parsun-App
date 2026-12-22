@@ -79,6 +79,16 @@ describe('CustomerValidators', () => {
       });
     });
 
+    it('should return null for legal names with parentheses and slashes', () => {
+      const control = new FormControl('FONDO PESQUERO Y ACUÍCOLA DE VENEZUELA (FONPESCA)');
+      expect(CustomerValidators.legalName()(control)).toBeNull();
+    });
+
+    it('should return null for legal name with slash', () => {
+      const control = new FormControl('Comercial / Servicios C.A.');
+      expect(CustomerValidators.legalName()(control)).toBeNull();
+    });
+
     it('should return null for valid legal name', () => {
       const control = new FormControl('Acme Corporation C.A.');
       expect(CustomerValidators.legalName()(control)).toBeNull();

@@ -259,21 +259,12 @@
             <div class="flex gap-2 w-full sm:w-auto">
               <p-button
                 [appPermissionCode]="ReceivablePermission.PAY_ALL"
-                [label]="'finance.treasury.receivables.payAll2' | translate"
-                icon="pi pi-check-circle"
+                [label]="'finance.treasury.receivables.payDebt' | translate"
+                icon="pi pi-wallet"
                 severity="contrast"
                 [disabled]="remainingDebt() <= 0.01 || allInvoicesFullyBlocked()"
-                (onClick)="onPayAll()"
-                styleClass="flex-1 sm:flex-none font-medium"
-              />
-              <p-button
-                [appPermissionCode]="ReceivablePermission.PARTIAL_PAYMENT"
-                [label]="'finance.treasury.receivables.partialPayment2' | translate"
-                icon="pi pi-percentage"
-                severity="contrast"
-                [disabled]="remainingDebt() <= 0.01 || allInvoicesFullyBlocked()"
-                (onClick)="onPayPartial()"
-                styleClass="flex-1 sm:flex-none font-medium"
+                (onClick)="onPayDebt()"
+                styleClass="w-full sm:w-auto font-medium"
               />
             </div>
           </div>

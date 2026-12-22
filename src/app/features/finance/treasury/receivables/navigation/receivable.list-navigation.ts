@@ -6,8 +6,7 @@ export const RECEIVABLE_LIST_NAVIGATION: ListNavigationDefinition = {
   singular: 'cliente',
   actions: [
     listAction('Ver deuda', 'VIEW_DEBT', 'eye', BusinessModule.FINANCE_RECEIVABLES),
-    listAction('Pagar todo', 'PAY_ALL', 'check-circle', BusinessModule.FINANCE_RECEIVABLES),
-    listAction('Pago parcial', 'PARTIAL_PAYMENT', 'percentage', BusinessModule.FINANCE_RECEIVABLES),
+    listAction('Pagar deuda', 'PAY_ALL', 'wallet', BusinessModule.FINANCE_RECEIVABLES),
     listAction(
       'Pagar con validación',
       'PAY_WITH_VALIDATION',

@@ -17,8 +17,7 @@ type ReceivableAction =
 
 const RECEIVABLE_ACTIONS: Record<string, ReceivableAction> = {
   'Ver deuda': 'view',
-  'Pagar todo': 'pay_all',
-  'Pago parcial': 'pay_partial',
+  'Pagar deuda': 'pay_all',
   'Pagar con validación': 'pay_with_validation',
   Reintegro: 'refund',
   'Generar anticipo': 'advance',

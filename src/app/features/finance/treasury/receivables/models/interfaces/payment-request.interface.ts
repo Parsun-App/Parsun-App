@@ -22,6 +22,7 @@ export interface PayCustomerDebtRequest {
   paymentMethodId?: string;
   referenceNumber?: string;
   paymentDate: string;
+  amount?: number;
   useBalance?: boolean;
   balanceAmount?: number;
   notes?: string;

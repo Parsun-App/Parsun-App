@@ -211,7 +211,7 @@ export class ReceivablesApplicationService {
           this.messageService.add({
             severity: 'success',
             summary: 'Éxito',
-            detail: 'Deuda total pagada exitosamente',
+            detail: 'Pago de deuda registrado exitosamente',
             life: 3000,
           });
         },

@@ -147,7 +147,7 @@
   "finance.treasury.receivables.maximumAmountWithBalance": "Máximo: {{amount}} (saldo aplicado: {{balance}})",
   "finance.treasury.receivables.paymentsHistoryForInvoice": "Historial de Pagos - Factura {{number}}",
   "finance.treasury.receivables.paymentForInvoice": "Registrar Pago - {{number}}",
-  "finance.treasury.receivables.payCustomerDebt": "Pagar Toda la Deuda",
+  "finance.treasury.receivables.payCustomerDebt": "Pagar Deuda",
   "finance.treasury.receivables.partialPaymentForCustomer": "Pago Parcial",
   "finance.treasury.receivables.paymentWithValidationForCustomer": "Pago con validación",
   "finance.treasury.receivables.withoutInvoice": "Sin factura",
@@ -223,5 +223,8 @@
   "finance.treasury.receivables.youAreAboutTo": "Estás por",
   "finance.treasury.receivables.approveAdvance": "aprobar el anticipo",
   "finance.treasury.receivables.rejectAdvance": "rechazar el anticipo",
-  "finance.treasury.receivables.rejectPaymentWord": "rechazar el pago"
+  "finance.treasury.receivables.rejectPaymentWord": "rechazar el pago",
+  "finance.treasury.receivables.totalToPay": "Total a pagar",
+  "finance.treasury.receivables.balanceCoversTotal": "El saldo a favor cubre el total del pago.",
+  "finance.treasury.receivables.payDebt": "Pagar Deuda"
 }
