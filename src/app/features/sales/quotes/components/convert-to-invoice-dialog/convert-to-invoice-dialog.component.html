@@ -255,7 +255,7 @@
         }
       }
 
-      @if (isCash()) {
+      @if (isCash() || isCredit()) {
         @if (customerBalance() > 0) {
           <app-table-card>
             <div class="px-4 py-3 border-b border-surface-200 dark:border-surface-700">

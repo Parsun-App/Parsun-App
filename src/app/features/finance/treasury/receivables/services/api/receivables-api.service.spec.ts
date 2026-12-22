@@ -61,6 +61,25 @@ describe('Receivables action queries', () => {
     request.flush({ content: [] });
   });
 
+  it('sends payment history filters to the server', () => {
+    service
+      .getPaymentHistory({
+        page: 0,
+        size: 10,
+        type: 'ADVANCE',
+        customerIds: ['customer-1', 'customer-2'],
+        dateFrom: '2026-01-01',
+        dateTo: '2026-01-31',
+      })
+      .subscribe();
+    const request = http.expectOne((item) => item.url.endsWith('/receivables/payments/history'));
+    expect(request.request.params.get('type')).toBe('ADVANCE');
+    expect(request.request.params.get('customerIds')).toBe('customer-1,customer-2');
+    expect(request.request.params.get('dateFrom')).toBe('2026-01-01');
+    expect(request.request.params.get('dateTo')).toBe('2026-01-31');
+    request.flush({ content: [] });
+  });
+
   it('creates a pending payment for validation', () => {
     service
       .createPayment({

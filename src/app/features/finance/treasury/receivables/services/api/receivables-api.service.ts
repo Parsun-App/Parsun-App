@@ -32,6 +32,8 @@ export interface ReceivablesSearchParams {
   sort?: string;
   statuses?: string[];
   paymentType?: string;
+  type?: string;
+  customerIds?: string[];
   dueStatus?: string;
   returnStatus?: string | string[];
   dateFrom?: string;
@@ -200,6 +202,9 @@ export class ReceivablesApiService {
       httpParams = httpParams.append('status[]', status);
     }
     if (params.paymentType) httpParams = httpParams.set('paymentType', params.paymentType);
+    if (params.type) httpParams = httpParams.set('type', params.type);
+    if (params.customerIds?.length)
+      httpParams = httpParams.set('customerIds', params.customerIds.join(','));
     if (params.dueStatus) httpParams = httpParams.set('dueStatus', params.dueStatus);
     const returnStatuses = Array.isArray(params.returnStatus)
       ? params.returnStatus

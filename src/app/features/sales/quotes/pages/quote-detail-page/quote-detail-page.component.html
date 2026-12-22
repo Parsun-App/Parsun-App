@@ -181,6 +181,15 @@
                 "
                 type="currency"
               />
+              @if (availableCredit() !== null) {
+                <app-details-info-field
+                  [label]="'finance.treasury.receivables.availableCredit' | translate"
+                  [value]="
+                    (availableCredit()! | localizedCurrency: 'USD' : 'symbol' : '1.2-2') || ''
+                  "
+                  type="currency"
+                />
+              }
               <app-details-info-field
                 [label]="'finance.billing.creditnotes.createdBy' | translate"
                 [value]="currentQuote.createdByName || ('sales.quotes.automatic' | translate)"

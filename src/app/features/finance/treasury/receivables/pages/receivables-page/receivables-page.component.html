@@ -53,7 +53,7 @@
 
     <app-panel-card [overflowHidden]="true" extraClass="mt-3 sm:mt-4">
       <div
-        class="grid grid-cols-2 gap-1 border-b border-surface-200 bg-surface-50 px-3 py-2 sm:flex sm:flex-wrap sm:items-center sm:px-6 dark:border-surface-700 dark:bg-surface-800"
+        class="grid grid-cols-3 gap-1 border-b border-surface-200 bg-surface-50 px-3 py-2 sm:flex sm:flex-wrap sm:items-center sm:px-6 dark:border-surface-700 dark:bg-surface-800"
       >
         <button
           type="button"
@@ -91,6 +91,25 @@
           <i class="pi pi-shield shrink-0 text-xs"></i>
           <span class="truncate">{{
             'finance.treasury.receivables.paymentsAwaitingReview' | translate
+          }}</span>
+        </button>
+        <button
+          type="button"
+          (click)="activeTab.set('history')"
+          class="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm"
+          [class.bg-surface-900]="activeTab() === 'history'"
+          [class.text-surface-0]="activeTab() === 'history'"
+          [class.shadow-sm]="activeTab() === 'history'"
+          [class.dark:bg-surface-100]="activeTab() === 'history'"
+          [class.dark:text-surface-900]="activeTab() === 'history'"
+          [class.text-surface-600]="activeTab() !== 'history'"
+          [class.hover:bg-surface-200]="activeTab() !== 'history'"
+          [class.dark:text-surface-300]="activeTab() !== 'history'"
+          [class.dark:hover:bg-surface-700]="activeTab() !== 'history'"
+        >
+          <i class="pi pi-history shrink-0 text-xs"></i>
+          <span class="truncate">{{
+            'finance.treasury.receivables.paymentHistory' | translate
           }}</span>
         </button>
       </div>
@@ -533,12 +552,14 @@
             (pageChange)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? 10 })"
           />
         </div>
-      } @else {
+      } @else if (activeTab() === 'pending') {
         <app-pending-payments-tab
           [focusPaymentId]="focusPaymentId()"
           (focusHandled)="onPaymentFocusHandled($event)"
           (paymentValidated)="onPaymentValidated()"
         />
+      } @else {
+        <app-payment-history-tab />
       }
     </app-panel-card>
   </div>

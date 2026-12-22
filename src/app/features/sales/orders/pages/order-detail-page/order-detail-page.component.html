@@ -155,6 +155,15 @@
                 "
                 type="currency"
               />
+              @if (availableCredit() !== null) {
+                <app-details-info-field
+                  [label]="'finance.treasury.receivables.availableCredit' | translate"
+                  [value]="
+                    (availableCredit()! | localizedCurrency: 'USD' : 'symbol' : '1.2-2') || ''
+                  "
+                  type="currency"
+                />
+              }
               <app-details-info-field
                 [label]="'finance.billing.creditnotes.createdOn' | translate"
                 [value]="(currentOrder.createdAt | localizedDate: 'dd/MM/yyyy HH:mm') || ''"

@@ -38,6 +38,7 @@ import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.
 import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-badge.component';
 import { OrderApplicationService } from '@features/sales/orders/services/application/order-application.service';
 import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
+import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { LinkedDocument } from '@shared/models/interfaces/linked-document.interface';
 import { catchError, distinctUntilChanged, map, of } from 'rxjs';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
@@ -94,6 +95,7 @@ export class OrderDetailPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly orderService = inject(OrderApplicationService);
   private readonly orderApi = inject(OrderApiService);
+  private readonly receivablesApi = inject(ReceivablesApiService);
   private readonly messageService = inject(MessageService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly actionDialogs = inject(ActionDialogService);
@@ -110,6 +112,7 @@ export class OrderDetailPageComponent implements OnInit {
 
   readonly order = this.orderService.currentOrder;
   readonly loading = this.orderService.loading;
+  readonly availableCredit = signal<number | null>(null);
 
   readonly stockAssigned = computed(() => {
     const order = this.order();
@@ -146,6 +149,7 @@ export class OrderDetailPageComponent implements OnInit {
 
   private loadOrder(id: string): void {
     this.orderService.loadById(id).subscribe({
+      next: (order) => this.loadAvailableCredit(order.customerId),
       error: () => {
         this.messageService.add({
           severity: 'error',
@@ -156,6 +160,14 @@ export class OrderDetailPageComponent implements OnInit {
         this.router.navigate(['/sales/orders']);
       },
     });
+  }
+
+  private loadAvailableCredit(customerId: string): void {
+    this.availableCredit.set(null);
+    this.receivablesApi
+      .getCreditSummary(customerId)
+      .pipe(catchError(() => of(null)))
+      .subscribe((credit) => this.availableCredit.set(credit?.availableCredit ?? null));
   }
 
   onDownloadPdf(): void {

@@ -61,6 +61,7 @@ import { PdfViewerService } from '@core/pdf-viewer';
 import { InvoiceList } from '@features/sales/invoices/models/interfaces/invoice-list.interface';
 import { InvoiceApplicationService } from '@features/sales/invoices/services/application/invoice-application.service';
 import { InvoiceApiService } from '@features/sales/invoices/services/api/invoice-api.service';
+import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { LinkedDocument } from '@shared/models/interfaces/linked-document.interface';
 import { catchError, of } from 'rxjs';
 import {
@@ -114,6 +115,7 @@ export class InvoiceDetailPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly invoiceService = inject(InvoiceApplicationService);
   private readonly invoiceApi = inject(InvoiceApiService);
+  private readonly receivablesApi = inject(ReceivablesApiService);
   private readonly messageService = inject(MessageService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly pdfViewerService = inject(PdfViewerService);
@@ -126,6 +128,7 @@ export class InvoiceDetailPageComponent implements OnInit {
 
   readonly invoice = this.invoiceService.currentInvoice;
   readonly loading = this.invoiceService.loading;
+  readonly availableCredit = signal<number | null>(null);
 
   readonly creditNotes = computed(
     () => this.invoice()?.notesList?.filter((n) => n.type === 'CREDIT') ?? [],
@@ -160,6 +163,7 @@ export class InvoiceDetailPageComponent implements OnInit {
 
   private loadInvoice(id: string): void {
     this.invoiceService.loadById(id).subscribe({
+      next: (invoice) => this.loadAvailableCredit(invoice.customerId),
       error: () => {
         this.messageService.add({
           severity: 'error',
@@ -170,6 +174,14 @@ export class InvoiceDetailPageComponent implements OnInit {
         this.router.navigate(['/sales/invoices']);
       },
     });
+  }
+
+  private loadAvailableCredit(customerId: string): void {
+    this.availableCredit.set(null);
+    this.receivablesApi
+      .getCreditSummary(customerId)
+      .pipe(catchError(() => of(null)))
+      .subscribe((credit) => this.availableCredit.set(credit?.availableCredit ?? null));
   }
 
   onDownloadPdf(): void {

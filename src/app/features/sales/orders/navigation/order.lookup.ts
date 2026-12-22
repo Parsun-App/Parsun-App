@@ -25,6 +25,14 @@ const ORDER_COLUMNS: readonly LookupColumn[] = [
   { key: 'number', label: 'analytics.dashboard.number', width: '9rem', mono: true, emphasis: true },
   { key: 'customer', label: 'shared.customer' },
   { key: 'status', label: 'finance.billing.invoices.status', width: '10rem', translate: true },
+  {
+    key: 'amount',
+    label: 'shared.amount',
+    width: '9rem',
+    format: 'currency',
+    alignRight: true,
+    mono: true,
+  },
   { key: 'date', label: 'finance.billing.invoices.date', width: '8rem', format: 'date' },
 ];
 
@@ -67,6 +75,7 @@ export const ORDER_LOOKUP: LookupDefinition = {
               number: item.orderNumber,
               customer: item.customerAlias,
               status: lookupStatusKey(item.status),
+              amount: String(item.totalAmount),
               date: item.createdAt,
             },
           })),

@@ -10,6 +10,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { InvoiceDetailPageComponent } from '@features/sales/invoices/pages/invoice-detail-page/invoice-detail-page.component';
 import { InvoiceApplicationService } from '@features/sales/invoices/services/application/invoice-application.service';
+import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { InvoiceStatus } from '@features/sales/invoices/models/enums/invoice-status.enum';
 import { PaymentType } from '@features/sales/invoices/models/enums/payment-type.enum';
 import { NoteInfo } from '@features/sales/invoices/models/interfaces/invoice-details.interface';
@@ -70,6 +71,10 @@ describe('InvoiceDetailPageComponent', () => {
         { provide: InvoiceApplicationService, useValue: mockService },
         MessageService,
         ConfirmationService,
+        {
+          provide: ReceivablesApiService,
+          useValue: { getCreditSummary: vi.fn(() => of({ availableCredit: 250 })) },
+        },
         provideHttpClient(),
         provideHttpClientTesting(),
       ],

@@ -10,6 +10,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 import { QuoteDetailPageComponent } from '@features/sales/quotes/pages/quote-detail-page/quote-detail-page.component';
 import { QuoteApplicationService } from '@features/sales/quotes/services/application/quote-application.service';
+import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { QuoteStatus } from '@features/sales/quotes/models/enums/quote-status.enum';
 import { QuoteDetails } from '@features/sales/quotes/models/interfaces/quote-details.interface';
 
@@ -76,6 +77,10 @@ describe('QuoteDetailPageComponent', () => {
         { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
         { provide: QuoteApplicationService, useValue: mockService },
         MessageService,
+        {
+          provide: ReceivablesApiService,
+          useValue: { getCreditSummary: vi.fn(() => of({ availableCredit: 250 })) },
+        },
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
