@@ -321,6 +321,7 @@ export class ReceivablesApplicationService {
           ...(request.referenceNumber ? { referenceNumber: request.referenceNumber } : {}),
           ...(request.notes ? { notes: request.notes } : {}),
           ...(request.justificante ? { justificante: request.justificante } : {}),
+          ...(request.paymentSplits ? { paymentSplits: request.paymentSplits } : {}),
           paymentDate: request.paymentDate,
         });
       }),

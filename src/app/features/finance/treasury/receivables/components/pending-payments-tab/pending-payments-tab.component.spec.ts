@@ -118,14 +118,17 @@ describe('PendingPaymentsTabComponent', () => {
     expect(api.listPendingPayments.mock.calls.length).toBe(calls + 1);
   });
 
-  it('should clearly show that there is no proof when voucherUrl is null', () => {
+  it('does not render method or proof columns in the pending payments table', () => {
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Sin justificante');
-    expect(fixture.nativeElement.querySelector('p-button[icon="pi pi-paperclip"]')).toBeNull();
+    const headers = Array.from(
+      fixture.nativeElement.querySelectorAll('th') as NodeListOf<HTMLElement>,
+    ).map((header) => header.textContent?.trim());
+    expect(headers.join(' ')).not.toContain('Método de pago');
+    expect(headers.join(' ')).not.toContain('Justificante de pago');
   });
 
-  it('should render the voucher button enabled and open the image viewer for an image voucherUrl', () => {
+  it('opens the image viewer for an image voucherUrl from the payment action', () => {
     const paymentWithVoucher: PendingPayment = {
       ...payment,
       voucherUrl: 'https://cdn.example.com/vouchers/payment-1.png',
@@ -134,8 +137,8 @@ describe('PendingPaymentsTabComponent', () => {
     component.payments.set([paymentWithVoucher]);
     fixture.detectChanges();
 
-    const button = fixture.nativeElement.querySelector('p-button[icon="pi pi-paperclip"] button');
-    expect(button.disabled).toBe(false);
+    const labels = component.actionsFor(paymentWithVoucher).map((action) => action.label);
+    expect(labels).toEqual(['Ver detalle', 'Aprobar', 'Rechazar']);
 
     component.openVoucher(paymentWithVoucher);
 
@@ -159,7 +162,7 @@ describe('PendingPaymentsTabComponent', () => {
     createSpy.mockRestore();
   });
 
-  it('should open a non-image voucherUrl directly in a new tab', () => {
+  it('opens a PDF voucher in the PDF viewer modal instead of a new tab', () => {
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
     const paymentWithVoucher: PendingPayment = {
       ...payment,
@@ -168,8 +171,10 @@ describe('PendingPaymentsTabComponent', () => {
 
     component.openVoucher(paymentWithVoucher);
 
-    expect(openSpy).toHaveBeenCalledWith(paymentWithVoucher.voucherUrl, '_blank');
+    expect(openSpy).not.toHaveBeenCalled();
     expect(component.voucherViewerVisible()).toBe(false);
+    expect(component.pdfViewerVisible()).toBe(true);
+    expect(component.pdfViewerUrl()).not.toBeNull();
 
     openSpy.mockRestore();
   });

@@ -58,3 +58,43 @@ describe('paymentFormData', () => {
     expect((payload as FormData).get('justificante')).toBe(file);
   });
 });
+
+describe('paymentPayload split payments', () => {
+  it('builds multipart request with per-split voucher files', () => {
+    const first = new File(['a'], 'first.pdf', { type: 'application/pdf' });
+    const second = new File(['b'], 'second.pdf', { type: 'application/pdf' });
+    const payload = paymentPayload({
+      amount: 100,
+      paymentDate: '2026-12-21',
+      paymentSplits: [
+        { paymentMethodId: null, amount: 30 },
+        { paymentMethodId: 'method-1', amount: 40, file: first },
+        { paymentMethodId: 'method-2', amount: 30, referenceNumber: 'REF-2', file: second },
+      ],
+    });
+    expect(payload).toBeInstanceOf(FormData);
+    const body = payload as FormData;
+    expect(body.get('paymentSplits[0][amount]')).toBe('30');
+    expect(body.get('paymentSplits[1][paymentMethodId]')).toBe('method-1');
+    expect(body.get('paymentSplits[2][referenceNumber]')).toBe('REF-2');
+    const files = body.getAll('justificantes[]');
+    expect(files).toHaveLength(2);
+  });
+
+  it('returns a plain payload with voucher indexes when there are no files', () => {
+    const payload = paymentPayload({
+      amount: 100,
+      paymentDate: '2026-12-21',
+      paymentSplits: [
+        { paymentMethodId: null, amount: 30 },
+        { paymentMethodId: 'method-1', amount: 70, referenceNumber: 'REF-1' },
+      ],
+    });
+    expect(payload).toMatchObject({
+      paymentSplits: [
+        { paymentMethodId: null, amount: 30 },
+        { paymentMethodId: 'method-1', amount: 70, referenceNumber: 'REF-1' },
+      ],
+    });
+  });
+});

@@ -1,5 +1,13 @@
+export interface PaymentSplitRequest {
+  paymentMethodId: string | null;
+  amount: number;
+  referenceNumber?: string;
+  voucherIndex?: number;
+  file?: File | null;
+}
+
 export interface PayInvoiceRequest {
-  paymentMethodId: string;
+  paymentMethodId?: string;
   referenceNumber?: string;
   paymentDate: string;
   amount?: number;
@@ -7,20 +15,22 @@ export interface PayInvoiceRequest {
   balanceAmount?: number;
   notes?: string;
   justificante?: File;
+  paymentSplits?: PaymentSplitRequest[];
 }
 
 export interface PayCustomerDebtRequest {
-  paymentMethodId: string;
+  paymentMethodId?: string;
   referenceNumber?: string;
   paymentDate: string;
   useBalance?: boolean;
   balanceAmount?: number;
   notes?: string;
   justificante?: File;
+  paymentSplits?: PaymentSplitRequest[];
 }
 
 export interface PayPartialDebtRequest {
-  paymentMethodId: string;
+  paymentMethodId?: string;
   referenceNumber?: string;
   paymentDate: string;
   amount: number;
@@ -28,6 +38,7 @@ export interface PayPartialDebtRequest {
   balanceAmount?: number;
   notes?: string;
   justificante?: File;
+  paymentSplits?: PaymentSplitRequest[];
 }
 
 export interface PaymentTargetRequest {
@@ -42,11 +53,12 @@ export interface CreatePaymentRequest {
   status: 'PENDING';
   amount: number;
   balanceAmount?: number;
-  paymentMethodId: string;
+  paymentMethodId?: string;
   referenceNumber?: string;
   paymentDate: string;
   notes?: string;
   justificante?: File;
+  paymentSplits?: PaymentSplitRequest[];
 }
 
 export interface CreatedPaymentResponse {
@@ -55,7 +67,7 @@ export interface CreatedPaymentResponse {
   customerId: string;
   amount: number;
   status: string;
-  paymentMethodId: string;
+  paymentMethodId?: string;
   referenceNumber: string | null;
   paymentDate: string;
   notes: string | null;

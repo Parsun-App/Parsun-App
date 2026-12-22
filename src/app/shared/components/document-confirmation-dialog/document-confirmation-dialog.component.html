@@ -100,53 +100,65 @@
                 </tr>
               </thead>
               <tbody>
-                @for (row of inventory.rows; track $index) {
-                  <tr class="border-t border-surface-100 dark:border-surface-800">
-                    <td class="px-3 py-2">
-                      <span class="font-medium">{{ row.productName }}</span>
-                      @if (row.productCode) {
-                        <span class="block text-xs text-surface-500">{{ row.productCode }}</span>
+                @for (group of inventoryGroups(); track group.productCode + group.productName) {
+                  @for (row of group.rows; track $index; let first = $first) {
+                    <tr
+                      class="border-t border-surface-100 dark:border-surface-800"
+                      [class.doc-group-hovered]="hoveredProduct() === groupKey(group)"
+                      (mouseenter)="hoveredProduct.set(groupKey(group))"
+                      (mouseleave)="hoveredProduct.set(null)"
+                    >
+                      @if (first) {
+                        <td class="px-3 py-2 align-top" [attr.rowspan]="group.rows.length">
+                          <span class="font-medium">{{ group.productName }}</span>
+                          @if (group.productCode) {
+                            <span class="block text-xs text-surface-500">{{
+                              group.productCode
+                            }}</span>
+                          }
+                        </td>
                       }
-                    </td>
-                    <td class="px-3 py-2">{{ row.warehouseName }}</td>
-                    <td class="px-3 py-2 text-right">
-                      {{ row.quantity | localizedNumber: '1.0-3' }}
-                    </td>
-                    <td class="px-3 py-2 text-right">
-                      {{ row.available | localizedNumber: '1.0-3' }}
-                    </td>
-                    <td class="px-3 py-2 text-right font-mono">
-                      @if (row.minimumStock !== undefined) {
-                        {{ row.minimumStock | localizedNumber: '1.0-3' }}
-                        @if (
-                          row.availableAfter !== undefined && row.availableAfter <= row.minimumStock
-                        ) {
+                      <td class="px-3 py-2">{{ row.warehouseName }}</td>
+                      <td class="px-3 py-2 text-right">
+                        {{ row.quantity | localizedNumber: '1.0-3' }}
+                      </td>
+                      <td class="px-3 py-2 text-right">
+                        {{ row.available | localizedNumber: '1.0-3' }}
+                      </td>
+                      <td class="px-3 py-2 text-right font-mono">
+                        @if (row.minimumStock !== undefined) {
+                          {{ row.minimumStock | localizedNumber: '1.0-3' }}
+                          @if (
+                            row.availableAfter !== undefined &&
+                            row.availableAfter <= row.minimumStock
+                          ) {
+                            <i
+                              class="pi pi-exclamation-triangle ml-1 text-xs text-amber-500"
+                              title="Stock en mínimo"
+                            ></i>
+                          }
+                        } @else {
+                          —
+                        }
+                      </td>
+                      <td class="px-3 py-2 text-right">
+                        @if (row.availableAfter !== undefined) {
+                          {{ row.availableAfter | localizedNumber: '1.0-3' }}
+                        } @else {
+                          —
+                        }
+                        @if (!row.sufficient) {
                           <i
-                            class="pi pi-exclamation-triangle ml-1 text-xs text-amber-500"
-                            title="Stock en mínimo"
+                            class="pi pi-exclamation-triangle text-red-600 ml-1"
+                            aria-hidden="true"
                           ></i>
                         }
-                      } @else {
-                        —
-                      }
-                    </td>
-                    <td class="px-3 py-2 text-right">
-                      @if (row.availableAfter !== undefined) {
-                        {{ row.availableAfter | localizedNumber: '1.0-3' }}
-                      } @else {
-                        —
-                      }
-                      @if (!row.sufficient) {
-                        <i
-                          class="pi pi-exclamation-triangle text-red-600 ml-1"
-                          aria-hidden="true"
-                        ></i>
-                      }
-                    </td>
-                  </tr>
+                      </td>
+                    </tr>
+                  }
                 } @empty {
                   <tr>
-                    <td colspan="5" class="px-3 py-8 text-center text-surface-500">
+                    <td colspan="6" class="px-3 py-8 text-center text-surface-500">
                       {{ inventory.emptyMessage ?? 'shared.noRecordsFound' | translate }}
                     </td>
                   </tr>

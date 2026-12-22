@@ -27,13 +27,9 @@
             <th>{{ 'finance.treasury.receivables.paymentNo' | translate }}</th>
             <th>{{ 'shared.customer' | translate }}</th>
             <th>{{ 'shared.amount' | translate }}</th>
-            <th>{{ 'finance.treasury.receivables.paymentMethod' | translate }}</th>
             <th>{{ 'finance.treasury.receivables.reference' | translate }}</th>
             <th>{{ 'finance.billing.invoices.date' | translate }}</th>
             <th>{{ 'finance.billing.invoices.notes' | translate }}</th>
-            <th class="text-center">
-              {{ 'finance.treasury.receivables.proofOfPayment' | translate }}
-            </th>
             <th class="text-center">{{ 'shared.actions' | translate }}</th>
           </tr>
         </ng-template>
@@ -53,21 +49,8 @@
                     {{ 'finance.billing.invoices.creditBalance' | translate }}:
                     {{ payment.balanceAmount | localizedCurrency: 'USD' : 'symbol' }}
                   </div>
-                  <div>
-                    {{ 'finance.treasury.receivables.paymentMethod' | translate }}:
-                    {{ payment.cashAmount ?? 0 | localizedCurrency: 'USD' : 'symbol' }}
-                  </div>
                 </div>
               }
-            </td>
-            <td>
-              <span class="text-sm">
-                {{
-                  payment.source === 'CUSTOMER_BALANCE'
-                    ? ('finance.treasury.receivables.creditBalance' | translate)
-                    : payment.paymentMethodName || '-'
-                }}
-              </span>
             </td>
             <td>
               <span class="text-sm">{{ payment.referenceNumber || '-' }}</span>
@@ -84,48 +67,7 @@
               }}</span>
             </td>
             <td class="text-center">
-              @if (payment.voucherUrl) {
-                <p-button
-                  icon="pi pi-paperclip"
-                  [label]="'finance.treasury.receivables.viewProofOfPayment' | translate"
-                  [outlined]="true"
-                  size="small"
-                  severity="secondary"
-                  styleClass="font-medium"
-                  (onClick)="openVoucher(payment)"
-                />
-              } @else {
-                <span
-                  class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-dashed border-surface-300 px-2 py-1 text-xs font-medium text-surface-400 dark:border-surface-700 dark:text-surface-500"
-                >
-                  <i class="pi pi-ban text-[11px]"></i>
-                  {{ 'finance.treasury.receivables.noProof' | translate }}
-                </span>
-              }
-            </td>
-            <td class="text-center">
-              <div class="flex flex-wrap justify-center gap-1">
-                <p-button
-                  icon="pi pi-check"
-                  [text]="true"
-                  [rounded]="true"
-                  severity="contrast"
-                  (onClick)="openApprove(payment)"
-                  [pTooltip]="'finance.treasury.receivables.approve' | translate"
-                  tooltipPosition="left"
-                  [appendTo]="'body'"
-                />
-                <p-button
-                  icon="pi pi-times"
-                  [text]="true"
-                  [rounded]="true"
-                  severity="contrast"
-                  (onClick)="openReject(payment)"
-                  [pTooltip]="'finance.treasury.receivables.reject' | translate"
-                  tooltipPosition="left"
-                  [appendTo]="'body'"
-                />
-              </div>
+              <app-list-action-buttons [actions]="actionsFor(payment)" />
             </td>
           </tr>
         </ng-template>
@@ -147,13 +89,6 @@
               <p class="mt-0.5 truncate text-xs text-surface-500">
                 {{ payment.customerName || payment.createdByName || 'Automático' }}
               </p>
-              <p class="mt-0.5 text-xs text-surface-500">
-                {{
-                  payment.source === 'CUSTOMER_BALANCE'
-                    ? ('finance.treasury.receivables.creditBalance' | translate)
-                    : payment.paymentMethodName || '-'
-                }}
-              </p>
             </div>
             <span class="shrink-0 text-right">
               <span class="block font-mono font-bold text-surface-900 dark:text-surface-0">
@@ -163,10 +98,6 @@
                 <span class="mt-0.5 block text-[11px] text-surface-500">
                   {{ 'finance.billing.invoices.creditBalance' | translate }}:
                   {{ payment.balanceAmount | localizedCurrency: 'USD' : 'symbol' }}
-                </span>
-                <span class="block text-[11px] text-surface-500">
-                  {{ 'finance.treasury.receivables.paymentMethod' | translate }}:
-                  {{ payment.cashAmount ?? 0 | localizedCurrency: 'USD' : 'symbol' }}
                 </span>
               }
             </span>
@@ -183,47 +114,8 @@
           @if (payment.notes) {
             <p class="mt-2 break-words text-xs text-surface-500">{{ payment.notes }}</p>
           }
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-            @if (payment.voucherUrl) {
-              <p-button
-                icon="pi pi-paperclip"
-                [label]="'finance.treasury.receivables.viewProofOfPayment' | translate"
-                [outlined]="true"
-                size="small"
-                severity="secondary"
-                styleClass="max-w-full font-medium"
-                (onClick)="openVoucher(payment)"
-              />
-            } @else {
-              <span
-                class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-dashed border-surface-300 px-2 py-1 text-xs font-medium text-surface-400 dark:border-surface-700 dark:text-surface-500"
-              >
-                <i class="pi pi-ban text-[11px]"></i>
-                {{ 'finance.treasury.receivables.noProof' | translate }}
-              </span>
-            }
-            <div class="ml-auto flex flex-wrap justify-end gap-1">
-              <p-button
-                icon="pi pi-check"
-                [text]="true"
-                [rounded]="true"
-                severity="contrast"
-                (onClick)="openApprove(payment)"
-                [pTooltip]="'finance.treasury.receivables.approve' | translate"
-                tooltipPosition="top"
-                [appendTo]="'body'"
-              />
-              <p-button
-                icon="pi pi-times"
-                [text]="true"
-                [rounded]="true"
-                severity="contrast"
-                (onClick)="openReject(payment)"
-                [pTooltip]="'finance.treasury.receivables.reject' | translate"
-                tooltipPosition="top"
-                [appendTo]="'body'"
-              />
-            </div>
+          <div class="mt-3 flex justify-end">
+            <app-list-action-buttons [actions]="actionsFor(payment)" />
           </div>
         </div>
       }
@@ -240,6 +132,19 @@
   [(visible)]="rejectDialogVisible"
   [payment]="selectedPayment()"
   (completed)="onPaymentCompleted()"
+/>
+
+<app-pending-payment-detail-dialog
+  [(visible)]="detailDialogVisible"
+  [payment]="detailPayment()"
+  (voucherRequested)="openVoucherUrl($event)"
+/>
+
+<app-pdf-viewer-modal
+  [visible]="pdfViewerVisible()"
+  [pdfUrl]="pdfViewerUrl()"
+  [title]="'finance.treasury.receivables.proofOfPayment' | translate"
+  (visibleChange)="onPdfViewerVisibleChange($event)"
 />
 
 <app-image-viewer-dialog

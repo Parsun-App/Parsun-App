@@ -1,3 +1,13 @@
+export interface PaymentSplit {
+  id?: string;
+  paymentMethodId?: string | null;
+  paymentMethodName?: string | null;
+  source: string;
+  amount: number;
+  referenceNumber?: string | null;
+  voucherUrl?: string | null;
+}
+
 export interface PendingPayment {
   id: string;
   paymentNumber: string;
@@ -17,4 +27,5 @@ export interface PendingPayment {
   referenceNumber?: string;
   notes?: string;
   createdByName?: string;
+  paymentSplits?: PaymentSplit[];
 }

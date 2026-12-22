@@ -8,7 +8,11 @@
   <div class="flex flex-col gap-3">
     <p class="text-sm text-surface-500">
       {{ 'finance.treasury.receivables.youAreAboutToRejectPayment' | translate }}
-      <strong>{{ payment()?.paymentNumber }}</strong
+      <strong>{{ payment()?.paymentNumber }}</strong>
+      {{ 'finance.treasury.receivables.for' | translate }}
+      <strong>{{
+        $safeNavigationMigration(payment()?.amount) | localizedCurrency: 'USD' : 'symbol'
+      }}</strong
       >.
     </p>
     @if (payment(); as payment) {
@@ -25,7 +29,7 @@
           <div>
             <span class="block text-xs text-surface-500">{{ 'shared.invoice' | translate }}</span>
             <span class="font-mono font-medium text-surface-900 dark:text-surface-0">{{
-              payment.invoiceNumber || '-'
+              payment.invoiceNumber || ('finance.treasury.receivables.withoutInvoice' | translate)
             }}</span>
           </div>
         }
@@ -57,6 +61,12 @@
             payment.referenceNumber || '-'
           }}</span>
         </div>
+        <div>
+          <span class="block text-xs text-surface-500">{{ 'shared.amount' | translate }}</span>
+          <span class="font-mono text-lg font-bold text-surface-900 dark:text-surface-0">
+            {{ payment.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+          </span>
+        </div>
         @if ((payment.balanceAmount ?? 0) > 0) {
           <div>
             <span class="block text-xs text-surface-500">{{
@@ -73,6 +83,31 @@
             <span class="font-mono font-medium text-surface-900 dark:text-surface-0">
               {{ payment.cashAmount ?? 0 | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
             </span>
+          </div>
+        }
+        @if (payment.paymentSplits?.length) {
+          <div class="col-span-2 space-y-1">
+            <span class="block text-xs text-surface-500">{{
+              'finance.treasury.receivables.splitPaymentMethods' | translate
+            }}</span>
+            @for (split of payment.paymentSplits ?? []; track split.id ?? $index) {
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-surface-900 dark:text-surface-0">
+                  {{
+                    split.paymentMethodName ||
+                      (split.source === 'CUSTOMER_BALANCE'
+                        ? ('finance.treasury.receivables.creditBalance' | translate)
+                        : '-')
+                  }}
+                  @if (split.referenceNumber) {
+                    <span class="text-surface-400"> · {{ split.referenceNumber }}</span>
+                  }
+                </span>
+                <span class="font-mono">{{
+                  split.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                }}</span>
+              </div>
+            }
           </div>
         }
         @if (payment.notes) {

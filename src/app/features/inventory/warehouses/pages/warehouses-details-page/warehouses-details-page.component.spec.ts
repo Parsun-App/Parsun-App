@@ -126,7 +126,7 @@ describe('WarehousesDetailsPageComponent', () => {
     fixture.detectChanges();
     const menuText = document.body.textContent ?? '';
 
-    expect(menuText.indexOf('Editar')).toBeLessThan(menuText.indexOf('Registrar entrada'));
-    expect(menuText.indexOf('Eliminar')).toBeLessThan(menuText.indexOf('Registrar entrada'));
+    expect(menuText.indexOf('Editar')).toBeLessThan(menuText.indexOf('Cargo de inventario'));
+    expect(menuText.indexOf('Eliminar')).toBeLessThan(menuText.indexOf('Cargo de inventario'));
   });
 });

@@ -1,7 +1,7 @@
 <app-modal
   [visible]="visible()"
   [header]="title() | translate"
-  [style]="{ width: '90vw', maxWidth: '550px' }"
+  [style]="{ width: '90vw', maxWidth: '620px' }"
   [dismissableMask]="false"
   [closable]="!loading()"
   [closeOnEscape]="!loading()"
@@ -9,323 +9,270 @@
   (visibleChange)="onVisibleChange($event)"
   styleClass="payment-form-dialog"
 >
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
-    <div class="space-y-5">
-      @if (mode() === 'single' && invoice()) {
-        <div
-          class="bg-surface-50 dark:bg-surface-900/50 border border-surface-200 dark:border-surface-700 rounded-lg p-4"
-        >
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-medium text-surface-600 dark:text-surface-400">{{
-              'finance.treasury.receivables.outstandingBalance' | translate
-            }}</span>
-            <span class="font-mono text-lg font-bold text-red-600 dark:text-red-400">
-              {{ invoiceAvailableBalance(invoice()) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-            </span>
-          </div>
+  <div class="space-y-5">
+    @if (mode() === 'single' && invoice()) {
+      <div
+        class="bg-surface-50 dark:bg-surface-900/50 border border-surface-200 dark:border-surface-700 rounded-lg p-4"
+      >
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-surface-600 dark:text-surface-400">{{
+            'finance.treasury.receivables.outstandingBalance' | translate
+          }}</span>
+          <span class="font-mono text-lg font-bold text-red-600 dark:text-red-400">
+            {{
+              (useBalance()
+                ? invoiceAvailableBalance(invoice()) - balanceAmount()
+                : invoiceAvailableBalance(invoice())
+              ) | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+            }}
+          </span>
         </div>
-      }
+      </div>
+    }
 
-      @if (mode() !== 'single' && customerName()) {
-        <div
-          class="bg-surface-50 dark:bg-surface-900/50 border border-surface-200 dark:border-surface-700 rounded-lg p-4"
-        >
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-surface-600 dark:text-surface-400">{{
-              'shared.customer' | translate
-            }}</span>
-            <span class="font-semibold text-surface-900 dark:text-surface-0">
-              {{ customerName() }}
-            </span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-medium text-surface-600 dark:text-surface-400">{{
-              'finance.treasury.receivables.totalDebt' | translate
-            }}</span>
-            <span class="font-mono text-lg font-bold text-red-600 dark:text-red-400">
-              {{ totalDebt() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-            </span>
-          </div>
-        </div>
-      }
-
-      @if (customerBalance() > 0 && balanceAllowed()) {
-        <div
-          class="bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-lg p-4"
-        >
-          <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2">
-              <i class="pi pi-wallet text-surface-900 dark:text-surface-100 text-sm"></i>
-              <span class="text-sm font-medium text-surface-900 dark:text-surface-100">{{
-                'finance.billing.invoices.creditBalance' | translate
-              }}</span>
-            </div>
-            <span class="font-mono font-bold text-blue-600 dark:text-blue-400">
-              {{ customerBalance() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-            </span>
-          </div>
-          <div class="flex gap-3">
-            <label
-              class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg border cursor-pointer transition-all"
-              [class.border-primary]="useBalance()"
-              [class]="useBalance() ? 'bg-primary/5' : ''"
-              [class.border-surface-200]="!useBalance()"
-              [class.dark:border-surface-600]="!useBalance()"
-            >
-              <p-radiobutton
-                [value]="true"
-                [ngModel]="useBalance()"
-                (ngModelChange)="onBalanceChange($event)"
-                [ngModelOptions]="{ standalone: true }"
-                name="balanceGroup"
-                inputId="useBalance"
-              />
-              <span class="text-sm font-medium">{{
-                'finance.billing.invoices.useCreditBalance' | translate
-              }}</span>
-            </label>
-            <label
-              class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg border cursor-pointer transition-all"
-              [class.border-primary]="!useBalance()"
-              [class]="!useBalance() ? 'bg-primary/5' : ''"
-              [class.border-surface-200]="useBalance()"
-              [class.dark:border-surface-600]="useBalance()"
-            >
-              <p-radiobutton
-                [value]="false"
-                [ngModel]="useBalance()"
-                (ngModelChange)="onBalanceChange($event)"
-                [ngModelOptions]="{ standalone: true }"
-                name="balanceGroup"
-                inputId="noBalance"
-              />
-              <span class="text-sm font-medium">{{
-                'finance.billing.invoices.doNotUse' | translate
-              }}</span>
-            </label>
-          </div>
-        </div>
-
-        @if (useBalance()) {
-          <div
-            class="flex items-center justify-between px-4 py-3 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-lg"
-          >
-            <div class="flex items-center gap-2">
-              <i class="pi pi-check-circle text-surface-900 dark:text-surface-100"></i>
-              <span class="text-sm font-medium text-surface-900 dark:text-surface-100">{{
-                'finance.billing.invoices.balanceApplied' | translate
-              }}</span>
-            </div>
-            <span class="font-mono font-bold text-blue-600 dark:text-blue-400">
-              -{{ balanceApplied() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-            </span>
-          </div>
+    <div class="space-y-2">
+      <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
+        {{ 'shared.amount' | translate }}
+        @if (mode() !== 'all') {
+          <span class="text-red-500">*</span>
         }
-      }
-
-      @if (showAmountField()) {
-        <div class="space-y-2">
-          <label
-            for="amount"
-            class="block text-sm font-semibold text-surface-900 dark:text-surface-0"
-          >
-            {{ 'shared.amount' | translate }}
-            <span class="text-red-500">*</span>
-          </label>
-          <p-inputnumber
-            id="amount"
-            formControlName="amount"
-            mode="currency"
-            currency="USD"
-            [locale]="locale()"
-            [min]="0.01"
-            [max]="maxAmount()"
-            [maxFractionDigits]="2"
-            fluid
-            [class.ng-invalid]="form.get('amount')?.invalid && form.get('amount')?.touched"
-            [class.opacity-60]="isFullyCoveredByBalance()"
-          />
-          @if (form.get('amount')?.invalid && form.get('amount')?.touched) {
-            <small class="text-red-500 text-xs block mt-1">
-              @if (form.get('amount')?.errors?.['required']) {
-                {{ 'finance.treasury.receivables.amountRequired' | translate }}
-              }
-              @if (form.get('amount')?.errors?.['min']) {
-                {{ 'finance.treasury.receivables.amountMustBePositive' | translate }}
-              }
-            </small>
-          }
-          <small class="text-surface-500 dark:text-surface-400 text-xs block mt-1">
-            @if (isFullyCoveredByBalance()) {
-              {{ 'finance.treasury.receivables.coveredByCreditBalance' | translate }}
-            } @else if (useBalance()) {
-              {{
-                'finance.treasury.receivables.maximumAmountWithBalance'
-                  | translate
-                    : {
-                        amount: (maxAmount() | localizedCurrency: 'USD' : 'symbol' : '1.2-2'),
-                        balance: (balanceApplied() | localizedCurrency: 'USD' : 'symbol' : '1.2-2'),
-                      }
-              }}
-            } @else {
-              {{
-                'finance.treasury.receivables.maximumAmount'
-                  | translate
-                    : { amount: (maxAmount() | localizedCurrency: 'USD' : 'symbol' : '1.2-2') }
-              }}
-            }
-          </small>
+      </label>
+      @if (mode() === 'all') {
+        <div
+          class="bg-surface-50 dark:bg-surface-900/50 border-2 border-surface-200 dark:border-surface-700 rounded-lg p-4 text-center"
+        >
+          <span class="font-mono text-2xl font-bold text-green-600 dark:text-green-400">
+            {{ amount() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+          </span>
         </div>
       } @else {
-        <div class="space-y-2">
-          <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
-            {{ 'finance.treasury.receivables.totalAmountToPay' | translate }}
+        <p-inputnumber
+          [ngModel]="amount()"
+          (ngModelChange)="onAmountChange($event)"
+          mode="currency"
+          currency="USD"
+          [locale]="locale()"
+          [min]="0.01"
+          [max]="debtTotal()"
+          [maxFractionDigits]="2"
+          fluid
+        />
+      }
+    </div>
+
+    @if (customerBalance() > 0) {
+      <div
+        class="bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-lg p-4 space-y-3"
+      >
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-wallet text-surface-900 dark:text-surface-100 text-sm"></i>
+            <span class="text-sm font-medium text-surface-900 dark:text-surface-100">{{
+              'finance.billing.invoices.creditBalance' | translate
+            }}</span>
+          </div>
+          <span class="font-mono font-bold text-blue-600 dark:text-blue-400">
+            {{ customerBalance() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+          </span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <label class="text-xs font-medium text-surface-600 dark:text-surface-400">
+            {{ 'finance.treasury.receivables.applyBalance' | translate }}
           </label>
-          <div
-            class="bg-surface-50 dark:bg-surface-900/50 border-2 border-surface-200 dark:border-surface-700 rounded-lg p-4 text-center"
-          >
-            <span class="font-mono text-2xl font-bold text-green-600 dark:text-green-400">
-              {{ totalDebt() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+          <p-toggleswitch
+            [ngModel]="useBalance()"
+            (ngModelChange)="onUseBalanceChange($event)"
+            inputId="receivable-use-balance"
+          />
+        </div>
+        @if (useBalance()) {
+          <div>
+            <p-inputnumber
+              [ngModel]="balanceAmount()"
+              (ngModelChange)="onBalanceChange($event)"
+              mode="currency"
+              currency="USD"
+              [locale]="locale()"
+              [min]="0"
+              [max]="maxBalance()"
+              [maxFractionDigits]="2"
+              fluid
+            />
+          </div>
+        }
+      </div>
+    }
+
+    <div class="space-y-2">
+      <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
+        {{ 'finance.treasury.receivables.paymentDate' | translate }}
+      </label>
+      <p-datepicker
+        [ngModel]="paymentDate()"
+        (ngModelChange)="paymentDate.set($event)"
+        [readonlyInput]="true"
+        [maxDate]="maxDate"
+        [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
+        [appendTo]="'body'"
+        class="w-full"
+      />
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-semibold text-surface-900 dark:text-surface-0">
+            {{ 'finance.treasury.receivables.splitPaymentMethods' | translate }}
+          </p>
+          <p class="text-xs text-surface-500">
+            {{ 'finance.treasury.receivables.totalAssigned' | translate }}:
+            {{ totalAssigned() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }} ·
+            {{ 'finance.treasury.receivables.remainingToAssign' | translate }}:
+            {{ remainingToAssign() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+          </p>
+        </div>
+        <p-button
+          [label]="'finance.treasury.receivables.addPaymentMethod' | translate"
+          icon="pi pi-plus"
+          size="small"
+          [outlined]="true"
+          [disabled]="!canAddMethodSplit()"
+          [class.opacity-50]="!canAddMethodSplit()"
+          [class.cursor-not-allowed]="!canAddMethodSplit()"
+          [class.grayscale]="!canAddMethodSplit()"
+          (click)="addMethodSplit()"
+        />
+      </div>
+
+      @for (split of methodSplits(); track split.key; let index = $index) {
+        <div
+          class="rounded-lg border border-surface-200 dark:border-surface-700 p-4 space-y-3"
+        >
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase text-surface-500">
+              {{ 'finance.treasury.receivables.paymentMethod' | translate }} {{ index + 1 }}
             </span>
+            <p-button
+              icon="pi pi-trash"
+              size="small"
+              severity="danger"
+              [text]="true"
+              (click)="removeMethodSplit(split.key)"
+            />
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="space-y-1">
+              <label class="block text-xs font-medium text-surface-600 dark:text-surface-400">
+                {{ 'finance.treasury.receivables.paymentMethod' | translate }}
+              </label>
+              <p-select
+                [options]="paymentMethods()"
+                [ngModel]="split.paymentMethodId"
+                (ngModelChange)="updateSplitField(split.key, { paymentMethodId: $event })"
+                optionLabel="label"
+                optionValue="value"
+                [placeholder]="'finance.treasury.receivables.selectAPaymentMethod' | translate"
+                [disabled]="loading() || paymentMethods().length === 0"
+                [class.opacity-50]="loading() || paymentMethods().length === 0"
+                [class.cursor-not-allowed]="loading() || paymentMethods().length === 0"
+                [class.bg-surface-100]="loading() || paymentMethods().length === 0"
+                appendTo="body"
+                class="w-full"
+              />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-medium text-surface-600 dark:text-surface-400">
+                {{ 'shared.amount' | translate }}
+              </label>
+              <p-inputnumber
+                [ngModel]="split.amount"
+                (ngModelChange)="updateSplitField(split.key, { amount: $event ?? 0 })"
+                mode="currency"
+                currency="USD"
+                [locale]="locale()"
+                [min]="0"
+                [max]="maxSplitAmount(split.key)"
+                [maxFractionDigits]="2"
+                fluid
+              />
+            </div>
+            <div class="sm:col-span-2 space-y-1">
+              <label class="block text-xs font-medium text-surface-600 dark:text-surface-400">
+                {{ 'finance.treasury.receivables.reference' | translate }}
+              </label>
+              <input
+                type="text"
+                pInputText
+                [ngModel]="split.reference"
+                (ngModelChange)="updateSplitField(split.key, { reference: $event })"
+                [placeholder]="'finance.treasury.receivables.enterThePaymentReference' | translate"
+                class="w-full"
+              />
+            </div>
+            <div class="sm:col-span-2 space-y-1">
+              <label class="block text-xs font-medium text-surface-600 dark:text-surface-400">
+                {{ 'finance.treasury.receivables.proofOfPayment' | translate }}
+              </label>
+              @if (split.file; as file) {
+                <div
+                  class="flex items-center justify-between gap-2 rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 dark:border-surface-700 dark:bg-surface-900"
+                >
+                  <span class="flex min-w-0 items-center gap-2 text-sm">
+                    <i class="pi pi-paperclip"></i>
+                    <span class="truncate">{{ file.name }}</span>
+                  </span>
+                  <p-button
+                    icon="pi pi-times"
+                    [text]="true"
+                    [rounded]="true"
+                    severity="secondary"
+                    (onClick)="removeSplitFile(split.key)"
+                  />
+                </div>
+              } @else {
+                <p-fileupload
+                  mode="basic"
+                  accept="image/*,.pdf"
+                  [maxFileSize]="10000000"
+                  [auto]="false"
+                  chooseIcon="pi pi-paperclip"
+                  [chooseLabel]="'finance.treasury.receivables.attachProof' | translate"
+                  styleClass="w-full"
+                  (onSelect)="onSplitFileSelect(split.key, $event)"
+                />
+              }
+            </div>
           </div>
         </div>
       }
 
-      <div class="space-y-2">
-        <label
-          for="paymentDate"
-          class="block text-sm font-semibold text-surface-900 dark:text-surface-0"
+      @if (missingRequirements().length > 0) {
+        <div
+          class="sticky top-0 z-20 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 shadow-sm dark:border-amber-800 dark:bg-amber-950/95 dark:text-amber-300"
         >
-          {{ 'finance.treasury.receivables.paymentDate' | translate }}
-        </label>
-        <app-date-input
-          inputId="paymentDate"
-          formControlName="paymentDate"
-          [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
-          [defaultDate]="maxDate"
-          [maxDate]="maxDate"
-          [class.ng-invalid]="form.get('paymentDate')?.invalid && form.get('paymentDate')?.touched"
-        />
-        @if (form.get('paymentDate')?.invalid && form.get('paymentDate')?.touched) {
-          <small class="text-red-500 text-xs block mt-1">
-            {{ 'finance.treasury.receivables.dateIsRequired' | translate }}
-          </small>
-        }
-      </div>
-
-      <div class="space-y-2">
-        <label
-          for="paymentMethod"
-          class="block text-sm font-semibold text-surface-900 dark:text-surface-0"
-        >
-          {{ 'finance.treasury.cashregister.paymentMethod' | translate }}
-          <span class="text-red-500">*</span>
-        </label>
-        <p-select
-          id="paymentMethod"
-          formControlName="paymentMethodId"
-          [options]="paymentMethods()"
-          optionLabel="label"
-          optionValue="value"
-          [placeholder]="'finance.treasury.receivables.selectAPaymentMethod' | translate"
-          appendTo="body"
-          class="w-full"
-          [class.opacity-60]="isFullyCoveredByBalance()"
-          [class.ng-invalid]="
-            form.get('paymentMethodId')?.invalid && form.get('paymentMethodId')?.touched
-          "
-        />
-        @if (form.get('paymentMethodId')?.invalid && form.get('paymentMethodId')?.touched) {
-          <small class="text-red-500 text-xs block mt-1">
-            {{ 'finance.treasury.receivables.paymentMethodIsRequired' | translate }}
-          </small>
-        }
-      </div>
-
-      <div class="space-y-2">
-        <label
-          for="reference"
-          class="block text-sm font-semibold text-surface-900 dark:text-surface-0"
-        >
-          {{ 'finance.treasury.receivables.reference' | translate }}
-        </label>
-        <input
-          id="reference"
-          type="text"
-          pInputText
-          formControlName="referenceNumber"
-          [placeholder]="'finance.treasury.receivables.enterThePaymentReference' | translate"
-          class="w-full"
-          [class.ng-invalid]="
-            form.get('referenceNumber')?.invalid && form.get('referenceNumber')?.touched
-          "
-        />
-        @if (form.get('referenceNumber')?.errors?.['maxlength']) {
-          <small class="text-red-500 text-xs block mt-1">
-            {{ 'finance.treasury.receivables.referenceLengthLimit' | translate }}
-          </small>
-        }
-      </div>
-
-      <div class="space-y-2">
-        <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
-          {{ 'finance.treasury.receivables.proofOfPayment' | translate }}
-        </label>
-        @if (justificanteFile(); as file) {
-          <div
-            class="flex items-center justify-between gap-2 rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 dark:border-surface-700 dark:bg-surface-900"
-          >
-            <span class="flex min-w-0 items-center gap-2 text-sm text-surface-700 dark:text-surface-200">
-              <i class="pi pi-paperclip"></i>
-              <span class="truncate">{{ file.name }}</span>
-            </span>
-            <p-button
-              icon="pi pi-times"
-              [text]="true"
-              [rounded]="true"
-              severity="secondary"
-              [ariaLabel]="'finance.treasury.receivables.removeProof' | translate"
-              (onClick)="removeJustificante()"
-            />
-          </div>
-        } @else {
-          <p-fileupload
-            mode="basic"
-            accept="image/*,.pdf"
-            [maxFileSize]="10000000"
-            [auto]="false"
-            chooseIcon="pi pi-paperclip"
-            [chooseLabel]="'finance.treasury.receivables.attachProof' | translate"
-            styleClass="w-full"
-            (onSelect)="onJustificanteSelect($event)"
-          />
-        }
-      </div>
-
-      @if (
-        form.hasError('referenceOrProofRequired') &&
-        (form.get('referenceNumber')?.touched || form.get('justificante')?.touched)
-      ) {
-        <small class="block text-xs text-red-500">
-          {{ 'finance.treasury.receivables.referenceOrProofRequired' | translate }}
-        </small>
+          <ul class="list-disc space-y-0.5 pl-4">
+            @for (requirement of missingRequirements(); track requirement) {
+              <li>{{ requirement }}</li>
+            }
+          </ul>
+        </div>
       }
-
-      <div class="space-y-2">
-        <label for="notes" class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
-          {{ 'finance.billing.invoices.notes' | translate }}
-        </label>
-        <input
-          id="notes"
-          type="text"
-          pInputText
-          formControlName="notes"
-          [placeholder]="'finance.treasury.cashregister.optionalNotes' | translate"
-          class="w-full"
-        />
-      </div>
     </div>
-  </form>
+
+    <div class="space-y-2">
+      <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
+        {{ 'finance.billing.invoices.notes' | translate }}
+      </label>
+      <input
+        type="text"
+        pInputText
+        [ngModel]="notes()"
+        (ngModelChange)="notes.set($event)"
+        [placeholder]="'finance.treasury.cashregister.optionalNotes' | translate"
+        class="w-full"
+      />
+    </div>
+  </div>
 
   <ng-template #modalFooter>
     <div class="flex flex-col sm:flex-row gap-2 justify-end">
@@ -339,7 +286,7 @@
         [permissionCode]="submitPermissionCode()"
         labelKey="finance.treasury.receivables.recordPayment"
         (action)="onSubmit()"
-        [disabled]="form.invalid || loading()"
+        [disabled]="!valid()"
         [loading]="loading()"
         styleClass="font-medium w-full sm:w-auto"
       />

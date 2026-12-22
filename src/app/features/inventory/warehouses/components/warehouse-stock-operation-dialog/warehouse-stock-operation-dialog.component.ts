@@ -108,9 +108,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   }
 
   get title(): string {
-    return this.operation() === 'entry'
-      ? 'Registrar Entrada de Stock'
-      : 'Registrar Salida de Stock';
+    return this.operation() === 'entry' ? 'Cargo de inventario' : 'Descargo de inventario';
   }
 
   ngOnChanges(changes: SimpleChanges): void {
