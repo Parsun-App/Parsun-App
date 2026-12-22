@@ -137,10 +137,10 @@ export class WarehousesListPageComponent implements OnInit {
     refresh: () => this.loadWithFilters(),
     acceptsAction: (label) =>
       ![
-        'Registrar entrada',
-        'Registrar salida',
+        'Cargo de inventario',
+        'Descargo de inventario',
         'Ajustar stock',
-        'Trasladar stock',
+        'Traslado de inventario',
         'Historial de movimientos',
       ].includes(label),
     actions: (record) => this.actionsFor(record),
@@ -243,10 +243,10 @@ export class WarehousesListPageComponent implements OnInit {
 
   actionsFor(warehouse: WarehouseList): ListAction[] {
     const actions: ListAction[] = [
-      listAction('Registrar entrada', 'RECORD_ENTRY', 'arrow-circle-down', () =>
+      listAction('Cargo de inventario', 'RECORD_ENTRY', 'arrow-circle-down', () =>
         this.onOpenEntry(warehouse),
       ),
-      listAction('Registrar salida', 'RECORD_EXIT', 'arrow-circle-up', () =>
+      listAction('Descargo de inventario', 'RECORD_EXIT', 'arrow-circle-up', () =>
         this.onOpenExit(warehouse),
       ),
       {
@@ -256,7 +256,7 @@ export class WarehousesListPageComponent implements OnInit {
         command: () => this.onOpenAdjustment(warehouse),
       },
       {
-        label: 'Trasladar stock',
+        label: 'Traslado de inventario',
         icon: 'pi pi-arrow-right-arrow-left',
         requiredPermissionCode: WarehousePermission.RECORD_TRANSFER,
         command: () => this.onOpenTransfer(warehouse),

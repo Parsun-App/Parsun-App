@@ -30,13 +30,13 @@ export const WAREHOUSE_LIST_NAVIGATION: ListNavigationDefinition = {
   ],
   actions: [
     listAction(
-      'Registrar entrada',
+      'Cargo de inventario',
       'RECORD_ENTRY',
       'arrow-circle-down',
       BusinessModule.INVENTORY_WAREHOUSES,
     ),
     listAction(
-      'Registrar salida',
+      'Descargo de inventario',
       'RECORD_EXIT',
       'arrow-circle-up',
       BusinessModule.INVENTORY_WAREHOUSES,
@@ -48,7 +48,7 @@ export const WAREHOUSE_LIST_NAVIGATION: ListNavigationDefinition = {
       module: BusinessModule.INVENTORY_WAREHOUSES,
     },
     {
-      label: 'Trasladar stock',
+      label: 'Traslado de inventario',
       requiredPermissionCode: WarehousePermission.RECORD_TRANSFER,
       icon: 'pi pi-arrow-right-arrow-left',
       module: BusinessModule.INVENTORY_WAREHOUSES,

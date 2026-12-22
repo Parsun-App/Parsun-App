@@ -85,6 +85,31 @@
             </span>
           </div>
         }
+        @if (payment.paymentSplits?.length) {
+          <div class="col-span-2 space-y-1">
+            <span class="block text-xs text-surface-500">{{
+              'finance.treasury.receivables.splitPaymentMethods' | translate
+            }}</span>
+            @for (split of payment.paymentSplits ?? []; track split.id ?? $index) {
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-surface-900 dark:text-surface-0">
+                  {{
+                    split.paymentMethodName ||
+                      (split.source === 'CUSTOMER_BALANCE'
+                        ? ('finance.treasury.receivables.creditBalance' | translate)
+                        : '-')
+                  }}
+                  @if (split.referenceNumber) {
+                    <span class="text-surface-400"> · {{ split.referenceNumber }}</span>
+                  }
+                </span>
+                <span class="font-mono">{{
+                  split.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                }}</span>
+              </div>
+            }
+          </div>
+        }
         @if (payment.notes) {
           <div class="col-span-2">
             <span class="block text-xs text-surface-500">{{

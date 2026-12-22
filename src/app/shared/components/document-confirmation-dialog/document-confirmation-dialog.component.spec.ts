@@ -103,6 +103,98 @@ describe('DocumentConfirmationDialogComponent', () => {
     expect(cells[5].querySelectorAll('i.pi-exclamation-triangle')).toHaveLength(1);
   });
 
+  it('groups warehouse allocations under a single product row', () => {
+    TestBed.configureTestingModule({
+      imports: [DocumentConfirmationDialogComponent],
+      providers: [provideNoopAnimations()],
+    });
+    const fixture = TestBed.createComponent(DocumentConfirmationDialogComponent);
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('model', {
+      ...model,
+      inventory: {
+        blocking: false,
+        rows: [
+          {
+            productName: 'Mineral water',
+            productCode: 'P-1',
+            warehouseName: 'Main warehouse',
+            quantity: 2,
+            available: 10,
+            availableAfter: 8,
+            sufficient: true,
+          },
+          {
+            productName: 'Mineral water',
+            productCode: 'P-1',
+            warehouseName: 'North warehouse',
+            quantity: 3,
+            available: 6,
+            availableAfter: 3,
+            sufficient: true,
+          },
+        ],
+      },
+    });
+    fixture.detectChanges();
+
+    const rows = document.querySelectorAll<HTMLTableRowElement>('.p-dialog tbody tr');
+    expect(rows).toHaveLength(2);
+    const productCell = rows[0].querySelector<HTMLTableCellElement>('td[rowspan="2"]');
+    expect(productCell?.textContent).toContain('Mineral water');
+    expect(productCell?.textContent).toContain('P-1');
+    expect(rows[0].textContent).toContain('Main warehouse');
+    expect(rows[1].textContent).toContain('North warehouse');
+    expect(rows[1].querySelectorAll('td')).toHaveLength(5);
+  });
+
+  it('highlights every warehouse row of a product group on hover', () => {
+    TestBed.configureTestingModule({
+      imports: [DocumentConfirmationDialogComponent],
+      providers: [provideNoopAnimations()],
+    });
+    const fixture = TestBed.createComponent(DocumentConfirmationDialogComponent);
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('model', {
+      ...model,
+      inventory: {
+        blocking: false,
+        rows: [
+          {
+            productName: 'Mineral water',
+            productCode: 'P-1',
+            warehouseName: 'Main warehouse',
+            quantity: 2,
+            available: 10,
+            availableAfter: 8,
+            sufficient: true,
+          },
+          {
+            productName: 'Mineral water',
+            productCode: 'P-1',
+            warehouseName: 'North warehouse',
+            quantity: 3,
+            available: 6,
+            availableAfter: 3,
+            sufficient: true,
+          },
+        ],
+      },
+    });
+    fixture.detectChanges();
+
+    const rows = document.querySelectorAll<HTMLTableRowElement>('.p-dialog tbody tr');
+    rows[0].dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(rows[0].classList.contains('doc-group-hovered')).toBe(true);
+    expect(rows[1].classList.contains('doc-group-hovered')).toBe(true);
+
+    rows[0].dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(rows[0].classList.contains('doc-group-hovered')).toBe(false);
+    expect(rows[1].classList.contains('doc-group-hovered')).toBe(false);
+  });
+
   it('keeps the available afterwards cell free of warnings when stock stays above the minimum', () => {
     TestBed.configureTestingModule({
       imports: [DocumentConfirmationDialogComponent],

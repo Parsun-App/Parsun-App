@@ -156,11 +156,29 @@
                   }
                 </td>
                 <td>
-                  <span class="text-sm text-surface-600 dark:text-surface-400">{{
-                    payment.source === 'CUSTOMER_BALANCE'
-                      ? ('finance.billing.invoices.creditBalance' | translate)
-                      : payment.paymentMethodName
-                  }}</span>
+                  @if (payment.paymentSplits?.length) {
+                    <div class="space-y-1">
+                      @for (split of payment.paymentSplits ?? []; track split.id ?? $index) {
+                        <div class="text-xs text-surface-600 dark:text-surface-400">
+                          {{
+                            split.paymentMethodName ||
+                              (split.source === 'CUSTOMER_BALANCE'
+                                ? ('finance.billing.invoices.creditBalance' | translate)
+                                : '-')
+                          }}
+                          <span class="ml-1 font-mono">
+                            {{ split.amount | localizedCurrency: 'USD' : 'symbol' }}
+                          </span>
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <span class="text-sm text-surface-600 dark:text-surface-400">{{
+                      payment.source === 'CUSTOMER_BALANCE'
+                        ? ('finance.billing.invoices.creditBalance' | translate)
+                        : payment.paymentMethodName
+                    }}</span>
+                  }
                 </td>
                 <td>
                   <span class="text-sm text-surface-600 dark:text-surface-400">{{
@@ -211,11 +229,27 @@
                 <span class="text-sm text-surface-500">{{
                   'finance.treasury.receivables.method' | translate
                 }}</span>
-                <span class="text-sm text-surface-600 dark:text-surface-400">{{
-                  payment.source === 'CUSTOMER_BALANCE'
-                    ? ('finance.billing.invoices.creditBalance' | translate)
-                    : payment.paymentMethodName
-                }}</span>
+                @if (payment.paymentSplits?.length) {
+                  <div class="text-right space-y-0.5">
+                    @for (split of payment.paymentSplits ?? []; track split.id ?? $index) {
+                      <div class="text-xs text-surface-600 dark:text-surface-400">
+                        {{
+                          split.paymentMethodName ||
+                            (split.source === 'CUSTOMER_BALANCE'
+                              ? ('finance.billing.invoices.creditBalance' | translate)
+                              : '-')
+                        }}:
+                        {{ split.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <span class="text-sm text-surface-600 dark:text-surface-400">{{
+                    payment.source === 'CUSTOMER_BALANCE'
+                      ? ('finance.billing.invoices.creditBalance' | translate)
+                      : payment.paymentMethodName
+                  }}</span>
+                }
               </div>
             </app-panel-card>
           }

@@ -171,7 +171,7 @@ describe('NavigationLookupService', () => {
       action: 'pay_with_validation',
     });
 
-    lookup.open('/inventory/warehouses', 'Registrar entrada');
+    lookup.open('/inventory/warehouses', 'Cargo de inventario');
     await navigation.select(navigation.session()!.records()[0]);
     expect(warehouses.request()).toEqual({
       warehouseId: 'w1',
@@ -187,7 +187,7 @@ describe('NavigationLookupService', () => {
       operation: 'adjustment',
     });
 
-    lookup.open('/inventory/warehouses', 'Trasladar stock');
+    lookup.open('/inventory/warehouses', 'Traslado de inventario');
     await navigation.select(navigation.session()!.records()[0]);
     expect(warehouses.request()).toEqual({
       warehouseId: 'w1',

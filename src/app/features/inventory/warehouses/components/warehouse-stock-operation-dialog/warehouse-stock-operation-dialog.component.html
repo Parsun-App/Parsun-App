@@ -176,7 +176,11 @@
     <div class="flex justify-end gap-2">
       <app-cancel-button (cancelled)="visible.set(false)" />
       <p-button
-        [label]="operation() === 'entry' ? 'Registrar Entradas' : 'Registrar Salidas'"
+        [label]="
+          operation() === 'entry'
+            ? 'Registrar cargo de inventario'
+            : 'Registrar descargo de inventario'
+        "
         icon="pi pi-check"
         severity="contrast"
         [loading]="submitting()"

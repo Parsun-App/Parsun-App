@@ -8,10 +8,10 @@ import { WarehouseActionDialogService } from '@core/layouts/services/warehouse-a
 
 export function provideNavigationActionHandlers(): Provider[] {
   return [
-    ['Registrar entrada', 'entry'],
-    ['Registrar salida', 'exit'],
+    ['Cargo de inventario', 'entry'],
+    ['Descargo de inventario', 'exit'],
     ['Ajustar stock', 'adjustment'],
-    ['Trasladar stock', 'transfer'],
+    ['Traslado de inventario', 'transfer'],
   ].map(([label, operation]) => ({
     provide: NAVIGATION_ACTION_HANDLERS,
     multi: true,

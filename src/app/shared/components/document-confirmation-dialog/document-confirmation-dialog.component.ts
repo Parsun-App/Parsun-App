@@ -1,9 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
-import { DocumentConfirmationModel } from '@shared/models/document-confirmation';
+import {
+  DocumentConfirmationInventoryRow,
+  DocumentConfirmationModel,
+} from '@shared/models/document-confirmation';
 import { UserPreferencesService } from '@core/preferences/user-preferences.service';
 
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
@@ -38,6 +49,29 @@ export class DocumentConfirmationDialogComponent {
       ? 'contrast'
       : (this.model().acceptSeverity ?? 'contrast'),
   );
+  readonly hoveredProduct = signal<string | null>(null);
+  readonly inventoryGroups = computed(() => {
+    const rows = this.model().inventory?.rows ?? [];
+    const groups = new Map<
+      string,
+      { productName: string; productCode?: string; rows: DocumentConfirmationInventoryRow[] }
+    >();
+    for (const row of rows) {
+      const key = this.groupKey(row);
+      const group = groups.get(key) ?? {
+        productName: row.productName,
+        productCode: row.productCode,
+        rows: [],
+      };
+      group.rows.push(row);
+      groups.set(key, group);
+    }
+    return [...groups.values()];
+  });
+
+  groupKey(row: { productCode?: string; productName: string }): string {
+    return `${row.productCode ?? ''}\u0000${row.productName}`;
+  }
   readonly accepted = output<void>();
   readonly cancelled = output<void>();
 
