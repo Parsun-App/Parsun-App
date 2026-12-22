@@ -7,13 +7,16 @@ import { PermissionDirective } from '@features/platform/auth/authorization/direc
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ActivatedRoute, Router } from '@angular/router';
+import { distinctUntilChanged, map } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -98,6 +101,7 @@ export class PurchaseDetailPageComponent implements OnInit {
   private readonly pdfViewerService = inject(PdfViewerService);
   private readonly purchaseReturnApi = inject(PurchaseReturnApiService);
   private readonly authorization = inject(AuthorizationService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly purchase = this.purchaseService.currentPurchase;
   readonly loading = this.purchaseService.loading;
@@ -117,20 +121,29 @@ export class PurchaseDetailPageComponent implements OnInit {
   readonly canDelete = computed(() => this.isStatus(isPurchaseEditable));
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.purchaseService.loadById(id).subscribe({
-        error: () => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Error al cargar la compra. Es posible que no exista.',
-            life: 5000,
-          });
-          this.router.navigate(['/procurement/purchases']);
-        },
+    this.route.paramMap
+      .pipe(
+        map((params) => params.get('id')),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((id) => {
+        if (id) this.loadPurchase(id);
       });
-    }
+  }
+
+  private loadPurchase(id: string): void {
+    this.purchaseService.loadById(id).subscribe({
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Error al cargar la compra. Es posible que no exista.',
+          life: 5000,
+        });
+        this.router.navigate(['/procurement/purchases']);
+      },
+    });
   }
 
   onBack(): void {

@@ -58,7 +58,11 @@
         <ng-template #body let-line>
           <ng-container>
             @for (alloc of line.allocations; track $index; let first = $first) {
-              <tr>
+              <tr
+                [class.doc-group-hovered]="hoveredProduct() === groupKey(line)"
+                (mouseenter)="hoveredProduct.set(groupKey(line))"
+                (mouseleave)="hoveredProduct.set(null)"
+              >
                 @if (first) {
                   <td [attr.rowspan]="line.allocations.length" class="align-top">
                     <div class="flex flex-col gap-1">
@@ -158,7 +162,7 @@
                 'shared.customerCredit' | translate
               }}</span>
             </div>
-            <div class="grid grid-cols-3">
+            <div class="grid grid-cols-2 sm:grid-cols-5">
               <div
                 class="flex flex-col gap-0.5 px-4 py-3 border-r border-surface-200 dark:border-surface-700"
               >
@@ -180,12 +184,36 @@
                   {{ status.availableCredit | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                 </span>
               </div>
-              <div class="flex flex-col gap-0.5 px-4 py-3">
+              <div
+                class="flex flex-col gap-0.5 px-4 py-3 border-r border-surface-200 dark:border-surface-700"
+              >
                 <span class="text-xs text-surface-400">{{
                   'sales.orders.invoiceTotal' | translate
                 }}</span>
                 <span class="font-mono text-sm font-semibold"
                   >{{ totalAmount() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}</span
+                >
+              </div>
+              <div
+                class="flex flex-col gap-0.5 px-4 py-3 border-r border-surface-200 dark:border-surface-700"
+              >
+                <span class="text-xs text-surface-400">{{
+                  'sales.orders.currentExceededCredit' | translate
+                }}</span>
+                <span
+                  class="font-mono text-sm font-semibold"
+                  [class.text-red-600]="currentExceededCredit() > 0"
+                  >{{ currentExceededCredit() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}</span
+                >
+              </div>
+              <div class="flex flex-col gap-0.5 px-4 py-3">
+                <span class="text-xs text-surface-400">{{
+                  'sales.orders.exceededCredit' | translate
+                }}</span>
+                <span
+                  class="font-mono text-sm font-semibold"
+                  [class.text-red-600]="newExceededCredit() > 0"
+                  >{{ newExceededCredit() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}</span
                 >
               </div>
             </div>

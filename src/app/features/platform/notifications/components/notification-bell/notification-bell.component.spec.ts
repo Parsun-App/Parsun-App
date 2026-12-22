@@ -165,6 +165,27 @@ describe('NotificationBellComponent', () => {
     expect(resolver.navigate).toHaveBeenCalledWith('QUOTE', 'q1');
   });
 
+  it('should sync the unread badge with the loaded unread notifications', () => {
+    component.unreadCount.set(1);
+    api.list.mockReturnValue(of([]));
+
+    component.loadNotifications();
+
+    expect(component.notifications()).toEqual([]);
+    expect(component.unreadCount()).toBe(0);
+  });
+
+  it('should refresh notifications and the unread badge when the panel opens', () => {
+    component.unreadCount.set(1);
+    api.list.mockReturnValue(of([notification]));
+
+    component.onPanelShow();
+
+    expect(api.list).toHaveBeenCalledWith(true);
+    expect(component.notifications()).toEqual([notification]);
+    expect(component.unreadCount()).toBe(1);
+  });
+
   it('should not connect or request the unread count while hidden', () => {
     fixture.detectChanges();
 

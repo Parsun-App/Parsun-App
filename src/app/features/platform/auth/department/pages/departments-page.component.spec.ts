@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, Router, convertToParamMap } from '@angular/router';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DepartmentsPageComponent } from '@features/platform/auth/department/pages/departments-page.component';
 import { AccessManagementService } from '@features/platform/auth/authorization/services/access-management.service';
@@ -19,12 +19,14 @@ const department = {
 describe('Department management navigation and form', () => {
   const service = { departments: vi.fn(), saveDepartment: vi.fn(), delete: vi.fn() };
   const snapshot = { data: { view: 'list' }, paramMap: convertToParamMap({}) };
+  let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let component: DepartmentsPageComponent;
 
   beforeEach(() => {
     vi.clearAllMocks();
     snapshot.data = { view: 'list' };
     snapshot.paramMap = convertToParamMap({});
+    paramMap$ = new BehaviorSubject(snapshot.paramMap);
     service.departments.mockReturnValue(of([department]));
     TestBed.configureTestingModule({
       imports: [DepartmentsPageComponent],
@@ -32,7 +34,7 @@ describe('Department management navigation and form', () => {
         provideRouter([]),
         MessageService,
         ConfirmationService,
-        { provide: ActivatedRoute, useValue: { snapshot } },
+        { provide: ActivatedRoute, useValue: { snapshot, paramMap: paramMap$.asObservable() } },
         { provide: AccessManagementService, useValue: service },
         { provide: AuthorizationService, useValue: { can: () => true } },
       ],

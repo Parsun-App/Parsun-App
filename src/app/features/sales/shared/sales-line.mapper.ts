@@ -87,7 +87,7 @@ export function quoteToLookupItem(
 }
 
 export function orderItemsToForm(order: OrderList): OrderItemFormData[] {
-  return (order.lines ?? []).map(orderLineToForm);
+  return (order.lines ?? []).map((line) => orderLineToForm(line));
 }
 
 export function quoteItemsToForm(quote: QuoteList): OrderItemFormData[] {
@@ -95,7 +95,7 @@ export function quoteItemsToForm(quote: QuoteList): OrderItemFormData[] {
 }
 
 export function orderDetailsToForm(detail: OrderDetails): OrderItemFormData[] {
-  return detail.items.map(orderLineToForm);
+  return detail.items.map((line) => orderLineToForm(line, true));
 }
 
 export function quoteDetailsToForm(detail: QuoteDetails): OrderItemFormData[] {
@@ -103,7 +103,7 @@ export function quoteDetailsToForm(detail: QuoteDetails): OrderItemFormData[] {
 }
 
 export function orderLinesToForm(lines: OrderItemDetail[]): OrderItemFormData[] {
-  return lines.map(orderLineToForm);
+  return lines.map((line) => orderLineToForm(line));
 }
 
 export function quoteLinesToForm(lines: QuoteLineDetail[]): OrderItemFormData[] {
@@ -169,11 +169,27 @@ function warehouseStockLabel(warehouses: { name: string; available: number }[]):
   return warehouses.map((warehouse) => `${warehouse.name}: ${warehouse.available}`).join(' | ');
 }
 
-function orderLineToForm(line: OrderItemDetail): OrderItemFormData {
-  const stockByWarehouse = new Map(
-    (line.warehouseStocks ?? []).map((stock) => [stock.warehouseId, stock]),
-  );
+function orderLineToForm(line: OrderItemDetail, includeOwnReservation = false): OrderItemFormData {
   const allocations = line.warehouseAllocations ?? [];
+  const ownAllocatedByWarehouse = new Map(
+    allocations.map((allocation) => [allocation.warehouseId, allocation.allocated]),
+  );
+  const stock = (line.warehouseStocks ?? []).map((entry) => {
+    const ownAllocated = includeOwnReservation
+      ? (ownAllocatedByWarehouse.get(entry.warehouseId) ?? 0)
+      : 0;
+    return {
+      warehouseId: entry.warehouseId,
+      warehouseCode: entry.warehouseCode,
+      warehouseName: entry.warehouseName,
+      quantity: entry.quantity,
+      reserved: Math.max(0, entry.reserved - ownAllocated),
+      available: entry.available + ownAllocated,
+    };
+  });
+  const effectiveAvailableByWarehouse = new Map(
+    stock.map((entry) => [entry.warehouseId, entry.available]),
+  );
   return {
     productId: line.productId,
     productCode: line.productCode,
@@ -184,19 +200,15 @@ function orderLineToForm(line: OrderItemDetail): OrderItemFormData {
     sellByLot: line.sellByLot,
     lotType: line.lotType ?? null,
     unitsPerLot: line.unitsPerLot ?? null,
-    stock: (line.warehouseStocks ?? []).map((stock) => ({
-      warehouseId: stock.warehouseId,
-      warehouseCode: stock.warehouseCode,
-      warehouseName: stock.warehouseName,
-      quantity: stock.quantity,
-      reserved: stock.reserved,
-      available: stock.available,
-    })),
+    stock,
     warehouseAllocations: allocations.map((allocation) => ({
       warehouseId: allocation.warehouseId,
       warehouseCode: allocation.warehouseCode,
       warehouseName: allocation.warehouseName,
-      available: stockByWarehouse.get(allocation.warehouseId)?.available ?? allocation.available,
+      available:
+        effectiveAvailableByWarehouse.get(allocation.warehouseId) ??
+        allocation.available +
+          (includeOwnReservation ? (ownAllocatedByWarehouse.get(allocation.warehouseId) ?? 0) : 0),
       allocated: allocation.allocated,
     })),
   };

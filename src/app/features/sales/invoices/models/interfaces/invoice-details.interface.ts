@@ -24,6 +24,14 @@ export interface InvoiceLineDetail {
     available: number;
     allocated: number;
   }[];
+  warehouseStocks?: {
+    warehouseId: string;
+    warehouseCode: string;
+    warehouseName: string;
+    quantity: number;
+    reserved: number;
+    available: number;
+  }[];
   returnedQuantity: number;
 }
 

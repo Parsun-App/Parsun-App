@@ -2,7 +2,7 @@ import { NavigationHistoryService } from '@core/navigation/navigation-history.se
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { ComponentFixture, TestBed, TestBedStatic } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { ActivatedRoute, Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { signal, NO_ERRORS_SCHEMA } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import { MessageService } from 'primeng/api';
@@ -85,7 +85,10 @@ describe('ProductsDetailsPageComponent', () => {
       providers: [
         { provide: AuthorizationService, useValue: { can: () => true } },
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => id } } } },
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: of(convertToParamMap(id ? { id } : {})) },
+        },
         { provide: ProductApplicationService, useValue: mockService },
         { provide: ProductPhotoService, useValue: mockPhotoService },
         MessageService,

@@ -2,7 +2,7 @@
   "sales.orders.reviewStockBeforeConfirming": "Revise el stock antes de confirmar el pedido",
   "sales.orders.reviewStockAndPaymentBeforeContinuing": "Revise el stock y los datos de pago antes de continuar",
   "sales.orders.reviewPaymentBeforeContinuing": "Revise los datos de pago antes de continuar",
-  "sales.orders.theInvoiceTotalExceedsTheAvailableCreditByFormatted": "El total de la factura ({{total}}) excede el crédito disponible ({{availableCredit}}) por {{deficit}}.",
+  "sales.orders.theInvoiceTotalExceedsTheAvailableCreditByFormatted": "El total de la factura ({{total}}) excede el crédito disponible ({{availableCredit}}) por {{deficit}}. Crédito excedido actual: {{currentExceededCredit}}. Crédito excedido total: {{exceededCredit}}.",
   "sales.orders.confirmationStockNotice": "Al confirmar el pedido se descontará su stock reservado de los almacenes asignados.",
   "sales.orders.unableToConfirm": "No se puede confirmar el pedido",
   "sales.orders.insufficientConfirmationStock": "No hay stock suficiente en uno o más almacenes asignados. Revise las cantidades antes de confirmar.",
@@ -104,5 +104,7 @@
   "sales.orders.createOrderAction": "Crear Pedido",
   "sales.orders.saveOrder": "Guardar Pedido",
   "sales.orders.editOrderWithNumber": "Editar Pedido ${number}",
-  "sales.orders.customerDraftStockNotice": "Este pedido fue creado desde el portal del cliente. Asigna el stock por almacén en cada línea antes de confirmarlo."
+  "sales.orders.customerDraftStockNotice": "Este pedido fue creado desde el portal del cliente. Asigna el stock por almacén en cada línea antes de confirmarlo.",
+  "sales.orders.exceededCredit": "Crédito Excedido",
+  "sales.orders.currentExceededCredit": "Excedido actual"
 }

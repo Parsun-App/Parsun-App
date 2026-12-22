@@ -77,14 +77,12 @@ export class NotificationBellComponent implements OnDestroy {
 
   togglePanel(event: Event): void {
     this.panel.toggle(event);
-    if (this.notifications().length === 0) {
-      this.loadNotifications();
-    }
   }
 
   onPanelShow(): void {
     alignPopoverToFixedTrigger(this.panel);
     alignPopoverArrowToTrigger(this.panel);
+    this.loadNotifications();
   }
 
   loadNotifications(): void {
@@ -92,6 +90,7 @@ export class NotificationBellComponent implements OnDestroy {
     this.api.list(true).subscribe({
       next: (data) => {
         this.notifications.set(data);
+        this.unreadCount.set(data.length);
         this.loading.set(false);
       },
       error: () => this.loading.set(false),

@@ -40,7 +40,7 @@ export class ConfirmOrderDialogComponent implements OnChanges {
   readonly submitting = signal(false);
   readonly minimums = signal<Map<string, number>>(new Map());
   readonly error = signal<string | null>(null);
-  readonly stock = computed(() => reviewDocumentStock(orderStockLines(this.details())));
+  readonly stock = computed(() => reviewDocumentStock(orderStockLines(this.details()), true));
   readonly confirmationModel = computed<DocumentConfirmationModel>(() => {
     const order = this.details();
     const rows = this.stock().rows.map((row) => ({
@@ -115,7 +115,9 @@ export class ConfirmOrderDialogComponent implements OnChanges {
 
   private loadMinimums(details: OrderDetails): void {
     const ids = [
-      ...new Set(reviewDocumentStock(orderStockLines(details)).rows.map((row) => row.productId)),
+      ...new Set(
+        reviewDocumentStock(orderStockLines(details), true).rows.map((row) => row.productId),
+      ),
     ];
     if (!ids.length) {
       this.minimums.set(new Map());

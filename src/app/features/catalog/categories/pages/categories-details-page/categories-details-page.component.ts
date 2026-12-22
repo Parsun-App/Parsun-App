@@ -3,9 +3,18 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
-import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { distinctUntilChanged, map } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import { DetailActionsMenuComponent } from '@shared/components/details/detail-actions-menu/detail-actions-menu.component';
@@ -47,6 +56,7 @@ export class CategoriesDetailsPageComponent implements OnInit {
   private readonly navigationHistory = inject(NavigationHistoryService);
   private service = inject(CategoryApplicationService);
   private route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private router = inject(Router);
   private messageService = inject(MessageService);
   private readonly deletion = inject(DeleteDialogService);
@@ -55,10 +65,15 @@ export class CategoriesDetailsPageComponent implements OnInit {
   loading = signal(false);
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.loadCategory(id);
-    }
+    this.route.paramMap
+      .pipe(
+        map((params) => params.get('id')),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((id) => {
+        if (id) this.loadCategory(id);
+      });
   }
 
   private loadCategory(id: string): void {

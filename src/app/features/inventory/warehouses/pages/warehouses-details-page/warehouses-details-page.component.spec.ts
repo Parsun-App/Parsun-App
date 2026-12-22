@@ -1,7 +1,7 @@
 import { provideRouter } from '@angular/router';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,7 +41,10 @@ describe('WarehousesDetailsPageComponent', () => {
       providers: [
         provideRouter([]),
         { provide: AuthorizationService, useValue: { can: () => true } },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'wh-001' } } } },
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: of(convertToParamMap({ id: 'wh-001' })) },
+        },
         { provide: WarehouseApplicationService, useValue: service },
         MessageService,
       ],

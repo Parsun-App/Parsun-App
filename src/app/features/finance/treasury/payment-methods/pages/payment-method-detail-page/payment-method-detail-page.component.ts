@@ -3,9 +3,18 @@ import { LocalizedDatePipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ActivatedRoute, Router } from '@angular/router';
+import { distinctUntilChanged, map } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -47,6 +56,7 @@ import { BackButtonComponent } from '@shared/components/ui/back-button/back-butt
 export class PaymentMethodDetailPageComponent implements OnInit {
   private readonly navigationHistory = inject(NavigationHistoryService);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly service = inject(PaymentMethodApplicationService);
   private readonly messageService = inject(MessageService);
@@ -56,20 +66,29 @@ export class PaymentMethodDetailPageComponent implements OnInit {
   readonly loading = this.service.loading;
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.service.loadPaymentMethodById(id).subscribe({
-        error: () => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Error al cargar el método de pago. Es posible que no exista.',
-            life: 5000,
-          });
-          this.router.navigate(['/finance/treasury/payment-methods']);
-        },
+    this.route.paramMap
+      .pipe(
+        map((params) => params.get('id')),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((id) => {
+        if (id) this.loadPaymentMethod(id);
       });
-    }
+  }
+
+  private loadPaymentMethod(id: string): void {
+    this.service.loadPaymentMethodById(id).subscribe({
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Error al cargar el método de pago. Es posible que no exista.',
+          life: 5000,
+        });
+        this.router.navigate(['/finance/treasury/payment-methods']);
+      },
+    });
   }
 
   onBack(): void {

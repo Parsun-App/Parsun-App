@@ -2,9 +2,9 @@ import { provideRouter } from '@angular/router';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { ComponentFixture, TestBed, TestBedStatic } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { signal, NO_ERRORS_SCHEMA } from '@angular/core';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -21,6 +21,7 @@ describe('InvoiceDetailPageComponent', () => {
   let mockService: Partial<InvoiceApplicationService>;
   let router: Router;
   let messageService: MessageService;
+  let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   const mockInvoice = {
     id: 'inv-001',
@@ -51,6 +52,7 @@ describe('InvoiceDetailPageComponent', () => {
   beforeEach(() => {
     authorization.can.mockReset();
     authorization.can.mockReturnValue(true);
+    paramMap$ = new BehaviorSubject(convertToParamMap({ id: 'inv-001' }));
     mockService = {
       loadById: vi.fn().mockReturnValue(of(mockInvoice)),
       currentInvoice: signal(mockInvoice),
@@ -64,7 +66,7 @@ describe('InvoiceDetailPageComponent', () => {
       providers: [
         provideRouter([]),
         { provide: AuthorizationService, useValue: authorization },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'inv-001' } } } },
+        { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
         { provide: InvoiceApplicationService, useValue: mockService },
         MessageService,
         ConfirmationService,
@@ -87,6 +89,13 @@ describe('InvoiceDetailPageComponent', () => {
   it('should load invoice on init', () => {
     fixture.detectChanges();
     expect(mockService.loadById).toHaveBeenCalledWith('inv-001');
+  });
+
+  it('should reload the invoice when the route id changes', () => {
+    fixture.detectChanges();
+    paramMap$.next(convertToParamMap({ id: 'inv-002' }));
+    expect(mockService.loadById).toHaveBeenCalledWith('inv-002');
+    expect(mockService.loadById).toHaveBeenCalledTimes(2);
   });
 
   it('should navigate back to /facturas', () => {

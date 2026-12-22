@@ -3,6 +3,7 @@ import { LanguageService } from '@core/i18n/language.service';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { LocalizedCurrencyPipe, LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { TranslationService } from '@core/i18n/translation.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -99,6 +100,7 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   readonly locale = inject(LanguageService).locale;
 
   private readonly api = inject(QuoteApiService);
+  private readonly translations = inject(TranslationService);
   private requestVersion = 0;
   private readonly receivablesApi = inject(ReceivablesApiService);
   private readonly balanceApi = inject(CustomerBalanceApiService);
@@ -121,6 +123,7 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly lines = signal<LineWithStockInfo[]>([]);
+  readonly hoveredProduct = signal<string | null>(null);
   readonly quoteInfo = signal<{ number: string; customerName: string; subtotal: number } | null>(
     null,
   );
@@ -141,6 +144,28 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
 
   readonly totalAmount = computed(() => this.quoteInfo()?.subtotal ?? 0);
 
+  readonly currentExceededCredit = computed(() => {
+    const status = this.creditStatus();
+    if (!status || this.paymentType() !== PaymentType.CREDIT) return 0;
+    if (status.pendingBalance === undefined) return 0;
+    const pending = Number(status.pendingBalance ?? 0);
+    const balance = Number(status.customerBalance ?? 0);
+    return Math.max(0, Number((pending - status.creditLimit - balance).toFixed(2)));
+  });
+
+  readonly newExceededCredit = computed(() => {
+    const status = this.creditStatus();
+    if (!status || this.paymentType() !== PaymentType.CREDIT) return 0;
+    const total = this.totalAmount();
+    const pending = Number(status.pendingBalance ?? 0);
+    const balance = Number(status.customerBalance ?? 0);
+    const exceeded =
+      status.pendingBalance !== undefined
+        ? pending + total - status.creditLimit - balance
+        : total - status.availableCredit;
+    return Math.max(0, Number(exceeded.toFixed(2)));
+  });
+
   readonly creditWarningMessage = computed(() => {
     const status = this.creditStatus();
     if (!status || this.paymentType() !== PaymentType.CREDIT) return null;
@@ -152,7 +177,13 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
     if (total > status.availableCredit) {
       const deficit = total - status.availableCredit;
       parts.push(
-        `El total (${total.toLocaleString()}) excede el crédito disponible (${status.availableCredit.toLocaleString()}) por ${deficit.toLocaleString()}.`,
+        this.translations.t('sales.orders.theInvoiceTotalExceedsTheAvailableCreditByFormatted', {
+          total: total.toLocaleString(),
+          availableCredit: status.availableCredit.toLocaleString(),
+          deficit: deficit.toLocaleString(),
+          currentExceededCredit: this.currentExceededCredit().toLocaleString(),
+          exceededCredit: this.newExceededCredit().toLocaleString(),
+        }),
       );
     }
 
@@ -251,6 +282,10 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
       }
       return updated;
     });
+  }
+
+  groupKey(line: { productCode: string; productName: string }): string {
+    return `${line.productCode}\u0000${line.productName}`;
   }
 
   ngOnChanges(): void {

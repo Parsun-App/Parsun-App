@@ -103,6 +103,28 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
   readonly creditStatus = signal<CreditStatusResponse | null>(null);
   readonly creditLoading = signal(false);
 
+  readonly currentExceededCredit = computed(() => {
+    const status = this.creditStatus();
+    if (!status || this.paymentType() !== PaymentType.CREDIT) return 0;
+    if (status.pendingBalance === undefined) return 0;
+    const pending = Number(status.pendingBalance ?? 0);
+    const balance = Number(status.customerBalance ?? 0);
+    return Math.max(0, Number((pending - status.creditLimit - balance).toFixed(2)));
+  });
+
+  readonly newExceededCredit = computed(() => {
+    const status = this.creditStatus();
+    if (!status || this.paymentType() !== PaymentType.CREDIT) return 0;
+    const total = this.totalAmount();
+    const pending = Number(status.pendingBalance ?? 0);
+    const balance = Number(status.customerBalance ?? 0);
+    const exceeded =
+      status.pendingBalance !== undefined
+        ? pending + total - status.creditLimit - balance
+        : total - status.availableCredit;
+    return Math.max(0, Number(exceeded.toFixed(2)));
+  });
+
   readonly creditWarningMessage = computed(() => {
     const status = this.creditStatus();
     if (!status || this.paymentType() !== PaymentType.CREDIT) return null;
@@ -117,6 +139,8 @@ export class ConvertToInvoiceDialogComponent implements OnChanges {
           total: total.toLocaleString(),
           availableCredit: status.availableCredit.toLocaleString(),
           deficit: deficit.toLocaleString(),
+          exceededCredit: this.newExceededCredit().toLocaleString(),
+          currentExceededCredit: this.currentExceededCredit().toLocaleString(),
         }),
       );
     }

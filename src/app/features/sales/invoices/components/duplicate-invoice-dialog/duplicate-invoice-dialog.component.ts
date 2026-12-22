@@ -129,8 +129,7 @@ export class DuplicateInvoiceDialogComponent implements OnChanges {
 
   private mapLineWithStock(line: InvoiceLineDetail): LineWithStockInfo {
     const allocations: AllocationWithStock[] = line.warehouseAllocations.map((wa) => {
-      const inflatedAvailable = wa.available;
-      const realAvailable = inflatedAvailable - wa.allocated;
+      const realAvailable = wa.available;
       const availableAfterReserve = realAvailable - wa.allocated;
       const wouldBeNegative = availableAfterReserve < -0.000001;
 

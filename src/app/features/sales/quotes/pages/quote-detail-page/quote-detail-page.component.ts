@@ -8,9 +8,11 @@ import { quoteStatusVariant } from '@features/sales/quotes/models/quote-status.p
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ActivatedRoute, Router } from '@angular/router';
+import { distinctUntilChanged, map } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { MessageService } from 'primeng/api';
@@ -82,6 +84,7 @@ export class QuoteDetailPageComponent implements OnInit {
   private readonly actionDialogs = inject(ActionDialogService);
   private readonly cancellation = inject(CancelDialogService);
   private readonly pdfViewerService = inject(PdfViewerService);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     effect(() => {
@@ -115,20 +118,29 @@ export class QuoteDetailPageComponent implements OnInit {
   readonly quoteForDialog = computed(() => this.quote() as unknown as QuoteList | null);
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.quoteService.loadById(id).subscribe({
-        error: () => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Error al cargar el presupuesto. Es posible que no exista.',
-            life: 5000,
-          });
-          this.router.navigate(['/sales/quotes']);
-        },
+    this.route.paramMap
+      .pipe(
+        map((params) => params.get('id')),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((id) => {
+        if (id) this.loadQuote(id);
       });
-    }
+  }
+
+  private loadQuote(id: string): void {
+    this.quoteService.loadById(id).subscribe({
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Error al cargar el presupuesto. Es posible que no exista.',
+          life: 5000,
+        });
+        this.router.navigate(['/sales/quotes']);
+      },
+    });
   }
 
   onDownloadPdf(): void {

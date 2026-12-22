@@ -103,6 +103,16 @@
   color: #171715;
 }
 
+.p-datatable-tbody > tr.doc-group-hovered {
+  background: var(--table-row-hover-bg) !important;
+  color: var(--table-row-hover-color);
+}
+
+:root:not(.my-app-dark) .p-datatable-tbody > tr.doc-group-hovered {
+  background: #f0f0ed !important;
+  color: #171715;
+}
+
 .p-paginator {
   padding: 1rem;
 }
