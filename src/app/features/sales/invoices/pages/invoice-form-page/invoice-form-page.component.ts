@@ -448,32 +448,59 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
         this.dueDate.set(invoice.dueDate ? this.fromIsoDate(invoice.dueDate) : null);
         this.loadCreditStatus(invoice.customerId);
         this.resolveSingleWarehouse(invoice.customerId);
-        const loadedItems: OrderItemFormData[] = invoice.lines.map((item) => ({
-          productId: item.productId,
-          productCode: item.productCode,
-          productName: item.productName,
-          quantity: item.quantity,
-          unitPrice: item.unitPrice,
-          baseUnit: item.baseUnit,
-          sellByLot: item.sellByLot,
-          lotType: (item.lotType as LotType | null | undefined) ?? null,
-          unitsPerLot: item.unitsPerLot ?? null,
-          stock: item.warehouseAllocations.map((a) => ({
-            warehouseId: a.warehouseId,
-            warehouseCode: a.warehouseCode,
-            warehouseName: a.warehouseName,
-            quantity: a.quantity,
-            reserved: a.reserved,
-            available: a.available,
-          })),
-          warehouseAllocations: item.warehouseAllocations.map((a) => ({
-            warehouseId: a.warehouseId,
-            warehouseCode: a.warehouseCode,
-            warehouseName: a.warehouseName,
-            available: a.available,
-            allocated: a.allocated,
-          })),
-        }));
+        const loadedItems: OrderItemFormData[] = invoice.lines.map((item) => {
+          const allocationsByWarehouse = new Map(
+            item.warehouseAllocations.map((allocation) => [
+              allocation.warehouseId,
+              allocation.allocated,
+            ]),
+          );
+          const stockSource = item.warehouseStocks?.length
+            ? item.warehouseStocks
+            : item.warehouseAllocations.map((allocation) => ({
+                warehouseId: allocation.warehouseId,
+                warehouseCode: allocation.warehouseCode,
+                warehouseName: allocation.warehouseName,
+                quantity: allocation.quantity,
+                reserved: allocation.reserved,
+                available: allocation.available,
+              }));
+          const stock = stockSource.map((entry) => {
+            const ownAllocated = allocationsByWarehouse.get(entry.warehouseId) ?? 0;
+            return {
+              warehouseId: entry.warehouseId,
+              warehouseCode: entry.warehouseCode,
+              warehouseName: entry.warehouseName,
+              quantity: entry.quantity,
+              reserved: Math.max(0, entry.reserved - ownAllocated),
+              available: entry.available + ownAllocated,
+            };
+          });
+          const effectiveAvailableByWarehouse = new Map(
+            stock.map((entry) => [entry.warehouseId, entry.available]),
+          );
+          return {
+            productId: item.productId,
+            productCode: item.productCode,
+            productName: item.productName,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            baseUnit: item.baseUnit,
+            sellByLot: item.sellByLot,
+            lotType: (item.lotType as LotType | null | undefined) ?? null,
+            unitsPerLot: item.unitsPerLot ?? null,
+            stock,
+            warehouseAllocations: item.warehouseAllocations.map((allocation) => ({
+              warehouseId: allocation.warehouseId,
+              warehouseCode: allocation.warehouseCode,
+              warehouseName: allocation.warehouseName,
+              available:
+                effectiveAvailableByWarehouse.get(allocation.warehouseId) ??
+                allocation.available + allocation.allocated,
+              allocated: allocation.allocated,
+            })),
+          };
+        });
         this.items.set(loadedItems);
         this.initialItemsSnapshot.set(this.itemsSnapshot(loadedItems));
       },

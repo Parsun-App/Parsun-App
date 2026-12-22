@@ -48,21 +48,37 @@
                   {{ resolveProductName(item.productId) }}
                 </span>
                 @if (showStockDetails() && item.stock && item.stock.length > 0) {
-                  <span class="text-xs text-surface-400 dark:text-surface-500 leading-snug">
-                    {{ 'shared.availableStock' | translate }}:
-                    @if (isLotItem(item)) {
-                      {{ availableLots(item) }} {{ lotTypeLabel(item) }}
-                    } @else {
-                      {{ getItemTotalAvailable(item) | stockQuantity: item.baseUnit }}
-                    }
-                    <span class="mx-1">·</span>
-                    {{ 'shared.reservedStock' | translate }}:
-                    @if (isLotItem(item)) {
-                      {{ reservedLots(item) }} {{ lotTypeLabel(item) }}
-                    } @else {
-                      {{ getItemTotalReserved(item) | stockQuantity: item.baseUnit }}
-                    }
-                  </span>
+                  <div class="mt-1 flex flex-wrap items-center gap-2">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                    >
+                      <i class="pi pi-box text-[10px]"></i>
+                      <span class="font-medium opacity-80">{{
+                        'shared.availableStock' | translate
+                      }}</span>
+                      <span class="font-mono text-sm font-bold">
+                        @if (isLotItem(item)) {
+                          {{ availableLots(item) }} {{ lotTypeLabel(item) }}
+                        } @else {
+                          {{ getItemTotalAvailable(item) | stockQuantity: item.baseUnit }}
+                        }
+                      </span>
+                    </span>
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                    >
+                      <span class="font-medium opacity-80">{{
+                        'shared.reservedStock' | translate
+                      }}</span>
+                      <span class="font-mono text-sm font-bold">
+                        @if (isLotItem(item)) {
+                          {{ reservedLots(item) }} {{ lotTypeLabel(item) }}
+                        } @else {
+                          {{ getItemTotalReserved(item) | stockQuantity: item.baseUnit }}
+                        }
+                      </span>
+                    </span>
+                  </div>
                 }
                 @if (stockMultiplier() > 1) {
                   <span
@@ -190,21 +206,37 @@
                   {{ resolveProductName(item.productId) }}
                 </span>
                 @if (showStockDetails() && item.stock && item.stock.length > 0) {
-                  <span class="text-xs text-surface-400 dark:text-surface-500 leading-snug">
-                    {{ 'shared.availableStock' | translate }}:
-                    @if (isLotItem(item)) {
-                      {{ availableLots(item) }} {{ lotTypeLabel(item) }}
-                    } @else {
-                      {{ getItemTotalAvailable(item) | stockQuantity: item.baseUnit }}
-                    }
-                    <span class="mx-1">·</span>
-                    {{ 'shared.reservedStock' | translate }}:
-                    @if (isLotItem(item)) {
-                      {{ reservedLots(item) }} {{ lotTypeLabel(item) }}
-                    } @else {
-                      {{ getItemTotalReserved(item) | stockQuantity: item.baseUnit }}
-                    }
-                  </span>
+                  <div class="mt-1 flex flex-wrap items-center gap-2">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                    >
+                      <i class="pi pi-box text-[10px]"></i>
+                      <span class="font-medium opacity-80">{{
+                        'shared.availableStock' | translate
+                      }}</span>
+                      <span class="font-mono text-sm font-bold">
+                        @if (isLotItem(item)) {
+                          {{ availableLots(item) }} {{ lotTypeLabel(item) }}
+                        } @else {
+                          {{ getItemTotalAvailable(item) | stockQuantity: item.baseUnit }}
+                        }
+                      </span>
+                    </span>
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                    >
+                      <span class="font-medium opacity-80">{{
+                        'shared.reservedStock' | translate
+                      }}</span>
+                      <span class="font-mono text-sm font-bold">
+                        @if (isLotItem(item)) {
+                          {{ reservedLots(item) }} {{ lotTypeLabel(item) }}
+                        } @else {
+                          {{ getItemTotalReserved(item) | stockQuantity: item.baseUnit }}
+                        }
+                      </span>
+                    </span>
+                  </div>
                 }
                 @if (stockMultiplier() > 1) {
                   <span

@@ -11,6 +11,7 @@ import { PermissionDirective } from '@features/platform/auth/authorization/direc
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnInit,
   computed,
   effect,
@@ -18,6 +19,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -37,7 +39,7 @@ import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-
 import { OrderApplicationService } from '@features/sales/orders/services/application/order-application.service';
 import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
 import { LinkedDocument } from '@shared/models/interfaces/linked-document.interface';
-import { catchError, of } from 'rxjs';
+import { catchError, distinctUntilChanged, map, of } from 'rxjs';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import {
   OrderStatus,
@@ -96,6 +98,7 @@ export class OrderDetailPageComponent implements OnInit {
   private readonly deletion = inject(DeleteDialogService);
   private readonly actionDialogs = inject(ActionDialogService);
   private readonly pdfViewerService = inject(PdfViewerService);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     effect(() => {
@@ -130,20 +133,29 @@ export class OrderDetailPageComponent implements OnInit {
   readonly orderForDialog = computed(() => this.order() as unknown as OrderList | null);
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.orderService.loadById(id).subscribe({
-        error: () => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Error al cargar el pedido. Es posible que no exista.',
-            life: 5000,
-          });
-          this.router.navigate(['/sales/orders']);
-        },
+    this.route.paramMap
+      .pipe(
+        map((params) => params.get('id')),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((id) => {
+        if (id) this.loadOrder(id);
       });
-    }
+  }
+
+  private loadOrder(id: string): void {
+    this.orderService.loadById(id).subscribe({
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Error al cargar el pedido. Es posible que no exista.',
+          life: 5000,
+        });
+        this.router.navigate(['/sales/orders']);
+      },
+    });
   }
 
   onDownloadPdf(): void {

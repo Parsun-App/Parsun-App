@@ -28,7 +28,10 @@ describe('CustomerBalancePageComponent', () => {
     getAll: ReturnType<typeof vi.fn>;
     getById: ReturnType<typeof vi.fn>;
   };
-  let receivablesApi: { getCustomerPaymentHistory: ReturnType<typeof vi.fn> };
+  let receivablesApi: {
+    getCustomerPaymentHistory: ReturnType<typeof vi.fn>;
+    getCreditStatus: ReturnType<typeof vi.fn>;
+  };
   let selection: { open: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
@@ -47,7 +50,10 @@ describe('CustomerBalancePageComponent', () => {
       getAll: vi.fn().mockReturnValue(NEVER),
       getById: vi.fn().mockReturnValue(NEVER),
     };
-    receivablesApi = { getCustomerPaymentHistory: vi.fn().mockReturnValue(NEVER) };
+    receivablesApi = {
+      getCustomerPaymentHistory: vi.fn().mockReturnValue(NEVER),
+      getCreditStatus: vi.fn().mockReturnValue(NEVER),
+    };
     selection = { open: vi.fn() };
 
     await TestBed.configureTestingModule({

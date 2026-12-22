@@ -2,9 +2,9 @@ import { provideRouter } from '@angular/router';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { ComponentFixture, TestBed, TestBedStatic } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { Component, signal, NO_ERRORS_SCHEMA, WritableSignal } from '@angular/core';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -21,6 +21,7 @@ describe('OrderDetailPageComponent', () => {
   let messageService: MessageService;
   let httpMock: HttpTestingController;
   let currentOrderSignal: WritableSignal<OrderDetails>;
+  let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   const mockOrder: OrderDetails = {
     id: 'ord-001',
@@ -67,6 +68,7 @@ describe('OrderDetailPageComponent', () => {
 
   beforeEach(() => {
     currentOrderSignal = signal(mockOrder);
+    paramMap$ = new BehaviorSubject(convertToParamMap({ id: 'ord-001' }));
     mockService = {
       loadById: vi.fn().mockReturnValue(of(mockOrder)),
       currentOrder: currentOrderSignal,
@@ -81,7 +83,7 @@ describe('OrderDetailPageComponent', () => {
       providers: [
         provideRouter([]),
         { provide: AuthorizationService, useValue: { can: () => true } },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'ord-001' } } } },
+        { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
         { provide: OrderApplicationService, useValue: mockService },
         MessageService,
         provideHttpClient(),
@@ -110,6 +112,13 @@ describe('OrderDetailPageComponent', () => {
   it('should load order on init', () => {
     fixture.detectChanges();
     expect(mockService.loadById).toHaveBeenCalledWith('ord-001');
+  });
+
+  it('should reload the order when the route id changes', () => {
+    fixture.detectChanges();
+    paramMap$.next(convertToParamMap({ id: 'ord-002' }));
+    expect(mockService.loadById).toHaveBeenCalledWith('ord-002');
+    expect(mockService.loadById).toHaveBeenCalledTimes(2);
   });
 
   it('should navigate back to /pedidos', () => {

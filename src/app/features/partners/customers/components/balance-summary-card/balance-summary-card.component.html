@@ -3,7 +3,7 @@
     <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
       <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
         <ng-content select="[filter]" />
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
           <div class="flex flex-col gap-1">
             <p
               class="text-xs text-surface-500 dark:text-surface-400 uppercase tracking-widest font-semibold"
@@ -24,6 +24,20 @@
               {{
                 customerBalance()?.totalBalance ?? 0 | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
               }}
+            </p>
+          </div>
+          <div class="flex flex-col gap-1">
+            <p
+              class="text-xs text-surface-500 dark:text-surface-400 uppercase tracking-widest font-semibold"
+            >
+              {{ 'partners.customers.exceededCredit' | translate }}
+            </p>
+            <p
+              class="text-2xl sm:text-3xl font-extrabold tracking-tight"
+              [class.text-red-600]="exceededCredit() > 0"
+              [class.text-surface-500]="exceededCredit() <= 0"
+            >
+              {{ exceededCredit() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
             </p>
           </div>
         </div>

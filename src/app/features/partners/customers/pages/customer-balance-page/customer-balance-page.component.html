@@ -6,7 +6,11 @@
         [subtitle]="'partners.customers.balanceAndMovementsOverview' | translate"
       />
 
-      <app-balance-summary-card [customerBalance]="balance()" [pendingBalance]="pendingBalance()">
+      <app-balance-summary-card
+        [customerBalance]="balance()"
+        [pendingBalance]="pendingBalance()"
+        [exceededCredit]="exceededCredit()"
+      >
         <app-list-filter
           #balanceFilter
           filter

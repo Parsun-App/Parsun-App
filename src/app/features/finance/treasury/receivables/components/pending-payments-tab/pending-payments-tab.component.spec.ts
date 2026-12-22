@@ -84,6 +84,31 @@ describe('PendingPaymentsTabComponent', () => {
     expect(handled).toHaveBeenCalledWith('payment-1');
   });
 
+  it('reopens the same focused payment after the focus is cleared', () => {
+    fixture.componentRef.setInput('focusPaymentId', 'payment-1');
+    fixture.detectChanges();
+    expect(component.approveDialogVisible()).toBe(true);
+
+    component.approveDialogVisible.set(false);
+    fixture.componentRef.setInput('focusPaymentId', null);
+    fixture.detectChanges();
+    fixture.componentRef.setInput('focusPaymentId', 'payment-1');
+    fixture.detectChanges();
+
+    expect(component.approveDialogVisible()).toBe(true);
+  });
+
+  it('reloads pending payments when the focused payment is not loaded yet', () => {
+    api.listPendingPayments.mockReturnValueOnce(of([])).mockReturnValue(of([payment]));
+    fixture.componentRef.setInput('focusPaymentId', 'payment-1');
+
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(api.listPendingPayments).toHaveBeenCalledTimes(2);
+    expect(component.approveDialogVisible()).toBe(true);
+  });
+
   it('should delegate the selected payment to both validation dialogs', () => {
     component.openApprove(payment);
 

@@ -43,6 +43,8 @@ import { FormHeaderComponent, FormActionsComponent } from '@core/forms/component
 import { ListContainerComponent } from '@shared/components/list';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { skip } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { MessageService, ConfirmationService, SortEvent } from 'primeng/api';
@@ -248,6 +250,7 @@ export class DepartmentsPageComponent {
   constructor() {
     this.view.set(this.route.snapshot.data['view'] ?? 'list');
     this.load();
+    this.route.paramMap.pipe(skip(1), takeUntilDestroyed()).subscribe(() => this.load());
   }
   load(): void {
     this.loading.set(true);

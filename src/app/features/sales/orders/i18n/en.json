@@ -2,7 +2,7 @@
   "sales.orders.reviewStockBeforeConfirming": "Review stock before confirming the order",
   "sales.orders.reviewStockAndPaymentBeforeContinuing": "Review stock and payment details before continuing",
   "sales.orders.reviewPaymentBeforeContinuing": "Review the payment details before continuing",
-  "sales.orders.theInvoiceTotalExceedsTheAvailableCreditByFormatted": "The invoice total ({{total}}) exceeds available credit ({{availableCredit}}) by {{deficit}}.",
+  "sales.orders.theInvoiceTotalExceedsTheAvailableCreditByFormatted": "The invoice total ({{total}}) exceeds available credit ({{availableCredit}}) by {{deficit}}. Current exceeded credit: {{currentExceededCredit}}. Total exceeded credit: {{exceededCredit}}.",
   "sales.orders.confirmationStockNotice": "Confirming this order will deduct its reserved stock from the assigned warehouses.",
   "sales.orders.unableToConfirm": "Unable to confirm the order",
   "sales.orders.insufficientConfirmationStock": "Stock is insufficient in one or more assigned warehouses. Review the quantities before confirming.",
@@ -104,5 +104,7 @@
   "sales.orders.createOrderAction": "Create order",
   "sales.orders.saveOrder": "Save order",
   "sales.orders.editOrderWithNumber": "Edit Order ${number}",
-  "sales.orders.customerDraftStockNotice": "This order was created from the customer portal. Assign stock per warehouse on each line before confirming it."
+  "sales.orders.customerDraftStockNotice": "This order was created from the customer portal. Assign stock per warehouse on each line before confirming it.",
+  "sales.orders.exceededCredit": "Exceeded Credit",
+  "sales.orders.currentExceededCredit": "Current exceeded"
 }

@@ -980,17 +980,9 @@
 }
 
 @if (showAdvanceDialog()) {
-  <app-balance-movement-dialog
+  <app-advance-payment-dialog
     [visible]="showAdvanceDialog()"
-    titleKey="finance.treasury.receivables.recordAdvance3"
-    balanceLabelKey="finance.treasury.receivables.currentCustomerBalance"
-    amountLabelKey="finance.treasury.receivables.advanceAmount"
-    submitLabelKey="finance.treasury.receivables.recordAdvance3"
-    submitIcon="pi pi-plus-circle"
-    notesPlaceholderKey="finance.treasury.receivables.advanceReasonOptional"
-    permissionModule="FINANCE_RECEIVABLES"
     [balance]="balance()"
-    [maxAmount]="null"
     [loading]="creatingAdvance()"
     (visibleChange)="onAdvanceVisibleChange($event)"
     (submitted)="onAdvanceSubmitted($event)"

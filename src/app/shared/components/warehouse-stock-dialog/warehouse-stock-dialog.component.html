@@ -58,32 +58,35 @@
               entry.warehouseName
             }}</span>
             @if (showStockDetails()) {
-              <div
-                class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-surface-500 dark:text-surface-400"
-              >
-                <span>
-                  {{ 'shared.availableStock' | translate }}:
-                  @if (lotMode()) {
-                    <strong class="font-mono text-surface-700 dark:text-surface-200">
+              <div class="mt-1 flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                >
+                  <i class="pi pi-box text-[10px]"></i>
+                  <span class="font-medium opacity-80">{{
+                    'shared.availableStock' | translate
+                  }}</span>
+                  <span class="font-mono text-sm font-bold">
+                    @if (lotMode()) {
                       {{ availableLotsFor(entry) | localizedNumber: '1.0-0' }} {{ lotLabel() }}
-                    </strong>
-                  } @else {
-                    <strong class="font-mono text-surface-700 dark:text-surface-200">{{
-                      availableFor(entry, i) | localizedNumber: '1.0-3'
-                    }}</strong>
-                  }
+                    } @else {
+                      {{ availableFor(entry, i) | localizedNumber: '1.0-3' }}
+                    }
+                  </span>
                 </span>
-                <span>
-                  {{ 'shared.reservedStock' | translate }}:
-                  @if (lotMode()) {
-                    <strong class="font-mono text-surface-700 dark:text-surface-200">
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                >
+                  <span class="font-medium opacity-80">{{
+                    'shared.reservedStock' | translate
+                  }}</span>
+                  <span class="font-mono text-sm font-bold">
+                    @if (lotMode()) {
                       {{ reservedLotsFor(entry) | localizedNumber: '1.0-0' }} {{ lotLabel() }}
-                    </strong>
-                  } @else {
-                    <strong class="font-mono text-surface-700 dark:text-surface-200">{{
-                      entry.reserved | localizedNumber: '1.0-3'
-                    }}</strong>
-                  }
+                    } @else {
+                      {{ entry.reserved | localizedNumber: '1.0-3' }}
+                    }
+                  </span>
                 </span>
               </div>
             }

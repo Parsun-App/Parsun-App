@@ -242,10 +242,11 @@ describe('DuplicateInvoiceDialogComponent - visible', () => {
     expect(dialog.error()).toBe('Not found');
   });
 
-  it('should calculate realAvailable as available - allocated', async () => {
+  it('should use the backend available stock and preview the post-reserve quantity', async () => {
     await fixture.whenStable();
     const line = dialog.lines()[0];
-    expect(line.allocations[0].realAvailable).toBe(35);
+    expect(line.allocations[0].realAvailable).toBe(40);
+    expect(line.allocations[0].availableAfterReserve).toBe(35);
   });
 
   it('should set hasAnyNegativeStock when any allocation would be negative', async () => {
@@ -260,10 +261,10 @@ describe('DuplicateInvoiceDialogComponent - visible', () => {
               warehouseId: 'wh-001',
               warehouseCode: 'WH1',
               warehouseName: 'Central',
-              quantity: 50,
-              reserved: 10,
-              available: 40,
-              allocated: 30,
+              quantity: 10,
+              reserved: 8,
+              available: 2,
+              allocated: 5,
             },
           ],
         },

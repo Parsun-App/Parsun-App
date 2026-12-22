@@ -12,9 +12,11 @@ import {
   effect,
   input,
   output,
+  untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import {
   ListActionButtonsComponent,
@@ -43,6 +45,7 @@ const IMAGE_EXTENSION_PATTERN = /\.(png|jpe?g|gif|webp|svg|bmp)(\?.*)?$/i;
     LocalizedCurrencyPipe,
     CommonModule,
     TableModule,
+    TagModule,
     ListActionButtonsComponent,
     PdfViewerModalComponent,
     PendingPaymentDetailDialogComponent,
@@ -76,14 +79,26 @@ export class PendingPaymentsTabComponent implements OnInit, OnDestroy {
   readonly detailDialogVisible = signal(false);
   readonly detailPayment = signal<PendingPayment | null>(null);
   private readonly handledFocusId = signal<string | null>(null);
+  private readonly requestedFocusId = signal<string | null>(null);
   private voucherObjectUrl: string | null = null;
 
   constructor() {
     effect(() => {
       const focusId = this.focusPaymentId();
-      if (!focusId || focusId === this.handledFocusId()) return;
+      if (!focusId) {
+        this.handledFocusId.set(null);
+        this.requestedFocusId.set(null);
+        return;
+      }
+      if (focusId === this.handledFocusId()) return;
       const payment = this.payments().find((item) => item.id === focusId);
-      if (!payment) return;
+      if (!payment) {
+        if (this.requestedFocusId() !== focusId) {
+          this.requestedFocusId.set(focusId);
+          untracked(() => this.load());
+        }
+        return;
+      }
       this.handledFocusId.set(focusId);
       this.openApprove(payment);
       this.focusHandled.emit(focusId);

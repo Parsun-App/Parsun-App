@@ -101,19 +101,29 @@ export class StockAssignmentDialogComponent implements OnChanges {
     this.load();
   }
 
+  maxAllocation(lineIndex: number, entryIndex: number): number {
+    const line = this.lines()[lineIndex];
+    const entry = line?.entries[entryIndex];
+    if (!line || !entry) return 0;
+    const others = line.entries.reduce(
+      (sum, current, index) => (index === entryIndex ? sum : sum + current.allocated),
+      0,
+    );
+    return Math.max(0, Math.min(entry.available, line.quantity - others));
+  }
+
   updateAllocation(lineIndex: number, entryIndex: number, value: number | null): void {
+    const requested = value === null || value === undefined || !Number.isFinite(value) ? 0 : value;
+    const max = this.maxAllocation(lineIndex, entryIndex);
+    const allocated = Math.max(0, Math.min(requested, max));
     this.lines.update((lines) =>
       lines.map((line, currentLine) => {
         if (currentLine !== lineIndex) return line;
         return {
           ...line,
-          entries: line.entries.map((entry, currentEntry) => {
-            if (currentEntry !== entryIndex) return entry;
-            const requested =
-              value === null || value === undefined || !Number.isFinite(value) ? 0 : value;
-            const allocated = Math.max(0, Math.min(requested, entry.available));
-            return { ...entry, allocated };
-          }),
+          entries: line.entries.map((entry, currentEntry) =>
+            currentEntry === entryIndex ? { ...entry, allocated } : entry,
+          ),
         };
       }),
     );
@@ -216,6 +226,16 @@ export class StockAssignmentDialogComponent implements OnChanges {
     });
   }
 
+  private autoAssign(entries: WarehouseStockEntry[], requested: number): WarehouseStockEntry[] {
+    let remaining = Math.max(0, requested);
+    return entries.map((entry) => {
+      if (remaining <= QUANTITY_TOLERANCE) return { ...entry, allocated: 0 };
+      const allocated = Math.min(entry.available, remaining);
+      remaining -= allocated;
+      return { ...entry, allocated };
+    });
+  }
+
   private applyOrder(order: OrderDetails): void {
     this.documentNumber.set(`#${order.orderNumber}`);
     if (order.status !== 'CUSTOMER_DRAFT') {
@@ -231,26 +251,30 @@ export class StockAssignmentDialogComponent implements OnChanges {
             allocation.allocated,
           ]),
         );
+        const entries = (item.warehouseStocks ?? [])
+          .map((stock) => {
+            const ownAllocated = allocations.get(stock.warehouseId) ?? 0;
+            return {
+              warehouseId: stock.warehouseId,
+              warehouseCode: stock.warehouseCode,
+              warehouseName: stock.warehouseName,
+              quantity: stock.quantity,
+              reserved: nonNegative(stock.reserved - ownAllocated),
+              available: nonNegative(stock.available + ownAllocated),
+              allocated: ownAllocated,
+            };
+          })
+          .filter(
+            (entry) => entry.available > QUANTITY_TOLERANCE || entry.allocated > QUANTITY_TOLERANCE,
+          )
+          .sort((left, right) => right.available - left.available);
         return {
           productId: item.productId,
           productName: item.productName,
           productCode: item.productCode,
           quantity: item.quantity,
           unitPrice: item.unitPrice,
-          entries: (item.warehouseStocks ?? [])
-            .map((stock) => ({
-              warehouseId: stock.warehouseId,
-              warehouseCode: stock.warehouseCode,
-              warehouseName: stock.warehouseName,
-              quantity: stock.quantity,
-              reserved: stock.reserved,
-              available: nonNegative(stock.available),
-              allocated: allocations.get(stock.warehouseId) ?? 0,
-            }))
-            .filter(
-              (entry) =>
-                entry.available > QUANTITY_TOLERANCE || entry.allocated > QUANTITY_TOLERANCE,
-            ),
+          entries: this.autoAssign(entries, item.quantity),
         };
       }),
     );
@@ -271,26 +295,27 @@ export class StockAssignmentDialogComponent implements OnChanges {
             allocation.allocatedQuantity,
           ]),
         );
+        const entries = (line.warehouseStocks ?? [])
+          .map((stock) => ({
+            warehouseId: stock.warehouseId,
+            warehouseCode: '',
+            warehouseName: stock.warehouseName,
+            quantity: nonNegative(stock.available),
+            reserved: 0,
+            available: nonNegative(stock.available),
+            allocated: allocations.get(stock.warehouseId) ?? 0,
+          }))
+          .filter(
+            (entry) => entry.available > QUANTITY_TOLERANCE || entry.allocated > QUANTITY_TOLERANCE,
+          )
+          .sort((left, right) => right.available - left.available);
         return {
           productId: line.productId,
           productName: line.productName,
           productCode: line.productCode,
           quantity: line.quantity,
           unitPrice: line.unitPrice,
-          entries: (line.warehouseStocks ?? [])
-            .map((stock) => ({
-              warehouseId: stock.warehouseId,
-              warehouseCode: '',
-              warehouseName: stock.warehouseName,
-              quantity: nonNegative(stock.available),
-              reserved: 0,
-              available: nonNegative(stock.available),
-              allocated: allocations.get(stock.warehouseId) ?? 0,
-            }))
-            .filter(
-              (entry) =>
-                entry.available > QUANTITY_TOLERANCE || entry.allocated > QUANTITY_TOLERANCE,
-            ),
+          entries: this.autoAssign(entries, line.quantity),
         };
       }),
     );

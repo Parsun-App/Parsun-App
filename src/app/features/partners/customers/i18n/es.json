@@ -100,5 +100,6 @@
   "partners.customers.portal.passwordDigit": "La contraseña debe contener: número",
   "partners.customers.portal.passwordSpecial": "La contraseña debe contener: carácter especial",
   "partners.customers.portal.confirmPasswordRequired": "La confirmación de contraseña es requerida",
-  "partners.customers.portal.passwordsDoNotMatch": "Las contraseñas no coinciden"
+  "partners.customers.portal.passwordsDoNotMatch": "Las contraseñas no coinciden",
+  "partners.customers.exceededCredit": "Crédito Excedido"
 }

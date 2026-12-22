@@ -182,11 +182,169 @@ describe('StockAssignmentDialogComponent', () => {
     expect(component.isValid()).toBe(false);
   });
 
-  it('caps allocations at the available stock', () => {
+  it('caps allocations at the requested quantity', () => {
     const component = create('quote', quoteDetails.id);
 
     component.updateAllocation(0, 0, 1000);
 
-    expect(component.lines()[0].entries[0].allocated).toBe(57);
+    expect(component.lines()[0].entries[0].allocated).toBe(21);
+  });
+
+  it('auto-assigns stock from the warehouse with the most availability first', () => {
+    quoteApi.getById.mockReturnValueOnce(
+      of({
+        ...quoteDetails,
+        lines: [
+          {
+            ...quoteDetails.lines[0],
+            quantity: 25,
+            allocations: [],
+            warehouseStocks: [
+              { warehouseId: 'wh-small', warehouseName: 'Small', available: 5 },
+              { warehouseId: 'wh-large', warehouseName: 'Large', available: 20 },
+              { warehouseId: 'wh-medium', warehouseName: 'Medium', available: 10 },
+            ],
+          },
+        ],
+      }),
+    );
+
+    const component = create('quote', quoteDetails.id);
+    const entries = component.lines()[0].entries;
+
+    expect(entries.map((entry) => entry.warehouseId)).toEqual([
+      'wh-large',
+      'wh-medium',
+      'wh-small',
+    ]);
+    expect(entries.map((entry) => entry.allocated)).toEqual([20, 5, 0]);
+  });
+
+  it('reassigns existing split allocations to the warehouse with enough stock', () => {
+    quoteApi.getById.mockReturnValueOnce(
+      of({
+        ...quoteDetails,
+        lines: [
+          {
+            ...quoteDetails.lines[0],
+            quantity: 122,
+            allocations: [
+              { warehouseId: 'wh-large', warehouseName: 'Large', allocatedQuantity: 68 },
+              { warehouseId: 'wh-medium', warehouseName: 'Medium', allocatedQuantity: 32 },
+              { warehouseId: 'wh-small', warehouseName: 'Small', allocatedQuantity: 22 },
+            ],
+            warehouseStocks: [
+              { warehouseId: 'wh-small', warehouseName: 'Small', available: 22 },
+              { warehouseId: 'wh-large', warehouseName: 'Large', available: 213 },
+              { warehouseId: 'wh-medium', warehouseName: 'Medium', available: 32 },
+            ],
+          },
+        ],
+      }),
+    );
+
+    const component = create('quote', quoteDetails.id);
+    const entries = component.lines()[0].entries;
+
+    expect(entries.map((entry) => entry.warehouseId)).toEqual([
+      'wh-large',
+      'wh-medium',
+      'wh-small',
+    ]);
+    expect(entries.map((entry) => entry.allocated)).toEqual([122, 0, 0]);
+  });
+
+  it('caps each allocation by the requested quantity', () => {
+    quoteApi.getById.mockReturnValueOnce(
+      of({
+        ...quoteDetails,
+        lines: [
+          {
+            ...quoteDetails.lines[0],
+            quantity: 12,
+            allocations: [],
+            warehouseStocks: [{ warehouseId: 'wh-large', warehouseName: 'Large', available: 20 }],
+          },
+        ],
+      }),
+    );
+
+    const component = create('quote', quoteDetails.id);
+
+    component.updateAllocation(0, 0, 20);
+
+    expect(component.lines()[0].entries[0].allocated).toBe(12);
+    expect(component.maxAllocation(0, 0)).toBe(12);
+  });
+
+  it('caps the remaining allocation by what is left of the requested quantity', () => {
+    quoteApi.getById.mockReturnValueOnce(
+      of({
+        ...quoteDetails,
+        lines: [
+          {
+            ...quoteDetails.lines[0],
+            quantity: 20,
+            allocations: [],
+            warehouseStocks: [
+              { warehouseId: 'wh-a', warehouseName: 'A', available: 20 },
+              { warehouseId: 'wh-b', warehouseName: 'B', available: 20 },
+            ],
+          },
+        ],
+      }),
+    );
+
+    const component = create('quote', quoteDetails.id);
+
+    expect(component.lines()[0].entries.map((entry) => entry.allocated)).toEqual([20, 0]);
+
+    component.updateAllocation(0, 0, 15);
+    expect(component.lines()[0].entries.map((entry) => entry.allocated)).toEqual([15, 0]);
+    expect(component.maxAllocation(0, 1)).toBe(5);
+
+    component.updateAllocation(0, 1, 10);
+    expect(component.lines()[0].entries.map((entry) => entry.allocated)).toEqual([15, 5]);
+  });
+
+  it('adds the order own reservation back to the editable available stock', () => {
+    orderApi.getById.mockReturnValueOnce(
+      of({
+        ...orderDetails,
+        items: [
+          {
+            ...orderDetails.items[0],
+            quantity: 6,
+            warehouseAllocations: [
+              {
+                warehouseId: 'wh-reserve',
+                warehouseCode: 'RES',
+                warehouseName: 'Reserve warehouse',
+                available: 2,
+                allocated: 6,
+              },
+            ],
+            warehouseStocks: [
+              {
+                warehouseId: 'wh-reserve',
+                warehouseCode: 'RES',
+                warehouseName: 'Reserve warehouse',
+                quantity: 10,
+                reserved: 8,
+                available: 2,
+              },
+            ],
+          },
+        ],
+      }),
+    );
+
+    const component = create('order', orderDetails.id);
+    const [entry] = component.lines()[0].entries;
+
+    expect(entry.available).toBe(8);
+    expect(entry.reserved).toBe(2);
+    expect(entry.allocated).toBe(6);
+    expect(component.isValid()).toBe(true);
   });
 });

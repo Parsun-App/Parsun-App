@@ -2,9 +2,9 @@ import { provideRouter } from '@angular/router';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { ComponentFixture, TestBed, TestBedStatic } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { signal, NO_ERRORS_SCHEMA } from '@angular/core';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -20,6 +20,7 @@ describe('QuoteDetailPageComponent', () => {
   let router: Router;
   let messageService: MessageService;
   let httpMock: HttpTestingController;
+  let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   const mockQuote: QuoteDetails = {
     id: 'q-001',
@@ -57,6 +58,7 @@ describe('QuoteDetailPageComponent', () => {
   };
 
   beforeEach(() => {
+    paramMap$ = new BehaviorSubject(convertToParamMap({ id: 'q-001' }));
     mockService = {
       loadById: vi.fn().mockReturnValue(of(mockQuote)),
       currentQuote: signal(mockQuote),
@@ -71,7 +73,7 @@ describe('QuoteDetailPageComponent', () => {
       providers: [
         provideRouter([]),
         { provide: AuthorizationService, useValue: { can: () => true } },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'q-001' } } } },
+        { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
         { provide: QuoteApplicationService, useValue: mockService },
         MessageService,
         provideHttpClient(),
@@ -100,6 +102,13 @@ describe('QuoteDetailPageComponent', () => {
   it('should load quote on init', () => {
     fixture.detectChanges();
     expect(mockService.loadById).toHaveBeenCalledWith('q-001');
+  });
+
+  it('should reload the quote when the route id changes', () => {
+    fixture.detectChanges();
+    paramMap$.next(convertToParamMap({ id: 'q-002' }));
+    expect(mockService.loadById).toHaveBeenCalledWith('q-002');
+    expect(mockService.loadById).toHaveBeenCalledTimes(2);
   });
 
   it('should navigate back to /presupuestos', () => {

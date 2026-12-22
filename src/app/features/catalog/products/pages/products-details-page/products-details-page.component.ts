@@ -12,14 +12,17 @@ import { BusinessModule } from '@features/platform/auth/user/models/enums/busine
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
 import {
   Component,
+  DestroyRef,
   inject,
   OnInit,
   signal,
   computed,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { distinctUntilChanged, map } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import { DetailActionsMenuComponent } from '@shared/components/details/detail-actions-menu/detail-actions-menu.component';
@@ -79,6 +82,7 @@ export class ProductsDetailsPageComponent implements OnInit {
   private companySettings = inject(CompanySettingsService);
   readonly lotEnabled = computed(() => this.companySettings.sellByLotEnabled());
   private route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private router = inject(Router);
   private messageService = inject(MessageService);
   private readonly deletion = inject(DeleteDialogService);
@@ -91,8 +95,15 @@ export class ProductsDetailsPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.companySettings.load().subscribe({ error: () => undefined });
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) this.loadProduct(id);
+    this.route.paramMap
+      .pipe(
+        map((params) => params.get('id')),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((id) => {
+        if (id) this.loadProduct(id);
+      });
   }
 
   unitLabel(): string {

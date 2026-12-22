@@ -20,13 +20,16 @@ import {
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ActivatedRoute, Router } from '@angular/router';
+import { distinctUntilChanged, map } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
@@ -119,6 +122,7 @@ export class InvoiceDetailPageComponent implements OnInit {
   private readonly debitNoteApi = inject(DebitNoteApiService);
   private readonly returnApi = inject(ReturnApiService);
   private readonly authorization = inject(AuthorizationService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly invoice = this.invoiceService.currentInvoice;
   readonly loading = this.invoiceService.loading;
@@ -143,20 +147,29 @@ export class InvoiceDetailPageComponent implements OnInit {
   readonly invoiceForDialog = computed(() => this.invoice() as unknown as InvoiceList | null);
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.invoiceService.loadById(id).subscribe({
-        error: () => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Error al cargar la factura. Es posible que no exista.',
-            life: 5000,
-          });
-          this.router.navigate(['/sales/invoices']);
-        },
+    this.route.paramMap
+      .pipe(
+        map((params) => params.get('id')),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((id) => {
+        if (id) this.loadInvoice(id);
       });
-    }
+  }
+
+  private loadInvoice(id: string): void {
+    this.invoiceService.loadById(id).subscribe({
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Error al cargar la factura. Es posible que no exista.',
+          life: 5000,
+        });
+        this.router.navigate(['/sales/invoices']);
+      },
+    });
   }
 
   onDownloadPdf(): void {

@@ -1,7 +1,7 @@
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { Router, ActivatedRoute, provideRouter } from '@angular/router';
+import { Router, ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { signal, NO_ERRORS_SCHEMA } from '@angular/core';
 import { of } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -73,7 +73,7 @@ describe('CustomersDetailsPageComponent', () => {
         { provide: AuthService, useValue: mockAuthService },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => 'uuid-001' } } },
+          useValue: { paramMap: of(convertToParamMap({ id: 'uuid-001' })) },
         },
         ConfirmationService,
         MessageService,

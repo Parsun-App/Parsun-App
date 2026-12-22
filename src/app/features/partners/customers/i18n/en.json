@@ -100,5 +100,6 @@
   "partners.customers.portal.passwordDigit": "Password must contain: number",
   "partners.customers.portal.passwordSpecial": "Password must contain: special character",
   "partners.customers.portal.confirmPasswordRequired": "Password confirmation is required",
-  "partners.customers.portal.passwordsDoNotMatch": "Passwords do not match"
+  "partners.customers.portal.passwordsDoNotMatch": "Passwords do not match",
+  "partners.customers.exceededCredit": "Exceeded Credit"
 }

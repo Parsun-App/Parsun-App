@@ -113,6 +113,7 @@ export class CustomerBalancePageComponent implements OnInit {
   readonly customerAlias = signal('');
   readonly balance = signal<CustomerBalanceResponse | null>(null);
   readonly pendingBalance = signal(0);
+  readonly exceededCredit = signal(0);
   private readonly allTransactions = signal<BalanceTransactionResponse[]>([]);
   readonly transactionsLoading = signal(false);
   readonly page = signal(0);
@@ -196,6 +197,7 @@ export class CustomerBalancePageComponent implements OnInit {
         this.customerAlias.set('');
         this.balance.set(null);
         this.pendingBalance.set(0);
+        this.exceededCredit.set(0);
         this.allTransactions.set([]);
         this.clearFilters();
         if (!customerId) {
@@ -204,6 +206,7 @@ export class CustomerBalancePageComponent implements OnInit {
         }
         this.customerRequests.add(this.loadCustomerInfo(customerId));
         this.customerRequests.add(this.loadAccountStatement(customerId));
+        this.customerRequests.add(this.loadCreditStatus(customerId));
       });
   }
 
@@ -219,6 +222,18 @@ export class CustomerBalancePageComponent implements OnInit {
 
   onCustomerSelected(customer: CustomerList): void {
     void this.router.navigate(['/partners/customers', customer.id, 'balance']);
+  }
+
+  private loadCreditStatus(id: string): Subscription {
+    return this.receivablesApi.getCreditStatus(id).subscribe({
+      next: (status) => {
+        const pending = Number(status.pendingBalance ?? 0);
+        const balance = Number(status.customerBalance ?? 0);
+        const exceeded = Math.max(0, Number((pending - status.creditLimit - balance).toFixed(2)));
+        this.exceededCredit.set(exceeded);
+      },
+      error: () => this.exceededCredit.set(0),
+    });
   }
 
   private loadCustomerInfo(id: string): Subscription {
