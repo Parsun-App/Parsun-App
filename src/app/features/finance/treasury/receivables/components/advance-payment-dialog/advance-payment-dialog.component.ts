@@ -119,9 +119,7 @@ export class AdvancePaymentDialogComponent {
     this.notes.set('');
     const key = this.nextKey();
     this.nextKey.set(key + 1);
-    this.rows.set([
-      { key, paymentMethodId: null, amount: 0, reference: '', file: null },
-    ]);
+    this.rows.set([{ key, paymentMethodId: null, amount: 0, reference: '', file: null }]);
   }
 
   private loadPaymentMethods(): void {
@@ -129,7 +127,9 @@ export class AdvancePaymentDialogComponent {
       .getActiveOptions()
       .pipe(catchError(() => of([])))
       .subscribe((methods) => {
-        this.paymentMethods.set(methods.map((method) => ({ label: method.name, value: method.id })));
+        this.paymentMethods.set(
+          methods.map((method) => ({ label: method.name, value: method.id })),
+        );
       });
   }
 
@@ -150,22 +150,16 @@ export class AdvancePaymentDialogComponent {
     key: number,
     patch: Partial<Pick<SplitRow, 'paymentMethodId' | 'amount' | 'reference'>>,
   ): void {
-    this.rows.update((rows) =>
-      rows.map((row) => (row.key === key ? { ...row, ...patch } : row)),
-    );
+    this.rows.update((rows) => rows.map((row) => (row.key === key ? { ...row, ...patch } : row)));
   }
 
   protected onFileSelect(key: number, event: FileSelectEvent): void {
     const file = event.files[0] ?? null;
-    this.rows.update((rows) =>
-      rows.map((row) => (row.key === key ? { ...row, file } : row)),
-    );
+    this.rows.update((rows) => rows.map((row) => (row.key === key ? { ...row, file } : row)));
   }
 
   protected removeFile(key: number): void {
-    this.rows.update((rows) =>
-      rows.map((row) => (row.key === key ? { ...row, file: null } : row)),
-    );
+    this.rows.update((rows) => rows.map((row) => (row.key === key ? { ...row, file: null } : row)));
   }
 
   protected onSubmit(): void {

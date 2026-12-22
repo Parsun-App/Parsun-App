@@ -1,4 +1,7 @@
-import { AdvancePaymentDialogComponent, AdvancePaymentSubmission } from '@features/finance/treasury/receivables/components/advance-payment-dialog/advance-payment-dialog.component';
+import {
+  AdvancePaymentDialogComponent,
+  AdvancePaymentSubmission,
+} from '@features/finance/treasury/receivables/components/advance-payment-dialog/advance-payment-dialog.component';
 import { ReceivablePermission } from '@features/finance/treasury/receivables/permissions';
 import type { ReceivablesSearchParams } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { StatusVariant } from '@shared/models/status-variant';
