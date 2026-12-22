@@ -97,7 +97,6 @@ export class PaymentFormDialogComponent implements OnInit {
 
   protected readonly loading = signal(false);
   protected readonly paymentMethods = signal<PaymentMethodOption[]>([]);
-  protected readonly amount = signal(0);
   protected readonly paymentDate = signal<Date | null>(new Date());
   protected readonly notes = signal('');
   protected readonly useBalance = signal(false);
@@ -130,32 +129,44 @@ export class PaymentFormDialogComponent implements OnInit {
     return this.totalDebt();
   });
 
+  protected readonly totalAssigned = computed(
+    () =>
+      Math.round(
+        this.methodSplits()
+          .filter((split) => split.amount > 0)
+          .reduce((sum, split) => sum + split.amount, 0) * 100,
+      ) / 100,
+  );
+
   protected readonly totalPayment = computed(
-    () => Math.round((this.amount() + (this.useBalance() ? this.balanceAmount() : 0)) * 100) / 100,
+    () =>
+      Math.round((this.totalAssigned() + (this.useBalance() ? this.balanceAmount() : 0)) * 100) /
+      100,
+  );
+
+  protected readonly amountToPay = computed(() =>
+    Math.max(
+      0,
+      Math.round((this.debtTotal() - (this.useBalance() ? this.balanceAmount() : 0)) * 100) / 100,
+    ),
+  );
+
+  protected readonly fullyCoveredByBalance = computed(
+    () =>
+      this.useBalance() && this.debtTotal() > 0 && this.balanceAmount() >= this.debtTotal() - 0.005,
   );
 
   protected readonly maxBalance = computed(() =>
-    Math.min(Math.max(this.customerBalance(), 0), Math.max(this.totalPayment(), 0)),
-  );
-
-  protected readonly totalAssigned = computed(() =>
-    this.methodSplits()
-      .filter((split) => split.amount > 0)
-      .reduce((sum, split) => sum + split.amount, 0),
-  );
-
-  protected readonly remainingToAssign = computed(() =>
-    Math.max(0, Math.round((this.amount() - this.totalAssigned()) * 100) / 100),
+    Math.min(Math.max(this.customerBalance(), 0), Math.max(this.debtTotal(), 0)),
   );
 
   protected readonly canAddMethodSplit = computed(
-    () => this.amount() > 0.005 && this.remainingToAssign() > 0.005,
+    () => !this.fullyCoveredByBalance() && this.totalPayment() < this.debtTotal() - 0.005,
   );
 
   protected readonly missingRequirements = computed<string[]>(() => {
     const missing: string[] = [];
     const total = this.totalPayment();
-    const amount = this.amount();
     if (!Number.isFinite(total) || total <= 0) {
       missing.push('Indica un monto a pagar mayor a 0');
     } else if (total > this.debtTotal() + 0.005) {
@@ -178,14 +189,12 @@ export class PaymentFormDialogComponent implements OnInit {
         break;
       }
     }
-    if (amount > 0 && Math.abs(this.totalAssigned() - amount) > 0.005) {
-      missing.push(
-        this.totalAssigned() < amount
-          ? 'Asigna el monto total entre las formas de pago'
-          : 'La suma de las formas de pago supera el monto a pagar',
-      );
-    }
-    if (amount > 0 && methodSplits.length === 0) {
+    if (
+      total > 0.005 &&
+      methodSplits.length === 0 &&
+      !this.fullyCoveredByBalance() &&
+      (!this.useBalance() || this.balanceAmount() <= 0.005)
+    ) {
       missing.push('Selecciona un método de pago');
     }
     return missing;
@@ -214,21 +223,6 @@ export class PaymentFormDialogComponent implements OnInit {
       if (!isVisible) return;
       untracked(() => this.initialize());
     });
-    effect(() => {
-      if (!this.visible()) return;
-      const mode = this.mode();
-      const debt = this.debtTotal();
-      if (mode === 'all') {
-        if (this.useBalance()) {
-          const balance = Math.min(Math.max(this.customerBalance(), 0), debt);
-          this.balanceAmount.set(balance);
-          this.amount.set(Math.max(0, debt - balance));
-        } else {
-          this.amount.set(debt);
-        }
-        this.syncSingleMethodSplit(this.amount());
-      }
-    });
   }
 
   ngOnInit(): void {
@@ -243,15 +237,13 @@ export class PaymentFormDialogComponent implements OnInit {
   private initialize(): void {
     this.loadPaymentMethods();
     const total = this.mode() === 'all' ? this.totalDebt() : this.debtTotal();
-    this.amount.set(total);
     this.paymentDate.set(new Date());
     this.notes.set('');
     this.useBalance.set(false);
     this.balanceAmount.set(0);
-    const remaining = total;
     this.nextKey.set(2);
     this.methodSplits.set(
-      remaining > 0
+      total > 0
         ? [
             {
               key: 1,
@@ -275,12 +267,54 @@ export class PaymentFormDialogComponent implements OnInit {
       });
   }
 
-  private syncSingleMethodSplit(cashAmount: number): void {
-    if (cashAmount <= 0.005) {
+  protected onUseBalanceChange(active: boolean): void {
+    this.useBalance.set(active);
+    if (active) {
+      const balance = Math.min(Math.max(this.customerBalance(), 0), Math.max(this.debtTotal(), 0));
+      this.balanceAmount.set(balance);
+      this.reduceMethodSplitsForBalance();
+    } else {
+      this.balanceAmount.set(0);
+      this.ensureMethodRow();
+    }
+  }
+
+  protected onBalanceChange(value: number | null): void {
+    const balance = Math.max(0, Math.min(value ?? 0, this.maxBalance()));
+    this.balanceAmount.set(balance);
+    this.reduceMethodSplitsForBalance();
+  }
+
+  private reduceMethodSplitsForBalance(): void {
+    if (this.fullyCoveredByBalance()) {
       this.methodSplits.set([]);
       return;
     }
-    if (this.methodSplits().length > 0) return;
+    const allowance = Math.max(
+      0,
+      Math.round((this.debtTotal() - this.balanceAmount()) * 100) / 100,
+    );
+    let remaining = allowance;
+    const next: MethodSplitDraft[] = [];
+    for (const split of this.methodSplits()) {
+      if (split.amount <= 0) {
+        next.push(split);
+        continue;
+      }
+      const kept = Math.min(split.amount, remaining);
+      remaining = Math.max(0, Math.round((remaining - kept) * 100) / 100);
+      if (kept > 0.005) {
+        next.push({ ...split, amount: kept });
+      }
+    }
+    this.methodSplits.set(next);
+    if (!this.fullyCoveredByBalance()) {
+      this.ensureMethodRow();
+    }
+  }
+
+  private ensureMethodRow(): void {
+    if (this.fullyCoveredByBalance() || this.methodSplits().length > 0) return;
     const key = this.nextKey();
     this.nextKey.set(key + 1);
     this.methodSplits.set([
@@ -294,69 +328,16 @@ export class PaymentFormDialogComponent implements OnInit {
     ]);
   }
 
-  protected onAmountChange(value: number | null): void {
-    const maxCash = Math.max(0, this.debtTotal() - (this.useBalance() ? this.balanceAmount() : 0));
-    const cash = Math.min(Math.max(value ?? 0, 0), maxCash);
-    this.amount.set(cash);
-    this.syncSingleMethodSplit(cash);
-    this.clampSplitsToTotal();
-  }
-
-  protected onUseBalanceChange(active: boolean): void {
-    const total = this.totalPayment();
-    this.useBalance.set(active);
-    if (active) {
-      const balance = Math.min(Math.max(this.customerBalance(), 0), Math.max(total, 0));
-      this.balanceAmount.set(balance);
-      const cash = Math.max(0, total - balance);
-      this.amount.set(cash);
-      this.syncSingleMethodSplit(cash);
-      this.clampSplitsToTotal();
-    } else {
-      this.balanceAmount.set(0);
-      this.amount.set(total);
-      this.syncSingleMethodSplit(total);
-      this.clampSplitsToTotal();
-    }
-  }
-
-  protected onBalanceChange(value: number | null): void {
-    const total = this.totalPayment();
-    const balance = Math.max(
-      0,
-      Math.min(value ?? 0, Math.min(Math.max(this.customerBalance(), 0), total)),
-    );
-    this.balanceAmount.set(balance);
-    const cash = Math.max(0, total - balance);
-    this.amount.set(cash);
-    this.syncSingleMethodSplit(cash);
-    this.clampSplitsToTotal();
-  }
-
   protected maxSplitAmount(key: number): number {
     const othersTotal = this.methodSplits()
       .filter((split) => split.key !== key && split.amount > 0)
       .reduce((sum, split) => sum + split.amount, 0);
-    return Math.max(0, Math.round((this.amount() - othersTotal) * 100) / 100);
-  }
-
-  private clampSplitsToTotal(): void {
-    let remaining = Math.max(0, Math.round(this.amount() * 100) / 100);
-    this.methodSplits.update((splits) =>
-      splits.map((split) => {
-        const amount = Math.min(Math.max(split.amount, 0), remaining);
-        remaining = Math.max(0, Math.round((remaining - amount) * 100) / 100);
-        return { ...split, amount };
-      }),
-    );
+    const usedBalance = this.useBalance() ? this.balanceAmount() : 0;
+    return Math.max(0, Math.round((this.debtTotal() - usedBalance - othersTotal) * 100) / 100);
   }
 
   protected addMethodSplit(): void {
-    const existingTotal = this.methodSplits()
-      .filter((split) => split.amount > 0)
-      .reduce((sum, split) => sum + split.amount, 0);
-    const remaining = Math.max(0, Math.round((this.amount() - existingTotal) * 100) / 100);
-    if (remaining <= 0.005) return;
+    if (!this.canAddMethodSplit()) return;
     const key = this.nextKey();
     this.nextKey.set(key + 1);
     this.methodSplits.update((splits) => [
@@ -386,7 +367,6 @@ export class PaymentFormDialogComponent implements OnInit {
     this.methodSplits.update((splits) =>
       splits.map((split) => (split.key === key ? { ...split, ...normalized } : split)),
     );
-    this.clampSplitsToTotal();
   }
 
   protected onSplitFileSelect(key: number, event: FileSelectEvent): void {

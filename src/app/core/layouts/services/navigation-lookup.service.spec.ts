@@ -155,7 +155,7 @@ describe('NavigationLookupService', () => {
   });
 
   it('dispatches receivables and warehouse actions through their handlers', async () => {
-    lookup.open('/finance/treasury/receivables', 'Pagar todo');
+    lookup.open('/finance/treasury/receivables', 'Pagar deuda');
     await navigation.select(navigation.session()!.records()[0]);
     expect(receivables.request()).toEqual({
       customerId: 'c1',

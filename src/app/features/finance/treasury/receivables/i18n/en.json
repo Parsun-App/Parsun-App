@@ -147,7 +147,7 @@
   "finance.treasury.receivables.maximumAmountWithBalance": "Maximum: {{amount}} (credit balance applied: {{balance}})",
   "finance.treasury.receivables.paymentsHistoryForInvoice": "Payment history - Invoice {{number}}",
   "finance.treasury.receivables.paymentForInvoice": "Record payment - {{number}}",
-  "finance.treasury.receivables.payCustomerDebt": "Pay full debt",
+  "finance.treasury.receivables.payCustomerDebt": "Pay Debt",
   "finance.treasury.receivables.partialPaymentForCustomer": "Partial payment",
   "finance.treasury.receivables.paymentWithValidationForCustomer": "Payment with validation",
   "finance.treasury.receivables.withoutInvoice": "No invoice",
@@ -223,5 +223,8 @@
   "finance.treasury.receivables.youAreAboutTo": "You are about to",
   "finance.treasury.receivables.approveAdvance": "approve the advance",
   "finance.treasury.receivables.rejectAdvance": "reject the advance",
-  "finance.treasury.receivables.rejectPaymentWord": "reject the payment"
+  "finance.treasury.receivables.rejectPaymentWord": "reject the payment",
+  "finance.treasury.receivables.totalToPay": "Total to pay",
+  "finance.treasury.receivables.balanceCoversTotal": "Credit balance covers the full payment.",
+  "finance.treasury.receivables.payDebt": "Pay Debt"
 }

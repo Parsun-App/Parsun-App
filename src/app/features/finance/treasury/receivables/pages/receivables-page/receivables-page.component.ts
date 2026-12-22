@@ -231,11 +231,8 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
     ];
     if (this.remainingDebt(customer) > 0.01) {
       actions.push(
-        listAction('Pagar todo', 'EXECUTE', 'check-circle', () =>
+        listAction('Pagar deuda', 'EXECUTE', 'wallet', () =>
           this.openCustomerPayment(customer, 'all'),
-        ),
-        listAction('Pago parcial', 'EXECUTE', 'percentage', () =>
-          this.openCustomerPayment(customer, 'partial'),
         ),
         listAction('Pagar con validación', 'PAY_WITH_VALIDATION', 'shield', () =>
           this.openCustomerPayment(customer, 'validation'),
@@ -254,14 +251,10 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
     return actions;
   }
 
-  private openCustomerPayment(
-    customer: CustomerDebtList,
-    mode: 'all' | 'partial' | 'validation',
-  ): void {
+  private openCustomerPayment(customer: CustomerDebtList, mode: 'all' | 'validation'): void {
     if (this.remainingDebt(customer) <= 0.01) return;
     this.selectedCustomer.set(customer);
-    if (mode === 'all') this.onCustomerDebtPayAll();
-    else if (mode === 'partial') this.onCustomerDebtPayPartial();
+    if (mode === 'all') this.onCustomerDebtPayDebt();
     else this.onCustomerDebtPayWithValidation();
   }
 
@@ -291,23 +284,12 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
     this.paymentFormVisible.set(true);
   }
 
-  onCustomerDebtPayAll(): void {
+  onCustomerDebtPayDebt(): void {
     const customer = this.selectedCustomer();
     if (!customer) return;
     const remaining = this.selectedCustomerRemainingDebt();
     if (remaining <= 0.01) return;
     this.paymentFormMode.set('all');
-    this.paymentCustomerName.set(customer.customerName);
-    this.paymentTotalDebt.set(remaining);
-    this.paymentFormVisible.set(true);
-  }
-
-  onCustomerDebtPayPartial(): void {
-    const customer = this.selectedCustomer();
-    if (!customer) return;
-    const remaining = this.selectedCustomerRemainingDebt();
-    if (remaining <= 0.01) return;
-    this.paymentFormMode.set('partial');
     this.paymentCustomerName.set(customer.customerName);
     this.paymentTotalDebt.set(remaining);
     this.paymentFormVisible.set(true);

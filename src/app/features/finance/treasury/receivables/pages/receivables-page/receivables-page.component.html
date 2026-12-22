@@ -549,8 +549,7 @@
   [customerId]="selectedCustomer()?.customerId ?? ''"
   (close)="onCloseCustomerDebtDialog()"
   (payInvoice)="onCustomerDebtPayInvoice($event)"
-  (payAll)="onCustomerDebtPayAll()"
-  (payPartial)="onCustomerDebtPayPartial()"
+  (payDebt)="onCustomerDebtPayDebt()"
   (viewInvoicePdf)="onViewInvoicePdf($event)"
   (viewInvoicePaymentHistory)="onViewInvoicePaymentHistory($event)"
 />

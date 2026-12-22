@@ -33,15 +33,13 @@ export const RECEIVABLE_LOOKUP: LookupDefinition = {
       );
     }
     const debtAction =
-      query.label === 'Pagar todo'
+      query.label === 'Pagar deuda'
         ? 'PAY_ALL'
-        : query.label === 'Pago parcial'
-          ? 'PAY_PARTIAL'
-          : query.label === 'Pagar con validación'
-            ? 'PAY_WITH_VALIDATION'
-            : query.label === 'Reintegro'
-              ? 'REFUND'
-              : undefined;
+        : query.label === 'Pagar con validación'
+          ? 'PAY_WITH_VALIDATION'
+          : query.label === 'Reintegro'
+            ? 'REFUND'
+            : undefined;
     return api
       .searchCustomersWithDebt({
         search: query.search || undefined,
