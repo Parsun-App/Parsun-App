@@ -7,7 +7,13 @@
 >
   <div class="flex flex-col gap-3">
     <p class="text-sm text-surface-500">
-      {{ 'finance.treasury.receivables.youAreAboutToRejectPayment' | translate }}
+      {{ 'finance.treasury.receivables.youAreAboutTo' | translate }}
+      {{
+        (payment()?.isAdvance
+          ? 'finance.treasury.receivables.rejectAdvance'
+          : 'finance.treasury.receivables.rejectPaymentWord'
+        ) | translate
+      }}
       <strong>{{ payment()?.paymentNumber }}</strong>
       {{ 'finance.treasury.receivables.for' | translate }}
       <strong>{{

@@ -26,6 +26,7 @@
           <tr>
             <th>{{ 'finance.treasury.receivables.paymentNo' | translate }}</th>
             <th>{{ 'shared.customer' | translate }}</th>
+            <th>{{ 'finance.treasury.receivables.type' | translate }}</th>
             <th>{{ 'shared.amount' | translate }}</th>
             <th>{{ 'finance.treasury.receivables.reference' | translate }}</th>
             <th>{{ 'finance.billing.invoices.date' | translate }}</th>
@@ -39,6 +40,17 @@
               <span class="font-mono text-sm">{{ payment.paymentNumber }}</span>
             </td>
             <td>{{ payment.customerName || payment.createdByName || 'Automático' }}</td>
+            <td>
+              <p-tag
+                [value]="
+                  (payment.isAdvance
+                    ? 'finance.treasury.receivables.advance'
+                    : 'finance.treasury.receivables.payment'
+                  ) | translate
+                "
+                [severity]="payment.isAdvance ? 'info' : 'secondary'"
+              />
+            </td>
             <td>
               <span class="font-mono font-semibold">{{
                 payment.amount | localizedCurrency: 'USD' : 'symbol'
@@ -89,6 +101,16 @@
               <p class="mt-0.5 truncate text-xs text-surface-500">
                 {{ payment.customerName || payment.createdByName || 'Automático' }}
               </p>
+              <p-tag
+                class="mt-1"
+                [value]="
+                  (payment.isAdvance
+                    ? 'finance.treasury.receivables.advance'
+                    : 'finance.treasury.receivables.payment'
+                  ) | translate
+                "
+                [severity]="payment.isAdvance ? 'info' : 'secondary'"
+              />
             </div>
             <span class="shrink-0 text-right">
               <span class="block font-mono font-bold text-surface-900 dark:text-surface-0">

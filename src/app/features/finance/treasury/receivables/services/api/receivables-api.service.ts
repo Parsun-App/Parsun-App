@@ -197,12 +197,18 @@ export class ReceivablesApiService {
     if (params.search) httpParams = httpParams.set('search', params.search);
     if (params.sort) httpParams = httpParams.set('sort', params.sort);
     for (const status of params.statuses ?? []) {
-      httpParams = httpParams.append('status', status);
+      httpParams = httpParams.append('status[]', status);
     }
     if (params.paymentType) httpParams = httpParams.set('paymentType', params.paymentType);
     if (params.dueStatus) httpParams = httpParams.set('dueStatus', params.dueStatus);
-    if (typeof params.returnStatus === 'string' && params.returnStatus)
-      httpParams = httpParams.set('returnStatus', params.returnStatus);
+    const returnStatuses = Array.isArray(params.returnStatus)
+      ? params.returnStatus
+      : params.returnStatus
+        ? [params.returnStatus]
+        : [];
+    for (const returnStatus of returnStatuses) {
+      httpParams = httpParams.append('returnStatus[]', returnStatus);
+    }
     if (params.dateFrom) httpParams = httpParams.set('dateFrom', params.dateFrom);
     if (params.dateTo) httpParams = httpParams.set('dateTo', params.dateTo);
     if (params.invoiceId) httpParams = httpParams.set('invoiceId', params.invoiceId);

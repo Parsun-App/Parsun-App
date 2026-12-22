@@ -42,6 +42,25 @@ describe('Receivables action queries', () => {
     request.flush({ content: [] });
   });
 
+  it('sends selected statuses and return statuses when loading customer invoices', () => {
+    service
+      .getCustomerInvoices('customer-1', {
+        page: 0,
+        statuses: ['PENDING_PAYMENT', 'PARTIALLY_PAID'],
+        returnStatus: ['NONE'],
+      })
+      .subscribe();
+    const request = http.expectOne((item) =>
+      item.url.endsWith('/receivables/customers/customer-1/invoices'),
+    );
+    expect(request.request.params.getAll('status[]')).toEqual([
+      'PENDING_PAYMENT',
+      'PARTIALLY_PAID',
+    ]);
+    expect(request.request.params.getAll('returnStatus[]')).toEqual(['NONE']);
+    request.flush({ content: [] });
+  });
+
   it('creates a pending payment for validation', () => {
     service
       .createPayment({

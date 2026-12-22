@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import {
   ListActionButtonsComponent,
@@ -44,6 +45,7 @@ const IMAGE_EXTENSION_PATTERN = /\.(png|jpe?g|gif|webp|svg|bmp)(\?.*)?$/i;
     LocalizedCurrencyPipe,
     CommonModule,
     TableModule,
+    TagModule,
     ListActionButtonsComponent,
     PdfViewerModalComponent,
     PendingPaymentDetailDialogComponent,

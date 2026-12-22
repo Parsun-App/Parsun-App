@@ -6,10 +6,21 @@ import { CustomerBalanceResponse } from '@features/partners/customers/models/int
 import { BalanceTransactionResponse } from '@features/partners/customers/models/interfaces/balance-transaction.interface';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
 
+export interface AdvancePaymentSplitRequest {
+  paymentMethodId: string;
+  amount: number;
+  referenceNumber?: string;
+  voucherIndex?: number;
+  file?: File | null;
+}
+
 export interface CreateAdvanceRequest {
   amount: number;
-  paymentMethodId: string;
+  paymentMethodId?: string;
   notes?: string;
+  paymentDate?: string;
+  referenceNumber?: string;
+  paymentSplits?: AdvancePaymentSplitRequest[];
 }
 
 export interface CreateRefundRequest {
@@ -48,9 +59,29 @@ export class CustomerBalanceApiService {
     customerId: string,
     request: CreateAdvanceRequest,
   ): Observable<CustomerBalanceResponse> {
+    const files: File[] = [];
+    const paymentSplits = request.paymentSplits?.map((split) => {
+      const { file, ...rest } = split;
+      let voucherIndex = rest.voucherIndex;
+      if (file) {
+        voucherIndex = files.length;
+        files.push(file);
+      }
+      return { ...rest, ...(voucherIndex !== undefined ? { voucherIndex } : {}) };
+    });
+    const body = { ...request, ...(paymentSplits ? { paymentSplits } : {}) };
+    if (files.length > 0) {
+      const formData = new FormData();
+      formData.append('request', new Blob([JSON.stringify(body)], { type: 'application/json' }));
+      for (const file of files) formData.append('justificantes[]', file);
+      return this.http.post<CustomerBalanceResponse>(
+        `${this.baseUrl}/${customerId}/balance/advance`,
+        formData,
+      );
+    }
     return this.http.post<CustomerBalanceResponse>(
       `${this.baseUrl}/${customerId}/balance/advance`,
-      request,
+      body,
     );
   }
 

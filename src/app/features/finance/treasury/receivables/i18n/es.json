@@ -40,7 +40,7 @@
   "finance.treasury.receivables.additionalInformation": "Información Adicional",
   "finance.treasury.receivables.recordedOn": "Registrado el",
   "finance.treasury.receivables.customerBalance": "CUSTOMER_BALANCE",
-  "finance.treasury.receivables.approvePayment": "Aprobar pago",
+  "finance.treasury.receivables.approvePayment": "aprobar el pago",
   "finance.treasury.receivables.rejectPayment": "Rechazar pago",
   "finance.treasury.receivables.viewProofOfPayment": "Ver justificante",
   "finance.treasury.receivables.paymentApproved": "Pago aprobado",
@@ -216,5 +216,12 @@
   "finance.treasury.receivables.statusApproved": "Aprobado",
   "finance.treasury.receivables.statusApplied": "Aplicado",
   "finance.treasury.receivables.statusRejected": "Rechazado",
-  "finance.treasury.receivables.statusCancelled": "Cancelado"
+  "finance.treasury.receivables.statusCancelled": "Cancelado",
+  "finance.treasury.receivables.type": "Tipo",
+  "finance.treasury.receivables.advance": "Anticipo",
+  "finance.treasury.receivables.payment": "Pago",
+  "finance.treasury.receivables.youAreAboutTo": "Estás por",
+  "finance.treasury.receivables.approveAdvance": "aprobar el anticipo",
+  "finance.treasury.receivables.rejectAdvance": "rechazar el anticipo",
+  "finance.treasury.receivables.rejectPaymentWord": "rechazar el pago"
 }

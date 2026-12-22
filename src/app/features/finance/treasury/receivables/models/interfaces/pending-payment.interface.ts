@@ -19,6 +19,7 @@ export interface PendingPayment {
   paymentMethodName: string;
   status: string;
   source: string;
+  isAdvance?: boolean;
   paymentDate: string;
   createdAt: string;
   invoiceNumber: string | null;

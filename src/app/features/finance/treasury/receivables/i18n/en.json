@@ -40,7 +40,7 @@
   "finance.treasury.receivables.additionalInformation": "Additional information",
   "finance.treasury.receivables.recordedOn": "Recorded on",
   "finance.treasury.receivables.customerBalance": "Customer balance",
-  "finance.treasury.receivables.approvePayment": "Approve payment",
+  "finance.treasury.receivables.approvePayment": "approve the payment",
   "finance.treasury.receivables.rejectPayment": "Reject payment",
   "finance.treasury.receivables.viewProofOfPayment": "View proof of payment",
   "finance.treasury.receivables.paymentApproved": "Payment approved",
@@ -216,5 +216,12 @@
   "finance.treasury.receivables.statusApproved": "Approved",
   "finance.treasury.receivables.statusApplied": "Applied",
   "finance.treasury.receivables.statusRejected": "Rejected",
-  "finance.treasury.receivables.statusCancelled": "Cancelled"
+  "finance.treasury.receivables.statusCancelled": "Cancelled",
+  "finance.treasury.receivables.type": "Type",
+  "finance.treasury.receivables.advance": "Advance",
+  "finance.treasury.receivables.payment": "Payment",
+  "finance.treasury.receivables.youAreAboutTo": "You are about to",
+  "finance.treasury.receivables.approveAdvance": "approve the advance",
+  "finance.treasury.receivables.rejectAdvance": "reject the advance",
+  "finance.treasury.receivables.rejectPaymentWord": "reject the payment"
 }

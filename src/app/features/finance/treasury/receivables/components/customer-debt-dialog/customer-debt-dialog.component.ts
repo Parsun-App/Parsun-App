@@ -1,3 +1,4 @@
+import { AdvancePaymentDialogComponent, AdvancePaymentSubmission } from '@features/finance/treasury/receivables/components/advance-payment-dialog/advance-payment-dialog.component';
 import { ReceivablePermission } from '@features/finance/treasury/receivables/permissions';
 import type { ReceivablesSearchParams } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
 import { StatusVariant } from '@shared/models/status-variant';
@@ -127,6 +128,7 @@ import {
     SelectComponent,
     FormsModule,
     ReactiveFormsModule,
+    AdvancePaymentDialogComponent,
     BalanceMovementDialogComponent,
     ReturnFormDialogComponent,
     NoteFormDialogComponent,
@@ -661,7 +663,7 @@ export class CustomerDebtDialogComponent {
     }
   }
 
-  protected onAdvanceSubmitted(event: BalanceMovementSubmit): void {
+  protected onAdvanceSubmitted(event: AdvancePaymentSubmission): void {
     const customerId = this.customerId();
     if (!customerId) return;
 
@@ -669,7 +671,8 @@ export class CustomerDebtDialogComponent {
     this.balanceApi
       .createAdvance(customerId, {
         amount: event.amount,
-        paymentMethodId: event.paymentMethodId,
+        paymentSplits: event.paymentSplits,
+        paymentDate: event.paymentDate,
         notes: event.notes,
       })
       .subscribe({
