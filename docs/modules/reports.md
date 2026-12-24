@@ -10,22 +10,22 @@ Reporting is distributed across the features that own the underlying data. Each 
 
 ## Report Ownership
 
-| Report                  | Owner feature                              | Menu action                 |
-| ----------------------- | ------------------------------------------ | --------------------------- |
-| Quotes PDF              | `sales/quotes/reporting`                   | Reporte de Presupuestos PDF |
-| Orders PDF              | `sales/orders/reporting`                   | Reporte de Pedidos PDF      |
-| Purchases PDF           | `procurement/purchases/reporting`          | Reporte de Compras PDF      |
-| Products PDF            | `catalog/products/reporting`               | Reporte de Productos PDF    |
-| Commercial catalog PDF  | `catalog/products/reporting`               | Catálogo Comercial PDF      |
-| Stock report            | `inventory/warehouses/reporting`           | Stock                       |
-| Movements report        | `inventory/warehouses/reporting`           | Movimientos                 |
-| Invoices PDF            | `sales/invoices/reporting`                 | Reporte de Facturas PDF     |
-| Sales report PDF/Excel  | `analytics/dashboard/reporting`            | Reporte de ventas           |
-| Top products PDF/Excel  | `analytics/dashboard/reporting`            | Productos más vendidos      |
-| Cash-register reports   | `finance/treasury/cash-register/reporting` | Reportes de Caja            |
-| Accounts receivable PDF | `finance/treasury/receivables/reporting`   | Cuentas por Cobrar PDF      |
-| Customer balance movements PDF/Excel | `partners/customers/reporting`   | Reporte de movimientos de balance |
-| Payment reports         | `finance/treasury/payments/reporting`      | —                           |
+| Report                               | Owner feature                              | Menu action                       |
+| ------------------------------------ | ------------------------------------------ | --------------------------------- |
+| Quotes PDF                           | `sales/quotes/reporting`                   | Reporte de Presupuestos PDF       |
+| Orders PDF                           | `sales/orders/reporting`                   | Reporte de Pedidos PDF            |
+| Purchases PDF                        | `procurement/purchases/reporting`          | Reporte de Compras PDF            |
+| Products PDF                         | `catalog/products/reporting`               | Reporte de Productos PDF          |
+| Commercial catalog PDF               | `catalog/products/reporting`               | Catálogo Comercial PDF            |
+| Stock report                         | `inventory/warehouses/reporting`           | Stock                             |
+| Movements report                     | `inventory/warehouses/reporting`           | Movimientos                       |
+| Invoices PDF                         | `sales/invoices/reporting`                 | Reporte de Facturas PDF           |
+| Sales report PDF/Excel               | `analytics/dashboard/reporting`            | Reporte de ventas                 |
+| Top products PDF/Excel               | `analytics/dashboard/reporting`            | Productos más vendidos            |
+| Cash-register reports                | `finance/treasury/cash-register/reporting` | Reportes de Caja                  |
+| Accounts receivable PDF              | `finance/treasury/receivables/reporting`   | Cuentas por Cobrar PDF            |
+| Customer balance movements PDF/Excel | `partners/customers/reporting`             | Reporte de movimientos de balance |
+| Payment reports                      | `finance/treasury/payments/reporting`      | —                                 |
 
 `analytics/reporting/routing` is a reserved composition layer; it currently contains no routes. Reports are launched through menu callbacks defined in `src/app/core/layouts/config/menu.config.ts`.
 
