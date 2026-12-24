@@ -12,7 +12,12 @@ const ACTIVE_OPTIONS = [lookupOption('Activos', 'true'), lookupOption('Inactivos
 
 const WAREHOUSE_COLUMNS: readonly LookupColumn[] = [
   { key: 'name', label: 'finance.treasury.paymentmethods.name', emphasis: true },
-  { key: 'active', label: 'inventory.warehouses.active', width: '7rem' },
+  {
+    key: 'active',
+    label: 'inventory.warehouses.active',
+    width: '7rem',
+    badge: true,
+  },
 ];
 
 export const WAREHOUSE_LOOKUP: LookupDefinition = {
@@ -41,6 +46,9 @@ export const WAREHOUSE_LOOKUP: LookupDefinition = {
             cells: {
               name: item.name,
               active: item.active ? 'Activo' : 'Inactivo',
+            },
+            badges: {
+              active: { variant: item.active ? 'default' : 'secondary' },
             },
           })),
         ),

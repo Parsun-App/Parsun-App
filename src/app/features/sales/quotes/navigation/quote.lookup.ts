@@ -6,6 +6,7 @@ import {
   QUOTE_STATUS_LABELS,
   QuoteStatus,
 } from '@features/sales/quotes/models/enums/quote-status.enum';
+import { quoteStatusVariant } from '@features/sales/quotes/models/quote-status.presentation';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
   arrayLookupFilter,
@@ -27,7 +28,13 @@ const QUOTE_STATUS_OPTIONS = [
 const QUOTE_COLUMNS: readonly LookupColumn[] = [
   { key: 'number', label: 'analytics.dashboard.number', width: '9rem', mono: true, emphasis: true },
   { key: 'customer', label: 'shared.customer' },
-  { key: 'status', label: 'finance.billing.invoices.status', width: '11rem', translate: true },
+  {
+    key: 'status',
+    label: 'finance.billing.invoices.status',
+    width: '11rem',
+    translate: true,
+    badge: true,
+  },
   {
     key: 'amount',
     label: 'shared.amount',
@@ -80,6 +87,9 @@ export const QUOTE_LOOKUP: LookupDefinition = {
               status: lookupStatusKey(item.status),
               amount: String(item.subtotal),
               date: item.createdAt,
+            },
+            badges: {
+              status: { variant: quoteStatusVariant(item.status) },
             },
           })),
         ),

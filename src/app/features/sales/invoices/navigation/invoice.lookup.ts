@@ -11,6 +11,7 @@ import {
   PAYMENT_TYPE_LABELS,
   PaymentType,
 } from '@features/sales/invoices/models/enums/payment-type.enum';
+import { invoiceStatusVariant } from '@features/sales/invoices/models/invoice-status.presentation';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
   arrayLookupFilter,
@@ -53,8 +54,15 @@ const INVOICE_COLUMNS: readonly LookupColumn[] = [
     label: 'finance.billing.invoices.paymentType',
     width: '9rem',
     translate: true,
+    badge: true,
   },
-  { key: 'status', label: 'finance.billing.invoices.status', width: '10rem', translate: true },
+  {
+    key: 'status',
+    label: 'finance.billing.invoices.status',
+    width: '10rem',
+    translate: true,
+    badge: true,
+  },
   {
     key: 'amount',
     label: 'shared.amount',
@@ -113,6 +121,10 @@ export const INVOICE_LOOKUP: LookupDefinition = {
               status: lookupStatusKey(item.status),
               amount: String(item.total),
               date: item.issueDate ?? item.createdAt,
+            },
+            badges: {
+              paymentType: { variant: 'label' },
+              status: { variant: invoiceStatusVariant(item.status) },
             },
           })),
         ),

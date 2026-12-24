@@ -11,12 +11,20 @@ import {
   QuoteLineDetail,
 } from '@features/sales/quotes/models/interfaces/quote-details.interface';
 import { Observable } from 'rxjs';
+import { orderStatusVariant } from '@features/sales/orders/models/order-status.presentation';
+import { quoteStatusVariant } from '@features/sales/quotes/models/quote-status.presentation';
 import { lookupDescription, lookupStatusKey } from '@shared/utils/navigation-lookup';
 
 export const SOURCE_DOCUMENT_COLUMNS: readonly LookupColumn[] = [
   { key: 'number', label: 'analytics.dashboard.number', width: '9rem', mono: true, emphasis: true },
   { key: 'customer', label: 'shared.customer' },
-  { key: 'status', label: 'finance.billing.invoices.status', width: '10rem', translate: true },
+  {
+    key: 'status',
+    label: 'finance.billing.invoices.status',
+    width: '10rem',
+    translate: true,
+    badge: true,
+  },
   { key: 'date', label: 'finance.billing.invoices.date', width: '8rem', format: 'date' },
 ];
 
@@ -60,6 +68,9 @@ export function orderToLookupItem(
       status: lookupStatusKey(order.status),
       date: order.createdAt,
     },
+    badges: {
+      status: { variant: orderStatusVariant(order.status) },
+    },
     details: order.lines?.length ? order.lines.map(orderDetailRow) : undefined,
     loadDetails,
     data: order,
@@ -79,6 +90,9 @@ export function quoteToLookupItem(
       customer: quote.customerName,
       status: lookupStatusKey(quote.status),
       date: quote.createdAt,
+    },
+    badges: {
+      status: { variant: quoteStatusVariant(quote.status) },
     },
     details: quote.lines?.length ? quote.lines.map(quoteDetailRow) : undefined,
     loadDetails,

@@ -6,6 +6,7 @@ import {
   PURCHASE_STATUS_LABELS,
   PurchaseStatus,
 } from '@features/procurement/purchases/models/enums/purchase-status.enum';
+import { purchaseStatusVariant } from '@features/procurement/purchases/models/purchase-status.presentation';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
   arrayLookupFilter,
@@ -27,7 +28,13 @@ const PURCHASE_STATUS_OPTIONS = [
 const PURCHASE_COLUMNS: readonly LookupColumn[] = [
   { key: 'number', label: 'analytics.dashboard.number', width: '9rem', mono: true, emphasis: true },
   { key: 'supplier', label: 'procurement.purchases.supplier2' },
-  { key: 'status', label: 'finance.billing.invoices.status', width: '10rem', translate: true },
+  {
+    key: 'status',
+    label: 'finance.billing.invoices.status',
+    width: '10rem',
+    translate: true,
+    badge: true,
+  },
   {
     key: 'amount',
     label: 'shared.amount',
@@ -71,6 +78,9 @@ export const PURCHASE_LOOKUP: LookupDefinition = {
               status: lookupStatusKey(item.status),
               amount: String(item.subtotal),
               date: item.createdAt,
+            },
+            badges: {
+              status: { variant: purchaseStatusVariant(item.status) },
             },
           })),
         ),

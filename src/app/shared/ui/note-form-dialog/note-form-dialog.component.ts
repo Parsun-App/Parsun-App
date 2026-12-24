@@ -101,6 +101,18 @@ export class NoteFormDialogComponent {
       this.noteTypeOptions().some((option) => option.value === this.noteType()),
   );
 
+  readonly submitDisabled = computed(() => this.isSubmitting() || !this.canSubmit());
+
+  readonly submitTooltip = computed(() => {
+    if (this.canSubmit()) return '';
+    if (!this.noteTypeOptions().some((option) => option.value === this.noteType())) {
+      return 'No tiene permiso para crear este tipo de nota';
+    }
+    if (this.amount() <= 0) return 'Ingrese un monto mayor a cero';
+    if (!this.reason().trim()) return 'Ingrese el motivo de la nota';
+    return 'Complete los campos requeridos';
+  });
+
   constructor() {
     effect(() => {
       const options = this.noteTypeOptions();

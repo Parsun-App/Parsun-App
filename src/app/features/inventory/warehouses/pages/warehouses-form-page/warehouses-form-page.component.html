@@ -8,6 +8,7 @@
           [placeholder]="'inventory.warehouses.warehouseName' | translate"
           [errorMessage]="'inventory.warehouses.labels.aNameIsRequired' | translate"
           [control]="asFormControl('name')"
+          [required]="true"
         />
 
         <app-text-input

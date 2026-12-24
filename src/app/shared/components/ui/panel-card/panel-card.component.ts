@@ -24,6 +24,7 @@ export class PanelCardComponent {
   readonly title = input<string>();
   readonly icon = input<string>();
   readonly headerActions = contentChild('panelActions', { read: TemplateRef });
+  readonly maxHeightClass = input('max-h-96');
 
   readonly panelClass = computed(() =>
     [

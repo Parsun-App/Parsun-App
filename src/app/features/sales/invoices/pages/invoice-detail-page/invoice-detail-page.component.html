@@ -10,7 +10,7 @@
           [subtitle]="'finance.billing.invoices.completeInvoiceInformation' | translate"
         />
 
-        <app-panel-card>
+        <app-panel-card maxHeightClass="max-h-[80rem]">
           <app-details-card-header
             [title]="
               ('finance.billing.creditnotes.invoice' | translate) + currentInvoice.invoiceNumber
@@ -218,6 +218,7 @@
         <div class="grid grid-cols-1 gap-4">
           @if (currentInvoice.hasLinkedOrders) {
             <app-panel-card
+              maxHeightClass="max-h-[80rem]"
               [title]="'finance.billing.invoices.linkedOrders' | translate"
               icon="pi pi-shopping-cart"
             >
@@ -284,6 +285,7 @@
 
           @if (currentInvoice.hasLinkedQuotes) {
             <app-panel-card
+              maxHeightClass="max-h-[80rem]"
               [title]="'finance.billing.invoices.linkedQuotes' | translate"
               icon="pi pi-file-edit"
             >
@@ -351,6 +353,7 @@
 
         @if (currentInvoice.notes) {
           <app-panel-card
+            maxHeightClass="max-h-[80rem]"
             [title]="'finance.billing.invoices.notes' | translate"
             icon="pi-align-left"
           >
@@ -358,191 +361,176 @@
           </app-panel-card>
         }
 
-        @if (currentInvoice.returns.length > 0 && canViewReturns()) {
-          <app-panel-card [title]="'finance.billing.returns.returns' | translate" icon="pi-undo">
-            <div class="flex flex-col gap-6">
-              @for (ret of currentInvoice.returns; track ret.id) {
-                <div class="border border-surface-200 dark:border-surface-700 rounded-xl p-4">
-                  <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-3">
-                      <span class="font-semibold text-sm"
-                        >{{ 'finance.billing.invoices.return2' | translate
-                        }}{{ ret.returnNumber }}</span
-                      >
-                      <app-text-badge
-                        [label]="
-                          ret.returnType === 'AUTOMATIC'
-                            ? ('finance.billing.returns.automatic' | translate)
-                            : ('finance.billing.returns.manual' | translate)
-                        "
-                        variant="info"
-                      />
-                    </div>
+        @if (creditNotes().length > 0 && canViewCreditNotes()) {
+          <app-panel-card
+            maxHeightClass="max-h-[80rem]"
+            [title]="'finance.billing.creditnotes.creditNotes' | translate"
+            icon="pi-arrow-down"
+          >
+            <div class="flex flex-col gap-3 md:hidden">
+              @for (note of creditNotes(); track note.id) {
+                <div
+                  class="border border-surface-200 dark:border-surface-700 rounded-xl p-3 flex flex-col gap-2"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="font-mono text-sm">{{ note.noteNumber }}</span>
                     <div class="flex items-center gap-2">
-                      <span
-                        class="font-mono text-sm font-semibold text-amber-600 dark:text-amber-400"
-                      >
-                        -{{ ret.total | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                      <span class="font-mono text-sm text-green-600 dark:text-green-400">
+                        -{{ note.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                       </span>
-                      @if (canManageReturns(currentInvoice.status)) {
+                      @if (canManageNotes(currentInvoice.status)) {
                         <p-button
-                          [appPermissionCode]="ReturnPermission.DELETE"
+                          [appPermissionCode]="CreditNotePermission.DELETE"
                           icon="pi pi-trash"
                           severity="danger"
                           [text]="true"
                           [rounded]="true"
                           size="small"
-                          ariaLabel="Eliminar devolución"
-                          (onClick)="deleteReturn(ret.id)"
+                          ariaLabel="Eliminar nota de crédito"
+                          (onClick)="deleteCreditNote(note.id)"
                         />
                       }
                     </div>
                   </div>
-                  @if (ret.reason) {
-                    <p class="text-sm text-surface-600 dark:text-surface-400 mb-3">
-                      <span class="font-medium">{{
-                        'finance.billing.invoices.reason' | translate
-                      }}</span>
-                      {{ ret.reason }}
-                    </p>
-                  }
-                  <div class="flex gap-4 text-xs text-surface-500 dark:text-surface-400 mb-4">
-                    <span
-                      >{{ 'finance.billing.invoices.createdBy' | translate }}
-                      {{ ret.createdByName }}</span
-                    >
-                    <span>{{ ret.createdAt | localizedDate: 'dd/MM/yyyy HH:mm' }}</span>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="text-xs text-surface-400">{{ 'shared.reason' | translate }}</span>
+                    <span class="text-sm">{{ note.reason }}</span>
                   </div>
-                  <div class="flex flex-col gap-3 md:hidden">
-                    @for (line of ret.lines; track line.productCode) {
-                      <div
-                        class="border border-surface-200 dark:border-surface-700 rounded-lg p-3 flex flex-col gap-2"
-                      >
-                        <div class="flex flex-col gap-1">
-                          <span class="font-medium text-sm">{{ line.productName }}</span>
-                          <span
-                            class="font-mono text-xs bg-surface-100 dark:bg-surface-700 text-surface-500 dark:text-surface-400 px-2 py-0.5 rounded w-fit"
-                          >
-                            {{ line.productCode }}
-                          </span>
-                        </div>
-                        <div class="grid grid-cols-3 gap-x-3 gap-y-2 text-sm">
-                          <div class="flex flex-col gap-0.5">
-                            <span class="text-xs text-surface-400">{{
-                              'finance.billing.returns.quantity' | translate
-                            }}</span>
-                            <span class="font-mono">{{
-                              line.quantity | localizedNumber: '1.0-3'
-                            }}</span>
-                          </div>
-                          <div class="flex flex-col gap-0.5">
-                            <span class="text-xs text-surface-400">{{
-                              'finance.billing.returns.unitPrice' | translate
-                            }}</span>
-                            <span class="font-mono">{{
-                              line.unitPrice | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                            }}</span>
-                          </div>
-                          <div class="flex flex-col gap-0.5">
-                            <span class="text-xs text-surface-400">{{
-                              'finance.billing.returns.subtotal' | translate
-                            }}</span>
-                            <span class="font-mono font-semibold">{{
-                              line.subtotal | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
-                            }}</span>
-                          </div>
-                        </div>
-                        @if (line.allocations.length > 0) {
-                          <div
-                            class="flex flex-col gap-1 pl-3 border-l-2 border-surface-200 dark:border-surface-700"
-                          >
-                            <span
-                              class="text-xs font-medium text-surface-500 dark:text-surface-400"
-                              >{{
-                                'finance.billing.returns.warehouseAllocations' | translate
-                              }}</span
-                            >
-                            @for (alloc of line.allocations; track alloc.warehouseId) {
-                              <span class="text-xs text-surface-600 dark:text-surface-400">
-                                {{ alloc.warehouseName }}:
-                                {{ alloc.allocated | localizedNumber: '1.0-3' }}
-                              </span>
-                            }
-                          </div>
-                        }
-                      </div>
-                    }
-                  </div>
-                  <div class="hidden md:block overflow-x-auto">
-                    <p-table [value]="ret.lines" size="small" class="parsun-detail-lines">
-                      <ng-template #header>
-                        <tr>
-                          <th>{{ 'finance.billing.returns.product' | translate }}</th>
-                          <th class="w-24 text-right">
-                            {{ 'finance.billing.returns.quantity' | translate }}
-                          </th>
-                          <th class="w-32 text-right">
-                            {{ 'finance.billing.returns.unitPrice' | translate }}
-                          </th>
-                          <th class="w-32 text-right">
-                            {{ 'finance.billing.returns.subtotal' | translate }}
-                          </th>
-                        </tr>
-                      </ng-template>
-                      <ng-template #body let-line>
-                        <tr>
-                          <td>
-                            <div class="flex flex-col gap-1">
-                              <span class="font-medium text-sm">{{ line.productName }}</span>
-                              <span
-                                class="font-mono text-xs bg-surface-100 dark:bg-surface-700 text-surface-500 dark:text-surface-400 px-2 py-0.5 rounded w-fit"
-                              >
-                                {{ line.productCode }}
-                              </span>
-                            </div>
-                          </td>
-                          <td class="text-right font-mono text-sm">
-                            {{ line.quantity | localizedNumber: '1.0-3' }}
-                          </td>
-                          <td class="text-right font-mono text-sm">
-                            {{ line.unitPrice | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                          </td>
-                          <td class="text-right font-mono font-semibold text-sm">
-                            {{ line.subtotal | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                          </td>
-                        </tr>
-                        @if (line.allocations.length > 0) {
-                          <tr>
-                            <td colspan="4" class="pb-2 pt-0">
-                              <div
-                                class="flex flex-col gap-1 pl-4 border-l-2 border-surface-200 dark:border-surface-700 ml-2"
-                              >
-                                <span
-                                  class="text-xs font-medium text-surface-500 dark:text-surface-400"
-                                  >{{
-                                    'finance.billing.returns.warehouseAllocations' | translate
-                                  }}</span
-                                >
-                                @for (alloc of line.allocations; track alloc.warehouseId) {
-                                  <span class="text-xs text-surface-600 dark:text-surface-400">
-                                    {{ alloc.warehouseName }}:
-                                    {{ alloc.allocated | localizedNumber: '1.0-3' }}
-                                  </span>
-                                }
-                              </div>
-                            </td>
-                          </tr>
-                        }
-                      </ng-template>
-                    </p-table>
-                  </div>
+                  <span class="text-xs text-surface-400">{{
+                    note.applicationDate | localizedDate: 'dd/MM/yyyy'
+                  }}</span>
                 </div>
               }
+            </div>
+            <div class="hidden md:block overflow-x-auto">
+              <p-table [value]="creditNotes()" size="small" class="parsun-detail-lines">
+                <ng-template #header>
+                  <tr>
+                    <th>{{ 'analytics.dashboard.number' | translate }}</th>
+                    <th class="text-right">{{ 'shared.amount' | translate }}</th>
+                    <th>{{ 'shared.reason' | translate }}</th>
+                    <th>{{ 'finance.billing.invoices.date' | translate }}</th>
+                    <th class="w-12"></th>
+                  </tr>
+                </ng-template>
+                <ng-template #body let-note>
+                  <tr>
+                    <td class="font-mono text-sm">{{ note.noteNumber }}</td>
+                    <td class="text-right font-mono text-green-600 dark:text-green-400">
+                      -{{ note.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                    </td>
+                    <td class="text-sm">{{ note.reason }}</td>
+                    <td class="text-sm">
+                      {{ note.applicationDate | localizedDate: 'dd/MM/yyyy' }}
+                    </td>
+                    <td>
+                      @if (canManageNotes(currentInvoice.status)) {
+                        <p-button
+                          [appPermissionCode]="CreditNotePermission.DELETE"
+                          icon="pi pi-trash"
+                          severity="danger"
+                          [text]="true"
+                          [rounded]="true"
+                          size="small"
+                          ariaLabel="Eliminar nota de crédito"
+                          (onClick)="deleteCreditNote(note.id)"
+                        />
+                      }
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
             </div>
           </app-panel-card>
         }
 
-        <app-panel-card [title]="'finance.billing.returns.invoiceLines' | translate" icon="pi-list">
+        @if (debitNotes().length > 0 && canViewDebitNotes()) {
+          <app-panel-card
+            maxHeightClass="max-h-[80rem]"
+            [title]="'finance.billing.debitnotes.debitNotes' | translate"
+            icon="pi-arrow-up"
+          >
+            <div class="flex flex-col gap-3 md:hidden">
+              @for (note of debitNotes(); track note.id) {
+                <div
+                  class="border border-surface-200 dark:border-surface-700 rounded-xl p-3 flex flex-col gap-2"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="font-mono text-sm">{{ note.noteNumber }}</span>
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-sm text-red-600 dark:text-red-400">
+                        +{{ note.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                      </span>
+                      @if (canManageNotes(currentInvoice.status)) {
+                        <p-button
+                          [appPermissionCode]="DebitNotePermission.DELETE"
+                          icon="pi pi-trash"
+                          severity="danger"
+                          [text]="true"
+                          [rounded]="true"
+                          size="small"
+                          ariaLabel="Eliminar nota de débito"
+                          (onClick)="deleteDebitNote(note.id)"
+                        />
+                      }
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="text-xs text-surface-400">{{ 'shared.reason' | translate }}</span>
+                    <span class="text-sm">{{ note.reason }}</span>
+                  </div>
+                  <span class="text-xs text-surface-400">{{
+                    note.applicationDate | localizedDate: 'dd/MM/yyyy'
+                  }}</span>
+                </div>
+              }
+            </div>
+            <div class="hidden md:block overflow-x-auto">
+              <p-table [value]="debitNotes()" size="small" class="parsun-detail-lines">
+                <ng-template #header>
+                  <tr>
+                    <th>{{ 'analytics.dashboard.number' | translate }}</th>
+                    <th class="text-right">{{ 'shared.amount' | translate }}</th>
+                    <th>{{ 'shared.reason' | translate }}</th>
+                    <th>{{ 'finance.billing.invoices.date' | translate }}</th>
+                    <th class="w-12"></th>
+                  </tr>
+                </ng-template>
+                <ng-template #body let-note>
+                  <tr>
+                    <td class="font-mono text-sm">{{ note.noteNumber }}</td>
+                    <td class="text-right font-mono text-red-600 dark:text-red-400">
+                      +{{ note.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                    </td>
+                    <td class="text-sm">{{ note.reason }}</td>
+                    <td class="text-sm">
+                      {{ note.applicationDate | localizedDate: 'dd/MM/yyyy' }}
+                    </td>
+                    <td>
+                      @if (canManageNotes(currentInvoice.status)) {
+                        <p-button
+                          [appPermissionCode]="DebitNotePermission.DELETE"
+                          icon="pi pi-trash"
+                          severity="danger"
+                          [text]="true"
+                          [rounded]="true"
+                          size="small"
+                          ariaLabel="Eliminar nota de débito"
+                          (onClick)="deleteDebitNote(note.id)"
+                        />
+                      }
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </app-panel-card>
+        }
+        <app-panel-card
+          maxHeightClass="max-h-[80rem]"
+          [title]="'finance.billing.returns.invoiceLines' | translate"
+          icon="pi-list"
+        >
           @if (currentInvoice.lines && currentInvoice.lines.length > 0) {
             <div class="flex flex-col gap-3 md:hidden">
               @for (line of currentInvoice.lines; track $index; let i = $index) {
@@ -725,166 +713,190 @@
           }
         </app-panel-card>
 
-        @if (creditNotes().length > 0 && canViewCreditNotes()) {
+        @if (currentInvoice.returns.length > 0 && canViewReturns()) {
           <app-panel-card
-            [title]="'finance.billing.creditnotes.creditNotes' | translate"
-            icon="pi-arrow-down"
+            maxHeightClass="max-h-[80rem]"
+            [title]="'finance.billing.returns.returns' | translate"
+            icon="pi-undo"
           >
-            <div class="flex flex-col gap-3 md:hidden">
-              @for (note of creditNotes(); track note.id) {
-                <div
-                  class="border border-surface-200 dark:border-surface-700 rounded-xl p-3 flex flex-col gap-2"
-                >
-                  <div class="flex items-start justify-between gap-2">
-                    <span class="font-mono text-sm">{{ note.noteNumber }}</span>
+            <div class="flex flex-col gap-6">
+              @for (ret of currentInvoice.returns; track ret.id) {
+                <div class="border border-surface-200 dark:border-surface-700 rounded-xl p-4">
+                  <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                      <span class="font-semibold text-sm"
+                        >{{ 'finance.billing.invoices.return2' | translate
+                        }}{{ ret.returnNumber }}</span
+                      >
+                      <app-text-badge
+                        [label]="
+                          ret.returnType === 'AUTOMATIC'
+                            ? ('finance.billing.returns.automatic' | translate)
+                            : ('finance.billing.returns.manual' | translate)
+                        "
+                        variant="info"
+                      />
+                    </div>
                     <div class="flex items-center gap-2">
-                      <span class="font-mono text-sm text-green-600 dark:text-green-400">
-                        -{{ note.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                      <span
+                        class="font-mono text-sm font-semibold text-amber-600 dark:text-amber-400"
+                      >
+                        -{{ ret.total | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                       </span>
-                      @if (canManageNotes(currentInvoice.status)) {
+                      @if (canManageReturns(currentInvoice.status)) {
                         <p-button
-                          [appPermissionCode]="CreditNotePermission.DELETE"
+                          [appPermissionCode]="ReturnPermission.DELETE"
                           icon="pi pi-trash"
                           severity="danger"
                           [text]="true"
                           [rounded]="true"
                           size="small"
-                          ariaLabel="Eliminar nota de crédito"
-                          (onClick)="deleteCreditNote(note.id)"
+                          ariaLabel="Eliminar devolución"
+                          (onClick)="deleteReturn(ret.id)"
                         />
                       }
                     </div>
                   </div>
-                  <div class="flex flex-col gap-0.5">
-                    <span class="text-xs text-surface-400">{{ 'shared.reason' | translate }}</span>
-                    <span class="text-sm">{{ note.reason }}</span>
+                  @if (ret.reason) {
+                    <p class="text-sm text-surface-600 dark:text-surface-400 mb-3">
+                      <span class="font-medium">{{
+                        'finance.billing.invoices.reason' | translate
+                      }}</span>
+                      {{ ret.reason }}
+                    </p>
+                  }
+                  <div class="flex gap-4 text-xs text-surface-500 dark:text-surface-400 mb-4">
+                    <span
+                      >{{ 'finance.billing.invoices.createdBy' | translate }}
+                      {{ ret.createdByName }}</span
+                    >
+                    <span>{{ ret.createdAt | localizedDate: 'dd/MM/yyyy HH:mm' }}</span>
                   </div>
-                  <span class="text-xs text-surface-400">{{
-                    note.applicationDate | localizedDate: 'dd/MM/yyyy'
-                  }}</span>
+                  <div class="flex flex-col gap-3 md:hidden">
+                    @for (line of ret.lines; track line.productCode) {
+                      <div
+                        class="border border-surface-200 dark:border-surface-700 rounded-lg p-3 flex flex-col gap-2"
+                      >
+                        <div class="flex flex-col gap-1">
+                          <span class="font-medium text-sm">{{ line.productName }}</span>
+                          <span
+                            class="font-mono text-xs bg-surface-100 dark:bg-surface-700 text-surface-500 dark:text-surface-400 px-2 py-0.5 rounded w-fit"
+                          >
+                            {{ line.productCode }}
+                          </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-x-3 gap-y-2 text-sm">
+                          <div class="flex flex-col gap-0.5">
+                            <span class="text-xs text-surface-400">{{
+                              'finance.billing.returns.quantity' | translate
+                            }}</span>
+                            <span class="font-mono">{{
+                              line.quantity | localizedNumber: '1.0-3'
+                            }}</span>
+                          </div>
+                          <div class="flex flex-col gap-0.5">
+                            <span class="text-xs text-surface-400">{{
+                              'finance.billing.returns.unitPrice' | translate
+                            }}</span>
+                            <span class="font-mono">{{
+                              line.unitPrice | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                            }}</span>
+                          </div>
+                          <div class="flex flex-col gap-0.5">
+                            <span class="text-xs text-surface-400">{{
+                              'finance.billing.returns.subtotal' | translate
+                            }}</span>
+                            <span class="font-mono font-semibold">{{
+                              line.subtotal | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                            }}</span>
+                          </div>
+                        </div>
+                        @if (line.allocations.length > 0) {
+                          <div
+                            class="flex flex-col gap-1 pl-3 border-l-2 border-surface-200 dark:border-surface-700"
+                          >
+                            <span
+                              class="text-xs font-medium text-surface-500 dark:text-surface-400"
+                              >{{
+                                'finance.billing.returns.warehouseAllocations' | translate
+                              }}</span
+                            >
+                            @for (alloc of line.allocations; track alloc.warehouseId) {
+                              <span class="text-xs text-surface-600 dark:text-surface-400">
+                                {{ alloc.warehouseName }}:
+                                {{ alloc.allocated | localizedNumber: '1.0-3' }}
+                              </span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                  <div class="hidden md:block overflow-x-auto">
+                    <p-table [value]="ret.lines" size="small" class="parsun-detail-lines">
+                      <ng-template #header>
+                        <tr>
+                          <th>{{ 'finance.billing.returns.product' | translate }}</th>
+                          <th class="w-24 text-right">
+                            {{ 'finance.billing.returns.quantity' | translate }}
+                          </th>
+                          <th class="w-32 text-right">
+                            {{ 'finance.billing.returns.unitPrice' | translate }}
+                          </th>
+                          <th class="w-32 text-right">
+                            {{ 'finance.billing.returns.subtotal' | translate }}
+                          </th>
+                        </tr>
+                      </ng-template>
+                      <ng-template #body let-line>
+                        <tr>
+                          <td>
+                            <div class="flex flex-col gap-1">
+                              <span class="font-medium text-sm">{{ line.productName }}</span>
+                              <span
+                                class="font-mono text-xs bg-surface-100 dark:bg-surface-700 text-surface-500 dark:text-surface-400 px-2 py-0.5 rounded w-fit"
+                              >
+                                {{ line.productCode }}
+                              </span>
+                            </div>
+                          </td>
+                          <td class="text-right font-mono text-sm">
+                            {{ line.quantity | localizedNumber: '1.0-3' }}
+                          </td>
+                          <td class="text-right font-mono text-sm">
+                            {{ line.unitPrice | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                          </td>
+                          <td class="text-right font-mono font-semibold text-sm">
+                            {{ line.subtotal | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                          </td>
+                        </tr>
+                        @if (line.allocations.length > 0) {
+                          <tr>
+                            <td colspan="4" class="pb-2 pt-0">
+                              <div
+                                class="flex flex-col gap-1 pl-4 border-l-2 border-surface-200 dark:border-surface-700 ml-2"
+                              >
+                                <span
+                                  class="text-xs font-medium text-surface-500 dark:text-surface-400"
+                                  >{{
+                                    'finance.billing.returns.warehouseAllocations' | translate
+                                  }}</span
+                                >
+                                @for (alloc of line.allocations; track alloc.warehouseId) {
+                                  <span class="text-xs text-surface-600 dark:text-surface-400">
+                                    {{ alloc.warehouseName }}:
+                                    {{ alloc.allocated | localizedNumber: '1.0-3' }}
+                                  </span>
+                                }
+                              </div>
+                            </td>
+                          </tr>
+                        }
+                      </ng-template>
+                    </p-table>
+                  </div>
                 </div>
               }
-            </div>
-            <div class="hidden md:block overflow-x-auto">
-              <p-table [value]="creditNotes()" size="small" class="parsun-detail-lines">
-                <ng-template #header>
-                  <tr>
-                    <th>{{ 'analytics.dashboard.number' | translate }}</th>
-                    <th class="text-right">{{ 'shared.amount' | translate }}</th>
-                    <th>{{ 'shared.reason' | translate }}</th>
-                    <th>{{ 'finance.billing.invoices.date' | translate }}</th>
-                    <th class="w-12"></th>
-                  </tr>
-                </ng-template>
-                <ng-template #body let-note>
-                  <tr>
-                    <td class="font-mono text-sm">{{ note.noteNumber }}</td>
-                    <td class="text-right font-mono text-green-600 dark:text-green-400">
-                      -{{ note.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                    </td>
-                    <td class="text-sm">{{ note.reason }}</td>
-                    <td class="text-sm">
-                      {{ note.applicationDate | localizedDate: 'dd/MM/yyyy' }}
-                    </td>
-                    <td>
-                      @if (canManageNotes(currentInvoice.status)) {
-                        <p-button
-                          [appPermissionCode]="CreditNotePermission.DELETE"
-                          icon="pi pi-trash"
-                          severity="danger"
-                          [text]="true"
-                          [rounded]="true"
-                          size="small"
-                          ariaLabel="Eliminar nota de crédito"
-                          (onClick)="deleteCreditNote(note.id)"
-                        />
-                      }
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
-            </div>
-          </app-panel-card>
-        }
-
-        @if (debitNotes().length > 0 && canViewDebitNotes()) {
-          <app-panel-card
-            [title]="'finance.billing.debitnotes.debitNotes' | translate"
-            icon="pi-arrow-up"
-          >
-            <div class="flex flex-col gap-3 md:hidden">
-              @for (note of debitNotes(); track note.id) {
-                <div
-                  class="border border-surface-200 dark:border-surface-700 rounded-xl p-3 flex flex-col gap-2"
-                >
-                  <div class="flex items-start justify-between gap-2">
-                    <span class="font-mono text-sm">{{ note.noteNumber }}</span>
-                    <div class="flex items-center gap-2">
-                      <span class="font-mono text-sm text-red-600 dark:text-red-400">
-                        +{{ note.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                      </span>
-                      @if (canManageNotes(currentInvoice.status)) {
-                        <p-button
-                          [appPermissionCode]="DebitNotePermission.DELETE"
-                          icon="pi pi-trash"
-                          severity="danger"
-                          [text]="true"
-                          [rounded]="true"
-                          size="small"
-                          ariaLabel="Eliminar nota de débito"
-                          (onClick)="deleteDebitNote(note.id)"
-                        />
-                      }
-                    </div>
-                  </div>
-                  <div class="flex flex-col gap-0.5">
-                    <span class="text-xs text-surface-400">{{ 'shared.reason' | translate }}</span>
-                    <span class="text-sm">{{ note.reason }}</span>
-                  </div>
-                  <span class="text-xs text-surface-400">{{
-                    note.applicationDate | localizedDate: 'dd/MM/yyyy'
-                  }}</span>
-                </div>
-              }
-            </div>
-            <div class="hidden md:block overflow-x-auto">
-              <p-table [value]="debitNotes()" size="small" class="parsun-detail-lines">
-                <ng-template #header>
-                  <tr>
-                    <th>{{ 'analytics.dashboard.number' | translate }}</th>
-                    <th class="text-right">{{ 'shared.amount' | translate }}</th>
-                    <th>{{ 'shared.reason' | translate }}</th>
-                    <th>{{ 'finance.billing.invoices.date' | translate }}</th>
-                    <th class="w-12"></th>
-                  </tr>
-                </ng-template>
-                <ng-template #body let-note>
-                  <tr>
-                    <td class="font-mono text-sm">{{ note.noteNumber }}</td>
-                    <td class="text-right font-mono text-red-600 dark:text-red-400">
-                      +{{ note.amount | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-                    </td>
-                    <td class="text-sm">{{ note.reason }}</td>
-                    <td class="text-sm">
-                      {{ note.applicationDate | localizedDate: 'dd/MM/yyyy' }}
-                    </td>
-                    <td>
-                      @if (canManageNotes(currentInvoice.status)) {
-                        <p-button
-                          [appPermissionCode]="DebitNotePermission.DELETE"
-                          icon="pi pi-trash"
-                          severity="danger"
-                          [text]="true"
-                          [rounded]="true"
-                          size="small"
-                          ariaLabel="Eliminar nota de débito"
-                          (onClick)="deleteDebitNote(note.id)"
-                        />
-                      }
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
             </div>
           </app-panel-card>
         }

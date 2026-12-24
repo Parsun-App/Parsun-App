@@ -19,7 +19,7 @@
           </div>
         }
 
-        <app-panel-card>
+        <app-panel-card maxHeightClass="max-h-[80rem]">
           <app-details-card-header
             [title]="('finance.billing.invoices.order2' | translate) + currentOrder.orderNumber"
             [subtitle]="currentOrder.customerAlias"
@@ -179,6 +179,7 @@
         <div class="grid grid-cols-1 gap-4">
           @if (currentOrder.hasLinkedQuotes) {
             <app-panel-card
+              maxHeightClass="max-h-[80rem]"
               [title]="'finance.billing.invoices.linkedQuotes' | translate"
               icon="pi pi-file-edit"
             >
@@ -245,6 +246,7 @@
 
           @if (currentOrder.hasLinkedInvoices) {
             <app-panel-card
+              maxHeightClass="max-h-[80rem]"
               [title]="'finance.billing.invoices.linkedInvoices' | translate"
               icon="pi pi-file"
             >
@@ -284,6 +286,7 @@
 
         @if (currentOrder.notes) {
           <app-panel-card
+            maxHeightClass="max-h-[80rem]"
             [title]="'finance.billing.invoices.notes' | translate"
             icon="pi-align-left"
           >
@@ -291,7 +294,11 @@
           </app-panel-card>
         }
 
-        <app-panel-card [title]="'sales.orders.orderItems' | translate" icon="pi-list">
+        <app-panel-card
+          maxHeightClass="max-h-[80rem]"
+          [title]="'sales.orders.orderItems' | translate"
+          icon="pi-list"
+        >
           @if (currentOrder.items && currentOrder.items.length > 0) {
             <div class="flex flex-col gap-3 md:hidden">
               @for (item of currentOrder.items; track item.id) {

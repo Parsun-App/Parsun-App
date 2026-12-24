@@ -13,7 +13,12 @@ const ACTIVE_OPTIONS = [
 const DEPARTMENT_COLUMNS: readonly LookupColumn[] = [
   { key: 'name', label: 'finance.treasury.paymentmethods.name', emphasis: true },
   { key: 'description', label: 'finance.treasury.paymentmethods.description', muted: true },
-  { key: 'active', label: 'finance.billing.invoices.status', width: '7rem' },
+  {
+    key: 'active',
+    label: 'finance.billing.invoices.status',
+    width: '7rem',
+    badge: true,
+  },
 ];
 
 export const DEPARTMENT_LOOKUP: LookupDefinition = {
@@ -37,6 +42,9 @@ export const DEPARTMENT_LOOKUP: LookupDefinition = {
                 name: item.name,
                 description: item.description ?? '',
                 active: item.active ? 'Activo' : 'Inactivo',
+              },
+              badges: {
+                active: { variant: item.active ? 'default' : 'secondary' },
               },
             }),
             query.search,

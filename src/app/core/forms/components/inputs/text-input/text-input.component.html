@@ -7,6 +7,9 @@
     class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2"
   >
     {{ label() | translate }}
+    @if (required()) {
+      <span class="text-red-500">*</span>
+    }
   </label>
   @if (variant() === 'password') {
     <p-password

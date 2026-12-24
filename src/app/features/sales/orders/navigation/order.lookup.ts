@@ -6,6 +6,7 @@ import {
   ORDER_STATUS_LABELS,
   OrderStatus,
 } from '@features/sales/orders/models/enums/order-status.enum';
+import { orderStatusVariant } from '@features/sales/orders/models/order-status.presentation';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
   arrayLookupFilter,
@@ -24,7 +25,13 @@ const ORDER_STATUS_OPTIONS = Object.values(OrderStatus).map((status) =>
 const ORDER_COLUMNS: readonly LookupColumn[] = [
   { key: 'number', label: 'analytics.dashboard.number', width: '9rem', mono: true, emphasis: true },
   { key: 'customer', label: 'shared.customer' },
-  { key: 'status', label: 'finance.billing.invoices.status', width: '10rem', translate: true },
+  {
+    key: 'status',
+    label: 'finance.billing.invoices.status',
+    width: '10rem',
+    translate: true,
+    badge: true,
+  },
   {
     key: 'amount',
     label: 'shared.amount',
@@ -77,6 +84,9 @@ export const ORDER_LOOKUP: LookupDefinition = {
               status: lookupStatusKey(item.status),
               amount: String(item.totalAmount),
               date: item.createdAt,
+            },
+            badges: {
+              status: { variant: orderStatusVariant(item.status) },
             },
           })),
         ),

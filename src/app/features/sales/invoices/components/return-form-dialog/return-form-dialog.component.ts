@@ -120,6 +120,20 @@ export class ReturnFormDialogComponent implements OnInit {
     return true;
   });
 
+  readonly submitTooltip = computed(() => {
+    if (this.canSubmit()) return '';
+    if (!this.reason().trim()) return 'Ingrese el motivo de la devolución';
+    const lines = this.returnLines();
+    if (!lines.some((l) => l.quantity > 0)) {
+      return 'Seleccione al menos una línea y asigne la cantidad a devolver';
+    }
+    if (lines.some((l) => l.quantity < 0)) return 'La cantidad a devolver no puede ser negativa';
+    if (this.selectedReturnType() === ReturnType.AUTOMATIC && !this.autoWarehouseId()) {
+      return 'Seleccione el almacén de destino';
+    }
+    return 'Complete los campos requeridos';
+  });
+
   ngOnInit(): void {
     this.warehouseApi.getAllSimple().subscribe({
       next: (whs) => this.warehouses.set(whs.map((w) => ({ id: w.id, name: w.name }))),

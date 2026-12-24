@@ -62,6 +62,18 @@ describe('runtime language', () => {
     }
   });
 
+  it('keeps API-localized sentences without re-capitalizing them', () => {
+    const service = TestBed.inject(TranslationService);
+    const language = TestBed.inject(LanguageService);
+    expect(service.t('El monto de la nota de crédito no puede superar el total de la factura (267.06)')).toBe(
+      'El monto de la nota de crédito no puede superar el total de la factura (267.06)',
+    );
+    language.setLanguage('en');
+    expect(service.t('Credit note amount cannot exceed the invoice total (267.06)')).toBe(
+      'Credit note amount cannot exceed the invoice total (267.06)',
+    );
+  });
+
   it('translates parameterized messages without changing user names or document identifiers', () => {
     const service = TestBed.inject(TranslationService);
     TestBed.inject(LanguageService).setLanguage('en');

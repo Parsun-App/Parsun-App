@@ -184,7 +184,19 @@
                   @if (columns(); as visibleColumns) {
                     @for (column of visibleColumns; track column.key) {
                       <td [class]="cellClass(column)">
-                        @if (column.format === 'date') {
+                        @if (isBadgeColumn(record, column)) {
+                          <button
+                            type="button"
+                            class="text-left"
+                            [disabled]="!navigation.available(record)"
+                            (click)="$event.stopPropagation(); selectRecord(record)"
+                          >
+                            <app-text-badge
+                              [label]="cell(record, column.key) || '—'"
+                              [variant]="badgeVariant(record, column.key)"
+                            />
+                          </button>
+                        } @else if (column.format === 'date') {
                           {{ cell(record, column.key) | localizedDate: 'dd/MM/yyyy' }}
                         } @else if (column.format === 'currency') {
                           {{

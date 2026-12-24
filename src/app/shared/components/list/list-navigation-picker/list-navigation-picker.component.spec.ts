@@ -57,6 +57,22 @@ describe('ListNavigationPickerComponent acceptance', () => {
     component = TestBed.runInInjectionContext(() => new ListNavigationPickerComponent());
   });
 
+  it('renders badge columns with the badges provided by the lookup item', () => {
+    const withBadges: NavigationRecord = {
+      ...record,
+      cells: { status: 'navigation.options.pendingPayment' },
+      badges: { status: { variant: 'info' } },
+    };
+
+    expect(component.badgeVariant(withBadges, 'status')).toBe('info');
+    expect(component.badgeVariant(record, 'status')).toBe('label');
+    expect(component.isBadgeColumn(withBadges, { key: 'status', label: 'Status' })).toBe(true);
+    expect(component.isBadgeColumn(record, { key: 'status', label: 'Status', badge: true })).toBe(
+      true,
+    );
+    expect(component.isBadgeColumn(record, { key: 'number', label: 'Number' })).toBe(false);
+  });
+
   it('selects a result without executing the action until Accept', async () => {
     component.selectRecord(record);
     expect(component.isSelected(record)).toBe(true);

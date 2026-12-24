@@ -465,8 +465,9 @@ describe('QuoteListPageComponent', () => {
 
     it('should get status variant', () => {
       fixture.detectChanges();
-      expect(component.getStatusVariant(QuoteStatus.DRAFT)).toBe('label');
+      expect(component.getStatusVariant(QuoteStatus.DRAFT)).toBe('secondary');
       expect(component.getStatusVariant(QuoteStatus.CANCELLED)).toBe('danger');
+      expect(component.getStatusVariant(QuoteStatus.CUSTOMER_DRAFT)).toBe('warning');
       expect(component.getStatusVariant(QuoteStatus.CONVERTED_TO_ORDER)).toBe('success');
       expect(component.getStatusVariant(QuoteStatus.CONVERTED_TO_INVOICE)).toBe('success');
     });

@@ -20,7 +20,12 @@ const PAYMENT_METHOD_COLUMNS: readonly LookupColumn[] = [
   },
   { key: 'name', label: 'finance.treasury.paymentmethods.name', emphasis: true },
   { key: 'description', label: 'finance.treasury.paymentmethods.description', muted: true },
-  { key: 'active', label: 'finance.billing.invoices.status', width: '7rem' },
+  {
+    key: 'active',
+    label: 'finance.billing.invoices.status',
+    width: '7rem',
+    badge: true,
+  },
 ];
 
 export const PAYMENT_METHOD_LOOKUP: LookupDefinition = {
@@ -50,6 +55,9 @@ export const PAYMENT_METHOD_LOOKUP: LookupDefinition = {
               name: item.name,
               description: item.description ?? '',
               active: item.isActive ? 'Activo' : 'Inactivo',
+            },
+            badges: {
+              active: { variant: item.isActive ? 'default' : 'secondary' },
             },
           })),
         ),

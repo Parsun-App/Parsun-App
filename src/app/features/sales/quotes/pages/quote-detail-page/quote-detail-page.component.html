@@ -19,7 +19,7 @@
           </div>
         }
 
-        <app-panel-card>
+        <app-panel-card maxHeightClass="max-h-[80rem]">
           <app-details-card-header
             [title]="('sales.quotes.quote2' | translate) + currentQuote.quoteNumber"
             [subtitle]="currentQuote.customerName"
@@ -209,6 +209,7 @@
         <div class="grid grid-cols-1 gap-4">
           @if (currentQuote.hasLinkedOrder) {
             <app-panel-card
+              maxHeightClass="max-h-[80rem]"
               [title]="'finance.billing.invoices.linkedOrder' | translate"
               icon="pi pi-shopping-cart"
             >
@@ -243,6 +244,7 @@
 
           @if (currentQuote.hasLinkedInvoice) {
             <app-panel-card
+              maxHeightClass="max-h-[80rem]"
               [title]="'finance.billing.invoices.linkedInvoice' | translate"
               icon="pi pi-file"
             >
@@ -278,6 +280,7 @@
 
         @if (currentQuote.notes) {
           <app-panel-card
+            maxHeightClass="max-h-[80rem]"
             [title]="'finance.billing.invoices.notes' | translate"
             icon="pi-align-left"
           >
@@ -285,7 +288,11 @@
           </app-panel-card>
         }
 
-        <app-panel-card [title]="'sales.quotes.quoteLines' | translate" icon="pi-list">
+        <app-panel-card
+          maxHeightClass="max-h-[80rem]"
+          [title]="'sales.quotes.quoteLines' | translate"
+          icon="pi-list"
+        >
           @if (currentQuote.lines && currentQuote.lines.length > 0) {
             <div class="flex flex-col gap-3 md:hidden">
               @for (line of currentQuote.lines; track line.id) {

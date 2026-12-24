@@ -80,13 +80,14 @@ export class ReturnLinesTableComponent implements OnInit {
   allowsDecimalsFor(index: number): boolean {
     const line = this.returnLines()[index];
     const invoiceLine = this.invoiceLines()[index];
+    if (
+      hasFractionalQuantity(invoiceLine?.quantity, invoiceLine?.returnedQuantity, line?.quantity)
+    ) {
+      return true;
+    }
     const baseUnit = line?.baseUnit ?? invoiceLine?.baseUnit;
     if (baseUnit) return this.units.allowsDecimals(baseUnit);
-    return hasFractionalQuantity(
-      invoiceLine?.quantity,
-      invoiceLine?.returnedQuantity,
-      line?.quantity,
-    );
+    return false;
   }
 
   allocationEntriesFor(itemIdx: number): () => WarehouseStockEntry[] {

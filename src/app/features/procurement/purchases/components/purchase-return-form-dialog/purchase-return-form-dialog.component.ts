@@ -88,6 +88,16 @@ export class PurchaseReturnFormDialogComponent {
       this.returnLines().some((line) => line.quantity > 0),
   );
 
+  readonly submitTooltip = computed(() => {
+    if (this.canSubmit()) return '';
+    if (this.loadingLines()) return 'Cargando líneas de la compra';
+    if (!this.reason().trim()) return 'Ingrese el motivo de la devolución';
+    if (!this.returnLines().some((line) => line.quantity > 0)) {
+      return 'Seleccione al menos una línea y asigne la cantidad a devolver';
+    }
+    return 'Complete los campos requeridos';
+  });
+
   onVisibleChange(visible: boolean): void {
     if (visible && !this.prevVisible) this.initLines();
     this.prevVisible = visible;

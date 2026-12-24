@@ -8,17 +8,11 @@
     [outlined]="true"
     (cancelled)="cancel.emit()"
   />
-  <span
-    [pTooltip]="resolvedTooltip()"
-    tooltipPosition="top"
-    [tooltipOptions]="{ showDelay: 200 }"
-    class="inline-flex"
-  >
-    <app-submit-button
-      type="submit"
-      [label]="submitLabel()"
-      [loading]="loading()"
-      [disabled]="submitDisabled()"
-    />
-  </span>
+  <app-submit-button
+    type="submit"
+    [label]="submitLabel()"
+    [loading]="loading()"
+    [disabled]="submitDisabled()"
+    [disabledTooltip]="resolvedTooltip()"
+  />
 </div>
