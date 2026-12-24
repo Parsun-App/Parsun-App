@@ -17,6 +17,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { MessageService } from 'primeng/api';
 import { DialogHeaderComponent } from '@shared/components/ui/dialog-header/dialog-header.component';
+import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
 import { WarehouseStockEntry } from '@shared/components/warehouse-stock-dialog/warehouse-stock-entry.interface';
 import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
 import { QuoteApiService } from '@features/sales/quotes/services/api/quote-api.service';
@@ -55,6 +56,7 @@ const nonNegative = (value: number): number => Math.max(0, value);
     DialogModule,
     InputNumberModule,
     DialogHeaderComponent,
+    SubmitButtonComponent,
   ],
   templateUrl: './stock-assignment-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

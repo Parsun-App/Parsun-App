@@ -195,6 +195,18 @@ describe('ReturnLinesTableComponent', () => {
     expect(emitted![0].warehouseAllocations[0].allocated).toBe(5);
   });
 
+  it('hides the stock selector when the line has no pending quantity to return', () => {
+    const tableFixture = TestBed.createComponent(ReturnLinesTableComponent);
+    tableFixture.componentRef.setInput('invoiceLines', [
+      { ...fixture.componentInstance.invoiceLines[0], returnedQuantity: 5 },
+    ]);
+    tableFixture.componentRef.setInput('returnLines', fixture.componentInstance.returnLines);
+    tableFixture.detectChanges();
+
+    expect(tableFixture.nativeElement.querySelector('app-stock-allocation-button')).toBeNull();
+    expect(tableFixture.nativeElement.textContent).toContain('Devuelta');
+  });
+
   it('should use whole units when the line base unit does not allow decimals', () => {
     expect(
       renderTable([
@@ -208,6 +220,15 @@ describe('ReturnLinesTableComponent', () => {
       renderTable([
         { ...fixture.componentInstance.returnLines[0], baseUnit: 'KG' },
       ]).allowsDecimalsFor(0),
+    ).toBe(true);
+  });
+
+  it('should allow decimals when the base unit is whole but the invoice quantity is fractional', () => {
+    expect(
+      renderTable(
+        [{ ...fixture.componentInstance.returnLines[0], baseUnit: 'UNIT' }],
+        [{ ...fixture.componentInstance.invoiceLines[0], quantity: 0.03 }],
+      ).allowsDecimalsFor(0),
     ).toBe(true);
   });
 

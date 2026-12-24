@@ -20,7 +20,12 @@ const USER_COLUMNS: readonly LookupColumn[] = [
   { key: 'userName', label: 'finance.treasury.paymentmethods.name', emphasis: true },
   { key: 'email', label: 'platform.auth.user.email' },
   { key: 'role', label: 'platform.auth.user.role', width: '9rem' },
-  { key: 'active', label: 'finance.billing.invoices.status', width: '7rem' },
+  {
+    key: 'active',
+    label: 'finance.billing.invoices.status',
+    width: '7rem',
+    badge: true,
+  },
 ];
 
 export const USER_LOOKUP: LookupDefinition = {
@@ -51,6 +56,9 @@ export const USER_LOOKUP: LookupDefinition = {
               email: item.email,
               role: item.role ?? '',
               active: item.active ? 'Activo' : 'Inactivo',
+            },
+            badges: {
+              active: { variant: item.active ? 'default' : 'secondary' },
             },
           })),
         ),

@@ -102,5 +102,13 @@
   "partners.customers.portal.passwordSpecial": "La contraseña debe contener: carácter especial",
   "partners.customers.portal.confirmPasswordRequired": "La confirmación de contraseña es requerida",
   "partners.customers.portal.passwordsDoNotMatch": "Las contraseñas no coinciden",
-  "partners.customers.exceededCredit": "Crédito Excedido"
+  "partners.customers.exceededCredit": "Crédito Excedido",
+  "partners.customers.addBalance": "Agregar saldo",
+  "partners.customers.generateBalance": "Generar saldo",
+  "partners.customers.addedBalance": "Saldo agregado",
+  "partners.customers.balanceNotePlaceholder": "Ingrese una nota o descripción del saldo",
+  "partners.customers.balanceAdded": "Saldo agregado exitosamente",
+  "partners.customers.balanceAddError": "Error al agregar el saldo del cliente. Por favor, intente nuevamente.",
+  "partners.customers.balanceMovementsReport": "Reporte de movimientos de balance",
+  "partners.customers.permissions.reportBalance": "Reporte de movimientos de balance"
 }

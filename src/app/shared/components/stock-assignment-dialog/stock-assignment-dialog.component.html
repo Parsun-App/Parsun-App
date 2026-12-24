@@ -163,13 +163,13 @@
         [text]="true"
         (onClick)="close()"
       />
-      <p-button
-        type="button"
-        [label]="'shared.save' | translate"
+      <app-submit-button
+        labelKey="shared.save"
         icon="pi pi-check"
         [loading]="saving()"
         [disabled]="loading() || !!error() || !isValid() || saving()"
-        (onClick)="save()"
+        disabledTooltip="Asigne las cantidades solicitadas para poder guardar"
+        (action)="save()"
       />
     </div>
   </ng-template>

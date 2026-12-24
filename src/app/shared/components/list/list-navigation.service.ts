@@ -9,7 +9,7 @@ import { moduleForUrl } from '@features/platform/auth/authorization/models/permi
 import { MessageService } from 'primeng/api';
 import { ListAction } from '@shared/components/list/list-action-buttons/list-action-buttons.component';
 import { AuditTrailDialogService } from '@shared/services/audit-trail-dialog.service';
-import { LookupStockControl } from '@core/layouts/models/lookup-definition.model';
+import { LookupBadge, LookupStockControl } from '@core/layouts/models/lookup-definition.model';
 
 export interface ListNavigationFilter {
   label: string;
@@ -53,6 +53,7 @@ export interface ListNavigationColumn {
   emphasis?: boolean;
   alignRight?: boolean;
   unit?: boolean;
+  badge?: boolean;
 }
 
 export interface ListNavigationSelection {
@@ -72,6 +73,7 @@ export interface NavigationRecord {
   label: string;
   description: string;
   cells?: Readonly<Record<string, string>>;
+  badges?: Readonly<Record<string, LookupBadge>>;
   details?: readonly Readonly<Record<string, string | number>>[];
   loadDetails?: () => Observable<readonly Readonly<Record<string, string | number>>[]>;
   disabled?: boolean;

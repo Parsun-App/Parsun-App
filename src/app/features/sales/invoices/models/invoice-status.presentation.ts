@@ -3,7 +3,7 @@ import { InvoiceStatus } from '@features/sales/invoices/models/enums/invoice-sta
 
 export function invoiceStatusVariant(status: InvoiceStatus | string): StatusVariant {
   const variants: Record<string, StatusVariant> = {
-    [InvoiceStatus.DRAFT]: 'label',
+    [InvoiceStatus.DRAFT]: 'secondary',
     [InvoiceStatus.PENDING_PAYMENT]: 'info',
     [InvoiceStatus.PARTIALLY_PAID]: 'info',
     [InvoiceStatus.PAID]: 'success',

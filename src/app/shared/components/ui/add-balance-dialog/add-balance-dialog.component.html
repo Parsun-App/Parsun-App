@@ -1,0 +1,104 @@
+<app-modal
+  [visible]="visible()"
+  [header]="titleKey() | translate"
+  [style]="{ width: '90vw', maxWidth: '550px' }"
+  [dismissableMask]="false"
+  [closable]="!loading()"
+  [closeOnEscape]="!loading()"
+  appendTo="body"
+  (visibleChange)="onVisibleChange($event)"
+>
+  <form [formGroup]="form">
+    <div class="space-y-5">
+      <div class="space-y-2">
+        <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
+          {{ 'shared.amount' | translate }}
+          <span class="text-red-500">*</span>
+        </label>
+        <p-inputnumber
+          formControlName="amount"
+          inputId="add-balance-amount"
+          mode="currency"
+          currency="USD"
+          [locale]="locale()"
+          [min]="0.01"
+          [maxFractionDigits]="2"
+          fluid
+        />
+        @if (form.get('amount')?.invalid && form.get('amount')?.touched) {
+          <small class="mt-1 block text-xs text-red-500">
+            @if (form.get('amount')?.errors?.['required']) {
+              {{ 'shared.amountRequired' | translate }}
+            } @else {
+              {{ 'shared.amountMustBePositive' | translate }}
+            }
+          </small>
+        }
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
+          {{ 'shared.referenceLabel' | translate }}
+        </label>
+        <input
+          pInputText
+          formControlName="reference"
+          inputId="add-balance-reference"
+          maxlength="100"
+          class="w-full"
+          [placeholder]="'shared.referencePlaceholder' | translate"
+        />
+        @if (form.get('reference')?.invalid && form.get('reference')?.touched) {
+          <small class="mt-1 block text-xs text-red-500">
+            {{ 'shared.referenceMaxLength' | translate }}
+          </small>
+        }
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-sm font-semibold text-surface-900 dark:text-surface-0">
+          {{ 'shared.noteLabel' | translate }}
+          <span class="text-red-500">*</span>
+        </label>
+        <textarea
+          pTextarea
+          formControlName="notes"
+          inputId="add-balance-notes"
+          rows="2"
+          maxlength="100"
+          class="w-full"
+          [placeholder]="notesPlaceholderKey() | translate"
+        ></textarea>
+        @if (form.get('notes')?.invalid && form.get('notes')?.touched) {
+          <small class="mt-1 block text-xs text-red-500">
+            @if (form.get('notes')?.errors?.['maxlength']) {
+              {{ 'shared.noteMaxLength' | translate }}
+            } @else {
+              {{ 'shared.noteRequired' | translate }}
+            }
+          </small>
+        }
+      </div>
+    </div>
+  </form>
+
+  <ng-template #modalFooter>
+    <div class="flex flex-col justify-end gap-2 sm:flex-row">
+      <app-cancel-button
+        [outlined]="false"
+        [disabled]="loading()"
+        styleClass="font-medium w-full sm:w-auto"
+        (cancelled)="cancel()"
+      />
+      <p-button
+        severity="contrast"
+        [label]="submitLabelKey() | translate"
+        [icon]="submitIcon()"
+        (onClick)="submit()"
+        [disabled]="form.invalid || loading()"
+        [loading]="loading()"
+        styleClass="font-medium w-full sm:w-auto"
+      />
+    </div>
+  </ng-template>
+</app-modal>

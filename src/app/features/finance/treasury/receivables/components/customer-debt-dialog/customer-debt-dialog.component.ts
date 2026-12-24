@@ -66,6 +66,11 @@ import {
   DEFAULT_DEBT_INVOICE_STATUSES,
 } from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
 import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
+import { CustomerPermission } from '@features/partners/customers/permissions';
+import {
+  AddBalanceDialogComponent,
+  AddBalanceSubmission,
+} from '@shared/components/ui/add-balance-dialog/add-balance-dialog.component';
 import { BalanceTransactionResponse } from '@features/partners/customers/models/interfaces/balance-transaction.interface';
 import { MessageService } from 'primeng/api';
 import { InvoiceApiService } from '@features/sales/invoices/services/api/invoice-api.service';
@@ -73,7 +78,7 @@ import { InvoiceDetails } from '@features/sales/invoices/models/interfaces/invoi
 import { PaymentMethodApiService } from '@features/finance/treasury/payment-methods/services/api/payment-method-api.service';
 import { catchError, of } from 'rxjs';
 
-type BalanceFilter = 'ALL' | 'CREDITS' | 'USES';
+type BalanceFilter = 'ALL' | 'CREDITS' | 'USES' | 'MANUAL';
 
 interface BalanceFilterOption {
   label: string;
@@ -133,6 +138,7 @@ import {
     ReactiveFormsModule,
     AdvancePaymentDialogComponent,
     BalanceMovementDialogComponent,
+    AddBalanceDialogComponent,
     ReturnFormDialogComponent,
     NoteFormDialogComponent,
   ],
@@ -141,6 +147,7 @@ import {
 })
 export class CustomerDebtDialogComponent {
   protected readonly ReceivablePermission = ReceivablePermission;
+  protected readonly CustomerPermission = CustomerPermission;
 
   readonly locale = inject(LanguageService).locale;
   protected readonly viewport = inject(ViewportService);
@@ -240,8 +247,11 @@ export class CustomerDebtDialogComponent {
   protected readonly balanceFilterOptions: BalanceFilterOption[] = [
     { label: 'Créditos', value: 'CREDITS' },
     { label: 'Usados', value: 'USES' },
+    { label: 'Saldo agregado', value: 'MANUAL' },
   ];
 
+  protected showAddBalanceDialog = signal(false);
+  protected addingBalance = signal(false);
   protected showAdvanceDialog = signal(false);
   protected creatingAdvance = signal(false);
   protected paymentMethods = signal<{ label: string; value: string }[]>([]);
@@ -591,6 +601,10 @@ export class CustomerDebtDialogComponent {
         return 'Reintegro';
       case 'CREDIT_NOTE':
         return 'Nota de Crédito';
+      case 'DEBIT_NOTE':
+        return 'Nota de Débito';
+      case 'MANUAL':
+        return 'Saldo agregado';
       default:
         return type;
     }
@@ -612,6 +626,10 @@ export class CustomerDebtDialogComponent {
         return 'danger';
       case 'CREDIT_NOTE':
         return 'info';
+      case 'DEBIT_NOTE':
+        return 'warning';
+      case 'MANUAL':
+        return 'info';
       default:
         return 'info';
     }
@@ -619,7 +637,11 @@ export class CustomerDebtDialogComponent {
 
   protected isPositive(type: string): boolean {
     return (
-      type === 'ADVANCED' || type === 'RETURNS' || type === 'PAYMENTS' || type === 'CREDIT_NOTE'
+      type === 'ADVANCED' ||
+      type === 'RETURNS' ||
+      type === 'PAYMENTS' ||
+      type === 'CREDIT_NOTE' ||
+      type === 'MANUAL'
     );
   }
 
@@ -637,6 +659,52 @@ export class CustomerDebtDialogComponent {
     this.balanceFirst.set(event.first ?? 0);
     this.balanceRows.set(event.rows ?? 10);
     this.loadTransactionsForCurrentFilter();
+  }
+
+  protected onCreateAddBalance(): void {
+    this.showAddBalanceDialog.set(true);
+  }
+
+  protected onAddBalanceVisibleChange(visible: boolean): void {
+    this.showAddBalanceDialog.set(visible);
+    if (!visible) this.addingBalance.set(false);
+  }
+
+  protected onAddBalanceSubmitted(event: AddBalanceSubmission): void {
+    const customerId = this.customerId();
+    if (!customerId) return;
+    this.addingBalance.set(true);
+    this.balanceApi
+      .addBalance(customerId, {
+        amount: event.amount,
+        notes: event.notes,
+        ...(event.reference ? { reference: event.reference } : {}),
+      })
+      .subscribe({
+        next: (response) => {
+          this.balance.set(response.totalBalance);
+          this.showAddBalanceDialog.set(false);
+          this.addingBalance.set(false);
+          this.service.loadCustomerDebt(customerId).subscribe();
+          this.service.customerDebtChange.next();
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Éxito',
+            detail: `Se agregaron $${Number(event.amount).toFixed(2)} al saldo del cliente`,
+            life: 8000,
+          });
+          this.loadTransactionsForCurrentFilter();
+        },
+        error: () => {
+          this.addingBalance.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Error al agregar el saldo del cliente. Por favor, intente nuevamente.',
+            life: 8000,
+          });
+        },
+      });
   }
 
   protected onCreateAdvance(): void {

@@ -268,6 +268,8 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
         this.navigationLookup.open('/partners/customers', 'Ver saldo'),
       openSupplierBalancePicker: () =>
         this.navigationLookup.open('/partners/suppliers', 'Ver saldo'),
+      openCustomerBalanceMovementsReportModal: () =>
+        this.reportActions.open('customerBalanceMovements'),
       openCommercialCatalogModal: () => this.reportActions.open('commercialCatalog'),
       openStockModal: () => this.reportActions.open('stock'),
       openMovementsModal: () => this.reportActions.open('movements'),

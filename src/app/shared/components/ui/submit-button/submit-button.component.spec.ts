@@ -39,6 +39,33 @@ describe('SubmitButtonComponent', () => {
     expect(emitted).toBe(1);
   });
 
+  it('shows the default reason on hover when disabled', () => {
+    const fixture = TestBed.createComponent(SubmitButtonComponent);
+    fixture.componentRef.setInput('labelKey', 'shared.save');
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.resolvedTooltip().length).toBeGreaterThan(0);
+  });
+
+  it('uses a custom disabled tooltip when provided', () => {
+    const fixture = TestBed.createComponent(SubmitButtonComponent);
+    fixture.componentRef.setInput('labelKey', 'finance.billing.returns.saveReturn');
+    fixture.componentRef.setInput('disabled', true);
+    fixture.componentRef.setInput('disabledTooltip', 'Seleccione al menos una línea');
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.resolvedTooltip()).toBe('Seleccione al menos una línea');
+  });
+
+  it('does not show a tooltip when enabled', () => {
+    const fixture = TestBed.createComponent(SubmitButtonComponent);
+    fixture.componentRef.setInput('labelKey', 'shared.save');
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.resolvedTooltip()).toBe('');
+  });
+
   it('keeps explicit overrides', () => {
     const fixture = TestBed.createComponent(SubmitButtonComponent);
     fixture.componentRef.setInput('labelKey', 'shared.add');

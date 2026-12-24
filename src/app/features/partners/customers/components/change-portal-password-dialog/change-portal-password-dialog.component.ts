@@ -12,6 +12,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageService } from 'primeng/api';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
 import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { CustomerApplicationService } from '@features/partners/customers/services/application/customer-application.service';
 
@@ -25,7 +26,14 @@ const SPECIAL_CHAR_PATTERN = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/;
 @Component({
   selector: 'app-change-portal-password-dialog',
   standalone: true,
-  imports: [FormsModule, ButtonModule, InputTextModule, TranslatePipe, ModalComponent],
+  imports: [
+    FormsModule,
+    ButtonModule,
+    InputTextModule,
+    TranslatePipe,
+    ModalComponent,
+    SubmitButtonComponent,
+  ],
   templateUrl: './change-portal-password-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

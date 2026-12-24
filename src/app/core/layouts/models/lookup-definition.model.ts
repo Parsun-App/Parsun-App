@@ -1,4 +1,5 @@
 import { Injector } from '@angular/core';
+import type { TextBadgeVariant } from '@shared/components/ui/text-badge/text-badge.component';
 import { Observable } from 'rxjs';
 
 export interface LookupFilterOption {
@@ -45,6 +46,10 @@ export interface LookupQuery {
 
 export type LookupDetailValue = string | number;
 
+export interface LookupBadge {
+  variant: TextBadgeVariant;
+}
+
 export interface LookupColumn {
   key: string;
   label: string;
@@ -56,6 +61,7 @@ export interface LookupColumn {
   emphasis?: boolean;
   alignRight?: boolean;
   unit?: boolean;
+  badge?: boolean;
 }
 
 export interface LookupStockControl {
@@ -84,6 +90,7 @@ export interface LookupItem {
   label: string;
   description: string;
   cells?: Readonly<Record<string, string>>;
+  badges?: Readonly<Record<string, LookupBadge>>;
   details?: readonly Readonly<Record<string, LookupDetailValue>>[];
   loadDetails?: () => Observable<readonly Readonly<Record<string, LookupDetailValue>>[]>;
   disabled?: boolean;

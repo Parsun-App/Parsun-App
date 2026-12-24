@@ -47,6 +47,19 @@ describe('PanelCardComponent', () => {
     expect(panel.querySelector('i')?.className).toContain('pi-list');
   });
 
+  it('allows overriding the titled content max height', () => {
+    const fixture = TestBed.createComponent(PanelCardComponent);
+    fixture.componentRef.setInput('title', 'shared.filters');
+    fixture.componentRef.setInput('maxHeightClass', 'max-h-[80vh]');
+    fixture.detectChanges();
+
+    const content = fixture.nativeElement.querySelector(
+      '.parsun-panel > div:last-child',
+    ) as HTMLElement;
+    expect(content.classList.contains('max-h-[80vh]')).toBe(true);
+    expect(content.classList.contains('max-h-96')).toBe(false);
+  });
+
   it('projects content', () => {
     const fixture = TestBed.createComponent(PanelCardHostComponent);
     fixture.detectChanges();

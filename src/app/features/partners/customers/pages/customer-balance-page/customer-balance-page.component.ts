@@ -27,6 +27,12 @@ import { PageHeaderComponent } from '@shared/components/ui/page-header/page-head
 import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
 import { CustomerApiService } from '@features/partners/customers/services/api/customer-api.service';
 import { CustomerBalanceResponse } from '@features/partners/customers/models/interfaces/customer-balance.interface';
+import { CustomerPermission } from '@features/partners/customers/permissions';
+import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
+import {
+  AddBalanceDialogComponent,
+  AddBalanceSubmission,
+} from '@shared/components/ui/add-balance-dialog/add-balance-dialog.component';
 import { BalanceTransactionResponse } from '@features/partners/customers/models/interfaces/balance-transaction.interface';
 import { BalanceSummaryCardComponent } from '@features/partners/customers/components/balance-summary-card/balance-summary-card.component';
 import { BalanceTransactionsTableComponent } from '@features/partners/customers/components/balance-transactions-table/balance-transactions-table.component';
@@ -91,6 +97,8 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     TooltipModule,
     BalanceSummaryCardComponent,
     BalanceTransactionsTableComponent,
+    AddBalanceDialogComponent,
+    PermissionDirective,
   ],
   templateUrl: './customer-balance-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -108,6 +116,7 @@ export class CustomerBalancePageComponent implements OnInit {
   private readonly invoiceApi = inject(InvoiceApiService);
   private readonly receivablesApi = inject(ReceivablesApiService);
   private readonly messageService = inject(MessageService);
+  protected readonly CustomerPermission = CustomerPermission;
 
   readonly customerName = signal('');
   readonly customerAlias = signal('');
@@ -116,6 +125,8 @@ export class CustomerBalancePageComponent implements OnInit {
   readonly exceededCredit = signal(0);
   private readonly allTransactions = signal<BalanceTransactionResponse[]>([]);
   readonly transactionsLoading = signal(false);
+  readonly showAddBalanceDialog = signal(false);
+  readonly addingBalance = signal(false);
   readonly page = signal(0);
   readonly pageSize = signal(10);
   readonly filterDateFrom = signal<Date | null>(null);
@@ -133,6 +144,7 @@ export class CustomerBalancePageComponent implements OnInit {
     { label: 'partners.customers.refund', value: 'REFUND' },
     { label: 'partners.customers.creditNote', value: 'CREDIT_NOTE' },
     { label: 'partners.customers.debitNote', value: 'DEBIT_NOTE' },
+    { label: 'partners.customers.addedBalance', value: 'MANUAL' },
   ];
   readonly activeFilterCount = computed(() => {
     const filters = this.appliedFilters();
@@ -388,7 +400,10 @@ export class CustomerBalancePageComponent implements OnInit {
         );
 
         const independentBalanceMovements = balanceTransactions.content.filter(
-          (transaction) => transaction.type === 'ADVANCED' || transaction.type === 'REFUND',
+          (transaction) =>
+            transaction.type === 'ADVANCED' ||
+            transaction.type === 'REFUND' ||
+            transaction.type === 'MANUAL',
         );
 
         this.allTransactions.set(
@@ -466,6 +481,50 @@ export class CustomerBalancePageComponent implements OnInit {
 
   private endOfDay(date: Date): number {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999).getTime();
+  }
+
+  onAddBalance(): void {
+    this.showAddBalanceDialog.set(true);
+  }
+
+  onAddBalanceVisibleChange(visible: boolean): void {
+    this.showAddBalanceDialog.set(visible);
+    if (!visible) this.addingBalance.set(false);
+  }
+
+  onAddBalanceSubmitted(event: AddBalanceSubmission): void {
+    const customerId = this.customerId();
+    if (!customerId) return;
+    this.addingBalance.set(true);
+    this.balanceApi
+      .addBalance(customerId, {
+        amount: event.amount,
+        notes: event.notes,
+        ...(event.reference ? { reference: event.reference } : {}),
+      })
+      .subscribe({
+        next: (response) => {
+          this.balance.set(response);
+          this.showAddBalanceDialog.set(false);
+          this.addingBalance.set(false);
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Éxito',
+            detail: `Se agregaron $${Number(event.amount).toFixed(2)} al saldo del cliente`,
+            life: 5000,
+          });
+          this.loadAccountStatement(customerId);
+        },
+        error: () => {
+          this.addingBalance.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Error al agregar el saldo del cliente. Por favor, intente nuevamente.',
+            life: 5000,
+          });
+        },
+      });
   }
 
   onBack(): void {

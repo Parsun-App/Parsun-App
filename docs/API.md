@@ -99,26 +99,29 @@ Consolidated index of the HTTP endpoints consumed by the Parsun frontend. Per-mo
 
 ## Partners
 
-| Method | Endpoint                                     | Purpose                   |
-| ------ | -------------------------------------------- | ------------------------- |
-| GET    | `/api/customers`                             | List customers            |
-| GET    | `/api/customers/picker`                      | Customer picker           |
-| GET    | `/api/customers/:id`                         | Customer details          |
-| POST   | `/api/customers`                             | Create customer           |
-| PUT    | `/api/customers/:id`                         | Update customer           |
-| DELETE | `/api/customers/:id`                         | Delete customer           |
-| GET    | `/api/customers/:id/warehouses`              | Customer warehouse access |
-| POST   | `/api/customers/:id/warehouses`              | Grant warehouse access    |
-| DELETE | `/api/customers/:id/warehouses/:warehouseId` | Revoke warehouse access   |
-| GET    | `/api/customers/:id/balance`                 | Customer balance          |
-| GET    | `/api/customers/:id/balance/transactions`    | Balance transactions      |
-| POST   | `/api/customers/:id/balance/advance`         | Register balance advance  |
-| POST   | `/api/customers/:id/balance/refund`          | Register balance refund   |
-| GET    | `/api/suppliers`                             | List suppliers            |
-| GET    | `/api/suppliers/:id`                         | Supplier details          |
-| POST   | `/api/suppliers`                             | Create supplier           |
-| PUT    | `/api/suppliers/:id`                         | Update supplier           |
-| DELETE | `/api/suppliers/:id`                         | Delete supplier           |
+| Method | Endpoint                                         | Purpose                                   |
+| ------ | ------------------------------------------------ | ----------------------------------------- |
+| GET    | `/api/customers`                                 | List customers                            |
+| GET    | `/api/customers/picker`                          | Customer picker                           |
+| GET    | `/api/customers/:id`                             | Customer details                          |
+| POST   | `/api/customers`                                 | Create customer                           |
+| PUT    | `/api/customers/:id`                             | Update customer                           |
+| DELETE | `/api/customers/:id`                             | Delete customer                           |
+| GET    | `/api/customers/:id/warehouses`                  | Customer warehouse access                 |
+| POST   | `/api/customers/:id/warehouses`                  | Grant warehouse access                    |
+| DELETE | `/api/customers/:id/warehouses/:warehouseId`     | Revoke warehouse access                   |
+| GET    | `/api/customers/:id/balance`                     | Customer balance                          |
+| GET    | `/api/customers/:id/balance/transactions`        | Balance transactions                      |
+| POST   | `/api/customers/:id/balance/advance`             | Register balance advance                  |
+| POST   | `/api/customers/:id/balance/refund`              | Register balance refund                   |
+| POST   | `/api/customers/:id/balance/add`                 | Add manual balance                        |
+| GET    | `/api/reports/customers/balance-movements/pdf`   | Customer balance movements report (PDF)   |
+| GET    | `/api/reports/customers/balance-movements/excel` | Customer balance movements report (Excel) |
+| GET    | `/api/suppliers`                                 | List suppliers                            |
+| GET    | `/api/suppliers/:id`                             | Supplier details                          |
+| POST   | `/api/suppliers`                                 | Create supplier                           |
+| PUT    | `/api/suppliers/:id`                             | Update supplier                           |
+| DELETE | `/api/suppliers/:id`                             | Delete supplier                           |
 
 ---
 

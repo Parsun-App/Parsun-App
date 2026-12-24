@@ -14,7 +14,6 @@ import { AbstractControl, ControlContainer, FormArray, FormGroup } from '@angula
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
-import { TooltipModule } from 'primeng/tooltip';
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
@@ -25,7 +24,7 @@ import { fieldLabelKey, requiredFieldsMessage } from '@core/forms/utils/required
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-form-actions',
   standalone: true,
-  imports: [SubmitButtonComponent, TooltipModule, CancelButtonComponent],
+  imports: [SubmitButtonComponent, CancelButtonComponent],
   templateUrl: './form-actions.component.html',
 })
 export class FormActionsComponent implements AfterViewInit {

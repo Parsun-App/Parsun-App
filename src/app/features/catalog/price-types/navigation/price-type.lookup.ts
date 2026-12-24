@@ -6,7 +6,12 @@ import { pageLookupResult } from '@shared/utils/navigation-lookup';
 
 const PRICE_TYPE_COLUMNS: readonly LookupColumn[] = [
   { key: 'name', label: 'finance.treasury.paymentmethods.name', emphasis: true },
-  { key: 'active', label: 'finance.billing.invoices.status', width: '8rem' },
+  {
+    key: 'active',
+    label: 'finance.billing.invoices.status',
+    width: '8rem',
+    badge: true,
+  },
 ];
 
 export const PRICE_TYPE_LOOKUP: LookupDefinition = {
@@ -33,6 +38,9 @@ export const PRICE_TYPE_LOOKUP: LookupDefinition = {
             cells: {
               name: item.name,
               active: item.active ? 'Activo' : 'Inactivo',
+            },
+            badges: {
+              active: { variant: item.active ? 'default' : 'secondary' },
             },
           })),
         ),

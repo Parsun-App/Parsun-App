@@ -18,5 +18,6 @@ export class TextInputComponent {
   errorMessage = input<string>('');
   variant = input<'text' | 'password'>('text');
   readonly = input<boolean>(false);
+  required = input<boolean>(false);
   containerClass = input<string>('');
 }

@@ -90,6 +90,7 @@ export class TranslationService {
   }
 
   private catalogFallback(key: string): string {
+    if (/\s/.test(key)) return key;
     const rawValue = key
       .replace(/^platform\.auth\.(domains|permissions)\./, '')
       .replace(/^platform\.auth\./, '')

@@ -456,7 +456,7 @@ describe('InvoiceListPageComponent', () => {
 
     it('should get status variant', () => {
       fixture.detectChanges();
-      expect(component.getStatusVariant(InvoiceStatus.DRAFT)).toBe('label');
+      expect(component.getStatusVariant(InvoiceStatus.DRAFT)).toBe('secondary');
       expect(component.getStatusVariant(InvoiceStatus.PAID)).toBe('success');
       expect(component.getStatusVariant(InvoiceStatus.CANCELLED)).toBe('danger');
     });

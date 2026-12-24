@@ -97,6 +97,17 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
     provide: REPORT_ACTION_HANDLERS,
     multi: true,
     useValue: {
+      key: 'customerBalanceMovements',
+      load: () =>
+        import('@features/partners/customers/reporting/components/customer-balance-movements-report-action/customer-balance-movements-report-action.component').then(
+          (module) => module.CustomerBalanceMovementsReportActionComponent,
+        ),
+    },
+  },
+  {
+    provide: REPORT_ACTION_HANDLERS,
+    multi: true,
+    useValue: {
       key: 'accountsReceivable',
       load: () =>
         import('@features/finance/treasury/receivables/reporting/components/receivable-report-action/receivable-report-action.component').then(

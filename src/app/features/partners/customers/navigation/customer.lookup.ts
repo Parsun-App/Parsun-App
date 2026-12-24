@@ -36,7 +36,13 @@ const CUSTOMER_COLUMNS: readonly LookupColumn[] = [
   },
   { key: 'legalName', label: 'partners.suppliers.legalName', emphasis: true },
   { key: 'rif', label: 'shared.rif', width: '9rem', mono: true, muted: true },
-  { key: 'type', label: 'shared.type', width: '8rem', translate: true },
+  {
+    key: 'type',
+    label: 'shared.type',
+    width: '8rem',
+    translate: true,
+    badge: true,
+  },
 ];
 
 export const CUSTOMER_LOOKUP: LookupDefinition = {
@@ -69,6 +75,9 @@ export const CUSTOMER_LOOKUP: LookupDefinition = {
               legalName: item.legalName,
               rif: item.rif,
               type: CUSTOMER_TYPE_KEYS[item.type] ?? item.type,
+            },
+            badges: {
+              type: { variant: 'label' },
             },
           })),
         ),

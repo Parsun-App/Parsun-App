@@ -261,5 +261,15 @@
   "sales.stockAssignment.saveError": "Could not assign stock. Please try again.",
   "sales.stockAssignment.loadError": "Could not load the document information",
   "sales.stockAssignment.onlyCustomerDraft": "Stock can only be assigned to customer draft documents",
-  "sales.stockAssignment.statusLabel": "Stock assignment status"
+  "sales.stockAssignment.statusLabel": "Stock assignment status",
+  "shared.noteLabel": "Note",
+  "shared.noteDescriptionPlaceholder": "Enter a note or description",
+  "shared.completeAmountAndNote": "Complete the amount and note",
+  "shared.amountRequired": "Amount is required",
+  "shared.amountMustBePositive": "Amount must be greater than zero",
+  "shared.noteRequired": "Note is required",
+  "shared.noteMaxLength": "Note cannot exceed 100 characters",
+  "shared.referenceLabel": "Reference (optional)",
+  "shared.referencePlaceholder": "Enter a reference",
+  "shared.referenceMaxLength": "Reference cannot exceed 100 characters"
 }

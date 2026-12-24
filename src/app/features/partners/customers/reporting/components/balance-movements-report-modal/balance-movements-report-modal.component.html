@@ -1,0 +1,139 @@
+<app-report-pdf-modal
+  titleKey="partners.customers.balanceMovementsReport"
+  width="560px"
+  [visible]="visible()"
+  (visibleChange)="visibleChange.emit($event)"
+>
+  <div class="flex flex-col gap-4 pt-2">
+    <app-lookup-multi-select
+      route="/partners/customers"
+      title="shared.customer"
+      label="shared.customer"
+      icon="pi pi-users"
+      [ngModel]="customerIds()"
+      (ngModelChange)="customerIds.set($event)"
+      optionLabel="label"
+      optionValue="value"
+      [ngModelOptions]="{ standalone: true }"
+    />
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-1.5">
+        <label for="balance-report-from" class="parsun-selection-label">
+          {{ 'finance.billing.invoices.from' | translate }}
+        </label>
+        <app-date-input
+          inputId="balance-report-from"
+          [ngModel]="dateFrom()"
+          (ngModelChange)="dateFrom.set($event)"
+          dateFormat="dd/mm/yy"
+          [maxDate]="maxDate"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="balance-report-to" class="parsun-selection-label">
+          {{ 'finance.billing.invoices.to' | translate }}
+        </label>
+        <app-date-input
+          inputId="balance-report-to"
+          [ngModel]="dateTo()"
+          (ngModelChange)="dateTo.set($event)"
+          dateFormat="dd/mm/yy"
+          [maxDate]="maxDate"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="balance-report-type" class="parsun-selection-label">
+        {{ 'shared.type' | translate }}
+      </label>
+      <app-multi-select
+        inputId="balance-report-type"
+        [options]="typeOptions | translateOptions"
+        [ngModel]="types()"
+        (ngModelChange)="types.set($event ?? [])"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="finance.billing.invoices.allTypes"
+        [maxSelectedLabels]="2"
+        [showClear]="true"
+        [ngModelOptions]="{ standalone: true }"
+      />
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-1.5">
+        <label for="balance-report-number" class="parsun-selection-label">
+          {{ 'analytics.dashboard.number' | translate }}
+        </label>
+        <input
+          id="balance-report-number"
+          pInputText
+          type="text"
+          [ngModel]="number()"
+          (ngModelChange)="number.set($event)"
+          [placeholder]="'partners.customers.eGInv001' | translate"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="balance-report-reference" class="parsun-selection-label">
+          {{ 'finance.treasury.receivables.reference' | translate }}
+        </label>
+        <input
+          id="balance-report-reference"
+          pInputText
+          type="text"
+          [ngModel]="reference()"
+          (ngModelChange)="reference.set($event)"
+          [placeholder]="'partners.customers.searchReference' | translate"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="balance-report-amount" class="parsun-selection-label">
+        {{ 'shared.amount' | translate }}
+      </label>
+      <p-inputnumber
+        inputId="balance-report-amount"
+        [ngModel]="amount()"
+        (ngModelChange)="amount.set($event)"
+        mode="currency"
+        currency="USD"
+        locale="en-US"
+        placeholder="$0.00"
+        [min]="0"
+        [maxFractionDigits]="2"
+        class="w-full"
+        inputStyleClass="w-full"
+        [ngModelOptions]="{ standalone: true }"
+      />
+    </div>
+  </div>
+
+  <ng-container reportFooter>
+    <div class="flex justify-end gap-2">
+      <p-button
+        [appPermissionModule]="'CONTACTS_CUSTOMERS'"
+        [appPermission]="'REPORT_BALANCE'"
+        [label]="'inventory.warehouses.viewExcel' | translate"
+        icon="pi pi-file-excel"
+        severity="success"
+        styleClass="p-button-outlined"
+        (onClick)="generateExcel()"
+      />
+      <p-button
+        [appPermissionModule]="'CONTACTS_CUSTOMERS'"
+        [appPermission]="'REPORT_BALANCE'"
+        [label]="'inventory.warehouses.viewPdf' | translate"
+        icon="pi pi-file-pdf"
+        (onClick)="generatePdf()"
+      />
+    </div>
+  </ng-container>
+</app-report-pdf-modal>

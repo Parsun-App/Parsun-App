@@ -45,6 +45,10 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
 import { TableCardComponent } from '@shared/components/ui/table-card/table-card.component';
 import { DialogHeaderComponent } from '@shared/components/ui/dialog-header/dialog-header.component';
 import { DataTableComponent } from '@shared/components/ui/data-table/data-table.component';
+import {
+  TextBadgeComponent,
+  TextBadgeVariant,
+} from '@shared/components/ui/text-badge/text-badge.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
 
 const STATUS_LABEL_KEYS: Record<string, string> = {
@@ -65,6 +69,7 @@ const STATUS_LABEL_KEYS: Record<string, string> = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TextBadgeComponent,
     DataTableComponent,
     DialogHeaderComponent,
     TableCardComponent,
@@ -412,6 +417,14 @@ export class ListNavigationPickerComponent {
     if (column.emphasis) return `${base}${align} font-medium text-surface-900 dark:text-surface-0`;
     if (column.mono) return `${base}${align} font-mono text-xs`;
     return `${base}${align} text-surface-600 dark:text-surface-300`;
+  }
+
+  badgeVariant(record: NavigationRecord, key: string): TextBadgeVariant {
+    return record.badges?.[key]?.variant ?? 'label';
+  }
+
+  isBadgeColumn(record: NavigationRecord, column: ListNavigationColumn): boolean {
+    return !!column.badge || !!record.badges?.[column.key];
   }
 
   translateCell(value: string | undefined): string {

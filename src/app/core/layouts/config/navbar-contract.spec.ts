@@ -32,6 +32,7 @@ const REPORT_ACTIONS: ReadonlyArray<readonly [label: string, action: string]> = 
   ['Reporte de cuentas por cobrar', 'REPORT_RECEIVABLES'],
   ['Reporte de cuentas por pagar', 'REPORT_PAYABLES'],
   ['Reporte de cierre de caja', 'REPORT_CASH_CLOSING'],
+  ['Reporte de movimientos de balance', 'REPORT_BALANCE'],
 ];
 
 function callbacks(): MenuCallbacks {
@@ -40,6 +41,7 @@ function callbacks(): MenuCallbacks {
     openCustomerEditPicker: vi.fn(),
     openCustomerBalancePicker: vi.fn(),
     openSupplierBalancePicker: vi.fn(),
+    openCustomerBalanceMovementsReportModal: vi.fn(),
     openCommercialCatalogModal: vi.fn(),
     openStockModal: vi.fn(),
     openMovementsModal: vi.fn(),

@@ -181,6 +181,7 @@ export class LookupSessionService {
         label: item.label,
         description: item.description,
         cells: item.cells,
+        badges: item.badges,
         details: item.details,
         loadDetails: item.loadDetails,
         disabled: item.disabled,

@@ -102,5 +102,13 @@
   "partners.customers.portal.passwordSpecial": "Password must contain: special character",
   "partners.customers.portal.confirmPasswordRequired": "Password confirmation is required",
   "partners.customers.portal.passwordsDoNotMatch": "Passwords do not match",
-  "partners.customers.exceededCredit": "Exceeded Credit"
+  "partners.customers.exceededCredit": "Exceeded Credit",
+  "partners.customers.addBalance": "Add balance",
+  "partners.customers.generateBalance": "Generate balance",
+  "partners.customers.addedBalance": "Added balance",
+  "partners.customers.balanceNotePlaceholder": "Enter a note or description for the balance",
+  "partners.customers.balanceAdded": "Balance added successfully",
+  "partners.customers.balanceAddError": "Could not add the customer's balance. Please try again.",
+  "partners.customers.balanceMovementsReport": "Balance movements report",
+  "partners.customers.permissions.reportBalance": "Balance movements report"
 }

@@ -1,15 +1,22 @@
-<p-button
-  [appShortcut]="shortcut()"
-  [appPermission]="resolvedPermission()"
-  [appPermissionModule]="permissionModule()"
-  [appPermissionCode]="permissionCode()"
-  [appRequiredPermissions]="requiredPermissions()"
-  [type]="type()"
-  [label]="label() || (labelKey() | translate)"
-  [icon]="resolvedIcon()"
-  [severity]="severity()"
-  [styleClass]="resolvedStyleClass()"
-  [disabled]="disabled()"
-  [loading]="loading()"
-  (onClick)="action.emit()"
-/>
+<span
+  [class]="wrapperClass()"
+  [pTooltip]="resolvedTooltip()"
+  tooltipPosition="top"
+  [tooltipOptions]="{ showDelay: 200 }"
+>
+  <p-button
+    [appShortcut]="shortcut()"
+    [appPermission]="resolvedPermission()"
+    [appPermissionModule]="permissionModule()"
+    [appPermissionCode]="permissionCode()"
+    [appRequiredPermissions]="requiredPermissions()"
+    [type]="type()"
+    [label]="label() || (labelKey() | translate)"
+    [icon]="resolvedIcon()"
+    [severity]="severity()"
+    [styleClass]="resolvedStyleClass()"
+    [disabled]="disabled()"
+    [loading]="loading()"
+    (onClick)="action.emit()"
+  />
+</span>
