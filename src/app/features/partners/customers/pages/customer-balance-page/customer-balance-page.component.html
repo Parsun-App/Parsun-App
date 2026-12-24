@@ -125,6 +125,14 @@
             (back)="onBack()"
           />
           <p-button
+            [appPermissionCode]="CustomerPermission.BALANCE"
+            [label]="'partners.customers.addBalance' | translate"
+            icon="pi pi-plus-circle"
+            severity="primary"
+            styleClass="w-full sm:w-auto"
+            (onClick)="onAddBalance()"
+          />
+          <p-button
             [label]="'partners.customers.searchCustomers' | translate"
             icon="pi pi-search"
             severity="secondary"
@@ -161,3 +169,12 @@
     </div>
   </div>
 </div>
+
+<app-add-balance-dialog
+  [visible]="showAddBalanceDialog()"
+  titleKey="partners.customers.addBalance"
+  submitLabelKey="partners.customers.addBalance"
+  [loading]="addingBalance()"
+  (visibleChange)="onAddBalanceVisibleChange($event)"
+  (submitted)="onAddBalanceSubmitted($event)"
+/>

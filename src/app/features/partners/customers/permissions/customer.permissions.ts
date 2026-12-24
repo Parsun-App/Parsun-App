@@ -6,6 +6,7 @@ export enum CustomerPermission {
   CREATE = 'CONTACTS_CUSTOMERS_CREATE',
   VIEW_BALANCE = 'CONTACTS_CUSTOMERS_VIEW_BALANCE',
   BALANCE = 'CONTACTS_CUSTOMERS_BALANCE',
+  REPORT_BALANCE = 'CONTACTS_CUSTOMERS_REPORT_BALANCE',
 }
 
 export const CUSTOMER_PERMISSIONS = [
@@ -16,4 +17,8 @@ export const CUSTOMER_PERMISSIONS = [
   { code: CustomerPermission.VIEW_BALANCE, labelKey: 'partners.customers.permissions.viewBalance' },
   { code: CustomerPermission.BALANCE, labelKey: 'partners.customers.permissions.balance' },
   { code: CustomerPermission.DELETE, labelKey: 'partners.customers.permissions.delete' },
+  {
+    code: CustomerPermission.REPORT_BALANCE,
+    labelKey: 'partners.customers.permissions.reportBalance',
+  },
 ] as const;

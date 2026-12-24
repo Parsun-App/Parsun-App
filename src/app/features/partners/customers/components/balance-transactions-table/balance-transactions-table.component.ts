@@ -15,6 +15,7 @@ const TYPE_KEYS: Record<string, string> = {
   REFUND: 'partners.customers.refund',
   CREDIT_NOTE: 'partners.customers.creditNote',
   DEBIT_NOTE: 'partners.customers.debitNote',
+  MANUAL: 'partners.customers.addedBalance',
 };
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -69,6 +70,7 @@ export class BalanceTransactionsTableComponent {
       REFUND: 'danger',
       CREDIT_NOTE: 'success',
       DEBIT_NOTE: 'warning',
+      MANUAL: 'info',
     };
     return variants[type] ?? 'secondary';
   }

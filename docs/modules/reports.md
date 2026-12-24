@@ -24,6 +24,7 @@ Reporting is distributed across the features that own the underlying data. Each 
 | Top products PDF/Excel  | `analytics/dashboard/reporting`            | Productos más vendidos      |
 | Cash-register reports   | `finance/treasury/cash-register/reporting` | Reportes de Caja            |
 | Accounts receivable PDF | `finance/treasury/receivables/reporting`   | Cuentas por Cobrar PDF      |
+| Customer balance movements PDF/Excel | `partners/customers/reporting`   | Reporte de movimientos de balance |
 | Payment reports         | `finance/treasury/payments/reporting`      | —                           |
 
 `analytics/reporting/routing` is a reserved composition layer; it currently contains no routes. Reports are launched through menu callbacks defined in `src/app/core/layouts/config/menu.config.ts`.

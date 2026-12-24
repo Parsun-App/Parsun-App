@@ -29,6 +29,12 @@ export interface CreateRefundRequest {
   notes?: string;
 }
 
+export interface CreateAddBalanceRequest {
+  amount: number;
+  notes: string;
+  reference?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CustomerBalanceApiService {
   private readonly http = inject(HttpClient);
@@ -45,8 +51,8 @@ export class CustomerBalanceApiService {
     types: string[] = [],
   ): Observable<PagedResponse<BalanceTransactionResponse>> {
     let params = new HttpParams().set('page', String(page)).set('size', String(size));
-    for (const type of types) {
-      params = params.append('type', type);
+    if (types.length > 0) {
+      params = params.set('type', types.join(','));
     }
 
     return this.http.get<PagedResponse<BalanceTransactionResponse>>(
@@ -91,6 +97,16 @@ export class CustomerBalanceApiService {
   ): Observable<CustomerBalanceResponse> {
     return this.http.post<CustomerBalanceResponse>(
       `${this.baseUrl}/${customerId}/balance/refund`,
+      request,
+    );
+  }
+
+  addBalance(
+    customerId: string,
+    request: CreateAddBalanceRequest,
+  ): Observable<CustomerBalanceResponse> {
+    return this.http.post<CustomerBalanceResponse>(
+      `${this.baseUrl}/${customerId}/balance/add`,
       request,
     );
   }

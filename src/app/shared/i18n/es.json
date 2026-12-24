@@ -261,5 +261,15 @@
   "sales.stockAssignment.saveError": "No se pudo asignar el stock. Intente nuevamente.",
   "sales.stockAssignment.loadError": "No se pudo cargar la información del documento",
   "sales.stockAssignment.onlyCustomerDraft": "Solo se puede asignar stock a documentos en borrador del cliente",
-  "sales.stockAssignment.statusLabel": "Estado de asignación de stock"
+  "sales.stockAssignment.statusLabel": "Estado de asignación de stock",
+  "shared.noteLabel": "Nota",
+  "shared.noteDescriptionPlaceholder": "Ingrese una nota o descripción",
+  "shared.completeAmountAndNote": "Complete el monto y la nota",
+  "shared.amountRequired": "El monto es requerido",
+  "shared.amountMustBePositive": "El monto debe ser mayor a cero",
+  "shared.noteRequired": "La nota es requerida",
+  "shared.noteMaxLength": "La nota no puede exceder 100 caracteres",
+  "shared.referenceLabel": "Referencia (opcional)",
+  "shared.referencePlaceholder": "Ingrese una referencia",
+  "shared.referenceMaxLength": "La referencia no puede exceder 100 caracteres"
 }

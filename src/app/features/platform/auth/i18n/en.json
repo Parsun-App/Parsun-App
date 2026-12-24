@@ -617,5 +617,6 @@
   "auth.profile.modal.size.large": "Large",
   "auth.profile.modal.size.small": "Small",
   "platform.auth.permissionActionReportPurchaseInventory": "Purchases inventory report",
-  "platform.auth.permissionActionReportCommercialCatalogMenu": "Commercial catalog report"
+  "platform.auth.permissionActionReportCommercialCatalogMenu": "Commercial catalog report",
+  "platform.auth.permissionActionReportBalance": "Balance movements report"
 }

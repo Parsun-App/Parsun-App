@@ -114,6 +114,9 @@ Consolidated index of the HTTP endpoints consumed by the Parsun frontend. Per-mo
 | GET    | `/api/customers/:id/balance/transactions`    | Balance transactions      |
 | POST   | `/api/customers/:id/balance/advance`         | Register balance advance  |
 | POST   | `/api/customers/:id/balance/refund`          | Register balance refund   |
+| POST   | `/api/customers/:id/balance/add`             | Add manual balance        |
+| GET    | `/api/reports/customers/balance-movements/pdf`   | Customer balance movements report (PDF) |
+| GET    | `/api/reports/customers/balance-movements/excel` | Customer balance movements report (Excel) |
 | GET    | `/api/suppliers`                             | List suppliers            |
 | GET    | `/api/suppliers/:id`                         | Supplier details          |
 | POST   | `/api/suppliers`                             | Create supplier           |

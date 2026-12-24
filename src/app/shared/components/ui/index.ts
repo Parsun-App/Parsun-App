@@ -27,3 +27,4 @@ export * from '@shared/components/ui/skeletons/metric-skeleton.component';
 export * from '@shared/components/ui/skeletons/list-row-skeleton.component';
 export * from '@shared/components/ui/module-icon/module-icon.component';
 export * from '@shared/components/ui/selection';
+export * from '@shared/components/ui/add-balance-dialog/add-balance-dialog.component';

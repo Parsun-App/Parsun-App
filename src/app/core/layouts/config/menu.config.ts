@@ -10,6 +10,7 @@ export interface MenuCallbacks {
   openCustomerEditPicker: () => void;
   openCustomerBalancePicker: () => void;
   openSupplierBalancePicker: () => void;
+  openCustomerBalanceMovementsReportModal: () => void;
   openCommercialCatalogModal: () => void;
   openStockModal: () => void;
   openMovementsModal: () => void;
@@ -70,6 +71,7 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           'Reporte de cuentas por cobrar': 'REPORT_RECEIVABLES',
           'Reporte de cuentas por pagar': 'REPORT_PAYABLES',
           'Reporte de cierre de caja': 'REPORT_CASH_CLOSING',
+          'Reporte de movimientos de balance': 'REPORT_BALANCE',
         } as Record<
           string,
           import('@features/platform/auth/authorization/models/access.model').PermissionAction
@@ -242,11 +244,19 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           ]),
         ]),
         group('Contactos', 'pi pi-users', [
-          page(
-            'Clientes',
-            'pi pi-id-card',
-            '/partners/customers',
-            BusinessModule.CONTACTS_CUSTOMERS,
+          withReports(
+            page(
+              'Clientes',
+              'pi pi-id-card',
+              '/partners/customers',
+              BusinessModule.CONTACTS_CUSTOMERS,
+            ),
+            report(
+              'Reporte de movimientos de balance',
+              'pi pi-file-pdf',
+              callbacks.openCustomerBalanceMovementsReportModal,
+              BusinessModule.CONTACTS_CUSTOMERS,
+            ),
           ),
           page(
             'Proveedores',

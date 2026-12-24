@@ -99,13 +99,16 @@ Customers can be granted access to the customer-facing portal. The access toggle
 
 **Component**: `CustomerBalancePageComponent`
 
-**Purpose**: Show the customer balance summary and transaction history, and register balance advances or refunds.
+**Purpose**: Show the customer balance summary and transaction history, and register balance advances, refunds or manual balance additions.
 
 **Features**:
 
 - Balance summary card
 - Paginated balance transactions table
 - Register advance and refund operations
+- Register manual balance additions (`POST /api/customers/:id/balance/add`) with required amount and note plus optional reference (`MANUAL` movement type, filterable by `type=MANUAL`)
+- Shared add-balance dialog reused by the balance page and the receivables customer debt dialog
+- Balance movements report from the menu (`Contacto > Clientes > Reportes`): PDF and Excel, filterable by customer, date range, type, number, reference and amount
 - Permission-driven actions
 
 **Features**:
