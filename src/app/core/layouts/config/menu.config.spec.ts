@@ -42,7 +42,7 @@ describe('ERP navigation', () => {
     expect(buildMenuItems(createCallbacks()).map((item) => item.label)).toEqual([
       'Ventas',
       'Compras',
-      'Catálogo',
+      'Productos',
       'Inventario',
       'Finanzas',
       'Contactos',
@@ -75,7 +75,7 @@ describe('ERP navigation', () => {
     );
     expect(
       menu.find((item) => item.label === 'Inventario')?.children?.map((item) => item.label),
-    ).toEqual(['Almacenes']);
+    ).toEqual(['Depósitos']);
     expect(
       menu.find((item) => item.label === 'Finanzas')?.children?.map((item) => item.label),
     ).toEqual(['Tesorería']);
@@ -114,7 +114,7 @@ describe('ERP navigation', () => {
 
   it('opens a single stock destination directly without an action picker', () => {
     const entries = flatten(buildMenuItems(createCallbacks())).filter(
-      (item) => item.label === 'Ver stock',
+      (item) => item.label === 'Existencia - Stock',
     );
     expect(entries).toHaveLength(1);
     expect(entries[0].routerLink).toBe('/inventory/warehouses/stock');
@@ -122,8 +122,8 @@ describe('ERP navigation', () => {
     const inventory = buildMenuItems(createCallbacks()).find((item) => item.label === 'Inventario');
     expect(
       inventory?.children
-        ?.find((item) => item.label === 'Almacenes')
-        ?.children?.some((item) => item.label === 'Ver stock'),
+        ?.find((item) => item.label === 'Depósitos')
+        ?.children?.some((item) => item.label === 'Existencia - Stock'),
     ).toBe(true);
   });
 
@@ -174,7 +174,6 @@ describe('ERP navigation', () => {
         '/finance/treasury/payment-methods',
         '/platform/users',
         '/platform/roles',
-        '/platform/departments',
         '/platform/company',
         '/platform/company/edit',
       ].sort(),
@@ -215,8 +214,8 @@ describe('ERP navigation', () => {
       ],
       ['Compras', ['Reporte de compras']],
       [
-        'Almacenes',
-        ['Reporte de stock', 'Reporte de movimientos', 'Reporte de catálogo comercial'],
+        'Depósitos',
+        ['Reporte de inventario', 'Reporte de movimientos de inventario', 'Reporte de catálogo comercial'],
       ],
       ['Cuentas por cobrar', ['Reporte de cuentas por cobrar']],
       ['Cuentas por pagar', ['Reporte de cuentas por pagar']],
@@ -336,7 +335,7 @@ describe('ERP navigation', () => {
       (entry) => entry.route === '/inventory/warehouses',
     );
     const movements = definition?.destinations?.find(
-      (entry) => entry.label === 'Historial de movimientos',
+      (entry) => entry.label === 'Movimientos de inventario',
     );
 
     expect(movements?.routerLink).toBe('/inventory/warehouses/movements');
@@ -345,7 +344,7 @@ describe('ERP navigation', () => {
 
   it('navigates the movements history directly with INVENTORY_WAREHOUSES:READ', () => {
     const item = flatten(buildMenuItems(createCallbacks())).find(
-      (entry) => entry.label === 'Historial de movimientos',
+      (entry) => entry.label === 'Movimientos de inventario',
     );
 
     expect(item?.routerLink).toBe('/inventory/warehouses/movements');
@@ -387,7 +386,7 @@ describe('ERP navigation', () => {
   it('moves only the commercial catalog report to inventory and keeps catalog pages in catalog', () => {
     const callbacks = createCallbacks();
     const menu = buildMenuItems(callbacks);
-    const catalog = flatten(menu.find((item) => item.label === 'Catálogo')?.children ?? []);
+    const catalog = flatten(menu.find((item) => item.label === 'Productos')?.children ?? []);
     const inventory = flatten(menu.find((item) => item.label === 'Inventario')?.children ?? []);
     expect(catalog.some((item) => item.routerLink === '/catalog/products')).toBe(true);
     expect(catalog.some((item) => item.label === 'Reporte de productos')).toBe(false);

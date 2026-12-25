@@ -19,7 +19,6 @@ const destinations: Destination[] = [
   { path: '/finance/treasury/receivables', modules: [BusinessModule.FINANCE_RECEIVABLES] },
 
   { path: '/platform/roles', modules: [BusinessModule.ROLES] },
-  { path: '/platform/departments', modules: [BusinessModule.DEPARTMENTS] },
   { path: '/platform/users', modules: [BusinessModule.USERS] },
 ];
 

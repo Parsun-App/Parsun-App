@@ -54,7 +54,7 @@ export class StockPdfModalComponent {
   ];
 
   readonly groupByOptions = [
-    { value: 'warehouse', label: 'Almacén' },
+    { value: 'warehouse', label: 'Depósito' },
     { value: 'product', label: 'Producto' },
   ];
 

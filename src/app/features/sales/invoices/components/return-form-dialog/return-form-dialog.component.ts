@@ -129,7 +129,7 @@ export class ReturnFormDialogComponent implements OnInit {
     }
     if (lines.some((l) => l.quantity < 0)) return 'La cantidad a devolver no puede ser negativa';
     if (this.selectedReturnType() === ReturnType.AUTOMATIC && !this.autoWarehouseId()) {
-      return 'Seleccione el almacén de destino';
+      return 'Seleccione el depósito de destino';
     }
     return 'Complete los campos requeridos';
   });

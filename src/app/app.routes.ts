@@ -130,13 +130,6 @@ export const routes: Routes = [
               ),
           },
           {
-            path: 'departments',
-            loadChildren: () =>
-              import('@features/platform/auth/department/routing/departments.routes').then(
-                (m) => m.DEPARTMENTS_ROUTES,
-              ),
-          },
-          {
             path: 'users',
             loadChildren: () =>
               import('@features/platform/auth/user/routing').then((m) => m.USER_ROUTES),

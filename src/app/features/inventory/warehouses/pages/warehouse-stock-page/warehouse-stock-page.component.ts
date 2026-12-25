@@ -127,7 +127,7 @@ export class WarehouseStockPageComponent implements OnInit {
   readonly displayedGroupBy = signal<StockGroupBy>('PRODUCT');
   readonly groupOptions = [
     { label: 'Producto', value: 'PRODUCT' },
-    { label: 'Almacén', value: 'WAREHOUSE' },
+    { label: 'Depósito', value: 'WAREHOUSE' },
     { label: 'Sin agrupar', value: 'NONE' },
   ];
   readonly summary = signal<StockOverviewSummary | null>(null);

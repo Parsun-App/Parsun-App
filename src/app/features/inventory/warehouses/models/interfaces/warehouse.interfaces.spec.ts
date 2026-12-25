@@ -130,14 +130,14 @@ describe('WarehouseDetails interface', () => {
 describe('WarehouseCreate interface', () => {
   it('should have required fields', () => {
     const data: WarehouseCreate = {
-      name: 'Nuevo Almacén',
+      name: 'Nuevo Depósito',
     };
-    expect(data.name).toBe('Nuevo Almacén');
+    expect(data.name).toBe('Nuevo Depósito');
   });
 
   it('should support optional fields', () => {
     const data: WarehouseCreate = {
-      name: 'Nuevo Almacén',
+      name: 'Nuevo Depósito',
       address: 'Calle 123',
       description: 'Test',
     };

@@ -16,7 +16,7 @@ export const CATEGORY_ROUTES: Routes = [
           import('@features/catalog/categories/pages/categories-list-page/categories-list-page.component').then(
             (m) => m.CategoriesListPageComponent,
           ),
-        title: 'Categorías',
+        title: 'Departamentos',
       },
       {
         path: 'new',
@@ -24,7 +24,7 @@ export const CATEGORY_ROUTES: Routes = [
           import('@features/catalog/categories/pages/categories-form-page/categories-form-page.component').then(
             (m) => m.CategoriesFormPageComponent,
           ),
-        title: 'Nueva Categoría',
+        title: 'Nuevo Departamento',
       },
       {
         path: ':id',
@@ -32,7 +32,7 @@ export const CATEGORY_ROUTES: Routes = [
           import('@features/catalog/categories/pages/categories-details-page/categories-details-page.component').then(
             (m) => m.CategoriesDetailsPageComponent,
           ),
-        title: 'Detalles de Categoría',
+        title: 'Detalles de Departamento',
       },
       {
         path: ':id/edit',
@@ -40,7 +40,7 @@ export const CATEGORY_ROUTES: Routes = [
           import('@features/catalog/categories/pages/categories-form-page/categories-form-page.component').then(
             (m) => m.CategoriesFormPageComponent,
           ),
-        title: 'Editar Categoría',
+        title: 'Editar Departamento',
       },
     ],
   },

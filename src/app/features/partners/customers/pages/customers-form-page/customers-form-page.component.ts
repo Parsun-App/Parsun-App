@@ -337,7 +337,7 @@ export class CustomersFormPageComponent extends BaseFormComponent<CustomerFormDa
                 this.messageService.add({
                   severity: 'warn',
                   summary: 'Advertencia',
-                  detail: 'Cliente actualizado, pero hubo un error al sincronizar los almacenes',
+                  detail: 'Cliente actualizado, pero hubo un error al sincronizar los depósitos',
                   life: 5000,
                 });
                 this.router.navigate(['/partners/customers', this.entityId()!]);
@@ -356,7 +356,7 @@ export class CustomersFormPageComponent extends BaseFormComponent<CustomerFormDa
           this.messageService.add({
             severity: 'warn',
             summary: 'Advertencia',
-            detail: 'Debe asignar al menos un almacén antes de crear el cliente',
+            detail: 'Debe asignar al menos un depósito antes de crear el cliente',
             life: 5000,
           });
           return;

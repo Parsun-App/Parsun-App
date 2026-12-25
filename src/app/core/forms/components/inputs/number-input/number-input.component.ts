@@ -1,7 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject as i18nInject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject as i18nInject,
+  input,
+} from '@angular/core';
 import { LanguageService as I18nLanguageService } from '@core/i18n/language.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { InputNumberModule, InputNumberInputEvent } from 'primeng/inputnumber';
 
 @Component({
@@ -27,6 +33,11 @@ export class NumberInputComponent {
   maxFractionDigits = input<number>();
   colSpan = input<number>();
   errorMessage = input<string>('');
+  required = input<boolean>(false);
+
+  readonly isRequired = computed(
+    () => this.required() || this.control().hasValidator(Validators.required),
+  );
 
   onInput(event: InputNumberInputEvent): void {
     const maxVal = this.max();

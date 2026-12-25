@@ -179,7 +179,7 @@ describe('NavigationLookupService', () => {
       operation: 'entry',
     });
 
-    lookup.open('/inventory/warehouses', 'Ajustar stock');
+    lookup.open('/inventory/warehouses', 'Ajustes de inventario');
     await navigation.select(navigation.session()!.records()[0]);
     expect(warehouses.request()).toEqual({
       warehouseId: 'w1',
@@ -187,7 +187,7 @@ describe('NavigationLookupService', () => {
       operation: 'adjustment',
     });
 
-    lookup.open('/inventory/warehouses', 'Traslado de inventario');
+    lookup.open('/inventory/warehouses', 'Traslados de inventario');
     await navigation.select(navigation.session()!.records()[0]);
     expect(warehouses.request()).toEqual({
       warehouseId: 'w1',

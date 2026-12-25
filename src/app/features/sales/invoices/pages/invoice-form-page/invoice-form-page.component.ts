@@ -1126,7 +1126,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
         severity: 'warn',
         summary: 'Stock insuficiente',
         detail:
-          'Revisa la distribución por almacén: no hay stock suficiente para cubrir todos los productos cargados.',
+          'Revisa la distribución por depósito: no hay stock suficiente para cubrir todos los productos cargados.',
         life: 5000,
       });
       return;
@@ -1139,7 +1139,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
         summary: 'Stock insuficiente',
         detail: firstIssue
           ? `${firstIssue.item.productName}: se requieren ${firstIssue.issue.required} y hay ${firstIssue.issue.available} disponibles para ${customerCount} facturas.`
-          : `La cantidad de cada producto se multiplica por los ${customerCount} clientes. Revisa el stock total y la distribución por almacén antes de crear las facturas.`,
+          : `La cantidad de cada producto se multiplica por los ${customerCount} clientes. Revisa el stock total y la distribución por depósito antes de crear las facturas.`,
         life: 6000,
       });
       return;
@@ -1148,7 +1148,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
       this.messageService.add({
         severity: 'warn',
         summary: 'Advertencia',
-        detail: 'Todos los productos deben tener asignación de almacén.',
+        detail: 'Todos los productos deben tener asignación de depósito.',
         life: 5000,
       });
       return;

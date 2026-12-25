@@ -111,7 +111,7 @@ describe('TextInputComponent', () => {
     fixture.componentRef.setInput('errorMessage', 'Field is required');
     fixture.detectChanges();
 
-    const errorElement = fixture.nativeElement.querySelector('.text-red-500');
+    const errorElement = fixture.nativeElement.querySelector('small.text-red-500');
     expect(errorElement).toBeTruthy();
     expect(errorElement.textContent).toContain('Field is required');
   });
@@ -125,7 +125,7 @@ describe('TextInputComponent', () => {
     fixture.componentRef.setInput('errorMessage', 'Field is required');
     fixture.detectChanges();
 
-    const errorElement = fixture.nativeElement.querySelector('.text-red-500');
+    const errorElement = fixture.nativeElement.querySelector('small.text-red-500');
     expect(errorElement).toBeNull();
   });
 
@@ -137,7 +137,7 @@ describe('TextInputComponent', () => {
     fixture.componentRef.setInput('errorMessage', 'Field is required');
     fixture.detectChanges();
 
-    const errorElement = fixture.nativeElement.querySelector('.text-red-500');
+    const errorElement = fixture.nativeElement.querySelector('small.text-red-500');
     expect(errorElement).toBeNull();
   });
 

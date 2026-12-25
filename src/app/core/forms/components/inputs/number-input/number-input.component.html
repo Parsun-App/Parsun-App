@@ -7,6 +7,9 @@
       <i class="pi {{ icon() }} mr-1.5 text-primary-500 dark:text-primary-400"></i>
     }
     {{ label() | translate }}
+    @if (isRequired()) {
+      <span class="text-red-500">*</span>
+    }
   </label>
   <div class="w-full">
     <p-inputnumber

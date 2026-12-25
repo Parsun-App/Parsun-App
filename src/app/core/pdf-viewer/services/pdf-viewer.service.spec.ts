@@ -37,7 +37,7 @@ describe('PdfViewerService', () => {
   describe('open', () => {
     const mockConfig: PdfViewerConfig = {
       url: '/api/products/pdf/catalog',
-      title: 'Catálogo de Productos',
+      title: 'Productos',
       fileName: 'catalogo.pdf',
       params: { differentialId: '123' },
     };

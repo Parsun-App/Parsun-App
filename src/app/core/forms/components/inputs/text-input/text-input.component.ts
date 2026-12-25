@@ -1,6 +1,6 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 
@@ -20,4 +20,8 @@ export class TextInputComponent {
   readonly = input<boolean>(false);
   required = input<boolean>(false);
   containerClass = input<string>('');
+
+  readonly isRequired = computed(
+    () => this.required() || this.control().hasValidator(Validators.required),
+  );
 }

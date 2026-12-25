@@ -99,14 +99,6 @@
                 [control]="control('roleId')"
                 [errorMessage]="'users.profile.select.an.available.role' | translate"
               />
-              <app-select-input
-                [label]="'users.profile.department' | translate"
-                [placeholder]="'users.profile.select.a.department' | translate"
-                [filter]="true"
-                [options]="departments()"
-                [control]="control('departmentId')"
-                [errorMessage]="'users.profile.select.an.available.department' | translate"
-              />
               @if (isCreateMode()) {
                 <app-text-input
                   [label]="'users.profile.email' | translate"

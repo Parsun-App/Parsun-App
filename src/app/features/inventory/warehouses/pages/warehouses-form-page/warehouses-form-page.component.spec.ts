@@ -145,7 +145,7 @@ describe('WarehousesFormPageComponent', () => {
   it('should have correct config', () => {
     fixture.detectChanges();
     const config = component.getConfig();
-    expect(config.entityDisplayName).toBe('Almacén');
+    expect(config.entityDisplayName).toBe('Depósito');
     expect(config.entityArticle).toBe('del');
     expect(config.module).toBe('warehouses');
     expect(config.routeBase).toBe('/inventory/warehouses');
@@ -169,7 +169,7 @@ describe('WarehousesFormPageComponent', () => {
     it('should call service.create with payload when form is valid', () => {
       fixture.detectChanges();
       component.form.patchValue({
-        name: 'Nuevo Almacén',
+        name: 'Nuevo Depósito',
         address: 'Av. Principal',
         description: 'Test',
         active: true,
@@ -179,7 +179,7 @@ describe('WarehousesFormPageComponent', () => {
       component.onSubmit();
 
       expect(mockService.create).toHaveBeenCalledWith({
-        name: 'Nuevo Almacén',
+        name: 'Nuevo Depósito',
         address: 'Av. Principal',
         description: 'Test',
         active: true,
@@ -189,7 +189,7 @@ describe('WarehousesFormPageComponent', () => {
     it('should navigate to /warehouses detail on create success', () => {
       fixture.detectChanges();
       component.form.patchValue({
-        name: 'Nuevo Almacén',
+        name: 'Nuevo Depósito',
       });
 
       const navigateSpy = vi.spyOn(router, 'navigate');
@@ -208,7 +208,7 @@ describe('WarehousesFormPageComponent', () => {
       createComponent();
       fixture.detectChanges();
       component.form.patchValue({
-        name: 'Nuevo Almacén',
+        name: 'Nuevo Depósito',
       });
 
       const addSpy = vi.spyOn(messageService, 'add');
@@ -233,7 +233,7 @@ describe('WarehousesFormPageComponent', () => {
     it('should convert empty address to undefined', () => {
       fixture.detectChanges();
       component.form.patchValue({
-        name: 'Nuevo Almacén',
+        name: 'Nuevo Depósito',
         address: '',
         description: '',
         active: true,
@@ -344,7 +344,7 @@ describe('WarehousesFormPageComponent', () => {
       expect(addSpy).toHaveBeenCalledWith({
         severity: 'error',
         summary: 'Error',
-        detail: 'Error al cargar el almacén.',
+        detail: 'Error al cargar el depósito.',
         life: 5000,
       });
     });
@@ -395,7 +395,7 @@ describe('WarehousesFormPageComponent', () => {
         description: '',
         active: true,
       });
-      expect(title).toContain('Almacén');
+      expect(title).toContain('Depósito');
     });
   });
 

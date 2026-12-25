@@ -163,7 +163,7 @@ describe('WarehouseApiService', () => {
   describe('create()', () => {
     it('should POST /api/warehouses with data and return details', () => {
       const createData: WarehouseCreate = {
-        name: 'Nuevo Almacén',
+        name: 'Nuevo Depósito',
         address: 'Calle 123',
         description: 'Test',
       };

@@ -73,7 +73,7 @@ export class CategoriesFormPageComponent extends BaseFormComponent<CategoryFormD
 
   getConfig(): FormConfig {
     return {
-      entityDisplayName: 'Categoría',
+      entityDisplayName: 'Departamento',
       entityArticle: 'de la',
       module: 'categories',
       routeBase: '/catalog/categories',
@@ -109,7 +109,7 @@ export class CategoriesFormPageComponent extends BaseFormComponent<CategoryFormD
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Error al cargar la categoría.',
+          detail: 'Error al cargar el departamento.',
           life: 5000,
         });
         this.router.navigate(['/catalog/categories']);
@@ -133,7 +133,7 @@ export class CategoriesFormPageComponent extends BaseFormComponent<CategoryFormD
             this.messageService.add({
               severity: 'success',
               summary: 'Éxito',
-              detail: 'Categoría actualizada exitosamente',
+              detail: 'Departamento actualizado exitosamente',
               life: 3000,
             });
             this.router.navigate(['/catalog/categories', this.entityId()!]);
@@ -142,7 +142,7 @@ export class CategoriesFormPageComponent extends BaseFormComponent<CategoryFormD
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
-              detail: 'Error al actualizar la categoría.',
+              detail: 'Error al actualizar el departamento.',
               life: 5000,
             });
           },
@@ -154,7 +154,7 @@ export class CategoriesFormPageComponent extends BaseFormComponent<CategoryFormD
             this.messageService.add({
               severity: 'success',
               summary: 'Éxito',
-              detail: 'Categoría creada exitosamente',
+              detail: 'Departamento creado exitosamente',
               life: 3000,
             });
             this.router.navigate(['/catalog/categories', created.id]);
@@ -163,7 +163,7 @@ export class CategoriesFormPageComponent extends BaseFormComponent<CategoryFormD
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
-              detail: err?.error?.message || 'Error al crear la categoría.',
+              detail: err?.error?.message || 'Error al crear el departamento.',
               life: 5000,
             });
           },

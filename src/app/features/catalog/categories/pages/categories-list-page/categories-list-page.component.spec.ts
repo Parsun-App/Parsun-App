@@ -175,7 +175,7 @@ describe('CategoriesListPageComponent', () => {
     expect(addSpy).toHaveBeenCalledWith({
       severity: 'success',
       summary: 'Éxito',
-      detail: 'Categoría desactivada exitosamente',
+      detail: 'Departamento desactivado exitosamente',
       life: 3000,
     });
   });

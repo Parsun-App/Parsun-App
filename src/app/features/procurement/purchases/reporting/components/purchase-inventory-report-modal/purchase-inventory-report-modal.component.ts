@@ -43,7 +43,7 @@ export class PurchaseInventoryReportModalComponent {
   readonly loading = signal(false);
 
   readonly groupByOptions = [
-    { value: 'warehouse', label: 'Almacén' },
+    { value: 'warehouse', label: 'Depósito' },
     { value: 'product', label: 'Producto' },
   ];
 

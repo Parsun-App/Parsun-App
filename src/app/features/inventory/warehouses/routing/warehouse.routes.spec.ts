@@ -56,28 +56,28 @@ describe('WAREHOUSE_ROUTES', () => {
   it('should have list route at empty path', () => {
     const listRoute = WAREHOUSE_ROUTES[0].children?.[0];
     expect(listRoute?.path).toBe('');
-    expect(listRoute?.title).toBe('Almacenes');
+    expect(listRoute?.title).toBe('Depósitos');
     expect(listRoute?.loadComponent).toBeDefined();
   });
 
   it('should have new route', () => {
     const newRoute = WAREHOUSE_ROUTES[0].children?.[1];
     expect(newRoute?.path).toBe('new');
-    expect(newRoute?.title).toBe('Nuevo Almacén');
+    expect(newRoute?.title).toBe('Nuevo Depósito');
     expect(newRoute?.loadComponent).toBeDefined();
   });
 
   it('should have details route with :id param', () => {
     const detailsRoute = WAREHOUSE_ROUTES[0].children?.find((route) => route.path === ':id');
     expect(detailsRoute?.path).toBe(':id');
-    expect(detailsRoute?.title).toBe('Detalles de Almacén');
+    expect(detailsRoute?.title).toBe('Detalles de Depósito');
     expect(detailsRoute?.loadComponent).toBeDefined();
   });
 
   it('should have edit route with :id/edit param', () => {
     const editRoute = WAREHOUSE_ROUTES[0].children?.find((route) => route.path === ':id/edit');
     expect(editRoute?.path).toBe(':id/edit');
-    expect(editRoute?.title).toBe('Editar Almacén');
+    expect(editRoute?.title).toBe('Editar Depósito');
     expect(editRoute?.loadComponent).toBeDefined();
   });
 
@@ -107,7 +107,7 @@ describe('WAREHOUSE_ROUTES', () => {
     const children = WAREHOUSE_ROUTES[0].children ?? [];
     const movements = children.find((route) => route.path === 'movements');
     expect(movements?.loadComponent).toBeDefined();
-    expect(movements?.title).toBe('Movimientos de Almacén');
+    expect(movements?.title).toBe('Movimientos de inventario');
     expect(children.findIndex((route) => route.path === 'movements')).toBeLessThan(
       children.findIndex((route) => route.path === ':id'),
     );

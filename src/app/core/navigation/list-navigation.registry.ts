@@ -14,7 +14,6 @@ import { CUSTOMER_LIST_NAVIGATION } from '@features/partners/customers/navigatio
 import { SUPPLIER_LIST_NAVIGATION } from '@features/partners/suppliers/navigation/supplier.list-navigation';
 import { USER_LIST_NAVIGATION } from '@features/platform/auth/user/navigation/user.list-navigation';
 import { ROLE_LIST_NAVIGATION } from '@features/platform/auth/role/navigation/role.list-navigation';
-import { DEPARTMENT_LIST_NAVIGATION } from '@features/platform/auth/department/navigation/department.list-navigation';
 
 export const LIST_NAVIGATION_DEFINITIONS: ListNavigationDefinition[] = [
   QUOTE_LIST_NAVIGATION,
@@ -32,5 +31,4 @@ export const LIST_NAVIGATION_DEFINITIONS: ListNavigationDefinition[] = [
   SUPPLIER_LIST_NAVIGATION,
   USER_LIST_NAVIGATION,
   ROLE_LIST_NAVIGATION,
-  DEPARTMENT_LIST_NAVIGATION,
 ];

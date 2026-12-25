@@ -212,7 +212,7 @@ describe('WarehouseMovementsPageComponent', () => {
       size: 10,
     });
     expect(component.warehouseIds()[0] ?? null).toBeNull();
-    expect(component.warehouseName()).toBe('Todos los almacenes');
+    expect(component.warehouseName()).toBe('Todos los depósitos');
     expect(component.activeFilterCount()).toBe(0);
     expect(component.hasFilters()).toBe(false);
   });
@@ -226,7 +226,7 @@ describe('WarehouseMovementsPageComponent', () => {
       expect.objectContaining({ groupBy: 'PRODUCT', warehouseIds: [], page: 0 }),
     );
     expect(component.warehouseIds()[0] ?? null).toBeNull();
-    expect(component.warehouseName()).toBe('Todos los almacenes');
+    expect(component.warehouseName()).toBe('Todos los depósitos');
   });
 
   it('keeps the movement filters inside a popover, like the stock view', () => {
@@ -284,7 +284,7 @@ describe('WarehouseMovementsPageComponent', () => {
     expect(api.getOverview).toHaveBeenLastCalledWith(
       expect.objectContaining({ groupBy: 'WAREHOUSE', page: 0 }),
     );
-    expect(component.resultLabel()).toBe('35 almacenes');
+    expect(component.resultLabel()).toBe('35 depósitos');
     const group = fixture.nativeElement.querySelector('[data-testid="movement-group"]');
     expect(group.textContent).toContain('Central');
     expect(group.textContent).toContain('Motor 10HP');
@@ -446,7 +446,7 @@ describe('WarehouseMovementsPageComponent', () => {
     expect(component.summary()).toBeNull();
     expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain(
-      'Error al cargar los movimientos del almacén.',
+      'Error al cargar los movimientos del depósito.',
     );
     expect(fixture.nativeElement.textContent).not.toContain('No hay movimientos que coincidan');
 

@@ -68,7 +68,7 @@ export class WarehousesFormPageComponent
 
   getConfig(): FormConfig {
     return {
-      entityDisplayName: 'Almacén',
+      entityDisplayName: 'Depósito',
       entityArticle: 'del',
       module: 'warehouses',
       routeBase: '/inventory/warehouses',
@@ -125,7 +125,7 @@ export class WarehousesFormPageComponent
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Error al cargar el almacén.',
+          detail: 'Error al cargar el depósito.',
           life: 5000,
         });
         this.router.navigate(['/inventory/warehouses']);
@@ -150,7 +150,7 @@ export class WarehousesFormPageComponent
             this.messageService.add({
               severity: 'success',
               summary: 'Éxito',
-              detail: 'Almacén actualizado exitosamente',
+              detail: 'Depósito actualizado exitosamente',
               life: 3000,
             });
             this.router.navigate(['/inventory/warehouses', this.entityId()!]);
@@ -159,7 +159,7 @@ export class WarehousesFormPageComponent
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
-              detail: 'Error al actualizar el almacén.',
+              detail: 'Error al actualizar el depósito.',
               life: 5000,
             });
           },
@@ -171,7 +171,7 @@ export class WarehousesFormPageComponent
             this.messageService.add({
               severity: 'success',
               summary: 'Éxito',
-              detail: 'Almacén creado exitosamente',
+              detail: 'Depósito creado exitosamente',
               life: 3000,
             });
             this.router.navigate(['/inventory/warehouses', created.id]);

@@ -87,7 +87,7 @@ export interface UserProfile {
   } | null;
   phone: string | null;
   roleId: string;
-  departmentId: string;
+  departmentId?: string;
   roleName?: string;
   departmentName?: string;
 }

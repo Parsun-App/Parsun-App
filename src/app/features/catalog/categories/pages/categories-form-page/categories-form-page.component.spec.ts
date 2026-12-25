@@ -119,7 +119,7 @@ describe('CategoriesFormPageComponent', () => {
 
   it('should return correct config', () => {
     const config = component.getConfig();
-    expect(config.entityDisplayName).toBe('Categoría');
+    expect(config.entityDisplayName).toBe('Departamento');
     expect(config.entityArticle).toBe('de la');
     expect(config.module).toBe('categories');
     expect(config.routeBase).toBe('/catalog/categories');
@@ -167,7 +167,7 @@ describe('CategoriesFormPageComponent', () => {
     expect(addSpy).toHaveBeenCalledWith({
       severity: 'success',
       summary: 'Éxito',
-      detail: 'Categoría creada exitosamente',
+      detail: 'Departamento creado exitosamente',
       life: 3000,
     });
   });
@@ -180,7 +180,7 @@ describe('CategoriesFormPageComponent', () => {
     expect(addSpy).toHaveBeenCalledWith({
       severity: 'error',
       summary: 'Error',
-      detail: 'Error al crear la categoría.',
+      detail: 'Error al crear el departamento.',
       life: 5000,
     });
   });
@@ -233,7 +233,7 @@ describe('CategoriesFormPageComponent', () => {
     expect(addSpy).toHaveBeenCalledWith({
       severity: 'success',
       summary: 'Éxito',
-      detail: 'Categoría actualizada exitosamente',
+      detail: 'Departamento actualizado exitosamente',
       life: 3000,
     });
   });
@@ -250,7 +250,7 @@ describe('CategoriesFormPageComponent', () => {
     expect(addSpy).toHaveBeenCalledWith({
       severity: 'error',
       summary: 'Error',
-      detail: 'Error al actualizar la categoría.',
+      detail: 'Error al actualizar el departamento.',
       life: 5000,
     });
   });
@@ -275,7 +275,7 @@ describe('CategoriesFormPageComponent', () => {
     expect(addSpy).toHaveBeenCalledWith({
       severity: 'error',
       summary: 'Error',
-      detail: 'Error al cargar la categoría.',
+      detail: 'Error al cargar el departamento.',
       life: 5000,
     });
     expect(navigateSpy).toHaveBeenCalledWith(['/catalog/categories']);
@@ -299,6 +299,6 @@ describe('CategoriesFormPageComponent', () => {
 
   it('should return default pending tab title when name is empty', () => {
     const title = component['getPendingTabTitle']({ name: '', description: '', active: true });
-    expect(title).toContain('Categoría');
+    expect(title).toContain('Departamento');
   });
 });

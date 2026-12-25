@@ -216,7 +216,7 @@ export class CategoriesListPageComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           summary: 'Éxito',
-          detail: `Categoría ${!category.active ? 'activada' : 'desactivada'} exitosamente`,
+          detail: `Departamento ${!category.active ? 'activado' : 'desactivado'} exitosamente`,
           life: 3000,
         });
       },
@@ -224,7 +224,7 @@ export class CategoriesListPageComponent implements OnInit {
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Error al cambiar el estado de la categoría.',
+          detail: 'Error al cambiar el estado del departamento.',
           life: 5000,
         });
       },
