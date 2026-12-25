@@ -11,6 +11,8 @@ import { provideDeleteHandler as quotes } from '@features/sales/quotes/actions/d
 import { provideDeleteHandler as orders } from '@features/sales/orders/actions/delete.provider';
 import { provideDeleteHandler as purchases } from '@features/procurement/purchases/actions/delete.provider';
 import { provideDeleteHandler as invoices } from '@features/sales/invoices/actions/delete.provider';
+import { provideDeleteHandler as creditNotes } from '@features/sales/invoices/credit-notes/actions/delete.provider';
+import { provideDeleteHandler as debitNotes } from '@features/sales/invoices/debit-notes/actions/delete.provider';
 import { provideDeleteHandler as paymentMethods } from '@features/finance/treasury/payment-methods/actions/delete.provider';
 
 export const DELETE_HANDLER_PROVIDERS: Provider[] = [
@@ -26,5 +28,7 @@ export const DELETE_HANDLER_PROVIDERS: Provider[] = [
   orders(),
   purchases(),
   invoices(),
+  creditNotes(),
+  debitNotes(),
   paymentMethods(),
 ];

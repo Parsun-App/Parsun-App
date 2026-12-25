@@ -1,0 +1,122 @@
+<app-form-container>
+  <app-form-header
+    [title]="'finance.billing.debitnotes.newDebitNote' | translate"
+    [subtitle]="'finance.billing.debitnotes.completeTheDebitNoteInformation' | translate"
+  />
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <app-panel-card>
+      <div class="p-4 md:p-6">
+        <h3
+          class="text-base font-medium mb-4 text-surface-800 dark:text-surface-200 flex items-center gap-2"
+        >
+          <i class="pi pi-info-circle text-surface-500"></i>
+          {{ 'finance.billing.debitnotes.debitNoteInformation' | translate }}
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div
+            class="col-span-1 md:col-span-2 lg:col-span-3 rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 hover:border-surface-300 dark:hover:border-surface-600"
+          >
+            <label class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2">
+              {{ 'finance.billing.debitnotes.associatedInvoice' | translate }}
+            </label>
+            @if (selectedInvoice(); as invoice) {
+              <div
+                class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700"
+              >
+                <div class="flex flex-col min-w-0">
+                  <span class="text-sm font-medium text-surface-900 dark:text-surface-0 truncate"
+                    >{{ 'finance.billing.creditnotes.invoice' | translate
+                    }}{{ invoice.invoiceNumber }}</span
+                  >
+                  <span class="text-xs text-surface-500 dark:text-surface-400 truncate">{{
+                    invoice.customerName
+                  }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="shrink-0 text-xs text-surface-500 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-0 underline transition-colors"
+                  (click)="openInvoicePicker()"
+                >
+                  {{ 'finance.billing.creditnotes.change' | translate }}
+                </button>
+              </div>
+            } @else {
+              <app-picker-trigger
+                labelKey="finance.billing.creditnotes.searchInvoiceByNumberCustomerOrDate"
+                (open)="openInvoicePicker()"
+              />
+            }
+            <div class="min-h-[20px] mt-1.5">
+              @if (form.get('invoiceId')?.invalid && form.get('invoiceId')?.touched) {
+                <small class="flex items-center gap-1 text-red-500 text-xs">
+                  <i class="pi pi-exclamation-circle text-xs"></i>
+                  {{ 'finance.billing.creditnotes.invoiceIsRequired' | translate }}
+                </small>
+              }
+            </div>
+          </div>
+
+          <div
+            class="col-span-1 md:col-span-2 lg:col-span-3 rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 hover:border-surface-300 dark:hover:border-surface-600"
+          >
+            <label class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2">
+              {{ 'finance.billing.debitnotes.amount' | translate }}
+            </label>
+            <p-inputnumber
+              [locale]="locale()"
+              formControlName="amount"
+              mode="decimal"
+              [minFractionDigits]="2"
+              [maxFractionDigits]="2"
+              [min]="0.01"
+              fluid
+            />
+            <div class="min-h-[20px] mt-1.5">
+              @if (form.get('amount')?.invalid && form.get('amount')?.touched) {
+                <small class="flex items-center gap-1 text-red-500 text-xs">
+                  <i class="pi pi-exclamation-circle text-xs"></i>
+                  {{
+                    'finance.billing.creditnotes.amountIsRequiredAndMustBeGreaterThan0' | translate
+                  }}
+                </small>
+              }
+            </div>
+          </div>
+
+          <div
+            class="col-span-1 md:col-span-2 lg:col-span-3 rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 hover:border-surface-300 dark:hover:border-surface-600"
+          >
+            <label class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2">
+              {{ 'finance.billing.debitnotes.reason' | translate }}
+            </label>
+            <textarea
+              pTextarea
+              formControlName="reason"
+              rows="3"
+              class="w-full"
+              [placeholder]="'finance.billing.debitnotes.reasonForTheDebitNote' | translate"
+            ></textarea>
+            <div class="min-h-[20px] mt-1.5">
+              @if (form.get('reason')?.invalid && form.get('reason')?.touched) {
+                <small class="flex items-center gap-1 text-red-500 text-xs">
+                  <i class="pi pi-exclamation-circle text-xs"></i>
+                  {{ 'shared.aReasonIsRequired' | translate }}
+                </small>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <app-form-actions
+        [submitLabel]="'finance.billing.debitnotes.createDebitNoteAction' | translate"
+        [cancelLabel]="'shared.cancel' | translate"
+        [loading]="isSubmitting()"
+        [disabled]="form.invalid"
+        [tooltipMessage]="submitTooltip()"
+        (cancel)="cancel()"
+      />
+    </app-panel-card>
+  </form>
+</app-form-container>

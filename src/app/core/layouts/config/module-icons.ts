@@ -21,6 +21,7 @@ export const MODULE_ICONS: Record<BusinessModule, string> = {
   [BusinessModule.FINANCE_PAYMENT_METHODS]: 'pi pi-credit-card',
   [BusinessModule.FINANCE_CASH_CLOSING]: 'pi pi-calculator',
   [BusinessModule.PURCHASES]: 'pi pi-shopping-cart',
+  [BusinessModule.PURCHASES_RETURNS]: 'pi pi-undo',
   [BusinessModule.CONTACTS_SUPPLIERS]: 'pi pi-truck',
   [BusinessModule.DASHBOARD]: 'pi pi-chart-line',
 };

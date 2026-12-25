@@ -36,30 +36,19 @@ export const PERMISSION_CATALOG = [
           { moduleKey: 'navigation.labels.orders', permissions: ORDER_PERMISSIONS },
           {
             moduleKey: 'platform.auth.domains.sales_invoices_invoices',
-            permissions: [
-              ...INVOICE_PERMISSIONS.filter(
-                (permission) =>
-                  ![
-                    'SALES_INVOICES_INVOICES_DELETE',
-                    'SALES_INVOICES_INVOICES_REPORT_PDF',
-                    'SALES_INVOICES_INVOICES_DOWNLOAD_PDF',
-                    'SALES_INVOICES_INVOICES_REPORT_SALES',
-                    'SALES_INVOICES_INVOICES_REPORT_TOP_PRODUCTS',
-                  ].includes(permission.code),
-              ),
-              ...RETURN_PERMISSIONS,
-              ...CREDIT_NOTE_PERMISSIONS,
-              ...DEBIT_NOTE_PERMISSIONS,
-              ...INVOICE_PERMISSIONS.filter((permission) =>
-                [
-                  'SALES_INVOICES_INVOICES_DELETE',
-                  'SALES_INVOICES_INVOICES_REPORT_PDF',
-                  'SALES_INVOICES_INVOICES_DOWNLOAD_PDF',
-                  'SALES_INVOICES_INVOICES_REPORT_SALES',
-                  'SALES_INVOICES_INVOICES_REPORT_TOP_PRODUCTS',
-                ].includes(permission.code),
-              ),
-            ],
+            permissions: INVOICE_PERMISSIONS,
+          },
+          {
+            moduleKey: 'platform.auth.domains.sales_invoices_debit_notes',
+            permissions: DEBIT_NOTE_PERMISSIONS,
+          },
+          {
+            moduleKey: 'platform.auth.domains.sales_invoices_credit_notes',
+            permissions: CREDIT_NOTE_PERMISSIONS,
+          },
+          {
+            moduleKey: 'platform.auth.domains.sales_invoices_returns',
+            permissions: RETURN_PERMISSIONS,
           },
         ],
       },

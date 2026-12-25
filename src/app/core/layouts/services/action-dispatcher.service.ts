@@ -100,6 +100,12 @@ export class ActionDispatcherService {
       }
     }
     if (this.navigation.executeRecordAction(route, label, record.id)) return true;
+    if (label === 'Cancelar devolución' || label === 'Cancelar devolución de compra') {
+      void this.router.navigate([route], {
+        queryParams: { ...queryParams, navAction: label, navRecord: record.id },
+      });
+      return true;
+    }
     if (this.actionDialogs.open(resource, label, record.id)) return true;
     if (label === 'Descargar PDF') {
       this.pdfActions.open(resource, record.id, record.label);

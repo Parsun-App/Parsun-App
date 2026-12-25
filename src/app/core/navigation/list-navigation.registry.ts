@@ -7,6 +7,10 @@ import { CATEGORY_LIST_NAVIGATION } from '@features/catalog/categories/navigatio
 import { PRICE_TYPE_LIST_NAVIGATION } from '@features/catalog/price-types/navigation/price-type.list-navigation';
 import { WAREHOUSE_LIST_NAVIGATION } from '@features/inventory/warehouses/navigation/warehouse.list-navigation';
 import { INVOICE_LIST_NAVIGATION } from '@features/sales/invoices/navigation/invoice.list-navigation';
+import { CREDIT_NOTE_LIST_NAVIGATION } from '@features/sales/invoices/credit-notes/navigation/credit-note.list-navigation';
+import { DEBIT_NOTE_LIST_NAVIGATION } from '@features/sales/invoices/debit-notes/navigation/debit-note.list-navigation';
+import { RETURN_LIST_NAVIGATION } from '@features/sales/invoices/returns/navigation/return.list-navigation';
+import { PURCHASE_RETURN_LIST_NAVIGATION } from '@features/procurement/purchase-returns/navigation/purchase-return.list-navigation';
 import { PAYMENT_METHOD_LIST_NAVIGATION } from '@features/finance/treasury/payment-methods/navigation/payment-method.list-navigation';
 import { RECEIVABLE_LIST_NAVIGATION } from '@features/finance/treasury/receivables/navigation/receivable.list-navigation';
 import { PAYABLE_LIST_NAVIGATION } from '@features/finance/treasury/payables/navigation/payable.list-navigation';
@@ -24,6 +28,10 @@ export const LIST_NAVIGATION_DEFINITIONS: ListNavigationDefinition[] = [
   PRICE_TYPE_LIST_NAVIGATION,
   WAREHOUSE_LIST_NAVIGATION,
   INVOICE_LIST_NAVIGATION,
+  CREDIT_NOTE_LIST_NAVIGATION,
+  DEBIT_NOTE_LIST_NAVIGATION,
+  RETURN_LIST_NAVIGATION,
+  PURCHASE_RETURN_LIST_NAVIGATION,
   PAYMENT_METHOD_LIST_NAVIGATION,
   RECEIVABLE_LIST_NAVIGATION,
   PAYABLE_LIST_NAVIGATION,

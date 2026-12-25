@@ -4,6 +4,10 @@ import { QUOTE_LOOKUP } from '@features/sales/quotes/navigation/quote.lookup';
 import { ORDER_LOOKUP } from '@features/sales/orders/navigation/order.lookup';
 import { PURCHASE_LOOKUP } from '@features/procurement/purchases/navigation/purchase.lookup';
 import { INVOICE_LOOKUP } from '@features/sales/invoices/navigation/invoice.lookup';
+import { CREDIT_NOTE_LOOKUP } from '@features/sales/invoices/credit-notes/navigation/credit-note.lookup';
+import { DEBIT_NOTE_LOOKUP } from '@features/sales/invoices/debit-notes/navigation/debit-note.lookup';
+import { RETURN_LOOKUP } from '@features/sales/invoices/returns/navigation/return.lookup';
+import { PURCHASE_RETURN_LOOKUP } from '@features/procurement/purchase-returns/navigation/purchase-return.lookup';
 import { RECEIVABLE_LOOKUP } from '@features/finance/treasury/receivables/navigation/receivable.lookup';
 import { PAYABLE_LOOKUP } from '@features/finance/treasury/payables/navigation/payable.lookup';
 import { PAYMENT_METHOD_LOOKUP } from '@features/finance/treasury/payment-methods/navigation/payment-method.lookup';
@@ -21,6 +25,10 @@ const DEFINITIONS = [
   ORDER_LOOKUP,
   PURCHASE_LOOKUP,
   INVOICE_LOOKUP,
+  CREDIT_NOTE_LOOKUP,
+  DEBIT_NOTE_LOOKUP,
+  RETURN_LOOKUP,
+  PURCHASE_RETURN_LOOKUP,
   RECEIVABLE_LOOKUP,
   PAYABLE_LOOKUP,
   PAYMENT_METHOD_LOOKUP,

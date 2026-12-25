@@ -159,4 +159,26 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
         ),
     },
   },
+  {
+    provide: REPORT_ACTION_HANDLERS,
+    multi: true,
+    useValue: {
+      key: 'returns',
+      load: () =>
+        import('@features/sales/invoices/reporting/components/returns-report-action/returns-report-action.component').then(
+          (module) => module.ReturnsReportActionComponent,
+        ),
+    },
+  },
+  {
+    provide: REPORT_ACTION_HANDLERS,
+    multi: true,
+    useValue: {
+      key: 'purchaseReturns',
+      load: () =>
+        import('@features/procurement/purchases/reporting/components/purchase-returns-report-action/purchase-returns-report-action.component').then(
+          (module) => module.PurchaseReturnsReportActionComponent,
+        ),
+    },
+  },
 ];

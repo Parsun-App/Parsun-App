@@ -18,6 +18,7 @@ export enum BusinessModule {
   FINANCE_PAYMENT_METHODS = 'FINANCE_PAYMENT_METHODS',
   FINANCE_CASH_CLOSING = 'FINANCE_CASH_CLOSING',
   PURCHASES = 'PURCHASES',
+  PURCHASES_RETURNS = 'PURCHASES_RETURNS',
   CONTACTS_SUPPLIERS = 'CONTACTS_SUPPLIERS',
   DASHBOARD = 'DASHBOARD',
 }
@@ -42,6 +43,7 @@ export const BUSINESS_MODULE_LABELS: Record<BusinessModule, string> = {
   [BusinessModule.FINANCE_PAYMENT_METHODS]: 'platform.auth.financePaymentMethods',
   [BusinessModule.FINANCE_CASH_CLOSING]: 'platform.auth.financeCashClosing',
   [BusinessModule.PURCHASES]: 'platform.auth.purchases',
+  [BusinessModule.PURCHASES_RETURNS]: 'platform.auth.domains.purchases_returns',
   [BusinessModule.CONTACTS_SUPPLIERS]: 'platform.auth.contactsSuppliers',
   [BusinessModule.DASHBOARD]: 'platform.auth.dashboard',
 };

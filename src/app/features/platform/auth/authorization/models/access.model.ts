@@ -39,6 +39,7 @@ export type PermissionAction =
   | 'REPORT_PAYABLES'
   | 'REPORT_CASH_CLOSING'
   | 'REPORT_BALANCE'
+  | 'REPORT_RETURNS'
   | 'INVOICE_DUPLICATE'
   | 'STOCK'
   | 'MOVEMENT_HISTORY'

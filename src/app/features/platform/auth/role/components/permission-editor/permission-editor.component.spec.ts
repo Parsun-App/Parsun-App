@@ -89,18 +89,18 @@ describe('Permission editor', () => {
     );
   });
 
-  it('groups credit notes, debit notes and returns permissions under invoices', () => {
+  it('lists credit notes, debit notes and returns as independent sales modules', () => {
     const invoices = component.modules.find(
       (module) => module.moduleKey === 'platform.auth.domains.sales_invoices_invoices',
     );
     expect(invoices?.permissions.map((permission) => permission.code)).toEqual(
       expect.arrayContaining([
-        'SALES_INVOICES_CREDIT_NOTES_VIEW_LIST',
-        'SALES_INVOICES_DEBIT_NOTES_CREATE',
-        'SALES_INVOICES_RETURNS_DELETE',
         'SALES_INVOICES_INVOICES_REPORT_SALES',
         'SALES_INVOICES_INVOICES_REPORT_TOP_PRODUCTS',
       ]),
+    );
+    expect(invoices?.permissions.map((permission) => permission.code)).not.toContain(
+      'SALES_INVOICES_RETURNS_VIEW_LIST',
     );
     const salesModules = component.areas
       .find((area) => area.areaKey === 'navigation.labels.sales')
@@ -109,6 +109,9 @@ describe('Permission editor', () => {
       'navigation.labels.quotes',
       'navigation.labels.orders',
       'platform.auth.domains.sales_invoices_invoices',
+      'platform.auth.domains.sales_invoices_debit_notes',
+      'platform.auth.domains.sales_invoices_credit_notes',
+      'platform.auth.domains.sales_invoices_returns',
     ]);
   });
 
@@ -123,16 +126,23 @@ describe('Permission editor', () => {
     expect(returns?.permissions.map((permission) => permission.code)).toEqual([
       'PURCHASES_RETURNS_VIEW_LIST',
       'PURCHASES_RETURNS_CREATE',
+      'PURCHASES_RETURNS_VIEW_DETAIL',
       'PURCHASES_RETURNS_DELETE',
+      'PURCHASES_RETURNS_REPORT_PDF',
+      'PURCHASES_RETURNS_DOWNLOAD_PDF',
     ]);
   });
 
-  it('does not expose view detail permissions for notes and returns', () => {
+  it('exposes view detail and separate report permissions for notes and returns', () => {
     const codes = component.allPermissions() as readonly string[];
-    expect(codes).not.toContain('SALES_INVOICES_CREDIT_NOTES_VIEW_DETAIL');
-    expect(codes).not.toContain('SALES_INVOICES_DEBIT_NOTES_VIEW_DETAIL');
-    expect(codes).not.toContain('SALES_INVOICES_RETURNS_VIEW_DETAIL');
-    expect(codes).not.toContain('PURCHASES_RETURNS_VIEW_DETAIL');
+    expect(codes).toContain('SALES_INVOICES_CREDIT_NOTES_VIEW_DETAIL');
+    expect(codes).toContain('SALES_INVOICES_DEBIT_NOTES_VIEW_DETAIL');
+    expect(codes).toContain('SALES_INVOICES_RETURNS_VIEW_DETAIL');
+    expect(codes).toContain('PURCHASES_RETURNS_VIEW_DETAIL');
+    expect(codes).toContain('SALES_INVOICES_RETURNS_DOWNLOAD_PDF');
+    expect(codes).toContain('SALES_INVOICES_RETURNS_REPORT_PDF');
+    expect(codes).toContain('PURCHASES_RETURNS_DOWNLOAD_PDF');
+    expect(codes).toContain('PURCHASES_RETURNS_REPORT_PDF');
   });
 
   it('moves the commercial catalog report permission from products to warehouses', () => {

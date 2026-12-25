@@ -55,6 +55,8 @@ function callbacks(): MenuCallbacks {
     openCashClosingReportModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
     openPurchaseInventoryReportModal: vi.fn(),
+    openReturnsPdfModal: vi.fn(),
+    openPurchaseReturnsPdfModal: vi.fn(),
     openCompanyAuditHistory: vi.fn(),
   };
 }
@@ -73,19 +75,11 @@ describe('navbar contract', () => {
   });
 
   it('covers every business module exactly once in the editor order', () => {
-    const invoiceChildModules = [
-      BusinessModule.SALES_INVOICES_RETURNS,
-      BusinessModule.SALES_INVOICES_CREDIT_NOTES,
-      BusinessModule.SALES_INVOICES_DEBIT_NOTES,
-    ];
     const modules = MENU_AREA_ORDER.flatMap((area) => area.modules);
     expect(new Set(modules).size).toBe(modules.length);
     expect([...modules].sort()).toEqual(
       Object.values(BusinessModule)
-        .filter(
-          (module) =>
-            !invoiceChildModules.includes(module) && module !== BusinessModule.DEPARTMENTS,
-        )
+        .filter((module) => module !== BusinessModule.DEPARTMENTS)
         .sort(),
     );
   });
