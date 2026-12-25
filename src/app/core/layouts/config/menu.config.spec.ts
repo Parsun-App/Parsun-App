@@ -62,12 +62,7 @@ describe('ERP navigation', () => {
       .find((item) => item.label === 'Ventas')
       ?.children?.find((item) => item.label === 'Facturas');
     expect(invoiceEntry?.children?.map((item) => item.label)).toEqual(
-      expect.arrayContaining([
-        'Facturas',
-        'Notas de débito',
-        'Notas de crédito',
-        'Devoluciones',
-      ]),
+      expect.arrayContaining(['Facturas', 'Notas de débito', 'Notas de crédito', 'Devoluciones']),
     );
     expect(
       menu.find((item) => item.label === 'Inventario')?.children?.map((item) => item.label),

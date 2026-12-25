@@ -127,9 +127,7 @@ export class ReturnApplicationService {
       tap({
         next: () => {
           this.returns.update((current) =>
-            current.map((item) =>
-              item.id === id ? { ...item, status: 'CANCELLED' } : item,
-            ),
+            current.map((item) => (item.id === id ? { ...item, status: 'CANCELLED' } : item)),
           );
           const current = this.currentReturn();
           if (current?.id === id) {
