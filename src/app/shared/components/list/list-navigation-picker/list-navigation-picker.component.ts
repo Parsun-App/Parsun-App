@@ -16,7 +16,7 @@ import { SelectModule } from 'primeng/select';
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
-import { PopoverModule } from 'primeng/popover';
+import { Popover, PopoverModule } from 'primeng/popover';
 import { PaginatorState } from 'primeng/paginator';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
@@ -40,6 +40,7 @@ import { StockQuantityPipe } from '@core/i18n/stock-quantity.pipe';
 import { lotTypeLabel, maxQuantityForStock } from '@core/units/lot.models';
 import { CompanySettingsService } from '@core/company/company-settings.service';
 
+import { LookupDetail } from '@core/layouts/models/lookup-definition.model';
 import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { TableCardComponent } from '@shared/components/ui/table-card/table-card.component';
@@ -106,6 +107,9 @@ export class ListNavigationPickerComponent {
   private readonly lotEnabled = computed(() => this.settings.sellByLotEnabled());
   private readonly descriptionCache = new Map<string, string>();
   readonly search = signal('');
+  readonly activeDetail = signal<LookupDetail | null>(null);
+  private detailPinned = false;
+  private detailHideTimer: ReturnType<typeof setTimeout> | null = null;
   readonly accepting = signal(false);
   readonly columns = computed(() => this.navigation.session()?.columns?.() ?? null);
   readonly detailColumns = computed(() => this.navigation.session()?.detailColumns?.() ?? null);
@@ -549,5 +553,36 @@ export class ListNavigationPickerComponent {
     this.expandedIds.set([]);
     this.search.set(value);
     this.navigation.session()?.search(value);
+  }
+
+  showRecordDetail(event: Event, record: NavigationRecord, popover: Popover, pin = false): void {
+    if (!record.detail) return;
+    if (this.detailHideTimer) {
+      clearTimeout(this.detailHideTimer);
+      this.detailHideTimer = null;
+    }
+    if (pin) this.detailPinned = true;
+    this.activeDetail.set(record.detail);
+    popover.show(event);
+  }
+
+  toggleRecordDetail(event: Event, record: NavigationRecord, popover: Popover): void {
+    if (!record.detail) return;
+    if (this.detailPinned && this.activeDetail() === record.detail) {
+      this.detailPinned = false;
+      popover.hide();
+      return;
+    }
+    this.showRecordDetail(event, record, popover, true);
+  }
+
+  hideRecordDetail(popover: Popover): void {
+    if (this.detailPinned) return;
+    if (this.detailHideTimer) clearTimeout(this.detailHideTimer);
+    this.detailHideTimer = setTimeout(() => popover.hide(), 150);
+  }
+
+  onDetailPopoverHide(): void {
+    this.detailPinned = false;
   }
 }

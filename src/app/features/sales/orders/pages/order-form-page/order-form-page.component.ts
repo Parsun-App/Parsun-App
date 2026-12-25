@@ -433,7 +433,7 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
       this.messageService.add({
         severity: 'warn',
         summary: 'Advertencia',
-        detail: 'Todos los productos deben tener asignación de almacén antes de guardar.',
+        detail: 'Todos los productos deben tener asignación de depósito antes de guardar.',
         life: 5000,
       });
       return;

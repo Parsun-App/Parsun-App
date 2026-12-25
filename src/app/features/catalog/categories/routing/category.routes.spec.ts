@@ -23,25 +23,25 @@ describe('Category Routes', () => {
   it('should have list route as default child', () => {
     const listRoute = CATEGORY_ROUTES[0].children?.find((r) => r.path === '');
     expect(listRoute).toBeDefined();
-    expect(listRoute?.title).toBe('Categorías');
+    expect(listRoute?.title).toBe('Departamentos');
   });
 
   it('should have new category route', () => {
     const newRoute = CATEGORY_ROUTES[0].children?.find((r) => r.path === 'new');
     expect(newRoute).toBeDefined();
-    expect(newRoute?.title).toBe('Nueva Categoría');
+    expect(newRoute?.title).toBe('Nuevo Departamento');
   });
 
   it('should have detail route', () => {
     const detailRoute = CATEGORY_ROUTES[0].children?.find((r) => r.path === ':id');
     expect(detailRoute).toBeDefined();
-    expect(detailRoute?.title).toBe('Detalles de Categoría');
+    expect(detailRoute?.title).toBe('Detalles de Departamento');
   });
 
   it('should have edit route', () => {
     const editRoute = CATEGORY_ROUTES[0].children?.find((r) => r.path === ':id/edit');
     expect(editRoute).toBeDefined();
-    expect(editRoute?.title).toBe('Editar Categoría');
+    expect(editRoute?.title).toBe('Editar Departamento');
   });
 
   it('should use lazy loading for all children', () => {

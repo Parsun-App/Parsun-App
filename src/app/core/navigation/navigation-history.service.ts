@@ -7,8 +7,8 @@ const DEFAULT_DESTINATION = '/analytics/dashboard';
 const DIRECT_RECORD_ACTIONS = new Set([
   'Editar',
   'Ver detalle',
-  'Ver stock',
-  'Historial de movimientos',
+  'Existencia - Stock',
+  'Movimientos de inventario',
   'Ver saldo',
 ]);
 

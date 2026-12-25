@@ -79,7 +79,6 @@ describe('ConfigurationPageComponent', () => {
       '28001',
       'España',
       'Ventas regionales',
-      'Comercial',
 
       'Pendiente de verificar',
     ])

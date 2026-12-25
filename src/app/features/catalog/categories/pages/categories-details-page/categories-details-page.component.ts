@@ -88,7 +88,7 @@ export class CategoriesDetailsPageComponent implements OnInit {
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Error al cargar la categoría.',
+          detail: 'Error al cargar el departamento.',
           life: 5000,
         });
         this.router.navigate(['/catalog/categories']);

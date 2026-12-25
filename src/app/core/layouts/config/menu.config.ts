@@ -63,8 +63,8 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           'Reporte de compras': 'REPORT_PURCHASES',
           'Reporte de inventario de compras': 'REPORT_PURCHASES',
           'Reporte de catálogo comercial': 'REPORT_COMMERCIAL_CATALOG',
-          'Reporte de stock': 'REPORT_STOCK',
-          'Reporte de movimientos': 'REPORT_MOVEMENTS',
+          'Reporte de inventario': 'REPORT_STOCK',
+          'Reporte de movimientos de inventario': 'REPORT_MOVEMENTS',
           'Reporte de facturas': 'REPORT_INVOICES',
           'Reporte de ventas por cliente': 'REPORT_SALES',
           'Reporte de productos más vendidos': 'REPORT_TOP_PRODUCTS',
@@ -156,10 +156,10 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
             ),
           ),
         ]),
-        group('Catálogo', 'pi pi-list', [
+        group('Productos', 'pi pi-list', [
           page('Productos', 'pi pi-box', '/catalog/products', BusinessModule.CATALOG_PRODUCTS),
           page(
-            'Categorías',
+            'Departamentos',
             'pi pi-tags',
             '/catalog/categories',
             BusinessModule.CATALOG_CATEGORIES,
@@ -174,19 +174,19 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
         group('Inventario', 'pi pi-database', [
           withReports(
             page(
-              'Almacenes',
+              'Depósitos',
               'pi pi-warehouse',
               '/inventory/warehouses',
               BusinessModule.INVENTORY_WAREHOUSES,
             ),
             report(
-              'Reporte de stock',
+              'Reporte de inventario',
               'pi pi-chart-bar',
               callbacks.openStockModal,
               BusinessModule.INVENTORY_WAREHOUSES,
             ),
             report(
-              'Reporte de movimientos',
+              'Reporte de movimientos de inventario',
               'pi pi-arrow-right-arrow-left',
               callbacks.openMovementsModal,
               BusinessModule.INVENTORY_WAREHOUSES,
@@ -271,12 +271,6 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
         group('Plataforma', 'pi pi-cog', [
           page('Usuarios', 'pi pi-user', '/platform/users', BusinessModule.USERS),
           page('Roles', 'pi pi-shield', '/platform/roles', BusinessModule.ROLES),
-          page(
-            'Departamentos',
-            'pi pi-sitemap',
-            '/platform/departments',
-            BusinessModule.DEPARTMENTS,
-          ),
           group('Compañía', 'pi pi-building', [
             {
               label: 'Ver compañía',

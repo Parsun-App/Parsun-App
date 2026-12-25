@@ -111,7 +111,6 @@ export class UsersFormPageComponent extends BaseFormComponent<UserFormData> {
     });
   }
   readonly roles = signal<{ label: string; value: string }[]>([]);
-  readonly departments = signal<{ label: string; value: string }[]>([]);
   readonly activeTab = signal('general');
   readonly addressFields = [
     { key: 'street', label: 'Dirección' },
@@ -126,10 +125,6 @@ export class UsersFormPageComponent extends BaseFormComponent<UserFormData> {
       items.map((item) => ({ label: item.name, value: item.id }));
     this.management.roleOptions().subscribe({
       next: (items) => this.roles.set(options(items)),
-      error: () => this.selectionError(),
-    });
-    this.management.departmentOptions().subscribe({
-      next: (items) => this.departments.set(options(items)),
       error: () => this.selectionError(),
     });
   }
@@ -167,7 +162,6 @@ export class UsersFormPageComponent extends BaseFormComponent<UserFormData> {
       firstName: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
       lastName: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
       roleId: ['', Validators.required],
-      departmentId: ['', Validators.required],
       active: [true],
       phone: ['', UserValidators.phoneNumber()],
       street: ['', Validators.maxLength(200)],
@@ -213,8 +207,7 @@ export class UsersFormPageComponent extends BaseFormComponent<UserFormData> {
   private firstInvalidTab(): string {
     if (['firstName', 'lastName', 'userName', 'language'].some((key) => this.control(key).invalid))
       return 'general';
-    if (['roleId', 'departmentId', 'email', 'password'].some((key) => this.control(key).invalid))
-      return 'access';
+    if (['roleId', 'email', 'password'].some((key) => this.control(key).invalid)) return 'access';
     return 'contact';
   }
   override onSubmit(): void {
@@ -239,7 +232,6 @@ export class UsersFormPageComponent extends BaseFormComponent<UserFormData> {
       firstName: v.firstName.trim(),
       lastName: v.lastName.trim(),
       roleId: v.roleId,
-      departmentId: v.departmentId,
       active: v.active,
       address: Object.values(address).some(Boolean) ? address : null,
       phone,
@@ -253,7 +245,6 @@ export class UsersFormPageComponent extends BaseFormComponent<UserFormData> {
           address: data.address,
           phone: data.phone,
           roleId: data.roleId,
-          departmentId: data.departmentId,
           active: data.active,
         })
       : this.service.createUser({
@@ -265,7 +256,6 @@ export class UsersFormPageComponent extends BaseFormComponent<UserFormData> {
           address: data.address,
           phone: data.phone,
           roleId: data.roleId,
-          departmentId: data.departmentId,
           password: v.password,
         });
     let photoFailed = false;

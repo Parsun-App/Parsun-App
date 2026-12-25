@@ -134,7 +134,7 @@ export class WarehousesDetailsPageComponent implements OnInit {
     const warehouse = this.warehouse();
     if (!warehouse) return;
     this.confirmationService.confirm({
-      message: `¿Está seguro de que desea eliminar el almacén "${warehouse.name}"?`,
+      message: `¿Está seguro de que desea eliminar el depósito "${warehouse.name}"?`,
       header: 'Confirmar Eliminación',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Sí, eliminar',

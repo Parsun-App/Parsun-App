@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { Observable, map } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
+import { Popover, PopoverModule } from 'primeng/popover';
 import { SelectModule } from 'primeng/select';
 import { EmptyStateComponent } from '@shared/components/ui/empty-state/empty-state.component';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
@@ -25,6 +26,7 @@ import { PurchaseProduct } from '@features/procurement/purchases/models/interfac
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import {
   LookupColumn,
+  LookupDetail,
   LookupItem,
   LookupQuery,
   LookupResult,
@@ -89,6 +91,19 @@ const PRODUCT_LOOKUP_COLUMNS: readonly LookupColumn[] = [
   },
 ];
 
+const PURCHASE_PRODUCT_LOOKUP_COLUMNS: readonly LookupColumn[] = [
+  {
+    key: 'code',
+    label: 'finance.treasury.paymentmethods.code',
+    width: '8rem',
+    mono: true,
+    muted: true,
+  },
+  { key: 'name', label: 'finance.treasury.paymentmethods.name', emphasis: true },
+  { key: 'category', label: 'finance.billing.invoices.category' },
+  { key: 'price', label: 'procurement.purchases.price', width: '8rem', alignRight: true },
+];
+
 @Component({
   selector: 'app-lines-items-table',
   standalone: true,
@@ -100,6 +115,7 @@ const PRODUCT_LOOKUP_COLUMNS: readonly LookupColumn[] = [
     FormsModule,
     ButtonModule,
     TooltipModule,
+    PopoverModule,
     SelectModule,
     EmptyStateComponent,
     StockAllocationButtonComponent,
@@ -129,6 +145,9 @@ export class LinesItemsTableComponent {
   readonly itemsChange = output<LineItemFormData[]>();
 
   readonly lookupStockVisible = signal(false);
+  readonly activeLineDetail = signal<LookupDetail | null>(null);
+  private lineDetailPinned = false;
+  private lineDetailHideTimer: ReturnType<typeof setTimeout> | null = null;
   readonly lookupStockEntries = signal<WarehouseStockEntry[]>([]);
   readonly lookupStockSellByLot = signal(false);
   readonly lookupStockCanChooseLot = signal(false);
@@ -193,7 +212,7 @@ export class LinesItemsTableComponent {
       title: 'shared.products',
       multiple: true,
       selectedLabel: 'shared.selectedProducts',
-      columns: PRODUCT_LOOKUP_COLUMNS,
+      columns: this.isPurchase() ? PURCHASE_PRODUCT_LOOKUP_COLUMNS : PRODUCT_LOOKUP_COLUMNS,
       stockMultiplier: this.effectiveStockMultiplier(),
       loader: (query) => this.loadProductLookup(query),
       onConfirm: (items) => this.onProductsPicked(items),
@@ -254,8 +273,12 @@ export class LinesItemsTableComponent {
             const sellByLotCapable =
               this.sellByLotEnabled() && product.sellByLot === true && !!product.lotType;
             const lookupProduct = this.toLookupProduct(product);
-            const available = product.stockItems.reduce((sum, item) => sum + item.available, 0);
-            const reserved = product.stockItems.reduce((sum, item) => sum + item.reserved, 0);
+            const singleWarehouse = this.singleWarehouse();
+            const warehouseStock = singleWarehouse
+              ? product.stockItems.filter((item) => item.warehouseId === singleWarehouse.id)
+              : product.stockItems;
+            const available = warehouseStock.reduce((sum, item) => sum + item.available, 0);
+            const reserved = warehouseStock.reduce((sum, item) => sum + item.reserved, 0);
             const cells: Record<string, string> = {
               code: product.code,
               name: product.name,
@@ -272,6 +295,7 @@ export class LinesItemsTableComponent {
               label: product.name,
               description: product.code,
               cells,
+              detail: this.isPurchase() ? this.purchaseStockDetail(product) : undefined,
               stock: lookupProduct.stock,
               unit: product.baseUnit,
               lot: sellByLotCapable
@@ -568,8 +592,116 @@ export class LinesItemsTableComponent {
     };
 
     return this.isPurchase()
-      ? { ...base, unitCost: selection.unitPrice }
+      ? {
+          ...base,
+          unitCost: selection.unitPrice,
+          stockDetail: this.purchaseStockDetail(selection.product),
+        }
       : { ...base, unitPrice: selection.unitPrice };
+  }
+
+  private purchaseStockDetail(product: ProductPickerItem) {
+    const format = (value: number | undefined): string =>
+      new Intl.NumberFormat('es-VE', { maximumFractionDigits: 4 }).format(value ?? 0);
+    const totalAvailable =
+      product.totalAvailable ?? product.stockItems.reduce((sum, item) => sum + item.available, 0);
+    const totalReserved =
+      product.totalReserved ?? product.stockItems.reduce((sum, item) => sum + item.reserved, 0);
+    return {
+      rows: [
+        {
+          labelKey: 'shared.stockDetail.minimum',
+          value: format(product.minimumStock),
+          tone: 'warning' as const,
+        },
+        {
+          labelKey: 'shared.stockDetail.allWarehouses',
+          value: format(product.totalStock),
+          tone: 'info' as const,
+        },
+        {
+          labelKey: 'shared.stockDetail.availableTotal',
+          value: format(totalAvailable),
+          tone: 'success' as const,
+        },
+        {
+          labelKey: 'shared.stockDetail.reservedTotal',
+          value: format(totalReserved),
+          tone: 'warning' as const,
+        },
+        {
+          labelKey: 'shared.stockDetail.manufacturing',
+          value: format(product.manufacturing),
+          tone: 'info' as const,
+        },
+        {
+          labelKey: 'shared.stockDetail.sent',
+          value: format(product.sent),
+          tone: 'info' as const,
+        },
+        {
+          labelKey: 'shared.stockDetail.receiving',
+          value: format(product.receiving),
+          tone: 'warning' as const,
+        },
+      ],
+    };
+  }
+
+  lineStockDetail(item: LineItemFormData): LookupDetail {
+    if (isPurchaseLineItem(item) && item.stockDetail) return item.stockDetail;
+    const stock = item.stock ?? [];
+    const format = (value: number): string =>
+      new Intl.NumberFormat('es-VE', { maximumFractionDigits: 4 }).format(value);
+    return {
+      rows: [
+        {
+          labelKey: 'shared.stockDetail.allWarehouses',
+          value: format(stock.reduce((sum, entry) => sum + entry.quantity, 0)),
+          tone: 'info',
+        },
+        {
+          labelKey: 'shared.stockDetail.availableTotal',
+          value: format(stock.reduce((sum, entry) => sum + entry.available, 0)),
+          tone: 'success',
+        },
+        {
+          labelKey: 'shared.stockDetail.reservedTotal',
+          value: format(stock.reduce((sum, entry) => sum + entry.reserved, 0)),
+          tone: 'warning',
+        },
+      ],
+    };
+  }
+
+  showLineDetail(event: Event, item: LineItemFormData, popover: Popover, pin = false): void {
+    if (this.lineDetailHideTimer) {
+      clearTimeout(this.lineDetailHideTimer);
+      this.lineDetailHideTimer = null;
+    }
+    if (pin) this.lineDetailPinned = true;
+    this.activeLineDetail.set(this.lineStockDetail(item));
+    popover.show(event);
+  }
+
+  toggleLineDetail(event: Event, item: LineItemFormData, popover: Popover): void {
+    const detail = this.lineStockDetail(item);
+    if (this.lineDetailPinned && this.activeLineDetail() === detail) {
+      this.lineDetailPinned = false;
+      popover.hide();
+      return;
+    }
+    this.showLineDetail(event, item, popover, true);
+  }
+
+  hideLineDetail(popover: Popover): void {
+    if (this.lineDetailPinned) return;
+    if (this.lineDetailHideTimer) clearTimeout(this.lineDetailHideTimer);
+    this.lineDetailHideTimer = setTimeout(() => popover.hide(), 150);
+  }
+
+  onLineDetailHide(): void {
+    this.lineDetailPinned = false;
   }
 
   private toPickerItem(product: OrderProduct | PurchaseProduct): ProductPickerItem {
@@ -590,6 +722,14 @@ export class LinesItemsTableComponent {
       price,
       basePrice: price,
       totalStock,
+      minimumStock: 'minimumStock' in product ? product.minimumStock : undefined,
+      totalAvailable: 'totalAvailable' in product ? product.totalAvailable : undefined,
+      totalReserved: 'totalReserved' in product ? product.totalReserved : undefined,
+      manufacturing: 'manufacturing' in product ? product.manufacturing : undefined,
+      sent: 'sent' in product ? product.sent : undefined,
+      receiving: 'receiving' in product ? product.receiving : undefined,
+      confirmed: 'confirmed' in product ? product.confirmed : undefined,
+      returned: 'returned' in product ? product.returned : undefined,
       stockItems,
     };
   }

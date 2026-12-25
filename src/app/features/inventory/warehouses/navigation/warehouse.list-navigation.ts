@@ -10,18 +10,18 @@ import { WarehousePermission } from '@features/inventory/warehouses/permissions'
 
 export const WAREHOUSE_LIST_NAVIGATION: ListNavigationDefinition = {
   route: '/inventory/warehouses',
-  singular: 'almacén',
+  singular: 'depósito',
   create: true,
   destinations: [
     destination(
-      'Ver stock',
+      'Existencia - Stock',
       '/inventory/warehouses/stock',
       'STOCK',
       'box',
       BusinessModule.INVENTORY_WAREHOUSES,
     ),
     destination(
-      'Historial de movimientos',
+      'Movimientos de inventario',
       '/inventory/warehouses/movements',
       'MOVEMENT_HISTORY',
       'history',
@@ -42,13 +42,13 @@ export const WAREHOUSE_LIST_NAVIGATION: ListNavigationDefinition = {
       BusinessModule.INVENTORY_WAREHOUSES,
     ),
     {
-      label: 'Ajustar stock',
+      label: 'Ajustes de inventario',
       requiredPermissionCode: WarehousePermission.RECORD_ADJUSTMENT,
       icon: 'pi pi-sliders-h',
       module: BusinessModule.INVENTORY_WAREHOUSES,
     },
     {
-      label: 'Traslado de inventario',
+      label: 'Traslados de inventario',
       requiredPermissionCode: WarehousePermission.RECORD_TRANSFER,
       icon: 'pi pi-arrow-right-arrow-left',
       module: BusinessModule.INVENTORY_WAREHOUSES,

@@ -188,7 +188,7 @@ describe('WarehouseStockPageComponent', () => {
     expect(group.textContent).toContain('M-01');
     expect(group.textContent).toContain('Central');
     expect(group.textContent).toContain('Norte');
-    expect(fixture.nativeElement.textContent).toContain('Ver stock');
+    expect(fixture.nativeElement.textContent).toContain('Existencia - Stock');
   });
 
   it('loads the global stock view by default when no warehouse is selected', () => {
@@ -204,7 +204,7 @@ describe('WarehouseStockPageComponent', () => {
       size: 10,
     });
     expect(component.warehouseIds()[0] ?? null).toBeNull();
-    expect(component.warehouseName()).toBe('Todos los almacenes');
+    expect(component.warehouseName()).toBe('Todos los depósitos');
     expect(component.activeFilterCount()).toBe(0);
     expect(component.hasFilters()).toBe(false);
   });
@@ -291,7 +291,7 @@ describe('WarehouseStockPageComponent', () => {
     expect(api.getOverview).toHaveBeenLastCalledWith(
       expect.objectContaining({ groupBy: 'WAREHOUSE', page: 0 }),
     );
-    expect(component.resultLabel()).toBe('35 almacenes');
+    expect(component.resultLabel()).toBe('35 depósitos');
     const group = fixture.nativeElement.querySelector('[data-testid="stock-group"]');
     expect(group.textContent).toContain('Central');
     expect(group.textContent).toContain('Motor 10HP');
@@ -307,7 +307,7 @@ describe('WarehouseStockPageComponent', () => {
     fixture.detectChanges();
     expect(component.groups()).toEqual([]);
     expect(component.stock()).toHaveLength(1);
-    expect(component.resultLabel()).toBe('35 registros de producto y almacén');
+    expect(component.resultLabel()).toBe('35 registros de producto y depósito');
     expect(fixture.nativeElement.querySelector('[data-testid="stock-group"]')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('M-01');
     expect(fixture.nativeElement.textContent).toContain('Compuesto');

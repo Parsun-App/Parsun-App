@@ -10,6 +10,7 @@ export interface ProductPickerStockItem {
   quantity: number;
   reserved: number;
   available: number;
+  minimumStock?: number;
 }
 
 export interface ProductPickerItem {
@@ -26,6 +27,14 @@ export interface ProductPickerItem {
   price: number;
   basePrice?: number;
   totalStock: number;
+  minimumStock?: number;
+  totalAvailable?: number;
+  totalReserved?: number;
+  manufacturing?: number;
+  sent?: number;
+  receiving?: number;
+  confirmed?: number;
+  returned?: number;
   stockItems: ProductPickerStockItem[];
   quantity?: number;
   allocations?: ProductPickerAllocation[];

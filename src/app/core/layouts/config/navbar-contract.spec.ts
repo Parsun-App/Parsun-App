@@ -12,7 +12,7 @@ import { AppPermission } from '@features/platform/auth/permissions/app-permissio
 const CONTRACT_AREAS = [
   'Ventas',
   'Compras',
-  'Catálogo',
+  'Productos',
   'Inventario',
   'Finanzas',
   'Contactos',
@@ -25,8 +25,8 @@ const REPORT_ACTIONS: ReadonlyArray<readonly [label: string, action: string]> = 
   ['Reporte de pedidos', 'REPORT_ORDERS'],
   ['Reporte de compras', 'REPORT_PURCHASES'],
   ['Reporte de catálogo comercial', 'REPORT_COMMERCIAL_CATALOG'],
-  ['Reporte de stock', 'REPORT_STOCK'],
-  ['Reporte de movimientos', 'REPORT_MOVEMENTS'],
+  ['Reporte de inventario', 'REPORT_STOCK'],
+  ['Reporte de movimientos de inventario', 'REPORT_MOVEMENTS'],
   ['Reporte de ventas por cliente', 'REPORT_SALES'],
   ['Reporte de productos más vendidos', 'REPORT_TOP_PRODUCTS'],
   ['Reporte de cuentas por cobrar', 'REPORT_RECEIVABLES'],
@@ -82,7 +82,10 @@ describe('navbar contract', () => {
     expect(new Set(modules).size).toBe(modules.length);
     expect([...modules].sort()).toEqual(
       Object.values(BusinessModule)
-        .filter((module) => !invoiceChildModules.includes(module))
+        .filter(
+          (module) =>
+            !invoiceChildModules.includes(module) && module !== BusinessModule.DEPARTMENTS,
+        )
         .sort(),
     );
   });
@@ -182,7 +185,6 @@ describe('navbar contract', () => {
       ['/partners/suppliers', BusinessModule.CONTACTS_SUPPLIERS],
       ['/platform/users', BusinessModule.USERS],
       ['/platform/roles', BusinessModule.ROLES],
-      ['/platform/departments', BusinessModule.DEPARTMENTS],
       ['/analytics/dashboard', BusinessModule.DASHBOARD],
     ];
     for (const [route, module] of routes) {

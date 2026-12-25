@@ -6,7 +6,7 @@ import {
 
 export const CATEGORY_LIST_NAVIGATION: ListNavigationDefinition = {
   route: '/catalog/categories',
-  singular: 'categoría',
+  singular: 'departamento',
   create: true,
   actions: [...recordActions(), history()],
 };

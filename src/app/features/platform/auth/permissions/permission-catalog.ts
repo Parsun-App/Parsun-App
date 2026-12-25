@@ -20,7 +20,6 @@ import { SUPPLIER_PERMISSIONS } from '@features/partners/suppliers/permissions';
 import { DASHBOARD_PERMISSIONS } from '@features/analytics/dashboard/permissions';
 import { USER_PERMISSIONS } from '@features/platform/auth/user/permissions';
 import { ROLE_PERMISSIONS } from '@features/platform/auth/role/permissions';
-import { DEPARTMENT_PERMISSIONS } from '@features/platform/auth/department/permissions';
 import { COMPANY_PERMISSIONS } from '@features/platform/company/permissions';
 import { AUDIT_PERMISSIONS } from '@features/platform/audit/permissions';
 import { SYSTEM_PERMISSIONS } from '@features/platform/auth/permissions/system.permissions';
@@ -160,7 +159,6 @@ export const PERMISSION_CATALOG = [
         modules: [
           { moduleKey: 'navigation.labels.users', permissions: USER_PERMISSIONS },
           { moduleKey: 'navigation.labels.roles', permissions: ROLE_PERMISSIONS },
-          { moduleKey: 'navigation.labels.departments', permissions: DEPARTMENT_PERMISSIONS },
           { moduleKey: 'navigation.labels.company', permissions: COMPANY_PERMISSIONS },
           { moduleKey: 'navigation.labels.auditTrail', permissions: AUDIT_PERMISSIONS },
           { moduleKey: 'platform.auth.domains.system', permissions: SYSTEM_PERMISSIONS },

@@ -15,6 +15,7 @@ export interface PurchaseLineCreate {
 
 export interface PurchaseCreate {
   supplierId: string;
+  warehouseId?: string;
   paymentType?: PurchasePaymentType;
   issueDate?: string;
   dueDate?: string;

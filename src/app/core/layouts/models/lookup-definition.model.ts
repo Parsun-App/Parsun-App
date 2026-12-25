@@ -85,12 +85,25 @@ export interface LookupStockControl {
   };
 }
 
+export type LookupDetailTone = 'default' | 'success' | 'info' | 'warning' | 'danger';
+
+export interface LookupDetailRow {
+  labelKey: string;
+  value: string;
+  tone?: LookupDetailTone;
+}
+
+export interface LookupDetail {
+  rows: readonly LookupDetailRow[];
+}
+
 export interface LookupItem {
   id: string;
   label: string;
   description: string;
   cells?: Readonly<Record<string, string>>;
   badges?: Readonly<Record<string, LookupBadge>>;
+  detail?: LookupDetail;
   details?: readonly Readonly<Record<string, LookupDetailValue>>[];
   loadDetails?: () => Observable<readonly Readonly<Record<string, LookupDetailValue>>[]>;
   disabled?: boolean;

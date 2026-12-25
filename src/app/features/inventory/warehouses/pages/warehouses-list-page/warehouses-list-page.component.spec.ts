@@ -94,10 +94,10 @@ describe('WarehousesListPageComponent', () => {
     expect(labels).toEqual([
       'Cargo de inventario',
       'Descargo de inventario',
-      'Ajustar stock',
-      'Traslado de inventario',
-      'Ver stock',
-      'Historial de movimientos',
+      'Ajustes de inventario',
+      'Traslados de inventario',
+      'Existencia - Stock',
+      'Movimientos de inventario',
       'Ver detalle',
       'Editar',
       'Eliminar',
@@ -152,8 +152,8 @@ describe('WarehousesListPageComponent', () => {
   it.each([
     'Cargo de inventario',
     'Descargo de inventario',
-    'Ajustar stock',
-    'Traslado de inventario',
+    'Ajustes de inventario',
+    'Traslados de inventario',
   ])('ignores the %s navbar action delivered as a query parameter', async (label) => {
     queryParams.next(convertToParamMap({ navAction: label }));
     await Promise.resolve();
@@ -162,7 +162,7 @@ describe('WarehousesListPageComponent', () => {
   });
 
   it('ignores the movements history navbar action delivered as a query parameter', async () => {
-    queryParams.next(convertToParamMap({ navAction: 'Historial de movimientos' }));
+    queryParams.next(convertToParamMap({ navAction: 'Movimientos de inventario' }));
     await Promise.resolve();
 
     expect(navigation.session()).toBeNull();

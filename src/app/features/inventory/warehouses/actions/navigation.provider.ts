@@ -10,8 +10,8 @@ export function provideNavigationActionHandlers(): Provider[] {
   return [
     ['Cargo de inventario', 'entry'],
     ['Descargo de inventario', 'exit'],
-    ['Ajustar stock', 'adjustment'],
-    ['Traslado de inventario', 'transfer'],
+    ['Ajustes de inventario', 'adjustment'],
+    ['Traslados de inventario', 'transfer'],
   ].map(([label, operation]) => ({
     provide: NAVIGATION_ACTION_HANDLERS,
     multi: true,

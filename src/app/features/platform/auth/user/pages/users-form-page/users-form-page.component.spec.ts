@@ -37,7 +37,6 @@ describe('User profile form', () => {
           provide: AccessManagementService,
           useValue: {
             roleOptions: () => of([{ id: 'r', name: 'Custom' }]),
-            departmentOptions: () => of([{ id: 'd', name: 'Support' }]),
           },
         },
         {
@@ -61,7 +60,6 @@ describe('User profile form', () => {
       firstName: ' Test ',
       lastName: ' User ',
       roleId: 'r',
-      departmentId: 'd',
     });
   }
   it('defaults new users to Spanish and sends the selected language', () => {
@@ -95,7 +93,6 @@ describe('User profile form', () => {
         firstName: 'Test',
         lastName: 'User',
         roleId: 'r',
-        departmentId: 'd',
         phone: '+34612345678',
       }),
     );

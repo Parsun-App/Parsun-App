@@ -359,18 +359,35 @@
                     </td>
                   }
                   <td class="px-4 py-4 w-12 text-right">
-                    @if (canExpand(record)) {
-                      <button
-                        type="button"
-                        class="p-1 rounded text-surface-500 transition-colors hover:text-primary"
-                        [attr.aria-expanded]="isExpanded(record)"
-                        (click)="$event.stopPropagation(); toggleDetails(record)"
-                      >
-                        <i
-                          [class]="isExpanded(record) ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-                        ></i>
-                      </button>
-                    }
+                    <div class="inline-flex items-center gap-1">
+                      @if (record.detail) {
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                          (mouseenter)="showRecordDetail($event, record, detailPopover)"
+                          (mouseleave)="hideRecordDetail(detailPopover)"
+                          (click)="
+                            $event.stopPropagation();
+                            toggleRecordDetail($event, record, detailPopover)
+                          "
+                        >
+                          <i class="pi pi-box text-xs"></i>
+                          <span class="hidden xl:inline">{{ 'shared.viewStock' | translate }}</span>
+                        </button>
+                      }
+                      @if (canExpand(record)) {
+                        <button
+                          type="button"
+                          class="p-1 rounded text-surface-500 transition-colors hover:text-primary"
+                          [attr.aria-expanded]="isExpanded(record)"
+                          (click)="$event.stopPropagation(); toggleDetails(record)"
+                        >
+                          <i
+                            [class]="isExpanded(record) ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                          ></i>
+                        </button>
+                      }
+                    </div>
                   </td>
                 </tr>
                 @if (isExpanded(record)) {
@@ -496,6 +513,20 @@
                     >{{ displayDescription(record.description) }}</span
                   >
                 </div>
+                @if (record.detail) {
+                  <button
+                    type="button"
+                    class="inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+                    (mouseenter)="showRecordDetail($event, record, detailPopover)"
+                    (mouseleave)="hideRecordDetail(detailPopover)"
+                    (click)="
+                      $event.stopPropagation(); toggleRecordDetail($event, record, detailPopover)
+                    "
+                  >
+                    <i class="pi pi-box text-xs"></i>
+                    {{ 'shared.viewStock' | translate }}
+                  </button>
+                }
                 @if (canExpand(record)) {
                   <button
                     type="button"
@@ -557,5 +588,32 @@
         />
       </div>
     </ng-template>
+    <p-popover #detailPopover appendTo="body" (onHide)="onDetailPopoverHide()">
+      @if (activeDetail(); as detail) {
+        <div class="flex min-w-[16rem] flex-col gap-1.5">
+          @for (row of detail.rows; track row.labelKey) {
+            <div class="flex items-center justify-between gap-4 text-xs">
+              <span class="text-surface-500 dark:text-surface-400">{{
+                row.labelKey | translate
+              }}</span>
+              <span
+                class="font-mono font-medium"
+                [class.text-surface-900]="!row.tone || row.tone === 'default'"
+                [class.dark:text-surface-0]="!row.tone || row.tone === 'default'"
+                [class.text-emerald-600]="row.tone === 'success'"
+                [class.dark:text-emerald-400]="row.tone === 'success'"
+                [class.text-blue-600]="row.tone === 'info'"
+                [class.dark:text-blue-400]="row.tone === 'info'"
+                [class.text-amber-600]="row.tone === 'warning'"
+                [class.dark:text-amber-400]="row.tone === 'warning'"
+                [class.text-red-600]="row.tone === 'danger'"
+                [class.dark:text-red-400]="row.tone === 'danger'"
+                >{{ row.value }}</span
+              >
+            </div>
+          }
+        </div>
+      }
+    </p-popover>
   </app-modal>
 }

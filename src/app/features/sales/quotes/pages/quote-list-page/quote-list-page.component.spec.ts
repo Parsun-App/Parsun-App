@@ -392,7 +392,7 @@ describe('QuoteListPageComponent', () => {
 
   it('should keep direct conversions and omit warehouse reassignment for drafts', () => {
     const actions = component.actionsFor(mockQuotes[0]);
-    expect(actions.map((action) => action.label)).not.toContain('Asignar almacenes');
+    expect(actions.map((action) => action.label)).not.toContain('Asignar depósitos');
     actions.find((action) => action.label === 'Convertir a pedido')?.command();
     expect(component.orderDialogVisible()).toBe(true);
     expect(component.quoteToConvertToOrder()).toEqual(mockQuotes[0]);

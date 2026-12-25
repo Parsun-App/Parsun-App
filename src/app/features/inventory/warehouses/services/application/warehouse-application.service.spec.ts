@@ -192,7 +192,7 @@ describe('WarehouseApplicationService', () => {
       mockApiService.create.mockReturnValue(of(mockDetails));
 
       const createData: WarehouseCreate = {
-        name: 'Nuevo Almacén',
+        name: 'Nuevo Depósito',
       };
 
       service.create(createData).subscribe();
@@ -204,7 +204,7 @@ describe('WarehouseApplicationService', () => {
       mockApiService.create.mockReturnValue(throwError(() => new Error('Conflict')));
 
       const createData: WarehouseCreate = {
-        name: 'Nuevo Almacén',
+        name: 'Nuevo Depósito',
       };
 
       service.create(createData).subscribe({

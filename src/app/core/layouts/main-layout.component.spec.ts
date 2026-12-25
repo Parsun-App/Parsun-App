@@ -212,8 +212,8 @@ describe('MainLayoutComponent', () => {
         (item) =>
           [
             'Reporte de catálogo comercial',
-            'Reporte de stock',
-            'Reporte de movimientos',
+            'Reporte de inventario',
+            'Reporte de movimientos de inventario',
             'Reporte de pedidos',
             'Reporte de presupuestos',
             'Reporte de compras',

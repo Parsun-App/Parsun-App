@@ -154,7 +154,7 @@ describe('CustomersFormPageComponent', () => {
     expect(addSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         severity: 'warn',
-        detail: 'Debe asignar al menos un almacén antes de crear el cliente',
+        detail: 'Debe asignar al menos un depósito antes de crear el cliente',
       }),
     );
     expect(createSpy).not.toHaveBeenCalled();

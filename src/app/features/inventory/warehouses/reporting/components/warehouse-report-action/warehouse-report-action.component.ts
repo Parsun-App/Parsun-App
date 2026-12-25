@@ -32,7 +32,7 @@ export class WarehouseReportActionComponent {
   private readonly viewer = inject(PdfBlobViewerService);
 
   stockPdf(filters: StockPdfFilters): void {
-    const title = this.translations.t('Reporte de stock de almacenes');
+    const title = this.translations.t('Reporte de inventario de depósitos');
     this.viewer.showLoading(title);
     this.stockPdfApi
       .getPdf(filters)
@@ -41,7 +41,7 @@ export class WarehouseReportActionComponent {
   }
 
   stockExcel(filters: StockPdfFilters): void {
-    const title = this.translations.t('Reporte de stock de almacenes');
+    const title = this.translations.t('Reporte de inventario de depósitos');
     this.stockExcelApi.getExcel(filters).subscribe({
       next: (blob) =>
         FileDownloadHelper.downloadFromBlob(blob, localizedReportFileName(title, 'xlsx')),
@@ -49,7 +49,7 @@ export class WarehouseReportActionComponent {
   }
 
   movementsPdf(filters: MovementsPdfFilters): void {
-    const title = this.translations.t('Reporte de movimientos');
+    const title = this.translations.t('Reporte de movimientos de inventario');
     this.viewer.showLoading(title);
     this.movementsPdfApi
       .getPdf(filters)
@@ -60,7 +60,7 @@ export class WarehouseReportActionComponent {
   }
 
   movementsExcel(filters: MovementsPdfFilters): void {
-    const title = this.translations.t('Reporte de movimientos');
+    const title = this.translations.t('Reporte de movimientos de inventario');
     this.movementsExcelApi.getExcel(filters).subscribe({
       next: (blob) =>
         FileDownloadHelper.downloadFromBlob(blob, localizedReportFileName(title, 'xlsx')),

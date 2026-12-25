@@ -147,7 +147,7 @@ export class PurchaseApiService {
     if (filters?.status) {
       params = params.set('status', filters.status);
     } else if (filters?.statuses?.length) {
-      filters.statuses.forEach((status) => (params = params.append('status', status)));
+      params = params.set('status', filters.statuses.join(','));
     }
     if (filters?.dateFrom) params = params.set('fromDate', filters.dateFrom);
     if (filters?.dateTo) params = params.set('toDate', filters.dateTo);

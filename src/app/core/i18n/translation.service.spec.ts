@@ -168,8 +168,8 @@ describe('runtime language', () => {
     expect(service.t('Reporte de facturas')).toBe('Invoices report');
     expect(service.t('Reporte de compras')).toBe('Purchases report');
     expect(service.t('Reporte de inventario de compras')).toBe('Purchases inventory report');
-    expect(service.t('Reporte de stock')).toBe('Stock report');
-    expect(service.t('Reporte de movimientos')).toBe('Movements report');
+    expect(service.t('Reporte de inventario')).toBe('Inventory report');
+    expect(service.t('Reporte de movimientos de inventario')).toBe('Movements report');
     expect(service.t('Reporte de catálogo comercial')).toBe('Commercial catalog report');
     expect(service.t('Reporte de cuentas por cobrar')).toBe('Accounts receivable report');
     expect(service.t('Reporte de cuentas por pagar')).toBe('Accounts payable report');

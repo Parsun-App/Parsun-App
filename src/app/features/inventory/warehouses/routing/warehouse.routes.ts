@@ -17,7 +17,7 @@ export const WAREHOUSE_ROUTES: Routes = [
           import('@features/inventory/warehouses/pages/warehouses-list-page/warehouses-list-page.component').then(
             (m) => m.WarehousesListPageComponent,
           ),
-        title: 'Almacenes',
+        title: 'Depósitos',
       },
       {
         path: 'new',
@@ -25,7 +25,7 @@ export const WAREHOUSE_ROUTES: Routes = [
           import('@features/inventory/warehouses/pages/warehouses-form-page/warehouses-form-page.component').then(
             (m) => m.WarehousesFormPageComponent,
           ),
-        title: 'Nuevo Almacén',
+        title: 'Nuevo Depósito',
       },
       {
         path: 'stock',
@@ -33,7 +33,7 @@ export const WAREHOUSE_ROUTES: Routes = [
           import('@features/inventory/warehouses/pages/warehouse-stock-page/warehouse-stock-page.component').then(
             (m) => m.WarehouseStockPageComponent,
           ),
-        title: 'Ver stock',
+        title: 'Existencia - Stock',
       },
       {
         path: ':id/stock',
@@ -48,7 +48,7 @@ export const WAREHOUSE_ROUTES: Routes = [
           import('@features/inventory/warehouses/pages/warehouse-movements-page/warehouse-movements-page.component').then(
             (m) => m.WarehouseMovementsPageComponent,
           ),
-        title: 'Movimientos de Almacén',
+        title: 'Movimientos de inventario',
       },
       {
         path: ':id/movements',
@@ -63,7 +63,7 @@ export const WAREHOUSE_ROUTES: Routes = [
           import('@features/inventory/warehouses/pages/warehouses-details-page/warehouses-details-page.component').then(
             (m) => m.WarehousesDetailsPageComponent,
           ),
-        title: 'Detalles de Almacén',
+        title: 'Detalles de Depósito',
       },
       {
         path: ':id/edit',
@@ -71,7 +71,7 @@ export const WAREHOUSE_ROUTES: Routes = [
           import('@features/inventory/warehouses/pages/warehouses-form-page/warehouses-form-page.component').then(
             (m) => m.WarehousesFormPageComponent,
           ),
-        title: 'Editar Almacén',
+        title: 'Editar Depósito',
       },
     ],
   },

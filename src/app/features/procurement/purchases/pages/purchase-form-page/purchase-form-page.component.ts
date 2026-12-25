@@ -33,7 +33,7 @@ import {
   LineItemFormData,
   isPurchaseLineItem,
 } from '@shared/components/lines-items-table/lines-items-table.models';
-import { SingleWarehouseResolverService } from '@features/inventory/warehouses/services/application/single-warehouse-resolver.service';
+import { WarehouseApiService } from '@features/inventory/warehouses/services/api/warehouse-api.service';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
 import {
   PurchaseFormData,
@@ -79,7 +79,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   private readonly purchaseService = inject(PurchaseApplicationService);
-  private readonly singleWarehouseResolver = inject(SingleWarehouseResolverService);
+  private readonly warehouseApi = inject(WarehouseApiService);
   private readonly messageService = inject(MessageService);
   private readonly pendingTabsService = inject(PendingTabsService);
   private readonly payablesApi = inject(PayablesApiService);
@@ -97,7 +97,12 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   readonly selectedSupplierLabel = signal<{ name: string; rif: string } | null>(null);
 
   readonly selectedSupplierId = computed(() => this.selectedSupplier()?.id ?? null);
-  readonly singleWarehouse = signal<SingleWarehouseContext | null>(null);
+  readonly warehouseOptions = signal<{ label: string; value: string }[]>([]);
+  readonly warehouseId = signal('');
+  readonly selectedWarehouse = computed<SingleWarehouseContext | null>(() => {
+    const option = this.warehouseOptions().find((item) => item.value === this.warehouseId());
+    return option ? { id: option.value, code: '', name: option.label } : null;
+  });
   readonly paymentType = signal<'CASH' | 'CREDIT'>('CASH');
   readonly supplierCredit = signal<SupplierDebtSummary | null>(null);
 
@@ -110,6 +115,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
 
   private readonly FIELD_LABELS: Record<string, string> = {
     supplierId: 'shared.fields.supplier',
+    warehouseId: 'shared.fields.warehouse',
   };
 
   readonly items = signal<PurchaseLineFormData[]>([]);
@@ -126,6 +132,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
 
   readonly form = this.fb.group({
     supplierId: ['', [Validators.required]],
+    warehouseId: ['', [Validators.required]],
     paymentType: [{ value: 'CASH', disabled: true }, [Validators.required]],
     issueDate: [new Date()],
     dueDate: [new Date()],
@@ -156,7 +163,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.form.statusChanges.subscribe(() => this.updateSubmitTooltip());
     this.updateSubmitTooltip();
-    this.resolveSingleWarehouse();
+    this.loadWarehouses();
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.isEditMode.set(true);
@@ -168,6 +175,10 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
       this.tabId = queryTabId || `purchases-create-${Date.now()}`;
       this.restoreFromPendingTab();
     }
+    this.form.controls.warehouseId.valueChanges.subscribe((id) => {
+      this.warehouseId.set(id ?? '');
+      this.onWarehouseChange();
+    });
     this.form.controls.notes.valueChanges.subscribe(() => this.scheduleAutoSave());
     this.form.controls.paymentType.valueChanges.subscribe((value) => {
       this.paymentType.set(value === 'CASH' ? 'CASH' : 'CREDIT');
@@ -189,17 +200,50 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
     this.autoSaveTimer = setTimeout(() => this.savePendingTab(), PENDING_TABS_CONFIG.DEBOUNCE_TIME);
   }
 
-  private resolveSingleWarehouse(): void {
-    this.singleWarehouseResolver.resolveForCompany().subscribe({
-      next: (warehouse) => this.singleWarehouse.set(warehouse),
-      error: () => this.singleWarehouse.set(null),
+  private loadWarehouses(): void {
+    this.warehouseApi.getOptions(true).subscribe({
+      next: (warehouses) => {
+        this.warehouseOptions.set(warehouses.map((w) => ({ label: w.name, value: w.id })));
+        if (!this.form.controls.warehouseId.value && this.warehouseOptions().length === 1) {
+          this.form.controls.warehouseId.setValue(this.warehouseOptions()[0].value);
+        }
+      },
+      error: () => this.warehouseOptions.set([]),
     });
+  }
+
+  private onWarehouseChange(): void {
+    const warehouse = this.selectedWarehouse();
+    if (!warehouse) return;
+    this.applyWarehouseToItems(warehouse);
+    this.form.markAsDirty();
+    this.scheduleAutoSave();
+  }
+
+  private applyWarehouseToItems(warehouse: SingleWarehouseContext): void {
+    const updated = this.items().map((item) => ({
+      ...item,
+      warehouseAllocations: [
+        {
+          warehouseId: warehouse.id,
+          warehouseCode: warehouse.code,
+          warehouseName: warehouse.name,
+          available:
+            item.stock?.find((stock) => stock.warehouseId === warehouse.id)?.available ??
+            item.warehouseAllocations[0]?.available ??
+            0,
+          allocated: item.quantity,
+        },
+      ],
+    }));
+    this.items.set(updated);
   }
 
   private savePendingTab(): void {
     const label = this.selectedSupplierLabel();
     const formData: PurchaseFormData = {
       supplierId: this.form.value.supplierId ?? '',
+      warehouseId: this.form.value.warehouseId ?? '',
       supplierName: label?.name ?? '',
       supplierRif: label?.rif ?? '',
       notes: this.form.value.notes ?? '',
@@ -227,7 +271,11 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   private restoreFromPendingTab(): void {
     const tab = this.pendingTabsService.get<PurchaseFormData>(this.tabId);
     if (!tab) return;
-    this.form.patchValue({ supplierId: tab.formData.supplierId, notes: tab.formData.notes });
+    this.form.patchValue({
+      supplierId: tab.formData.supplierId,
+      warehouseId: tab.formData.warehouseId ?? '',
+      notes: tab.formData.notes,
+    });
     this.items.set(tab.formData.items);
     this.updateSubmitTooltip();
     if (tab.formData.supplierId) {
@@ -270,36 +318,47 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
         this.paymentType.set(purchase.paymentType ?? 'CASH');
         this.loadSupplierCredit(purchase.supplierId);
         this.selectedSupplier.set({ id: purchase.supplierId } as SupplierList);
-        const loadedItems: PurchaseLineFormData[] = purchase.lines.map((line) => {
-          return {
-            productId: line.productId,
-            productCode: line.productCode,
-            productName: line.productName,
-            quantity: line.quantity,
-            unitCost: line.unitCost,
-            baseUnit: line.baseUnit,
-            sellByLot: line.sellByLot,
-            lotType: line.lotType ?? null,
-            unitsPerLot: line.unitsPerLot ?? null,
-            stock: (line.stockItems ?? []).map((s) => ({
-              warehouseId: s.warehouseId,
-              warehouseName: s.warehouseName,
-              warehouseCode: s.warehouseCode,
-              quantity: s.quantity,
-              reserved: s.reserved,
-              available: s.available,
-            })),
-            warehouseAllocations: line.allocations.map((a) => ({
-              warehouseId: a.warehouseId,
-              warehouseCode: a.warehouseCode ?? '',
-              warehouseName: a.warehouseName,
-              available:
-                line.stockItems?.find((stock) => stock.warehouseId === a.warehouseId)?.available ??
-                0,
-              allocated: a.allocatedQuantity,
-            })),
-          };
-        });
+        const firstAllocation = purchase.lines
+          .flatMap((line) => line.allocations)
+          .find((allocation) => !!allocation.warehouseId);
+        const warehouseId = firstAllocation?.warehouseId ?? '';
+        if (warehouseId) this.form.patchValue({ warehouseId });
+        const warehouseName =
+          firstAllocation?.warehouseName ??
+          this.warehouseOptions().find((option) => option.value === warehouseId)?.label ??
+          '';
+        const loadedItems: PurchaseLineFormData[] = purchase.lines.map((line) => ({
+          productId: line.productId,
+          productCode: line.productCode,
+          productName: line.productName,
+          quantity: line.quantity,
+          unitCost: line.unitCost,
+          baseUnit: line.baseUnit,
+          sellByLot: line.sellByLot,
+          lotType: line.lotType ?? null,
+          unitsPerLot: line.unitsPerLot ?? null,
+          stock: (line.stockItems ?? []).map((s) => ({
+            warehouseId: s.warehouseId,
+            warehouseName: s.warehouseName,
+            warehouseCode: s.warehouseCode,
+            quantity: s.quantity,
+            reserved: s.reserved,
+            available: s.available,
+          })),
+          warehouseAllocations: warehouseId
+            ? [
+                {
+                  warehouseId,
+                  warehouseCode: firstAllocation?.warehouseCode ?? '',
+                  warehouseName,
+                  available:
+                    line.stockItems?.find((stock) => stock.warehouseId === warehouseId)
+                      ?.available ?? 0,
+                  allocated: line.quantity,
+                },
+              ]
+            : [],
+        }));
         this.items.set(loadedItems);
         this.initialItemsSnapshot.set(this.itemsSnapshot(loadedItems));
       },
@@ -371,6 +430,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
     if (this.isEditMode() && this.purchaseId()) {
       this.purchaseService
         .update(this.purchaseId()!, {
+          warehouseId: formValue.warehouseId ?? '',
           notes: formValue.notes ?? null,
           paymentType: this.paymentType(),
           issueDate: this.formatDate(formValue.issueDate),
@@ -409,6 +469,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
       this.purchaseService
         .create({
           supplierId: formValue.supplierId ?? '',
+          warehouseId: formValue.warehouseId ?? '',
           paymentType: this.paymentType(),
           issueDate: this.formatDate(formValue.issueDate),
           dueDate: this.formatDate(formValue.dueDate),

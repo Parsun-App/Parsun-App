@@ -207,7 +207,7 @@ describe('OrderListPageComponent', () => {
   it('should omit warehouse reassignment for draft orders', () => {
     const actions = component.actionsFor(mockOrders[0]).map((action) => action.label);
 
-    expect(actions).not.toContain('Asignar almacenes');
+    expect(actions).not.toContain('Asignar depósitos');
   });
 
   it('should disable confirmation for unassigned customer drafts and offer stock assignment', () => {

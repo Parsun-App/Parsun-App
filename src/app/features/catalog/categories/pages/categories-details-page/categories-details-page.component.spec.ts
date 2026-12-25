@@ -131,7 +131,7 @@ describe('CategoriesDetailsPageComponent', () => {
     expect(addSpy).toHaveBeenCalledWith({
       severity: 'error',
       summary: 'Error',
-      detail: 'Error al cargar la categoría.',
+      detail: 'Error al cargar el departamento.',
       life: 5000,
     });
     expect(navigateSpy).toHaveBeenCalledWith(['/catalog/categories']);

@@ -139,9 +139,9 @@ export class WarehousesListPageComponent implements OnInit {
       ![
         'Cargo de inventario',
         'Descargo de inventario',
-        'Ajustar stock',
-        'Traslado de inventario',
-        'Historial de movimientos',
+        'Ajustes de inventario',
+        'Traslados de inventario',
+        'Movimientos de inventario',
       ].includes(label),
     actions: (record) => this.actionsFor(record),
   });
@@ -250,19 +250,19 @@ export class WarehousesListPageComponent implements OnInit {
         this.onOpenExit(warehouse),
       ),
       {
-        label: 'Ajustar stock',
+        label: 'Ajustes de inventario',
         icon: 'pi pi-sliders-h',
         requiredPermissionCode: WarehousePermission.RECORD_ADJUSTMENT,
         command: () => this.onOpenAdjustment(warehouse),
       },
       {
-        label: 'Traslado de inventario',
+        label: 'Traslados de inventario',
         icon: 'pi pi-arrow-right-arrow-left',
         requiredPermissionCode: WarehousePermission.RECORD_TRANSFER,
         command: () => this.onOpenTransfer(warehouse),
       },
-      listAction('Ver stock', 'READ', 'box', () => this.onViewStock(warehouse)),
-      listAction('Historial de movimientos', 'READ', 'history', () =>
+      listAction('Existencia - Stock', 'READ', 'box', () => this.onViewStock(warehouse)),
+      listAction('Movimientos de inventario', 'READ', 'history', () =>
         this.onViewMovements(warehouse),
       ),
       viewAction(() => this.onView(warehouse)),

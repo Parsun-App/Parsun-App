@@ -7,7 +7,6 @@ import { provideDeleteHandler as customers } from '@features/partners/customers/
 import { provideDeleteHandler as suppliers } from '@features/partners/suppliers/actions/delete.provider';
 import { provideDeleteHandler as users } from '@features/platform/auth/user/actions/delete.provider';
 import { provideDeleteHandler as roles } from '@features/platform/auth/role/actions/delete.provider';
-import { provideDeleteHandler as departments } from '@features/platform/auth/department/actions/delete.provider';
 import { provideDeleteHandler as quotes } from '@features/sales/quotes/actions/delete.provider';
 import { provideDeleteHandler as orders } from '@features/sales/orders/actions/delete.provider';
 import { provideDeleteHandler as purchases } from '@features/procurement/purchases/actions/delete.provider';
@@ -23,7 +22,6 @@ export const DELETE_HANDLER_PROVIDERS: Provider[] = [
   suppliers(),
   users(),
   roles(),
-  departments(),
   quotes(),
   orders(),
   purchases(),

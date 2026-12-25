@@ -15,7 +15,6 @@ import { CUSTOMER_LOOKUP } from '@features/partners/customers/navigation/custome
 import { SUPPLIER_LOOKUP } from '@features/partners/suppliers/navigation/supplier.lookup';
 import { USER_LOOKUP } from '@features/platform/auth/user/navigation/user.lookup';
 import { ROLE_LOOKUP } from '@features/platform/auth/role/navigation/role.lookup';
-import { DEPARTMENT_LOOKUP } from '@features/platform/auth/department/navigation/department.lookup';
 
 const DEFINITIONS = [
   QUOTE_LOOKUP,
@@ -33,7 +32,6 @@ const DEFINITIONS = [
   SUPPLIER_LOOKUP,
   USER_LOOKUP,
   ROLE_LOOKUP,
-  DEPARTMENT_LOOKUP,
 ];
 
 export const LOOKUP_DEFINITION_PROVIDERS: Provider[] = DEFINITIONS.map((definition) => ({

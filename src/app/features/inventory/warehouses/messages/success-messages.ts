@@ -3,6 +3,6 @@ export const WAREHOUSE_SUCCESS_MESSAGES = {
   registerExit: 'Descargos de inventario registrados exitosamente',
   registerAdjustment: 'Ajuste de stock registrado exitosamente',
   registerTransfer: 'Traslado de inventario registrado exitosamente',
-  delete: 'Almacén eliminado exitosamente',
-  toggleStatus: (active: boolean) => `Almacén ${active ? 'activado' : 'desactivado'} exitosamente`,
+  delete: 'Depósito eliminado exitosamente',
+  toggleStatus: (active: boolean) => `Depósito ${active ? 'activado' : 'desactivado'} exitosamente`,
 } as const;
