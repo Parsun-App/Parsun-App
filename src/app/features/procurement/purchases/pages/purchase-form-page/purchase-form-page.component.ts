@@ -223,16 +223,18 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   private applyWarehouseToItems(warehouse: SingleWarehouseContext): void {
     const updated = this.items().map((item) => ({
       ...item,
-      warehouseAllocations: [{
-        warehouseId: warehouse.id,
-        warehouseCode: warehouse.code,
-        warehouseName: warehouse.name,
-        available:
-          item.stock?.find((stock) => stock.warehouseId === warehouse.id)?.available ??
-          item.warehouseAllocations[0]?.available ??
-          0,
-        allocated: item.quantity,
-      }],
+      warehouseAllocations: [
+        {
+          warehouseId: warehouse.id,
+          warehouseCode: warehouse.code,
+          warehouseName: warehouse.name,
+          available:
+            item.stock?.find((stock) => stock.warehouseId === warehouse.id)?.available ??
+            item.warehouseAllocations[0]?.available ??
+            0,
+          allocated: item.quantity,
+        },
+      ],
     }));
     this.items.set(updated);
   }

@@ -215,7 +215,11 @@ describe('ERP navigation', () => {
       ['Compras', ['Reporte de compras']],
       [
         'Depósitos',
-        ['Reporte de inventario', 'Reporte de movimientos de inventario', 'Reporte de catálogo comercial'],
+        [
+          'Reporte de inventario',
+          'Reporte de movimientos de inventario',
+          'Reporte de catálogo comercial',
+        ],
       ],
       ['Cuentas por cobrar', ['Reporte de cuentas por cobrar']],
       ['Cuentas por pagar', ['Reporte de cuentas por pagar']],

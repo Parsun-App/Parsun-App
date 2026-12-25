@@ -366,23 +366,26 @@
                           class="inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
                           (mouseenter)="showRecordDetail($event, record, detailPopover)"
                           (mouseleave)="hideRecordDetail(detailPopover)"
-                          (click)="$event.stopPropagation(); toggleRecordDetail($event, record, detailPopover)"
+                          (click)="
+                            $event.stopPropagation();
+                            toggleRecordDetail($event, record, detailPopover)
+                          "
                         >
                           <i class="pi pi-box text-xs"></i>
                           <span class="hidden xl:inline">{{ 'shared.viewStock' | translate }}</span>
                         </button>
                       }
                       @if (canExpand(record)) {
-                      <button
-                        type="button"
-                        class="p-1 rounded text-surface-500 transition-colors hover:text-primary"
-                        [attr.aria-expanded]="isExpanded(record)"
-                        (click)="$event.stopPropagation(); toggleDetails(record)"
-                      >
-                        <i
-                          [class]="isExpanded(record) ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-                        ></i>
-                      </button>
+                        <button
+                          type="button"
+                          class="p-1 rounded text-surface-500 transition-colors hover:text-primary"
+                          [attr.aria-expanded]="isExpanded(record)"
+                          (click)="$event.stopPropagation(); toggleDetails(record)"
+                        >
+                          <i
+                            [class]="isExpanded(record) ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                          ></i>
+                        </button>
                       }
                     </div>
                   </td>
@@ -516,7 +519,9 @@
                     class="inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10"
                     (mouseenter)="showRecordDetail($event, record, detailPopover)"
                     (mouseleave)="hideRecordDetail(detailPopover)"
-                    (click)="$event.stopPropagation(); toggleRecordDetail($event, record, detailPopover)"
+                    (click)="
+                      $event.stopPropagation(); toggleRecordDetail($event, record, detailPopover)
+                    "
                   >
                     <i class="pi pi-box text-xs"></i>
                     {{ 'shared.viewStock' | translate }}
@@ -588,7 +593,9 @@
         <div class="flex min-w-[16rem] flex-col gap-1.5">
           @for (row of detail.rows; track row.labelKey) {
             <div class="flex items-center justify-between gap-4 text-xs">
-              <span class="text-surface-500 dark:text-surface-400">{{ row.labelKey | translate }}</span>
+              <span class="text-surface-500 dark:text-surface-400">{{
+                row.labelKey | translate
+              }}</span>
               <span
                 class="font-mono font-medium"
                 [class.text-surface-900]="!row.tone || row.tone === 'default'"

@@ -207,8 +207,7 @@ export class UsersFormPageComponent extends BaseFormComponent<UserFormData> {
   private firstInvalidTab(): string {
     if (['firstName', 'lastName', 'userName', 'language'].some((key) => this.control(key).invalid))
       return 'general';
-    if (['roleId', 'email', 'password'].some((key) => this.control(key).invalid))
-      return 'access';
+    if (['roleId', 'email', 'password'].some((key) => this.control(key).invalid)) return 'access';
     return 'contact';
   }
   override onSubmit(): void {

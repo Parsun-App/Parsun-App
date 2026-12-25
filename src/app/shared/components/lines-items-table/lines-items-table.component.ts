@@ -91,7 +91,6 @@ const PRODUCT_LOOKUP_COLUMNS: readonly LookupColumn[] = [
   },
 ];
 
-
 const PURCHASE_PRODUCT_LOOKUP_COLUMNS: readonly LookupColumn[] = [
   {
     key: 'code',
@@ -213,9 +212,7 @@ export class LinesItemsTableComponent {
       title: 'shared.products',
       multiple: true,
       selectedLabel: 'shared.selectedProducts',
-      columns: this.isPurchase()
-        ? PURCHASE_PRODUCT_LOOKUP_COLUMNS
-        : PRODUCT_LOOKUP_COLUMNS,
+      columns: this.isPurchase() ? PURCHASE_PRODUCT_LOOKUP_COLUMNS : PRODUCT_LOOKUP_COLUMNS,
       stockMultiplier: this.effectiveStockMultiplier(),
       loader: (query) => this.loadProductLookup(query),
       onConfirm: (items) => this.onProductsPicked(items),
@@ -607,11 +604,9 @@ export class LinesItemsTableComponent {
     const format = (value: number | undefined): string =>
       new Intl.NumberFormat('es-VE', { maximumFractionDigits: 4 }).format(value ?? 0);
     const totalAvailable =
-      product.totalAvailable ??
-      product.stockItems.reduce((sum, item) => sum + item.available, 0);
+      product.totalAvailable ?? product.stockItems.reduce((sum, item) => sum + item.available, 0);
     const totalReserved =
-      product.totalReserved ??
-      product.stockItems.reduce((sum, item) => sum + item.reserved, 0);
+      product.totalReserved ?? product.stockItems.reduce((sum, item) => sum + item.reserved, 0);
     return {
       rows: [
         {

@@ -555,12 +555,7 @@ export class ListNavigationPickerComponent {
     this.navigation.session()?.search(value);
   }
 
-  showRecordDetail(
-    event: Event,
-    record: NavigationRecord,
-    popover: Popover,
-    pin = false,
-  ): void {
+  showRecordDetail(event: Event, record: NavigationRecord, popover: Popover, pin = false): void {
     if (!record.detail) return;
     if (this.detailHideTimer) {
       clearTimeout(this.detailHideTimer);
