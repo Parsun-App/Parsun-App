@@ -271,5 +271,15 @@
   "shared.noteMaxLength": "Note cannot exceed 100 characters",
   "shared.referenceLabel": "Reference (optional)",
   "shared.referencePlaceholder": "Enter a reference",
-  "shared.referenceMaxLength": "Reference cannot exceed 100 characters"
+  "shared.referenceMaxLength": "Reference cannot exceed 100 characters",
+  "shared.stockDetail.minimum": "Minimum stock",
+  "shared.stockDetail.allWarehouses": "Total in all warehouses",
+  "shared.stockDetail.availableTotal": "Total available",
+  "shared.stockDetail.reservedTotal": "Total reserved",
+  "shared.stockDetail.manufacturing": "Manufacturing",
+  "shared.stockDetail.sent": "Sent by supplier",
+  "shared.stockDetail.receiving": "Receiving",
+  "shared.stockDetail.confirmed": "Confirmed",
+  "shared.stockDetail.returned": "Returned",
+  "shared.viewStock": "View stock"
 }

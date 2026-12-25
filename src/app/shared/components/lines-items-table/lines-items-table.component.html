@@ -121,7 +121,8 @@
                   </span>
                 }
                 @for (mode of [isLotItem(item)]; track mode) {
-                  <app-stock-allocation-button
+                  @if (!(isPurchase() && warehouseForItem(item))) {
+                    <app-stock-allocation-button
                     [buildEntries]="allocationEntriesFor(item)"
                     [buildDialogEntries]="allocationDialogEntriesFor(item)"
                     [productLabel]="resolveProductName(item.productId)"
@@ -137,8 +138,9 @@
                     [lotLabel]="lotTypeLabel(item)"
                     [unitsPerLot]="item.unitsPerLot ?? 1"
                     (lotModeSaved)="onAllocationLotModeSaved(itemIdx, $event)"
-                    (saved)="onAllocationSaved(itemIdx, $event)"
-                  />
+                      (saved)="onAllocationSaved(itemIdx, $event)"
+                    />
+                  }
                 }
                 @if (canSellByLot(item) && warehouseForItem(item)) {
                   <p-select
@@ -181,6 +183,18 @@
 
               <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
 
+              @if (isPurchase()) {
+                <button
+                  type="button"
+                  class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                  (mouseenter)="showLineDetail($event, item, lineStockPopover)"
+                  (mouseleave)="hideLineDetail(lineStockPopover)"
+                  (click)="$event.stopPropagation(); toggleLineDetail($event, item, lineStockPopover)"
+                >
+                  <i class="pi pi-box text-xs"></i>
+                  {{ 'shared.viewStock' | translate }}
+                </button>
+              }
               <p-button
                 icon="pi pi-trash"
                 severity="secondary"
@@ -304,18 +318,7 @@
                   {{ lineSubtotal(item) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                 </span>
               </div>
-              @if (item.warehouseAllocations.length > 0) {
-                <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
-                <div
-                  class="flex items-center gap-1 shrink-0 text-xs text-surface-500 dark:text-surface-400"
-                >
-                  <i class="pi pi-warehouse text-xs"></i>
-                  <span
-                    >{{ item.warehouseAllocations.length }}
-                    {{ 'procurement.purchases.warehouseS' | translate }}</span
-                  >
-                </div>
-              }
+
             </div>
           }
         </div>
@@ -354,6 +357,32 @@
       }
     </app-empty-state>
   }
+
+<p-popover #lineStockPopover appendTo="body" (onHide)="onLineDetailHide()">
+  @if (activeLineDetail(); as detail) {
+    <div class="flex min-w-[16rem] flex-col gap-1.5">
+      @for (row of detail.rows; track row.labelKey) {
+        <div class="flex items-center justify-between gap-4 text-xs">
+          <span class="text-surface-500 dark:text-surface-400">{{ row.labelKey | translate }}</span>
+          <span
+            class="font-mono font-medium"
+            [class.text-surface-900]="!row.tone || row.tone === 'default'"
+            [class.dark:text-surface-0]="!row.tone || row.tone === 'default'"
+            [class.text-emerald-600]="row.tone === 'success'"
+            [class.dark:text-emerald-400]="row.tone === 'success'"
+            [class.text-blue-600]="row.tone === 'info'"
+            [class.dark:text-blue-400]="row.tone === 'info'"
+            [class.text-amber-600]="row.tone === 'warning'"
+            [class.dark:text-amber-400]="row.tone === 'warning'"
+            [class.text-red-600]="row.tone === 'danger'"
+            [class.dark:text-red-400]="row.tone === 'danger'"
+            >{{ row.value }}</span
+          >
+        </div>
+      }
+    </div>
+  }
+</p-popover>
 </div>
 
 <app-warehouse-stock-dialog

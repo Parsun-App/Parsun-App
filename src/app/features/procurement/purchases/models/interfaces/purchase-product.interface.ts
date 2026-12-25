@@ -12,6 +12,14 @@ export interface PurchaseProduct {
   lotType?: LotType | null;
   unitsPerLot?: number | null;
   stock: number;
+  minimumStock: number;
+  totalAvailable: number;
+  totalReserved: number;
+  manufacturing: number;
+  sent: number;
+  receiving: number;
+  confirmed: number;
+  returned: number;
   stockItems: PurchaseProductStockItem[];
   purchasePrice: number;
 }
@@ -23,4 +31,5 @@ export interface PurchaseProductStockItem {
   quantity: number;
   reserved: number;
   available: number;
+  minimumStock: number;
 }

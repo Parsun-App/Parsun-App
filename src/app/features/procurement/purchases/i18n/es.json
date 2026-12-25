@@ -158,5 +158,7 @@
   "procurement.purchaseReturns.permissions.create": "Crear devolución de compra",
   "procurement.purchaseReturns.permissions.delete": "Eliminar devolución de compra",
   "procurement.purchases.groupBy": "Agrupar por",
-  "procurement.purchases.searchLabel": "Búsqueda"
+  "procurement.purchases.searchLabel": "Búsqueda",
+  "procurement.purchases.selectWarehouse": "Seleccionar depósito",
+  "procurement.purchases.aWarehouseIsRequired": "El depósito es requerido"
 }

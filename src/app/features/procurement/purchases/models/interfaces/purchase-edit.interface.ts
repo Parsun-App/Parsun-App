@@ -17,6 +17,7 @@ export interface PurchaseLineEdit {
 }
 
 export interface PurchaseEdit {
+  warehouseId?: string;
   notes: string | null;
   paymentType?: PurchasePaymentType;
   issueDate?: string;
