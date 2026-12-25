@@ -162,7 +162,9 @@ export class LinesItemsTableComponent {
 
   readonly quickCode = signal('');
   readonly quickCodeLoading = signal(false);
-  readonly customerWarehouses = signal<readonly { warehouseId: string; warehouseName: string }[]>([]);
+  readonly customerWarehouses = signal<readonly { warehouseId: string; warehouseName: string }[]>(
+    [],
+  );
   readonly lookupStockVisible = signal(false);
   readonly activeLineDetail = signal<LookupDetail | null>(null);
   private lineDetailPinned = false;
@@ -192,9 +194,7 @@ export class LinesItemsTableComponent {
           return;
         }
         forkJoin(
-          ids.map((id) =>
-            this.customerApi.getWarehouseAccess(id).pipe(catchError(() => of([]))),
-          ),
+          ids.map((id) => this.customerApi.getWarehouseAccess(id).pipe(catchError(() => of([])))),
         )
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe((groups) => {
@@ -354,16 +354,14 @@ export class LinesItemsTableComponent {
   private findProductByCode(code: string): Observable<ProductPickerItem | null> {
     const normalized = code.toLocaleLowerCase();
     if (this.isPurchase()) {
-      return this.purchaseApi
-        .getProductsForPurchase({ search: code, page: 0, size: 100 })
-        .pipe(
-          map((response) => {
-            const product = response.content.find(
-              (item) => item.code.trim().toLocaleLowerCase() === normalized,
-            );
-            return product ? this.toPickerItem(product) : null;
-          }),
-        );
+      return this.purchaseApi.getProductsForPurchase({ search: code, page: 0, size: 100 }).pipe(
+        map((response) => {
+          const product = response.content.find(
+            (item) => item.code.trim().toLocaleLowerCase() === normalized,
+          );
+          return product ? this.toPickerItem(product) : null;
+        }),
+      );
     }
     if (this.context() === 'quote') {
       return this.quoteApi
@@ -1178,10 +1176,7 @@ export class LinesItemsTableComponent {
     const multiplier = this.effectiveStockMultiplier();
     const allocated = unlimited
       ? quantity
-      : normalizeQuantity(
-          Math.min(quantity, available / multiplier),
-          allowsDecimals,
-        );
+      : normalizeQuantity(Math.min(quantity, available / multiplier), allowsDecimals);
     return allocated > 0
       ? [
           {
@@ -1228,9 +1223,7 @@ export class LinesItemsTableComponent {
             warehouseName: stock.warehouseName,
           }));
     return warehouses.map((warehouse) => {
-      const stock = (item.stock ?? []).find(
-        (entry) => entry.warehouseId === warehouse.warehouseId,
-      );
+      const stock = (item.stock ?? []).find((entry) => entry.warehouseId === warehouse.warehouseId);
       return {
         warehouseId: warehouse.warehouseId,
         warehouseCode: stock?.warehouseCode ?? '',

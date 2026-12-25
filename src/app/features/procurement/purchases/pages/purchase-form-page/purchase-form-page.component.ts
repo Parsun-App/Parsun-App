@@ -508,7 +508,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
       next: (credit) => {
         this.supplierCredit.set(credit);
         this.syncPaymentTypeAvailability();
-        },
+      },
       error: () => this.supplierCredit.set(null),
     });
   }
