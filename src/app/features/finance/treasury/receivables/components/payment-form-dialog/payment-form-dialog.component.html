@@ -113,27 +113,14 @@
       </div>
     } @else {
     <div class="space-y-3">
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <p class="text-sm font-semibold text-surface-900 dark:text-surface-0">
-            {{ 'finance.treasury.receivables.splitPaymentMethods' | translate }}
-          </p>
-          <p class="text-xs text-surface-500">
-            {{ 'finance.treasury.receivables.totalToPay' | translate }}:
-            {{ amountToPay() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-          </p>
-        </div>
-        <p-button
-          [label]="'finance.treasury.receivables.addPaymentMethod' | translate"
-          icon="pi pi-plus"
-          size="small"
-          [outlined]="true"
-          [disabled]="!canAddMethodSplit()"
-          [class.opacity-50]="!canAddMethodSplit()"
-          [class.cursor-not-allowed]="!canAddMethodSplit()"
-          [class.grayscale]="!canAddMethodSplit()"
-          (click)="addMethodSplit()"
-        />
+      <div>
+        <p class="text-sm font-semibold text-surface-900 dark:text-surface-0">
+          {{ 'finance.treasury.receivables.splitPaymentMethods' | translate }}
+        </p>
+        <p class="text-xs text-surface-500">
+          {{ 'finance.treasury.receivables.totalToPay' | translate }}:
+          {{ amountToPay() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+        </p>
       </div>
 
       @for (split of methodSplits(); track split.key; let index = $index) {
@@ -237,6 +224,18 @@
           </div>
         </div>
       }
+
+      <p-button
+        [label]="'finance.treasury.receivables.addPaymentMethod' | translate"
+        icon="pi pi-plus"
+        [outlined]="true"
+        styleClass="w-full"
+        [disabled]="!canAddMethodSplit()"
+        [class.opacity-50]="!canAddMethodSplit()"
+        [class.cursor-not-allowed]="!canAddMethodSplit()"
+        [class.grayscale]="!canAddMethodSplit()"
+        (click)="addMethodSplit()"
+      />
 
       @if (missingRequirements().length > 0) {
         <div
