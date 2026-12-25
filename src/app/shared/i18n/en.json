@@ -281,5 +281,11 @@
   "shared.stockDetail.receiving": "Receiving",
   "shared.stockDetail.confirmed": "Confirmed",
   "shared.stockDetail.returned": "Returned",
-  "shared.viewStock": "View stock"
+  "shared.viewStock": "View stock",
+  "shared.quickAddByCodePlaceholder": "Search by code and add product...",
+  "shared.productNotFound": "Product not found with that code",
+  "shared.productOutOfStock": "Product has no available stock in the customer warehouses",
+  "shared.noStock": "No stock",
+  "shared.search": "Search",
+  "shared.assignStockQuantityRequired": "You must assign a quantity greater than 0 to add the product."
 }

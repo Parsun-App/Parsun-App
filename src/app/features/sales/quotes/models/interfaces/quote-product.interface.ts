@@ -8,4 +8,8 @@ export interface QuoteProduct {
   active: boolean;
   photo: string | null;
   customerPrice: number;
+  baseUnit?: string;
+  sellByLot?: boolean;
+  lotType?: string | null;
+  unitsPerLot?: number | null;
 }
