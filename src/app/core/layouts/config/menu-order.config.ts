@@ -36,6 +36,8 @@ const contractCallbacks: MenuCallbacks = {
   openPurchasesPdfModal: noop,
   openPurchaseInventoryReportModal: noop,
   openCompanyAuditHistory: noop,
+  openReturnsPdfModal: noop,
+  openPurchaseReturnsPdfModal: noop,
 };
 
 function collectModules(items: MenuItem[]): BusinessModule[] {

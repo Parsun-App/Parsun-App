@@ -2,6 +2,7 @@ export enum CreditNotePermission {
   VIEW_LIST = 'SALES_INVOICES_CREDIT_NOTES_VIEW_LIST',
   DELETE = 'SALES_INVOICES_CREDIT_NOTES_DELETE',
   CREATE = 'SALES_INVOICES_CREDIT_NOTES_CREATE',
+  VIEW_DETAIL = 'SALES_INVOICES_CREDIT_NOTES_VIEW_DETAIL',
 }
 
 export const CREDIT_NOTE_PERMISSIONS = [
@@ -12,6 +13,10 @@ export const CREDIT_NOTE_PERMISSIONS = [
   {
     code: CreditNotePermission.CREATE,
     labelKey: 'platform.auth.permissions.sales_invoices_credit_notes.create',
+  },
+  {
+    code: CreditNotePermission.VIEW_DETAIL,
+    labelKey: 'platform.auth.permissions.sales_invoices_credit_notes.view_detail',
   },
   {
     code: CreditNotePermission.DELETE,

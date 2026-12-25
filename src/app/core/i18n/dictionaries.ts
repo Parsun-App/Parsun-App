@@ -18,6 +18,14 @@ import esProducts from '@features/catalog/products/i18n/es.json';
 import enProducts from '@features/catalog/products/i18n/en.json';
 import esInvoices from '@features/sales/invoices/i18n/es.json';
 import enInvoices from '@features/sales/invoices/i18n/en.json';
+import esCreditNotes from '@features/sales/invoices/credit-notes/i18n/es.json';
+import enCreditNotes from '@features/sales/invoices/credit-notes/i18n/en.json';
+import esDebitNotes from '@features/sales/invoices/debit-notes/i18n/es.json';
+import enDebitNotes from '@features/sales/invoices/debit-notes/i18n/en.json';
+import esReturns from '@features/sales/invoices/returns/i18n/es.json';
+import enReturns from '@features/sales/invoices/returns/i18n/en.json';
+import esPurchaseReturns from '@features/procurement/purchase-returns/i18n/es.json';
+import enPurchaseReturns from '@features/procurement/purchase-returns/i18n/en.json';
 import esInvoiceMessages from '@features/sales/invoices/messages/i18n/es.json';
 import enInvoiceMessages from '@features/sales/invoices/messages/i18n/en.json';
 import esPaymentMethods from '@features/finance/treasury/payment-methods/i18n/es.json';
@@ -84,6 +92,10 @@ export const spanish: Readonly<Record<string, string>> = {
   ...esPriceTypes,
   ...esProducts,
   ...esInvoices,
+  ...esCreditNotes,
+  ...esDebitNotes,
+  ...esReturns,
+  ...esPurchaseReturns,
   ...esInvoiceMessages,
   ...esPaymentMethods,
   ...esPayments,
@@ -124,6 +136,10 @@ export const english: Readonly<Record<string, string>> = {
   ...enPriceTypes,
   ...enProducts,
   ...enInvoices,
+  ...enCreditNotes,
+  ...enDebitNotes,
+  ...enReturns,
+  ...enPurchaseReturns,
   ...enInvoiceMessages,
   ...enPaymentMethods,
   ...enPayments,

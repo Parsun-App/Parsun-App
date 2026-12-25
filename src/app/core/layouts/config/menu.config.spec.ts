@@ -25,6 +25,8 @@ function createCallbacks(): MenuCallbacks {
     openCashClosingReportModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
     openPurchaseInventoryReportModal: vi.fn(),
+    openReturnsPdfModal: vi.fn(),
+    openPurchaseReturnsPdfModal: vi.fn(),
     openCompanyAuditHistory: vi.fn(),
   };
 }
@@ -61,16 +63,10 @@ describe('ERP navigation', () => {
       ?.children?.find((item) => item.label === 'Facturas');
     expect(invoiceEntry?.children?.map((item) => item.label)).toEqual(
       expect.arrayContaining([
-        'Ver facturas',
-        'Ver detalle de factura',
-        'Editar factura',
-        'Eliminar factura',
-        'Crear factura',
-        'Reportes',
-        'Confirmar factura',
-        'Cancelar factura',
-        'Duplicar factura',
-        'Historial',
+        'Facturas',
+        'Notas de débito',
+        'Notas de crédito',
+        'Devoluciones',
       ]),
     );
     expect(
@@ -91,16 +87,23 @@ describe('ERP navigation', () => {
     flatten(folder?.children ?? [])
       .filter((item) => item.command)
       .forEach((item) => item.command?.());
-    const documentRoutes = ['/sales/invoices'];
+    const documentRoutes = [
+      '/sales/invoices',
+      '/sales/credit-notes',
+      '/sales/debit-notes',
+      '/sales/returns',
+    ];
+    const folderEntries = flatten(folder?.children ?? []);
     for (const definition of LIST_NAVIGATION_DEFINITIONS.filter((entry) =>
       documentRoutes.includes(entry.route),
     )) {
       expect(
-        folder?.children?.some((child) => child.routerLink === definition.route),
+        folderEntries.some((child) => child.routerLink === definition.route),
         definition.route,
       ).toBe(true);
       expect(
-        folder?.children?.some((child) => child.routerLink === `${definition.route}/new`),
+        folderEntries.some((child) => child.routerLink === `${definition.route}/new`),
+        definition.route,
       ).toBe(true);
       for (const action of definition.actions) {
         expect(callbacks.openListAction).toHaveBeenCalledWith(
@@ -161,6 +164,10 @@ describe('ERP navigation', () => {
         '/sales/quotes',
         '/sales/orders',
         '/sales/invoices',
+        '/sales/credit-notes',
+        '/sales/debit-notes',
+        '/sales/returns',
+        '/procurement/purchase-returns',
         '/catalog/price-types',
         '/partners/suppliers',
         '/procurement/purchases',
@@ -196,7 +203,7 @@ describe('ERP navigation', () => {
     const menu = buildMenuItems(createCallbacks());
     const all = flatten(menu);
     const reportGroups = all.filter((item) => item.label === 'Reportes');
-    expect(reportGroups).toHaveLength(8);
+    expect(reportGroups).toHaveLength(10);
     expect(reportGroups.every((item) => !!item.children?.length)).toBe(true);
     expect(all.some((item) => item.routerLink === '/analytics/reports/inventory')).toBe(false);
 
@@ -213,6 +220,8 @@ describe('ERP navigation', () => {
         ],
       ],
       ['Compras', ['Reporte de compras']],
+      ['Devoluciones', ['Reporte de devoluciones']],
+      ['Devoluciones de compra', ['Reporte de devoluciones de compra']],
       [
         'Depósitos',
         [
@@ -285,7 +294,7 @@ describe('ERP navigation', () => {
     const actions = flatten(buildMenuItems(callbacks)).filter((item) =>
       Object.values(reports).some((callback) => callback === item.command),
     );
-    expect(actions).toHaveLength(13);
+    expect(actions).toHaveLength(15);
     actions.forEach((item) => item.command?.());
     Object.values(reports).forEach((callback) => expect(callback).toHaveBeenCalledOnce());
   });
@@ -323,7 +332,7 @@ describe('ERP navigation', () => {
       );
       if (deleteActions.length === 0) continue;
       expect(deleteActions).toHaveLength(1);
-      expect(deleteActions[0].label).toMatch(/^Eliminar/);
+      expect(deleteActions[0].label).toMatch(/^(Eliminar|Cancelar)/);
     }
   });
 

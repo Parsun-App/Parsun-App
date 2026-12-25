@@ -24,6 +24,41 @@ export interface MenuCallbacks {
   openCashClosingReportModal: () => void;
   openPurchasesPdfModal: () => void;
   openPurchaseInventoryReportModal: () => void;
+  openReturnsPdfModal: () => void;
+  openPurchaseReturnsPdfModal: () => void;
+}
+
+const INVOICE_FOLDER_ROUTES = [
+  '/sales/invoices',
+  '/sales/credit-notes',
+  '/sales/debit-notes',
+  '/sales/returns',
+];
+
+function menuRoute(item: MenuItem): string | undefined {
+  return item.routerLink ?? item.children?.find((child) => child.routerLink)?.routerLink;
+}
+
+function groupInvoiceDocuments(items: MenuItem[]): MenuItem[] {
+  return items.map((item) => {
+    if (item.label !== 'Ventas' || !item.children) return item;
+    const documents = INVOICE_FOLDER_ROUTES.map((route) =>
+      item.children!.find((child) => menuRoute(child) === route),
+    ).filter((child): child is MenuItem => child !== undefined);
+    if (!documents.length) return item;
+    const invoicesIndex = item.children.findIndex(
+      (child) => menuRoute(child) === '/sales/invoices',
+    );
+    const remaining = item.children.filter((child) => !documents.includes(child));
+    const folder: MenuItem = {
+      label: 'Facturas',
+      icon: 'pi pi-file',
+      allowedRoles: documents[0].allowedRoles,
+      children: documents.map((document) => ({ ...document })),
+    };
+    remaining.splice(Math.min(Math.max(invoicesIndex, 0), remaining.length), 0, folder);
+    return { ...item, children: remaining };
+  });
 }
 
 export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
@@ -72,6 +107,8 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           'Reporte de cuentas por pagar': 'REPORT_PAYABLES',
           'Reporte de cierre de caja': 'REPORT_CASH_CLOSING',
           'Reporte de movimientos de balance': 'REPORT_BALANCE',
+          'Reporte de devoluciones': 'REPORT_RETURNS',
+          'Reporte de devoluciones de compra': 'REPORT_RETURNS',
         } as Record<
           string,
           import('@features/platform/auth/authorization/models/access.model').PermissionAction
@@ -86,7 +123,8 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
   });
 
   return placeInventoryPurchaseReportLast(
-    addListNavigationActions(
+    groupInvoiceDocuments(
+      addListNavigationActions(
       [
         group('Ventas', 'pi pi-shopping-bag', [
           withReports(
@@ -133,6 +171,32 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
               BusinessModule.SALES_INVOICES_INVOICES,
             ),
           ),
+          page(
+            'Notas de débito',
+            'pi pi-minus-circle',
+            '/sales/debit-notes',
+            BusinessModule.SALES_INVOICES_DEBIT_NOTES,
+          ),
+          page(
+            'Notas de crédito',
+            'pi pi-file-plus',
+            '/sales/credit-notes',
+            BusinessModule.SALES_INVOICES_CREDIT_NOTES,
+          ),
+          withReports(
+            page(
+              'Devoluciones',
+              'pi pi-undo',
+              '/sales/returns',
+              BusinessModule.SALES_INVOICES_RETURNS,
+            ),
+            report(
+              'Reporte de devoluciones',
+              'pi pi-file-pdf',
+              callbacks.openReturnsPdfModal,
+              BusinessModule.SALES_INVOICES_RETURNS,
+            ),
+          ),
         ]),
         group('Compras', 'pi pi-shopping-cart', [
           withReports(
@@ -153,6 +217,20 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
               'pi pi-chart-bar',
               callbacks.openPurchaseInventoryReportModal,
               BusinessModule.PURCHASES,
+            ),
+          ),
+          withReports(
+            page(
+              'Devoluciones de compra',
+              'pi pi-undo',
+              '/procurement/purchase-returns',
+              BusinessModule.PURCHASES_RETURNS,
+            ),
+            report(
+              'Reporte de devoluciones de compra',
+              'pi pi-file-pdf',
+              callbacks.openPurchaseReturnsPdfModal,
+              BusinessModule.PURCHASES_RETURNS,
             ),
           ),
         ]),
@@ -297,6 +375,7 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
         ]),
       ],
       callbacks,
+      ),
     ),
   );
 }

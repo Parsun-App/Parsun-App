@@ -158,5 +158,7 @@
   "procurement.purchaseReturns.permissions.create": "Create purchase return",
   "procurement.purchaseReturns.permissions.delete": "Delete purchase return",
   "procurement.purchases.groupBy": "Group by",
-  "procurement.purchases.searchLabel": "Search"
+  "procurement.purchases.searchLabel": "Search",
+  "procurement.purchases.selectWarehouse": "Select warehouse",
+  "procurement.purchases.aWarehouseIsRequired": "Warehouse is required"
 }

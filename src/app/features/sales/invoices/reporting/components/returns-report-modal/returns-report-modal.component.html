@@ -1,0 +1,45 @@
+<app-report-pdf-modal
+  titleKey="Reporte de Devoluciones"
+  width="500px"
+  [visible]="true"
+  (visibleChange)="onHide()"
+>
+  <div class="flex flex-col gap-4">
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label for="returnsDateFrom" class="parsun-selection-label">Desde</label>
+        <app-date-input
+          inputId="returnsDateFrom"
+          [(ngModel)]="dateFrom"
+          [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
+          placeholder="Fecha inicial"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="returnsDateTo" class="parsun-selection-label">Hasta</label>
+        <app-date-input
+          inputId="returnsDateTo"
+          [(ngModel)]="dateTo"
+          [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
+          placeholder="Fecha final"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+    </div>
+    <app-select
+      label="Tipo de Devolución"
+      [options]="returnTypeOptions"
+      [(ngModel)]="returnType"
+      optionLabel="label"
+      optionValue="value"
+      [ngModelOptions]="{ standalone: true }"
+    />
+  </div>
+  <ng-container reportFooter>
+    <div class="flex justify-end gap-2">
+      <app-cancel-button icon="" (cancelled)="onHide()" />
+      <p-button label="Generar PDF" icon="pi pi-file-pdf" (onClick)="generatePdf()" />
+    </div>
+  </ng-container>
+</app-report-pdf-modal>
