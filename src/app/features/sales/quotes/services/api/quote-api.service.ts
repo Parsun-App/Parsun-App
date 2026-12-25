@@ -52,6 +52,22 @@ export interface QuoteFilters {
   size?: number;
 }
 
+interface QuoteProductByCodeApiResponse {
+  id: string;
+  code: string;
+  name: string;
+  categoryId: string;
+  categoryName: string;
+  composite: boolean;
+  active: boolean;
+  photo: string | null;
+  customerPrice?: number | null;
+  baseUnit?: string;
+  sellByLot?: boolean;
+  lotType?: string | null;
+  unitsPerLot?: number | null;
+}
+
 interface PageResponse<T> {
   content: T[];
   totalElements: number;
@@ -218,6 +234,28 @@ export class QuoteApiService {
 
   cancel(id: string, request: CancelQuoteRequest): Observable<void> {
     return this.http.put<void>(`${this.baseUrl}/${id}/cancel`, request);
+  }
+
+  getProductByCode(code: string, customerId?: string): Observable<QuoteProduct> {
+    let params = new HttpParams().set('code', code);
+    if (customerId) params = params.set('customerId', customerId);
+    return this.http.get<QuoteProductByCodeApiResponse>('/api/products/by-code', { params }).pipe(
+      map((product) => ({
+        id: product.id,
+        code: product.code,
+        name: product.name,
+        categoryId: product.categoryId,
+        categoryName: product.categoryName ?? '',
+        composite: product.composite,
+        active: product.active,
+        photo: product.photo ?? null,
+        customerPrice: product.customerPrice ?? 0,
+        baseUnit: product.baseUnit,
+        sellByLot: product.sellByLot,
+        lotType: product.lotType,
+        unitsPerLot: product.unitsPerLot,
+      })),
+    );
   }
 
   getProductsForQuote(filters: QuoteProductFilters): Observable<PageResponse<QuoteProduct>> {

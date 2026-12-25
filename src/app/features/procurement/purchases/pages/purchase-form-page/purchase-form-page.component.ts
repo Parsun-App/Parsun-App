@@ -2,7 +2,7 @@ import { TranslationService } from '@core/i18n/translation.service';
 import { requiredFieldsMessage } from '@core/forms/utils/required-fields';
 import { deepEqual } from '@shared/utils/value-comparison';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { LocalizedCurrencyPipe, LocalizedDatePipe } from '@core/i18n/localized-format.pipe';
+import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import {
@@ -57,7 +57,6 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     PanelCardComponent,
     TranslatePipe,
     LocalizedCurrencyPipe,
-    LocalizedDatePipe,
     TranslateOptionsPipe,
     ReactiveFormsModule,
     ButtonModule,
@@ -135,7 +134,6 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
     warehouseId: ['', [Validators.required]],
     paymentType: [{ value: 'CASH', disabled: true }, [Validators.required]],
     issueDate: [new Date()],
-    dueDate: [new Date()],
     notes: [''],
   });
 
@@ -182,9 +180,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
     this.form.controls.notes.valueChanges.subscribe(() => this.scheduleAutoSave());
     this.form.controls.paymentType.valueChanges.subscribe((value) => {
       this.paymentType.set(value === 'CASH' ? 'CASH' : 'CREDIT');
-      this.recalculateDueDate();
     });
-    this.form.controls.issueDate.valueChanges.subscribe(() => this.recalculateDueDate());
   }
 
   ngOnDestroy(): void {
@@ -313,7 +309,6 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
           supplierId: purchase.supplierId,
           paymentType: purchase.paymentType ?? 'CASH',
           issueDate: purchase.issueDate ? new Date(purchase.issueDate) : new Date(),
-          dueDate: purchase.dueDate ? new Date(purchase.dueDate) : new Date(),
         });
         this.paymentType.set(purchase.paymentType ?? 'CASH');
         this.loadSupplierCredit(purchase.supplierId);
@@ -382,7 +377,6 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
     this.form.patchValue({ supplierId: supplier.id });
     this.loadSupplierCredit(supplier.id);
     this.syncPaymentTypeAvailability();
-    this.recalculateDueDate();
     this.scheduleAutoSave();
   }
 
@@ -434,7 +428,6 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
           notes: formValue.notes ?? null,
           paymentType: this.paymentType(),
           issueDate: this.formatDate(formValue.issueDate),
-          dueDate: this.formatDate(formValue.dueDate),
           lines: this.items().map((i) => ({
             productId: i.productId,
             sellByLot: i.sellByLot ?? false,
@@ -472,7 +465,6 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
           warehouseId: formValue.warehouseId ?? '',
           paymentType: this.paymentType(),
           issueDate: this.formatDate(formValue.issueDate),
-          dueDate: this.formatDate(formValue.dueDate),
           notes: formValue.notes ?? null,
           lines: this.items().map((i) => ({
             productId: i.productId,
@@ -516,20 +508,9 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
       next: (credit) => {
         this.supplierCredit.set(credit);
         this.syncPaymentTypeAvailability();
-        this.recalculateDueDate();
       },
       error: () => this.supplierCredit.set(null),
     });
-  }
-
-  private recalculateDueDate(): void {
-    if (this.paymentType() !== 'CREDIT') return;
-    const creditDays = this.supplierCredit()?.creditDays ?? 0;
-    const issueDate = this.form.controls.issueDate.value;
-    if (!issueDate) return;
-    const due = new Date(issueDate);
-    due.setDate(due.getDate() + creditDays);
-    this.form.controls.dueDate.setValue(due, { emitEvent: false });
   }
 
   private formatDate(value: Date | null | undefined): string | undefined {

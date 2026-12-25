@@ -171,12 +171,6 @@
                   [value]="(currentPurchase.issueDate | localizedDate: 'dd/MM/yyyy') || ''"
                 />
               }
-              @if (currentPurchase.dueDate) {
-                <app-details-info-field
-                  [label]="'procurement.purchases.dueDate' | translate"
-                  [value]="(currentPurchase.dueDate | localizedDate: 'dd/MM/yyyy') || ''"
-                />
-              }
               <app-details-info-field
                 [label]="'shared.total' | translate"
                 [value]="(currentPurchase.subtotal | localizedNumber: '1.2-2') || ''"

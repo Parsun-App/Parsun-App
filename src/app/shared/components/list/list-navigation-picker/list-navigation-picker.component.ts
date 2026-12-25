@@ -134,12 +134,11 @@ export class ListNavigationPickerComponent {
   readonly customerCount = computed(() => Math.max(1, this.selectionMode()?.stockMultiplier ?? 1));
   readonly selectedSelectionIds = signal<readonly string[]>([]);
   private readonly selectedRecordCache = new Map<string, NavigationRecord>();
-  readonly selectedSelectionRecords = computed(() => {
-    const ids = new Set(this.selectedSelectionIds());
-    return (this.navigation.session()?.records() ?? []).filter((record) =>
-      ids.has(this.recordId(record)),
-    );
-  });
+  readonly selectedSelectionRecords = computed(() =>
+    this.selectedSelectionIds()
+      .map((id) => this.selectedRecordCache.get(id))
+      .filter((record): record is NavigationRecord => !!record),
+  );
   private readonly selection = signal<{
     session: ListNavigationSession;
     record: NavigationRecord;
@@ -330,6 +329,13 @@ export class ListNavigationPickerComponent {
     return this.selectedRecord() === record;
   }
 
+  removeSelection(record: NavigationRecord, event: Event): void {
+    event.stopPropagation();
+    const id = this.recordId(record);
+    this.selectedSelectionIds.update((ids) => ids.filter((current) => current !== id));
+    this.selectedRecordCache.delete(id);
+  }
+
   private recordId(record: NavigationRecord): string {
     return record.id ?? record.key ?? record.label;
   }
@@ -451,17 +457,20 @@ export class ListNavigationPickerComponent {
       if (this.accepting() || this.selectedSelectionIds().length === 0) return;
       this.accepting.set(true);
       try {
-        const ids = new Set(this.selectedSelectionIds());
-        const records =
-          this.navigation
-            .session()
-            ?.records()
-            .filter(
-              (record) =>
-                ids.has(this.recordId(record)) &&
-                this.navigation.available(record) &&
-                !this.isRecordDisabled(record),
-            ) ?? [];
+        const current = new Map(
+          (this.navigation.session()?.records() ?? []).map((record) => [
+            this.recordId(record),
+            record,
+          ]),
+        );
+        const records = this.selectedSelectionIds()
+          .map((id) => current.get(id) ?? this.selectedRecordCache.get(id))
+          .filter((record): record is NavigationRecord => !!record)
+          .filter(
+            (record) =>
+              this.navigation.available(record) &&
+              (current.has(this.recordId(record)) ? !this.isRecordDisabled(record) : true),
+          );
         this.navigation.confirmSelection(records);
       } finally {
         this.accepting.set(false);

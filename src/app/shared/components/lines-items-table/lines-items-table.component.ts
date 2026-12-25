@@ -4,16 +4,23 @@ import { StockQuantityPipe } from '@core/i18n/stock-quantity.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { FormsModule } from '@angular/forms';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
+import { MessageService } from 'primeng/api';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputNumberModule } from 'primeng/inputnumber';
 import { TooltipModule } from 'primeng/tooltip';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { SelectModule } from 'primeng/select';
@@ -21,6 +28,9 @@ import { EmptyStateComponent } from '@shared/components/ui/empty-state/empty-sta
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
 import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
 import { PurchaseApiService } from '@features/procurement/purchases/services/api/purchase-api.service';
+import { QuoteApiService } from '@features/sales/quotes/services/api/quote-api.service';
+import { QuoteProduct } from '@features/sales/quotes/models/interfaces/quote-product.interface';
+import { CustomerApiService } from '@features/partners/customers/services/api/customer-api.service';
 import { OrderProduct } from '@features/sales/orders/models/interfaces/order-product.interface';
 import { PurchaseProduct } from '@features/procurement/purchases/models/interfaces/purchase-product.interface';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
@@ -114,6 +124,8 @@ const PURCHASE_PRODUCT_LOOKUP_COLUMNS: readonly LookupColumn[] = [
     LocalizedCurrencyPipe,
     FormsModule,
     ButtonModule,
+    InputTextModule,
+    InputNumberModule,
     TooltipModule,
     PopoverModule,
     SelectModule,
@@ -127,7 +139,11 @@ const PURCHASE_PRODUCT_LOOKUP_COLUMNS: readonly LookupColumn[] = [
 export class LinesItemsTableComponent {
   private readonly orderApi = inject(OrderApiService);
   private readonly purchaseApi = inject(PurchaseApiService);
+  private readonly quoteApi = inject(QuoteApiService);
   private readonly selection = inject(RecordSelectionService);
+  private readonly messages = inject(MessageService, { optional: true });
+  private readonly customerApi = inject(CustomerApiService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly units = inject(CompanyUnitsService);
   private readonly settings = inject(CompanySettingsService);
 
@@ -144,6 +160,11 @@ export class LinesItemsTableComponent {
   readonly singleWarehouse = input<SingleWarehouseContext | null>(null);
   readonly itemsChange = output<LineItemFormData[]>();
 
+  readonly quickCode = signal('');
+  readonly quickCodeLoading = signal(false);
+  readonly customerWarehouses = signal<readonly { warehouseId: string; warehouseName: string }[]>(
+    [],
+  );
   readonly lookupStockVisible = signal(false);
   readonly activeLineDetail = signal<LookupDetail | null>(null);
   private lineDetailPinned = false;
@@ -154,9 +175,48 @@ export class LinesItemsTableComponent {
   readonly lookupStockLotLabel = signal('');
   readonly lookupStockUnitsPerLot = signal(1);
   private lookupStockProduct: ProductPickerItem | null = null;
-  private lookupStockResolve: (() => void) | null = null;
+  private lookupStockResolve: ((saved: boolean) => void) | null = null;
   private readonly lookupStockControls = new Map<string, LookupStockControl>();
   private readonly pendingAllocationLotModes = new Map<number, boolean>();
+
+  constructor() {
+    effect(() => {
+      const ids = [
+        ...new Set(
+          [this.customerId(), ...this.customerIds()].filter(
+            (id): id is string => typeof id === 'string' && id.length > 0,
+          ),
+        ),
+      ];
+      untracked(() => {
+        if (ids.length === 0) {
+          this.customerWarehouses.set([]);
+          return;
+        }
+        forkJoin(
+          ids.map((id) => this.customerApi.getWarehouseAccess(id).pipe(catchError(() => of([])))),
+        )
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((groups) => {
+            const warehouses = new Map<string, string>();
+            for (const group of groups) {
+              for (const assignment of group) {
+                warehouses.set(assignment.warehouseId, assignment.warehouseName);
+              }
+            }
+            this.customerWarehouses.set(
+              [...warehouses.entries()].map(([warehouseId, warehouseName]) => ({
+                warehouseId,
+                warehouseName,
+              })),
+            );
+          });
+      });
+    });
+    inject(DestroyRef).onDestroy(() => {
+      if (this.lineDetailHideTimer) clearTimeout(this.lineDetailHideTimer);
+    });
+  }
 
   readonly isPurchase = computed(() => this.context() === 'purchase');
   readonly onlyWarehousesWithStock = computed(
@@ -168,7 +228,9 @@ export class LinesItemsTableComponent {
   readonly effectiveStockMultiplier = computed(() =>
     this.isPurchase() ? 1 : Math.max(this.stockMultiplier(), 1),
   );
-  readonly showStockDetails = computed(() => !this.isPurchase());
+  readonly showStockDetails = computed(
+    () => this.context() === 'order' || this.context() === 'invoice',
+  );
   readonly unitPriceLabel = computed(() =>
     this.isPurchase() ? 'procurement.purchases.unitCost' : 'sales.orders.unitPrice',
   );
@@ -206,6 +268,199 @@ export class LinesItemsTableComponent {
     if (this.context() === 'invoice') return 'finance.billing.invoices.addProductsToTheInvoice';
     return 'sales.orders.addProductsToTheOrder';
   });
+
+  onQuickCodeInput(value: string): void {
+    this.quickCode.set(value);
+  }
+
+  onQuickCodeEnter(event: Event): void {
+    event.preventDefault();
+    this.searchQuickCode();
+  }
+
+  searchQuickCode(): void {
+    void this.lookupByCode(this.quickCode().trim());
+  }
+
+  async lookupByCode(rawCode: string): Promise<void> {
+    const code = rawCode.trim();
+    if (!code || this.quickCodeLoading() || this.addProductDisabled() || this.readonly()) return;
+    this.quickCodeLoading.set(true);
+    const request$ = this.findProductByCode(code);
+    request$
+      .pipe(
+        switchMap((product) => this.withQuickAddAllocations(product)),
+        catchError(() => of(null)),
+      )
+      .subscribe((prepared) => {
+        if (!prepared) {
+          this.quickCodeLoading.set(false);
+          this.messages?.add({
+            severity: 'warn',
+            summary: 'Producto',
+            detail: 'shared.productNotFound',
+            life: 3500,
+          });
+          return;
+        }
+        const product = prepared.product;
+        if (this.items().some((item) => item.productId === product.id)) {
+          this.quickCodeLoading.set(false);
+          this.messages?.add({
+            severity: 'info',
+            summary: 'Producto',
+            detail: 'El producto ya está agregado en las líneas.',
+            life: 3000,
+          });
+          this.quickCode.set('');
+          return;
+        }
+        if (prepared.openModal) {
+          void this.openLookupStock(product).then((saved) => {
+            this.quickCodeLoading.set(false);
+            if (!saved) return;
+            if ((product.allocations ?? []).every((allocation) => allocation.allocated <= 0)) {
+              this.messages?.add({
+                severity: 'warn',
+                summary: 'Stock',
+                detail: 'shared.assignStockQuantityRequired',
+                life: 4500,
+              });
+              this.quickCode.set('');
+              return;
+            }
+            this.addQuickCodeProduct(product);
+            this.quickCode.set('');
+          });
+          return;
+        }
+        if (this.context() === 'order' || this.context() === 'invoice') {
+          this.quickCodeLoading.set(false);
+          this.messages?.add({
+            severity: 'warn',
+            summary: 'Stock',
+            detail: 'shared.productOutOfStock',
+            life: 4500,
+          });
+          this.quickCode.set('');
+          return;
+        }
+        this.quickCodeLoading.set(false);
+        this.addQuickCodeProduct(product);
+        this.quickCode.set('');
+      });
+  }
+
+  private findProductByCode(code: string): Observable<ProductPickerItem | null> {
+    const normalized = code.toLocaleLowerCase();
+    if (this.isPurchase()) {
+      return this.purchaseApi.getProductsForPurchase({ search: code, page: 0, size: 100 }).pipe(
+        map((response) => {
+          const product = response.content.find(
+            (item) => item.code.trim().toLocaleLowerCase() === normalized,
+          );
+          return product ? this.toPickerItem(product) : null;
+        }),
+      );
+    }
+    if (this.context() === 'quote') {
+      return this.quoteApi
+        .getProductByCode(code, this.customerId() ?? undefined)
+        .pipe(map((product) => this.toQuotePickerItem(product)));
+    }
+    const customerId = this.customerId() ?? this.customerIds()[0] ?? '';
+    if (!customerId) return of(null);
+    return this.orderApi
+      .getProductsForOrder({
+        customerId,
+        customerIds: this.customerIds(),
+        search: code,
+        page: 0,
+        size: 100,
+      })
+      .pipe(
+        map((response) => {
+          const product = response.content.find(
+            (item) => item.code.trim().toLocaleLowerCase() === normalized,
+          );
+          return product ? this.toPickerItem(product) : null;
+        }),
+      );
+  }
+
+  private withQuickAddAllocations(
+    product: ProductPickerItem | null,
+  ): Observable<{ product: ProductPickerItem; openModal: boolean } | null> {
+    if (!product) return of(null);
+    product.allocations = [];
+    product.quantity = 1;
+    if (this.isPurchase()) {
+      this.toLookupProduct(product);
+      return of({ product, openModal: false });
+    }
+    if (this.context() === 'quote') {
+      const warehouses = this.customerWarehouses();
+      product.stockItems = warehouses.map((warehouse) => ({
+        warehouseId: warehouse.warehouseId,
+        warehouseCode: '',
+        warehouseName: warehouse.warehouseName,
+        quantity: 0,
+        reserved: 0,
+        available: 0,
+      }));
+      return of({ product, openModal: warehouses.length > 0 });
+    }
+    const hasStock = product.stockItems.some((entry) => entry.available > 0);
+    return of({ product, openModal: hasStock });
+  }
+
+  private addQuickCodeProduct(product: ProductPickerItem): void {
+    this.onProductsAdded([
+      {
+        product,
+        quantity: product.quantity ?? 1,
+        unitPrice: product.price,
+        allocations: product.allocations ?? [],
+      },
+    ]);
+    if (this.onlyWarehousesWithStock() && this.getItemTotalAvailableFromProduct(product) <= 0) {
+      this.messages?.add({
+        severity: 'warn',
+        summary: 'Stock',
+        detail: 'shared.productOutOfStock',
+        life: 4500,
+      });
+    }
+  }
+
+  private getItemTotalAvailableFromProduct(product: ProductPickerItem): number {
+    if (product.stockItems.length > 0) {
+      return product.stockItems.reduce((sum, item) => sum + Math.max(0, item.available ?? 0), 0);
+    }
+    return (product.allocations ?? []).reduce(
+      (sum, item) => sum + Math.max(0, item.available ?? 0),
+      0,
+    );
+  }
+
+  private toQuotePickerItem(product: QuoteProduct): ProductPickerItem {
+    return {
+      id: product.id,
+      code: product.code,
+      name: product.name,
+      categoryName: product.categoryName,
+      active: product.active,
+      composite: product.composite,
+      baseUnit: product.baseUnit,
+      sellByLot: product.sellByLot,
+      lotType: product.lotType as ProductPickerItem['lotType'],
+      unitsPerLot: product.unitsPerLot,
+      price: product.customerPrice,
+      basePrice: product.customerPrice,
+      totalStock: 0,
+      stockItems: [],
+    };
+  }
 
   openPicker(): void {
     this.selection.open('/catalog/products', {
@@ -354,7 +609,9 @@ export class LinesItemsTableComponent {
         step: input.step,
         maxFractionDigits: input.maxFractionDigits,
         actionLabelKey: 'shared.modifyStock',
-        action: () => this.openLookupStock(product),
+        action: () => {
+          void this.openLookupStock(product);
+        },
         sellByLot: false,
         lotLabel:
           product.sellByLot === true && product.lotType ? lotTypeLabel(product.lotType) : undefined,
@@ -477,7 +734,7 @@ export class LinesItemsTableComponent {
     product.quantity = allocations.reduce((sum, allocation) => sum + allocation.allocated, 0);
   }
 
-  private openLookupStock(product: ProductPickerItem): Promise<void> {
+  private openLookupStock(product: ProductPickerItem): Promise<boolean> {
     const unitsPerLot = unitsPerLotValue(product.unitsPerLot);
     this.lookupStockProduct = product;
     this.lookupStockSellByLot.set(product.sellByLot ?? false);
@@ -491,9 +748,19 @@ export class LinesItemsTableComponent {
     this.lookupStockUnitsPerLot.set(unitsPerLot);
     this.lookupStockEntries.set(this.lookupStockEntriesFor(product));
     this.lookupStockVisible.set(true);
-    return new Promise<void>((resolve) => {
+    return new Promise<boolean>((resolve) => {
       this.lookupStockResolve = resolve;
     });
+  }
+
+  onLookupStockVisibleChange(visible: boolean): void {
+    this.lookupStockVisible.set(visible);
+    if (!visible && this.lookupStockResolve) {
+      const resolve = this.lookupStockResolve;
+      this.lookupStockResolve = null;
+      this.lookupStockProduct = null;
+      resolve(false);
+    }
   }
 
   private lookupStockEntriesFor(product: ProductPickerItem): WarehouseStockEntry[] {
@@ -556,8 +823,9 @@ export class LinesItemsTableComponent {
     const control = this.lookupStockControls.get(product.id);
     if (control) control.value = product.quantity;
     this.lookupStockProduct = null;
-    this.lookupStockResolve?.();
+    const resolve = this.lookupStockResolve;
     this.lookupStockResolve = null;
+    resolve?.(true);
   }
 
   onProductsAdded(selections: ProductPickerSelection[]): void {
@@ -861,8 +1129,112 @@ export class LinesItemsTableComponent {
     return lineUnitPrice(item);
   }
 
+  onLineQuantityChange(item: LineItemFormData, value: number | null): void {
+    const allowsDecimals = this.allowsDecimalsFor(item);
+    const quantity = normalizeQuantity(Math.max(0, value ?? 0), allowsDecimals);
+    const allocations = this.computeAllocationsForQuantity(item, quantity, allowsDecimals);
+    const updated = this.items().map((entry) =>
+      entry === item ? { ...entry, quantity, warehouseAllocations: allocations } : entry,
+    );
+    this.itemsChange.emit(updated);
+  }
+
+  private computeAllocationsForQuantity(
+    item: LineItemFormData,
+    quantity: number,
+    allowsDecimals: boolean,
+  ): WarehouseAllocation[] {
+    if (quantity <= 0) return [];
+    const single = this.singleWarehouse();
+    if (!single) {
+      const existing = item.warehouseAllocations;
+      if (existing.length === 0) return [];
+      const unlimited = this.unlimitedStock();
+      const multiplier = this.effectiveStockMultiplier();
+      const allocations: WarehouseAllocation[] = [];
+      let remaining = quantity;
+      for (const allocation of existing) {
+        if (remaining <= 0.000001) break;
+        const allocated = unlimited
+          ? remaining
+          : normalizeQuantity(
+              Math.min(remaining, allocation.available / multiplier),
+              allowsDecimals,
+            );
+        if (allocated <= 0) continue;
+        allocations.push({ ...allocation, allocated });
+        remaining = normalizeQuantity(remaining - allocated, allowsDecimals);
+      }
+      return allocations;
+    }
+    const existing = item.warehouseAllocations.find(
+      (allocation) => allocation.warehouseId === single.id,
+    );
+    const stock = (item.stock ?? []).find((entry) => entry.warehouseId === single.id);
+    const available = stock?.available ?? existing?.available ?? 0;
+    const unlimited = this.unlimitedStock();
+    const multiplier = this.effectiveStockMultiplier();
+    const allocated = unlimited
+      ? quantity
+      : normalizeQuantity(Math.min(quantity, available / multiplier), allowsDecimals);
+    return allocated > 0
+      ? [
+          {
+            warehouseId: single.id,
+            warehouseCode: single.code ?? existing?.warehouseCode ?? stock?.warehouseCode ?? '',
+            warehouseName: single.name || existing?.warehouseName || stock?.warehouseName || '',
+            available,
+            allocated,
+          },
+        ]
+      : [];
+  }
+
   lineSubtotal(item: LineItemFormData): number {
     return item.quantity * lineUnitPrice(item);
+  }
+
+  showAllocationButton(item: LineItemFormData): boolean {
+    if (this.readonly() || this.isPurchase()) return false;
+    if (this.context() === 'quote') {
+      return this.customerWarehouses().length > 0;
+    }
+    return (
+      this.allocationEntriesFor(item)().length > 0 || (item.warehouseAllocations ?? []).length > 0
+    );
+  }
+
+  private quoteAllocationEntries(
+    item: LineItemFormData,
+    convert: (value: number) => number,
+  ): WarehouseStockEntry[] {
+    const existingMap = new Map(
+      (item.warehouseAllocations ?? []).map((allocation) => [
+        allocation.warehouseId,
+        allocation.allocated,
+      ]),
+    );
+    const allowsDecimals = this.units.allowsDecimals(item.baseUnit);
+    const warehouses =
+      this.customerWarehouses().length > 0
+        ? this.customerWarehouses()
+        : (item.stock ?? []).map((stock) => ({
+            warehouseId: stock.warehouseId,
+            warehouseName: stock.warehouseName,
+          }));
+    return warehouses.map((warehouse) => {
+      const stock = (item.stock ?? []).find((entry) => entry.warehouseId === warehouse.warehouseId);
+      return {
+        warehouseId: warehouse.warehouseId,
+        warehouseCode: stock?.warehouseCode ?? '',
+        warehouseName: warehouse.warehouseName,
+        quantity: convert(stock?.quantity ?? 0),
+        reserved: convert(stock?.reserved ?? 0),
+        available: convert(stock?.available ?? 0),
+        allocated: existingMap.get(warehouse.warehouseId) ?? 0,
+        allowsDecimals,
+      };
+    });
   }
 
   allocationEntriesFor(item: LineItemFormData): () => WarehouseStockEntry[] {
@@ -873,16 +1245,20 @@ export class LinesItemsTableComponent {
         const amount = value / factor;
         return allowsDecimals ? Number(amount.toFixed(3)) : Math.floor(amount + 0.000001);
       };
+      if (this.context() === 'quote') {
+        return this.filterStockEntries(this.quoteAllocationEntries(item, allocate));
+      }
       const existingMap = new Map(
-        item.warehouseAllocations.map((allocation) => [
+        (item.warehouseAllocations ?? []).map((allocation) => [
           allocation.warehouseId,
           allocation.allocated,
         ]),
       );
 
+      const itemStock = item.stock ?? [];
       const entries =
-        item.stock.length > 0
-          ? item.stock.map((stock) => ({
+        itemStock.length > 0
+          ? itemStock.map((stock) => ({
               warehouseId: stock.warehouseId,
               warehouseCode: stock.warehouseCode,
               warehouseName: stock.warehouseName,
@@ -909,16 +1285,20 @@ export class LinesItemsTableComponent {
   allocationDialogEntriesFor(item: LineItemFormData): () => WarehouseStockEntry[] {
     return () => {
       const allowsDecimals = this.units.allowsDecimals(item.baseUnit);
+      if (this.context() === 'quote') {
+        return this.filterStockEntries(this.quoteAllocationEntries(item, (value) => value));
+      }
       const existingMap = new Map(
-        item.warehouseAllocations.map((allocation) => [
+        (item.warehouseAllocations ?? []).map((allocation) => [
           allocation.warehouseId,
           allocation.allocated,
         ]),
       );
 
+      const itemStock = item.stock ?? [];
       const entries =
-        item.stock.length > 0
-          ? item.stock.map((stock) => ({
+        itemStock.length > 0
+          ? itemStock.map((stock) => ({
               warehouseId: stock.warehouseId,
               warehouseCode: stock.warehouseCode,
               warehouseName: stock.warehouseName,
@@ -1009,10 +1389,10 @@ export class LinesItemsTableComponent {
   getItemTotalAvailable(item: LineItemFormData): number {
     const stock = item.stock ?? [];
     if (stock.length > 0) {
-      return stock.reduce((sum, entry) => sum + (entry.available ?? 0), 0);
+      return stock.reduce((sum, entry) => sum + Math.max(0, entry.available ?? 0), 0);
     }
     return (item.warehouseAllocations ?? []).reduce(
-      (sum, allocation) => sum + (allocation.available ?? 0),
+      (sum, allocation) => sum + Math.max(0, allocation.available ?? 0),
       0,
     );
   }
