@@ -7,11 +7,13 @@ import { RouterOutlet } from '@angular/router';
 import { ToastModule } from 'primeng/toast';
 import { PdfViewerDialogComponent } from '@core/pdf-viewer';
 import { NotificationPreferencesService } from '@features/platform/notifications/services/state/notification-preferences.service';
+import { SelectAllOnFocusDirective } from '@shared/directives/select-all-on-focus.directive';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-root',
   imports: [RouterOutlet, ToastModule, PdfViewerDialogComponent],
+  hostDirectives: [SelectAllOnFocusDirective],
   template: `
     <p-toast
       position="top-right"

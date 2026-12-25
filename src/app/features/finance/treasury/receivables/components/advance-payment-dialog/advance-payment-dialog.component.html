@@ -51,23 +51,14 @@
     </div>
 
     <div class="flex flex-col gap-3">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <p class="text-sm font-semibold text-surface-900 dark:text-surface-0">
-            {{ 'finance.treasury.receivables.splitPaymentMethods' | translate }}
-          </p>
-          <p class="text-xs text-surface-500">
-            {{ 'finance.treasury.receivables.totalAssigned' | translate }}:
-            {{ total() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
-          </p>
-        </div>
-        <p-button
-          [label]="'finance.treasury.receivables.addPaymentMethod' | translate"
-          icon="pi pi-plus"
-          size="small"
-          [outlined]="true"
-          (click)="addRow()"
-        />
+      <div>
+        <p class="text-sm font-semibold text-surface-900 dark:text-surface-0">
+          {{ 'finance.treasury.receivables.splitPaymentMethods' | translate }}
+        </p>
+        <p class="text-xs text-surface-500">
+          {{ 'finance.treasury.receivables.totalAssigned' | translate }}:
+          {{ total() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+        </p>
       </div>
 
       @for (row of rows(); track row.key; let index = $index) {
@@ -166,6 +157,14 @@
           </div>
         </div>
       }
+
+      <p-button
+        [label]="'finance.treasury.receivables.addPaymentMethod' | translate"
+        icon="pi pi-plus"
+        [outlined]="true"
+        styleClass="w-full"
+        (click)="addRow()"
+      />
 
       @if (missingRequirements().length > 0) {
         <div
